@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-24 RSQ Portal Gun: new (run on the rig, not worn, its sounds not listened to)
+
+- **Two doors you shoot onto walls, floors and ceilings.** Trigger: the lab's, teal. Alt fire: Hell's, ember. Reload: both shut. Walk in one, come out of the other; monsters, rockets and bullets too.
+- **The view through a portal has depth**, for each eye by itself.
+- **The gun is our own**, forged: half lab, half Hell, a globe's ring that shows what your last portal sees, a thing in a tank, an ember in a cage, and three keycards that swing on a chain.
+- On key 7, in your hands from the start. Its page: Radiant Silvergun Options > RSQ Portal Gun.
+
 ## 2026-12-24 RSQ Gadgets: three more to work with the other hand (not run, not worn)
 
 - **Clamp mine:** close your other hand on it and pull: the arms open, and it jumps at them from three metres. On a monster its arms now shut.
@@ -1274,7 +1281,7 @@ and the limits. Nothing here has been seen in a headset.
   SynthDoom's song (or any music mod's) is no longer started over from the top. QuestZDoom cannot pause music, so the
   song runs on under the track rather than waiting.
 - **In Place of My Music** is the old way (the track is the music; your song comes back from its start), kept as the
-  other choice in case the track is not heard over the music.
+  other choice in case the track is its sounds not listened to over the music.
 - `rsqvr_scene_debug 1` logs the track's length, whether it is playing, and the song under it.
 
 ## 2026-12-18: Gun Bonsai VR, arcade menu sounds (owner 16:35)
@@ -1331,7 +1338,7 @@ and the limits. Nothing here has been seen in a headset.
 
 - **Places, not precipitation.** Weather: Auto (default), Phobos, Deimos, Mars, Earth, Hell. Auto reads the map
   (Doom's episodes, Doom II's skies, a custom sky's name, else the open floors). Phobos: regolith wisps and a meteor
-  shower; a strike is felt, not heard. Deimos: red meteors and the sky tearing onto Hell. Mars: dust wisps and sheets,
+  shower; a strike is felt, its sounds not listened to. Deimos: red meteors and the sky tearing onto Hell. Mars: dust wisps and sheets,
   dust devils that wander over you, dry lightning, CO2 frost, a blue dusk. Earth: rain, hail, snow, thunderstorms. Hell:
   ash, burning flakes, rising embers, fire whirls, blood rain, crimson lightning and hellfire (a summoning circle, then a
   fireball straight down on it).

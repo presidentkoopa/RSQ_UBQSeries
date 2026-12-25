@@ -1,0 +1,17 @@
+rsqpg/fire0   PGFIRE0
+rsqpg/fire1   PGFIRE1
+rsqpg/open0   PGOPEN0
+rsqpg/open1   PGOPEN1
+rsqpg/through PGTHRU
+rsqpg/close   PGCLOSE
+rsqpg/no      PGNO
+rsqpg/up      PGUP
+rsqpg/spin    PGSPIN
+rsqpg/hum0    PGHUM0
+rsqpg/hum1    PGHUM1
+rsqpg/key0    PGKEY0
+rsqpg/key1    PGKEY1
+rsqpg/key2    PGKEY2
+rsqpg/key3    PGKEY3
+$random rsqpg/keys { rsqpg/key0 rsqpg/key1 rsqpg/key2 rsqpg/key3 }
+$limit rsqpg/keys 1

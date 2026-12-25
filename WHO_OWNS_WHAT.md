@@ -33,6 +33,12 @@ gains features when another is loaded.
 |---|---|
 | A second marine who is always with you: following across any map (your trail, doors and lifts that repeat, locked doors with your key, teleporters, the catch-up), the guard that keeps him from changing the map, and his body (RSQ Avatar's fifteen pieces, posed by solving the limbs) | RSQ Companion (owner 2026-12-23 06:06: "just get him into the fucking series he isn't a fucking gadget"). His body's models, measures and limb maths are RSQ Avatar's: `Companion/tools/wear_avatar.py` copies them and never changes `Avatar/` |
 
+## Portals
+
+| Mechanic | Home |
+|---|---|
+| A pair of doors shot onto walls, floors and ceilings; the view through them; carrying players, monsters, missiles and hitscans from one to the other | RSQ Portal Gun |
+
 ## Gadgets
 
 | Mechanic | Home |

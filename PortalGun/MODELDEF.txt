@@ -1,0 +1,122 @@
+// the hole (night, or what the other portal sees, in three sizes of picture), its rim, and the bolt
+Model RSQPG_Portal
+{
+	Path "models/rsqpg"
+	Model 0 "hole.md3"
+	Skin 0 "night.png"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGPN A 0 0
+}
+Model RSQPG_Portal
+{
+	Path "models/rsqpg"
+	Model 0 "hole.md3"
+	Skin 0 "RSQPGA0"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGPA A 0 0
+}
+Model RSQPG_Portal
+{
+	Path "models/rsqpg"
+	Model 0 "hole.md3"
+	Skin 0 "RSQPGA1"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGPA B 0 0
+}
+Model RSQPG_Portal
+{
+	Path "models/rsqpg"
+	Model 0 "hole.md3"
+	Skin 0 "RSQPGA2"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGPA C 0 0
+}
+Model RSQPG_Portal
+{
+	Path "models/rsqpg"
+	Model 0 "hole.md3"
+	Skin 0 "RSQPGB0"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGPB A 0 0
+}
+Model RSQPG_Portal
+{
+	Path "models/rsqpg"
+	Model 0 "hole.md3"
+	Skin 0 "RSQPGB1"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGPB B 0 0
+}
+Model RSQPG_Portal
+{
+	Path "models/rsqpg"
+	Model 0 "hole.md3"
+	Skin 0 "RSQPGB2"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGPB C 0 0
+}
+Model RSQPG_Rim
+{
+	Path "models/rsqpg"
+	Model 0 "rim.md3"
+	Skin 0 "rim_lab.png"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGRA A 0 0
+}
+Model RSQPG_Rim
+{
+	Path "models/rsqpg"
+	Model 0 "rim.md3"
+	Skin 0 "rim_hell.png"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGRB A 0 0
+}
+Model RSQPG_Bolt
+{
+	Path "models/rsqpg"
+	Model 0 "bolt.md3"
+	Skin 0 "flat_lab.png"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGBL A 0 0
+}
+Model RSQPG_Bolt
+{
+	Path "models/rsqpg"
+	Model 0 "bolt.md3"
+	Skin 0 "flat_hell.png"
+	Scale 1 1 1
+	USEACTORPITCH
+	DONTCULLBACKFACES
+	NOINTERPOLATION
+	FrameIndex PGBL B 0 0
+}

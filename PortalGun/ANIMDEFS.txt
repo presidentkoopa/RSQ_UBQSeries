@@ -1,0 +1,8 @@
+// what the portals see: Sharp, Medium, Light. C: the little window in the ring
+cameratexture RSQPGA0 2048 2048
+cameratexture RSQPGA1 1024 1024
+cameratexture RSQPGA2 512 512
+cameratexture RSQPGB0 2048 2048
+cameratexture RSQPGB1 1024 1024
+cameratexture RSQPGB2 512 512
+cameratexture RSQPGCC 512 512

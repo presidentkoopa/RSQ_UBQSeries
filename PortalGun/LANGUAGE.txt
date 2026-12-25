@@ -1,0 +1,3 @@
+[enu default]
+RSQPG_TAG = "Portal Gun";
+RSQPG_GOT = "You got the portal gun!";

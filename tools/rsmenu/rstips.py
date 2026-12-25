@@ -23,6 +23,7 @@ LOOK = {
     'Whip':       ('D9A05B', 'whip'),         # leather
     'Grenade':    ('9BD15A', 'grenade'),      # frag olive
     'FlashFlare': ('FF6A2B', 'flashflare'),   # flare red
+    'PortalGun':  ('38DCCB', 'portalgun'),    # the lab's teal
     'Grapple':    ('9FB4C8', 'grapple'),      # chain steel
     'DistanceGrab': ('B48CFF', 'distancegrab'),  # the grab beam
     'LaserSight': ('D642A8', 'lasersight'),   # the default laser pink

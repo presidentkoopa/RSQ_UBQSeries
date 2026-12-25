@@ -1,0 +1,9 @@
+RSQ PORTAL GUN
+
+presidentkoopa: the project and the series.
+The gun: modelled and baked with RS_Forge2 (examples/gadgets/portalgun), our own shape and pictures.
+The code and the portals: written for this mod. No code, model, picture or sound from any other portal mod is in it.
+The sounds: recordings from RS CombatFX and RS Ballistics (tools/sounds.py names each file). None is generated.
+The hands on the gun: RSQ Avatar's.
+The idea of a gun that makes doors: Narbacular Drop and Portal (Nuclear Monkey Software, Valve).
+QuestZDoom (Emawind84 and Team Beef): the engine and its hand positions.

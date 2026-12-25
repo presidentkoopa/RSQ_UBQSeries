@@ -1,0 +1,16 @@
+HardwareShader Texture "RSQPGA0" { Shader "shaders/rsqpg/window.fp" Speed 1.0 }
+HardwareShader Texture "RSQPGA1" { Shader "shaders/rsqpg/window.fp" Speed 1.0 }
+HardwareShader Texture "RSQPGA2" { Shader "shaders/rsqpg/window.fp" Speed 1.0 }
+HardwareShader Texture "RSQPGB0" { Shader "shaders/rsqpg/window.fp" Speed 1.0 }
+HardwareShader Texture "RSQPGB1" { Shader "shaders/rsqpg/window.fp" Speed 1.0 }
+HardwareShader Texture "RSQPGB2" { Shader "shaders/rsqpg/window.fp" Speed 1.0 }
+HardwareShader Texture "RSQPGCC" { Shader "shaders/rsqpg/peek.fp" Speed 1.0 }
+HardwareShader Texture "models/rsqpg/night.png" { Shader "shaders/rsqpg/night.fp" Speed 1.0 }
+HardwareShader Texture "models/rsqpg/rim_lab.png" { Shader "shaders/rsqpg/rim_lab.fp" Speed 1.0 }
+HardwareShader Texture "models/rsqpg/rim_hell.png" { Shader "shaders/rsqpg/rim_hell.fp" Speed 1.0 }
+brightmap texture "models/rsqpg/gun.png" { map "models/rsqpg/gun_b.png" }
+brightmap texture "models/rsqpg/flat_lab.png" { map "models/rsqpg/flat_lab.png" }
+pointlight RSQPG_LAB { color 0.10 0.62 0.58 size 56 offset 0 0 0 }
+flickerlight2 RSQPG_HELL { color 0.85 0.30 0.08 size 52 secondarySize 62 interval 0.12 offset 0 0 0 }
+object RSQPG_Rim { frame PGRA { light RSQPG_LAB } frame PGRB { light RSQPG_HELL } }
+object RSQPG_Bolt { frame PGBLA { light RSQPG_LAB } frame PGBLB { light RSQPG_HELL } }

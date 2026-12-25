@@ -1,0 +1,64 @@
+// RSQ Portal Gun options: one page, and Test and Debug (design/MENU_STANDARD.md)
+// ---- Radiant Silvergun Options (tools/rsmenu) ----------------------------------------------------
+// The series' one Options entry. Every series pk3 carries this same block with its own prefix: the
+// parent is PROTECTED, so the first definition stays and later ones add nothing (QZD 17.3 merges a
+// protected option menu instead of replacing it); the link row removes any earlier copy of itself,
+// so Options shows one row however many series pk3s load. Each mod then adds its own row only.
+OptionMenu "RSQ_RSOptions" protected
+{
+	Class "RSQPG_RSMenu"
+	Title "RADIANT SILVERGUN OPTIONS"
+}
+
+AddOptionMenu "OptionsMenu"
+{
+	RSQPGRSLink "Radiant Silvergun Options", "RSQ_RSOptions"
+}
+
+AddOptionMenu "RSQ_RSOptions"
+{
+	// tip: Two doors you shoot onto walls, floors and ceilings. Walk in one, come out the other. So does everything else.
+	Submenu "RSQ Portal Gun", "RSQPG_Options"
+	RSQPGResetSeries "Reset All RSQ Mods to Default", "Are you sure? Every RSQ mod goes back to its default settings."
+}
+// ----------------------------------------------------------------------------------------------------
+
+OptionMenu "RSQPG_Options"
+{
+	Class "RSQPG_TipMenu"
+	Title "RSQ PORTAL GUN"
+	// tip: Every game and every map: you have the portal gun, on key 7 with your energy guns.
+	Option "Start With It", "rsqpg_start", "OnOff"
+	StaticText " "
+	StaticText "What Goes Through", "Gold"
+	// tip: Monsters walk in after you, and can walk out behind you. Off: only you, shots and things.
+	Option "Monsters", "rsqpg_monsters", "OnOff"
+	// tip: Bullets that hit a portal leave the other one. Yours and theirs. Rockets and fireballs always do.
+	Option "Bullets", "rsqpg_shots", "OnOff"
+	StaticText " "
+	StaticText "Picture", "Gold"
+	// tip: How sharp the view through a portal is. If the game slows down with two portals open, take Medium or Light.
+	Option "View Through Portals", "rsqpg_picture", "RSQPG_Picture"
+	// tip: The ring on the gun shows what your last portal sees. Off: a night sky, and one view less to draw.
+	Option "Window In The Ring", "rsqpg_peek", "OnOff"
+	StaticText " "
+	// tip: The debug log.
+	Submenu "Test and Debug", "RSQPG_Test"
+	// tip: Puts every RSQ Portal Gun setting back to its default. Asks first.
+	RSQPGResetAll "Reset All", "Reset all RSQ Portal Gun settings?"
+}
+
+OptionMenu "RSQPG_Test"
+{
+	Class "RSQPG_TipMenu"
+	Title "RSQ PORTAL GUN: TEST AND DEBUG"
+	// tip: Writes every portal, shot and trip to the log.
+	Option "Debug Log", "rsqpg_debug", "OnOff"
+}
+
+OptionValue "RSQPG_Picture"
+{
+	0, "Sharp"
+	1, "Medium"
+	2, "Light"
+}

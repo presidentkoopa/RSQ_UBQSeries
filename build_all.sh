@@ -156,6 +156,9 @@ rm -f "$OUT/RSQ_Companion.pk3"
 zip -q -r -X "$OUT/RSQ_Companion.pk3" zscript.txt MAPINFO.txt CVARINFO.txt MENUDEF.txt MODELDEF.txt MODELDEF.gun MODELDEF.lamp MODELDEF.wrist ANIMDEFS.txt TEXTURES.txt RQCMOVES.txt SNDINFO.txt CREDITS.txt README.md language.rstips zscript models sprites graphics sounds
 echo "built pk3/RSQ_Companion.pk3"
 
+# Portal Gun: its own build.sh packs it
+sh "$HUB/PortalGun/build.sh" && mv "$HUB/PortalGun/RSQ_PortalGun.pk3" "$OUT/RSQ_PortalGun.pk3"
+
 # Arcade Systems: its own build.sh checks every word a player reads (tools/arcade/words.py), then packs
 sh "$HUB/ArcadeSystems/build.sh" && mv "$HUB/ArcadeSystems/RSQ_ArcadeSystems.pk3" "$OUT/RSQ_ArcadeSystems.pk3"
 

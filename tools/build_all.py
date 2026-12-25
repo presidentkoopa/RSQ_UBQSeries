@@ -68,6 +68,7 @@ MODS = {
     'FlashFlare':   ('RSQ_FnF.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt',
                      'SNDINFO.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models', 'sprites', 'graphics',
                      'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch', 'RSQAVHND.txt']),
+    'PortalGun':    ('RSQ_PortalGun.pk3', 'all', ['tools/*', 'renders/*', '*.sh', '*.pk3']),   # RSQ Portal Gun (2026-12-24)
     'Environment':  ('RSQ_Environment.pk3', 'all', ['tools/*', 'docs/*']),   # World, Ambience and Weather: FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow, rebuilt and merged (2026-12-16)
     'ArcadeSystems': ('RSQ_ArcadeSystems.pk3', 'all', ['renders/*', '*.sh', '*.pk3']),   # RSQ Arcade Systems (2026-12-22): ArcadeSystems/build.sh checks its words first (tools/arcade/words.py)
     'Companion':    ('RSQ_Companion.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'MODELDEF.gun', 'MODELDEF.lamp', 'MODELDEF.wrist', 'ANIMDEFS.txt', 'TEXTURES.txt', 'RQCMOVES.txt', 'SNDINFO.txt', 'CREDITS.txt', 'README.md',

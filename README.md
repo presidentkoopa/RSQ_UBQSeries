@@ -164,6 +164,11 @@
 
 <p align="center">A gravestone stands where you died the next time you play the map.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3"><b>Download</b></a> &middot; <a href="Graveyard/README.md">Full page</a></p>
 
+<a name="portal-gun"></a>
+<p align="center"><a href="PortalGun/README.md"><img src="PortalGun/renders/in_the_hand.png" alt="Portal Gun" width="620"></a></p>
+
+<p align="center"><b>Portal Gun.</b> Two doors you shoot onto walls, floors and ceilings. Walk in one, come out of the other. So does everything else. <i>New.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PortalGun.pk3"><b>Download</b></a> &middot; <a href="PortalGun/README.md">Full page</a></p>
+
 <a name="arcade-systems"></a>
 <p align="center"><a href="ArcadeSystems/README.md"><img src="design/readme_art/mods/arcadesystems_title.gif" alt="Arcade Systems" width="623"></a></p>
 

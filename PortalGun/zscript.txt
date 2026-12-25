@@ -1,0 +1,8 @@
+version "4.14"
+// RSQ Portal Gun. Its own pack: no player class, no status bar, nothing of the game replaced.
+#include "zscript/rsqpg/geo.zs"
+#include "zscript/rsqpg/portal.zs"
+#include "zscript/rsqpg/gun.zs"
+#include "zscript/rsqpg/forged.zs"
+#include "zscript/rsqpg/handler.zs"
+#include "zscript/rsqpg/rsmenu.zs"

@@ -1,0 +1,6 @@
+server bool rsqpg_start = true;
+server bool rsqpg_monsters = true;
+server bool rsqpg_shots = true;
+server bool rsqpg_peek = true;
+server int rsqpg_picture = 0;
+server noarchive bool rsqpg_debug = false;
