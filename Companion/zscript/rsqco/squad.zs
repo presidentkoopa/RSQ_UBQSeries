@@ -911,6 +911,7 @@ extend class RSQCO_Handler
 	void SquadTick(PlayerPawn you)
 	{
 		if (marine == null) { if (squad != null) { squad.Gone(); squad = null; } return; }
+		Elbow();                                                        // (mates.zs)
 		if (squad == null) { squad = new("RSQCO_Squad"); squad.h = self; squad.anchor = you.pos.xy; squad.moved = you.pos.xy; }
 		squad.Tick(you);
 	}

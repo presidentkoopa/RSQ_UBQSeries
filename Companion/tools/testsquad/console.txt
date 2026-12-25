@@ -1,5 +1,7 @@
 // TEST ONLY. T=testsquad next.sh <name>: the squad brain, every scene in one launch
 rsqsm_auto_cooldown 0; rsqgd_enabled 0; rsqas_ambush 0; wait 80; god; rsqco_debug 1; vr_hud_scale 1.6; qz_state;
 rsqcq 1; wait 640; rsqcq 2; wait 760; rsqcq 3; wait 620; rsqcq 4; wait 700; rsqcq 5; wait 720;
-rsqcq 6; wait 420; rsqcq 7; wait 560; rsqcq 8; wait 420; rsqcq 10; wait 720; rsqcq 0; wait 5;
-map MAP02; wait 90; god; rsqcq 9; wait 700; rsqcq 0; wait 10; quit
+rsqcq 6; wait 420; rsqcq 7; wait 560; rsqcq 8; wait 420; rsqcq 10; wait 720; give weapons; give ammo; rsqcq 12; wait 460; rsqcq 0; wait 5;
+map MAP02; wait 90; god; rsqcq 9; wait 700; rsqcq 0; wait 5;
+map MAP13; wait 90; god; rsqcq 13; wait 520; rsqcq 0; wait 5;
+map MAP13; wait 90; god; rsqcq 11; wait 2110; rsqcq 0; wait 10; quit

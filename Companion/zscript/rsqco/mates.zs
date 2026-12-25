@@ -165,3 +165,36 @@ extend class RSQCO_Marine
 		return false;
 	}
 }
+
+// ...and two who have come to stand on one spot step apart: the one with the higher number, a little each tic, where there is floor for it
+extend class RSQCO_Handler
+{
+	const EL_ROOM = 34.0;           // from middle to middle
+	const EL_STEP = 2.5;
+	int nElbow;
+	void Elbow()
+	{
+		for (int i = 0; i < mates.Size(); i++)
+		{
+			let m = mates[i];
+			if (m == null || m.isDown || !m.OnFloor() || m.OnRest() || m.Lounging() || m.sqKneel > 0 || m.hookPhase != 0 || m.hkkPhase != 0 || m.mantleTics > 0 || (m.body != null && m.body.shotOn)) continue;
+			for (int j = -1; j < mates.Size(); j++)
+			{
+				RSQCO_Marine o = j < 0 ? marine : mates[j];
+				if (o == null || o.mate >= m.mate || o.isDown || o.sqKneel > 0 || abs(o.pos.z - m.pos.z) > 48.0) continue;
+				Vector2 d = m.pos.xy - o.pos.xy;
+				double far = d.Length();
+				if (far >= EL_ROOM) continue;
+				// away from him; on the very same spot, each to a side of his own
+				if (far < 1.0) { double a = o.angle + (m.mate == 1 ? 90.0 : -90.0); d = (cos(a), sin(a)); } else d /= far;
+				for (int k = 0; k < 3; k++)
+				{
+					Vector2 way = k == 0 ? d : k == 1 ? (-d.y, d.x) : (d.y, -d.x);
+					if (!m.WsWay(m.pos.xy, m.pos.z, m.pos.xy + way * 24.0) || m.InYourFire(m.pos.xy + way * 16.0)) continue;
+					if (m.TryMove(m.pos.xy + way * EL_STEP, 0)) { nElbow++; break; }
+				}
+				break;
+			}
+		}
+	}
+}
