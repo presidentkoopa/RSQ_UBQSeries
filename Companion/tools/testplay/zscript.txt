@@ -213,7 +213,7 @@ class RSQCP_Play : EventHandler
 		if (!f.done) { keep = k; return; }
 		if (step == 0)
 		{
-			if (k % 20 == 0 && m.SeatGo(t, 0)) { step = 1; keep = k; if (m.lgWay.Size() > 8) { m.lgAt = m.lgWay.Size() - 6; m.SetOrigin((f.At(m.lgWay[m.lgAt]), m.pos.z), false); m.body.snap = true; } }
+			if (k >= 20 && k % 20 == 0 && m.SeatGo(t, 0))                   // (never at 0: play4 set him off at 0 and called him back itself at 1) { step = 1; keep = k; if (m.lgWay.Size() > 8) { m.lgAt = m.lgWay.Size() - 6; m.SetOrigin((f.At(m.lgWay[m.lgAt]), m.pos.z), false); m.body.snap = true; } }
 			if (k - keep > 700) { Told(false, String.Format("%s: he never set out", t)); step = 9; }
 			return;
 		}
@@ -255,7 +255,7 @@ class RSQCP_Play : EventHandler
 		if (b == null) { if (k == 20) Told(false, "no bench"); return; }
 		if (k == 1) { Put(p, RSQAS_BenchToy.BNX, RSQAS_BenchToy.BNY + 60, 270); m.LgOver("the test"); m.lgNext = level.maptime + 100000; }
 		if (k > 1) Film((RSQAS_BenchToy.BNX, RSQAS_BenchToy.BNY + 70, 62), (RSQAS_BenchToy.BNX, RSQAS_BenchToy.BNY, 46));
-		if (k >= 10 && k <= 250 && k % 20 == 0 && b.ripGun < 0) b.Take(p, 1);
+		if (k == 20) { b.which = 0; b.Take(p, -1); }                 // (back from the first gun: his come last. Forward, a dozen gadgets of yours are before them: play4)
 		if (k == 260)
 		{
 			int n = 0; String all = "";

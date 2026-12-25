@@ -1,20 +1,19 @@
-# play1, 2026-12-25 13:06 (his "Yes, 1 launch only"): IT DID NOT LOAD. NO SCENE RAN
+# PLAY1 TO PLAY4, 2026-12-25 13:06 TO 13:30 (his "Yes, 1 launch only", then 3 more: all used). Branch `companion-bonsai`
 
-`seats.zs` line 230: a field named `reTurn`, which is the word `return` to an engine whose names ignore case. Mended. Since then every changed file is read by the engine's own grammar without the engine
-(`tools/zsyntax/zsyntax.py`; it finds that very fault in the old file, and none now), and by `names.py` for names nothing declares and wrong numbers of arguments. `next.sh` refuses to launch what the
-first of them refuses. WHAT THEY CAN NOT SEE: a wrong type. The check below is still owed, whole.
-
-# OWED: `T=testplay tools/testnext/next.sh play1`, ONE LAUNCH, on branch `companion-bonsai`. NOTHING OF 12-25 AFTERNOON IS COMPILED OR RUN. WAITS FOR HIS WORD
-
-| Scene | What must be so |
+| What | |
 |---|---|
-| 1 | MAP02 and MAP13: you walk the floor, he hunts you: he goes round and gets there at least once |
-| 2 | A gun's level and his own: FX Lab's light about him, his own larger |
-| 3 | Beam through three in a row, you unhurt; Sweep, Dark Harvest, Shield, Swiftness from HIM; his bare hands' own XP; a respec gives levels back |
-| 5, 6 | Air hockey, pool: he sits down, his drawn hand is on the paddle or the cue 7 tics in 10, the game goes on |
-| 7 | The bench shows a gun of his; one held at his chest is his |
-LOOK AT THE PICTURES: his bend over the tables, the hand through the cue, the bridge hand. His saber arm was moved into a function of its own (seats.zs SaberArm), unchanged.
+| He cuts you off (MAP13, play4) | begun 2, there 2, came in from there 1; saw you once |
+| FX Lab's light at a level (play2, play3) | seen: gold sparks and two waves round him, his own larger |
+| Beam, his guns only | on his Pistol; 3 of 3 in a row hurt. play3 found it was in no build of Gun Bonsai at all (its author had taken it out) |
+| Sweep, Dark Harvest, Shield, Swiftness, from his bare hands | 3 others; 50 to 57; 21 of 100 gets through; 49 tics |
+| His bare hands' own XP; a respec | 557; levels back |
+| The gun bench | seen: it steps through the guns; a gun held at his chest became his (Super Shotgun). HIS GUN ON THE BENCH NOT SEEN: they come after a dozen of your own gadgets and the test stopped at eleven (one step BACK from the first is his) |
+| Air hockey, pool | NOT SEEN. He set out for both (17 and 50 squares); the test called him back itself one tic later. Three launches, three faults of the test |
+
+OWED, ONE LAUNCH OF SOME THREE MINUTES, HIS WORD FIRST: `T=testplay EVERY=1 tools/testnext/next.sh play5`: the Break Room alone (console.txt; the whole list is console_all.txt). LOOK AT: his bend over the
+tables, the hand on the mallet, the hand and the bridge hand on the cue, his gun on the bench.
 NOT IN IT: you at the other paddle, RSQ Controls' F1 tab (that mod is never loaded in a check), the headset.
+play1: a field named `reTurn` = `return` (names ignore case). Since then `tools/zsyntax/zsyntax.py` reads every file with the engine's grammar first; `next.sh` refuses what it refuses.
 
 # THE SQUAD BRAIN IS PASSED: squad2 to squad5, 2026-12-25 02:58 to 03:20 (his "You may verify our boi using 5 launches max."; four used)
 

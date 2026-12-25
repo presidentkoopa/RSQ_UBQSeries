@@ -1,0 +1,1405 @@
+Log started: 2026-12-25 13:17:42
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /home/claude/rigdata/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Melee.pk3, 592 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Saber.pk3, 1902 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_Whip.pk3, 77 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_SlowMo.pk3, 875 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Score.pk3, 2610 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_Grapple.pk3, 37 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_Grenade.pk3, 1737 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_ShieldSaw.pk3, 246 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_GunBonsaiVR.pk3, 330 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_VisualRewards.pk3, 1399 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Gadgets.pk3, 1131 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_ArcadeSystems.pk3, 5618 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_FXLab_Hits.pk3, 628 lumps
+adding /mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.pk3, 8335 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Companion.pk3, 271 lumps
+adding /home/claude/rigdata/pk3/br/testplay.pk3, 6 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.10GHz
+  Family 6, Model 207, Stepping 2
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+Invalid data encountered for texture RSQ_GunBonsaiVR.pk3:sprites/ui/.gitignore
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "RSQ_Score.pk3:zscript/rsscore/glossary.zs" line 63:
+Comparison between signed and unsigned value
+Script warning, "RSQ_GunBonsaiVR.pk3:rsq/zscript/series.zs" line 28:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/run.zs" line 110:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/names.zs" line 34:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/handler.zs" line 383:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/handler.zs" line 430:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/handler.zs" line 442:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 101:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 142:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 203:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 214:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 229:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 333:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/mainmenu.zs" line 262:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/mainmenu.zs" line 295:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/mainmenu.zs" line 485:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/tally.zs" line 35:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/tally.zs" line 63:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/hologram.zs" line 256:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 83:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 126:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 133:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 138:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 139:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 141:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 161:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 162:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 170:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/fallmap.zs" line 47:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/fallmap.zs" line 179:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/gameover.zs" line 128:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/gameover.zs" line 288:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/arena.zs" line 65:
+Comparison between signed and unsigned value
+33 warnings while parsing scripts
+script parsing took 1015.67 ms
+Initializing Gun Bonsai v0.10.6+RSQ...
+Couldn't find Legendoom, LD-specific features in Gun Bonsai disabled.
+[BONSAIRC] Registered TFLV_Upgrade_AmmoLeech
+[BONSAIRC] Registered TFLV_Upgrade_ArmourLeech
+[BONSAIRC] Registered TFLV_Upgrade_Bandoliers
+[BONSAIRC] Registered TFLV_Upgrade_BlastShaping
+[BONSAIRC] Registered TFLV_Upgrade_ECM
+[BONSAIRC] Registered TFLV_Upgrade_HazardSuit
+[BONSAIRC] Registered TFLV_Upgrade_Intuition
+[BONSAIRC] Registered TFLV_Upgrade_Juggler
+[BONSAIRC] Registered TFLV_Upgrade_LifeLeech
+[BONSAIRC] Registered TFLV_Upgrade_PlayerDamage
+[BONSAIRC] Registered TFLV_Upgrade_Thorns
+[BONSAIRC] Registered TFLV_Upgrade_ToughAsNails
+[BONSAIRC] Registered TFLV_Upgrade_AggressiveDefence
+[BONSAIRC] Registered TFLV_Upgrade_BouncyShots
+[BONSAIRC] Registered TFLV_Upgrade_Cleave
+[BONSAIRC] Registered TFLV_Upgrade_DarkHarvest
+[BONSAIRC] Registered TFLV_Upgrade_DecoyFlares
+[BONSAIRC] Registered TFLV_Upgrade_ExplosiveDeath
+[BONSAIRC] Registered TFLV_Upgrade_ExplosiveShots
+[BONSAIRC] Registered TFLV_Upgrade_FastShots
+[BONSAIRC] Registered TFLV_Upgrade_FragmentationShots
+[BONSAIRC] Registered TFLV_Upgrade_HomingShots
+[BONSAIRC] Registered TFLV_Upgrade_PiercingShots
+[BONSAIRC] Registered TFLV_Upgrade_RapidFire
+[BONSAIRC] Registered TFLV_Upgrade_Shield
+[BONSAIRC] Registered TFLV_Upgrade_Submunitions
+[BONSAIRC] Registered TFLV_Upgrade_Sweep
+[BONSAIRC] Registered TFLV_Upgrade_Swiftness
+[BONSAIRC] Registered TFLV_Upgrade_WeaponDamage
+[BONSAIRC] Registered TFLV_Upgrade_IncendiaryShots
+[BONSAIRC] Registered TFLV_Upgrade_BurningTerror
+[BONSAIRC] Registered TFLV_Upgrade_Conflagration
+[BONSAIRC] Registered TFLV_Upgrade_InfernalKiln
+[BONSAIRC] Registered TFLV_Upgrade_PoisonShots
+[BONSAIRC] Registered TFLV_Upgrade_Weakness
+[BONSAIRC] Registered TFLV_Upgrade_Putrefaction
+[BONSAIRC] Registered TFLV_Upgrade_Hallucinogens
+[BONSAIRC] Registered TFLV_Upgrade_CorrosiveShots
+[BONSAIRC] Registered TFLV_Upgrade_ConcentratedAcid
+[BONSAIRC] Registered TFLV_Upgrade_AcidSpray
+[BONSAIRC] Registered TFLV_Upgrade_Embrittlement
+[BONSAIRC] Registered TFLV_Upgrade_ShockingInscription
+[BONSAIRC] Registered TFLV_Upgrade_Revivification
+[BONSAIRC] Registered TFLV_Upgrade_ChainLightning
+[BONSAIRC] Registered TFLV_Upgrade_Thunderbolt
+[BONSAIRC] Registered TFLV_Upgrade_ElementalBeam
+[BONSAIRC] Registered TFLV_Upgrade_ElementalBlast
+[BONSAIRC] Registered TFLV_Upgrade_ElementalWave
+[BONSAIRC] Activating configuration for class GoldWand.
+[BONSAIRC] Forcing type 0x106 for: Staff
+[BONSAIRC] Forcing type 0x104 for: GoldWand
+[BONSAIRC] Activating configuration for class MWeapWand.
+[BONSAIRC] Forcing type 0x02 for: FWeapFist FWeapAxe CWeapMace
+[BONSAIRC] Forcing type 0x68 for: MWeapLightning
+[BONSAIRC] Disabling upgrades: TFLV_Upgrade_HomingShots TFLV_Upgrade_PiercingShots TFLV_Upgrade_FragmentationShots
+           On weapons: MWeapLightning
+[BONSAIRC] Forcing type 0x68 for: MWeapBloodscourge
+[BONSAIRC] Disabling upgrades: TFLV_Upgrade_BouncyShots
+           On weapons: CWeapWraithverge
+[BONSAIRC] Activating configuration for class StrifeWeapon.
+[BONSAIRC] Forcing type 0x02 for: PunchDagger
+[BONSAIRC] Registered RSQGB_Upgrade_MaxHealth
+[BONSAIRC] Registered RSQGB_Upgrade_Adrenal
+[BONSAIRC] Registered RSQGB_Upgrade_Battery
+[BONSAIRC] Registered RSQGB_Upgrade_Armorer
+[BONSAIRC] Registered RSQGB_Upgrade_SteadyEye
+[BONSAIRC] Registered RSQGB_Upgrade_Prospector
+[BONSAIRC] Registered RSQGB_Upgrade_HeavyHands
+[BONSAIRC] Registered RSQGB_Upgrade_HangTime
+[BONSAIRC] Registered RSQGB_Upgrade_GrenadeBelt
+[BONSAIRC] Registered RSQGB_Upgrade_LongArm
+[BONSAIRC] Registered RSQGB_Upgrade_AmmoBelt
+[BONSAIRC] Activating configuration for class UBQS_SaberBase.
+[BONSAIRC] Forcing type 0x02 for: UBQS_Saber UBQS_SaberOff
+[BONSAIRC] Activating configuration for class RSQ_Glove.
+[BONSAIRC] Forcing type 0x02 for: RSQ_Glove RSQ_GloveOff
+[BONSAIRC] Activating configuration for class RSQWP_WhipWeapon.
+[BONSAIRC] Forcing type 0x02 for: RSQWP_WhipWeapon
+[BONSAIRC] Activating configuration for class SSQ_ShieldSaw.
+[BONSAIRC] Forcing type 0x02 for: SSQ_ShieldSaw
+Gun Bonsai VR/offhand patch active: two hands, two HUDs, provenance-based XP.
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+Skin 'RSKEO01.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO02.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO03.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO04.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO05.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO06.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO07.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO08.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO09.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO10.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO11.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO12.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO13.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO14.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO15.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO16.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO17.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO18.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO19.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO20.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO21.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO22.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO23.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO24.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO25.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO26.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO27.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO28.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO29.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO30.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO31.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO32.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO33.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO34.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO35.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO36.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO37.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO38.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO39.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO40.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO41.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO42.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO43.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO44.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO45.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO46.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO47.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO48.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO49.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO50.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO51.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO52.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO53.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO54.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO55.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO56.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO57.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO58.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO59.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO60.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO61.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO62.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO63.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO64.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKES01.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES02.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES03.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES04.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES05.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES06.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES07.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES08.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES09.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES10.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES11.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES12.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES13.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES14.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES15.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES16.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES17.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES18.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES19.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES20.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES21.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES22.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES23.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES24.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES25.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES26.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES27.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES28.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES29.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES30.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES31.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES32.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES33.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES34.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES35.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES36.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES37.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES38.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES39.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES40.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES41.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES42.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES43.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES44.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES45.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES46.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES47.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES48.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES49.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES50.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES51.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES52.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES53.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES54.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES55.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES56.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES57.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES58.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES59.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES60.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES61.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES62.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES63.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES64.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKEV01.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV02.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV03.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV04.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV05.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV06.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV07.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV08.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV09.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV10.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV11.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV12.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV13.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV14.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV15.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV16.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV17.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV18.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV19.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV20.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV21.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV22.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV23.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV24.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV25.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV26.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV27.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV28.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV29.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV30.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV31.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV32.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV33.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV34.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV35.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV36.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV37.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV38.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV39.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV40.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV41.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV42.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV43.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV44.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV45.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV46.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV47.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV48.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV49.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV50.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV51.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV52.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV53.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV54.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV55.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV56.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV57.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV58.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV59.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV60.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV61.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV62.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV63.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV64.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKMS01.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS02.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS03.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS04.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS05.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS06.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS07.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS08.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS09.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS10.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS11.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS12.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS13.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS14.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS15.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS16.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS17.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS18.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS19.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS20.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS21.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS22.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS23.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS24.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS25.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS26.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS27.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS28.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS29.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS30.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS31.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS32.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS33.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS34.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS35.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS36.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS37.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS38.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS39.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS40.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS41.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS42.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS43.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS44.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS45.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS46.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS47.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS48.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS49.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS50.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS51.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS52.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS53.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS54.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS55.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS56.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS57.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS58.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS59.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS60.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS61.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS62.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS63.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS64.png' not found in 'RSQAS_SkySmoke'
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - RSQ Companion: the room
+
+QZSND 0 vdvr/pistol/x/up ch 1 vol 1.00 src DoomPlayer
+RSQCO SERIES 14 of 30 loaded: Arcade Systems, Avatar, Gadgets, Grapple, Grenade, Gun Bonsai VR, Melee, Saber, Score, ShieldSaw, SlowMo, Tactical Rig, Whip, FX Lab: Hits
+RSQCO GUNS 1 lumps, 8 guns, 9 attachments: Chainsaw, Pistol, Shotgun, Super Shotgun, Chaingun, Rocket Launcher, Plasma Rifle, BFG 9000
+RSQCO MAP MAP01 lines 30 sectors 7
+RSQCO SPAWN tic 0 at 0 -680 -0
+RSQCO KIT he has a Pistol too, and 20 rounds with it tic 0 at 0 -680 -0
+RSQCO GUN Pistol (the nothing is 300 off with 60 health) tic 0 at 0 -680 -0
+RSQCO TRUST 50 at the start of the map tic 0 at 0 -680 -0
+RSQCO LEARN you fight at 0 (0 hits), you step 0.00 to the left, 0 kinds known tic 0 at 0 -680 -0
+QZSND 0 misc/teleport ch 4 vol 1.00 src TeleportFog
+QZSND 26 skeleton/swing ch 1 vol 1.00 src DoomPlayer
+RSQCO MAPMIND 0 doors shut, 0 secrets tic 60 at 0 -673 -0
+T_HEIGHT t70: eye height unset, standing, head still 70 tics within 0.02 m at 1.600 m: Measure My Height
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Tactical Rig: eye height 1.60 m (rig scaled 99%, shoulders 1.50 m up)
+----------------------------------------
+QZSTATE t79 frame 21 menu 0 game 0 | hmd p -0.00 y -0.00 r -0.00 | snapTurn 0.00 doomYaw 90.00 | weapon p -0.00 y -0.00 r -0.00 | offhand p -0.00 y -0.00 r -0.00 | scheme 0 snap 45.0 aimroll 0 hz 0
+
+----------------------------------------
+
+MAP02 - Underhalls
+
+QZSND 81 vdvr/pistol/x/up ch 1 vol 1.00 src DoomPlayer
+RSQCO SERIES 14 of 30 loaded: Arcade Systems, Avatar, Gadgets, Grapple, Grenade, Gun Bonsai VR, Melee, Saber, Score, ShieldSaw, SlowMo, Tactical Rig, Whip, FX Lab: Hits
+RSQCO GUNS 1 lumps, 8 guns, 9 attachments: Chainsaw, Pistol, Shotgun, Super Shotgun, Chaingun, Rocket Launcher, Plasma Rifle, BFG 9000
+RSQCO MAP MAP02 lines 523 sectors 97
+RSQCO SPAWN tic 0 at 1173 2024 -0
+RSQCO KIT he has a Pistol too, and 20 rounds with it tic 0 at 1173 2024 -0
+RSQCO GUN Pistol (the nothing is 300 off with 60 health) tic 0 at 1173 2024 -0
+RSQCO TRUST 50 at the start of the map tic 0 at 1173 2024 -0
+RSQCO LEARN you fight at 0 (0 hits), you step 0.00 to the left, 0 kinds known tic 0 at 1173 2024 -0
+QZSND 81 misc/teleport ch 4 vol 1.00 src TeleportFog
+Degreelessness Mode ON
+QZSND 108 rsqml/fx/whoosh ch 0 vol 1.00 src DoomPlayer
+RSQCO PLACE at ease, 58 degrees to your left tic 54 at 1173 2024 -0
+RSQCO MAPMIND 10 doors shut, 3 secrets tic 60 at 1175 2014 -0
+QZSND 145 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 152 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+----------------------------------------
+Holster Weapon
+----------------------------------------
+RSQCO SQUAD a door, 120 wide: 1 of them take it, tic 73
+QZSND 158 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD 1 at the door, a nod, tic 79
+Degreelessness Mode OFF
+No Target ON
+NEXT ===== scene 1 begins, MAP02, tic 89
+Picked up a health bonus.
+QZSND 171 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+QZSND 171 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+QZSND 171 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+QZSND 171 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+QZSND 171 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+QZSND 171 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+RSQCO IDLE wave: the map has begun tic 105 at 1145 1923 16
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holsters in the wrong place? Bring both hands to your chest.
+----------------------------------------
+T_TIP t350: the recentre tip shown (once ever)
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 1; helped 0; your flank 0
+RSQCO STAT MAP02 secs 10 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 1 cuts 0 guard 0 fast 0.0 avggap 80 far 0%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.017 ms a tic, most 0.49; men 1, foes 0, floor 358 squares, tic 351
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 1; helped 0; your flank 0
+RSQCO STAT MAP02 secs 20 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 1 cuts 0 guard 0 fast 0.0 avggap 80 far 0%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.014 ms a tic, most 0.48; men 1, foes 0, floor 358 squares, tic 702
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+
+----------------------------------------
+RSQCO HUNT refused: not enough of your trail behind you tic 791 at 1145 1923 16
+NEXT 1 tic 702: 370 squares of floor, 1 crumbs, hunting 0
+NEXT 1 tic 735: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 62 from you
+RSQCO SQUAD his part 5 is over: you are through tic 825 at 1145 1923 16
+RSQCO SQUAD the door is done: you are through, tic 825
+QZSND 919 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO PLACE a door: you went right, he takes the other side tic 839 at 1128 1892 16
+QZSND 930 rsqco/land ch 4 vol 0.56 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 859 at 1109 1849 -24
+QZSND 961 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 965 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 970 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 974 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 929 at 1105 1708 -0
+NEXT 1 tic 840: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 123 from you
+QZSND 1018 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1021 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1028 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO PLACE at ease, 46 degrees to your right tic 963 at 1028 1640 -0
+QZSND 1049 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1060 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1067 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 999 at 934 1646 -0
+QZSND 1113 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 945: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 128 from you
+QZSND 1118 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1127 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1128 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 1; helped 0; your flank 0
+RSQCO STAT MAP02 secs 30 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 30 cuts 0 guard 0 fast 8.9 avggap 98 far 0%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.014 ms a tic, most 0.15; men 1, foes 0, floor 358 squares, tic 1053
+RSQCO PLACE a door: you went left, he takes the other side tic 1053 at 978 1553 40
+QZSND 1135 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1143 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1148 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1069 at 1015 1480 40
+RSQCO HUNT refused: not enough of your trail behind you tic 1139 at 1017 1480 40
+NEXT 1 tic 1050: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 105 from you
+RSQCO HUNT refused: not enough of your trail behind you tic 1209 at 1017 1480 40
+QZSND 1298 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1303 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1308 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 1155: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 103 from you
+QZSND 1334 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 1349 rsqco/land ch 4 vol 0.56 src RSQCO_Marine
+RSQCO PLACE out of your line of fire tic 1277 at 890 1654 -0
+RSQCO HUNT refused: not enough of your trail behind you tic 1279 at 892 1655 -0
+QZSND 1365 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1369 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1373 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1386 rsqco/land ch 4 vol 0.56 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1349 at 927 1819 -24
+NEXT 1 tic 1260: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 104 from you
+QZSND 1430 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1433 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1438 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 1; helped 0; your flank 0
+RSQCO STAT MAP02 secs 40 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 70 cuts 0 guard 0 fast 8.9 avggap 103 far 0%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.012 ms a tic, most 0.26; men 1, foes 0, floor 358 squares, tic 1404
+QZSND 1497 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1419 at 1034 1800 -24
+QZSND 1505 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1531 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 1365: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 115 from you
+QZSND 1536 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1541 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1489 at 1061 1666 -0
+QZSND 1586 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1593 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1599 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1559 at 957 1601 -0
+NEXT 1 tic 1470: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 96 from you
+QZSND 1671 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1677 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO PLACE out of your line of fire tic 1605 at 889 1700 -0
+QZSND 1696 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 1704 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1705 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1629 at 886 1743 16
+QZSND 1720 rsqco/land ch 4 vol 0.56 src RSQCO_Marine
+NEXT 1 tic 1575: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 139 from you
+QZSND 1753 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1758 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1699 at 968 1841 -24
+RSQCO PLACE out of your line of fire tic 1710 at 968 1841 -24
+QZSND 1797 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 1; helped 0; your flank 0
+RSQCO STAT MAP02 secs 50 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 108 cuts 0 guard 0 fast 8.9 avggap 99 far 0%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.011 ms a tic, most 0.12; men 1, foes 0, floor 0 squares so far, tic 1755
+QZSND 1845 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1769 at 960 1831 -24
+NEXT 1 tic 1680: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 48 from you
+QZSND 1894 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1896 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1910 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 1914 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1839 at 1005 1760 -24
+QZSND 1934 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 1941 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1945 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+NEXT 1 tic 1785: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 201 from you
+QZSND 1965 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1969 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 1981 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 1909 at 1007 1760 -24
+RSQCO RUNG 5 no way through (unseen) tic 1965 at 864 1655 -0
+RSQCO PLACE out of your line of fire tic 1974 at 864 1655 -0
+RSQCO HUNT refused: not enough of your trail behind you tic 1979 at 875 1660 -0
+NEXT 1 tic 1890: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 121 from you
+QZSND 2061 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2064 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2068 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2073 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT refused: not enough of your trail behind you tic 2049 at 864 1744 16
+NEXT 1 tic 1995: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 241 from you
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 1; helped 0; your flank 0
+RSQCO STAT MAP02 secs 60 rung2 0 rung4 0 jumps 0 rung5 1 maxgap 0 crumbs 147 cuts 0 guard 0 fast 8.9 avggap 115 far 1%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.011 ms a tic, most 0.10; men 1, foes 0, floor 0 squares so far, tic 2106
+QZSND 2215 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2220 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2225 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2231 rsqco/land ch 4 vol 0.31 src RSQCO_Marine
+QZSND 2234 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 2100: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 95 from you
+QZSND 2296 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2304 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+NEXT FAIL 1 MAP02: cut off 0 times, there 0, no other way 0; saw you 0 times
+NEXT 1 tic 2205: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 91 from you
+
+----------------------------------------
+
+MAP13 - Downtown
+
+QZSND 2476 vdvr/pistol/x/up ch 1 vol 1.00 src DoomPlayer
+RSQCO SERIES 14 of 30 loaded: Arcade Systems, Avatar, Gadgets, Grapple, Grenade, Gun Bonsai VR, Melee, Saber, Score, ShieldSaw, SlowMo, Tactical Rig, Whip, FX Lab: Hits
+RSQCO GUNS 1 lumps, 8 guns, 9 attachments: Chainsaw, Pistol, Shotgun, Super Shotgun, Chaingun, Rocket Launcher, Plasma Rifle, BFG 9000
+RSQCO MAP MAP13 lines 1196 sectors 247
+RSQCO SPAWN tic 0 at 880 -3008 -0
+RSQCO KIT he has a Pistol too, and 20 rounds with it tic 0 at 880 -3008 -0
+RSQCO GUN Pistol (the nothing is 300 off with 60 health) tic 0 at 880 -3008 -0
+RSQCO TRUST 50 at the start of the map tic 0 at 880 -3008 -0
+RSQCO LEARN you fight at 0 (0 hits), you step 0.00 to the left, 0 kinds known tic 0 at 880 -3008 -0
+QZSND 2476 misc/teleport ch 4 vol 1.00 src TeleportFog
+QZSND 2483 demon/sight ch 2 vol 1.00 src Demon
+QZSND 2497 demon/active ch 2 vol 1.00 src Demon
+QZSND 2512 rsqml/fx/whoosh ch 0 vol 1.00 src DoomPlayer
+QZSND 2512 skeleton/swing ch 1 vol 1.00 src DoomPlayer
+RSQCO MAPMIND 15 doors shut, 24 secrets tic 60 at 880 -3001 -0
+Degreelessness Mode ON
+No Target ON
+NEXT ===== scene 1 begins, MAP13, tic 93
+Picked up a health bonus.
+QZSND 2571 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up an armor bonus.
+QZSND 2571 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up an armor bonus.
+QZSND 2572 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a health bonus.
+QZSND 2572 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up an armor bonus.
+QZSND 2573 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a health bonus.
+QZSND 2573 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up an armor bonus.
+QZSND 2573 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+QZSND 2573 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+QZSND 2573 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a clip.
+QZSND 2573 misc/ammo_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up an armor bonus.
+QZSND 2573 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a health bonus.
+QZSND 2574 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a health bonus.
+QZSND 2575 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up an armor bonus.
+QZSND 2576 misc/armor_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a rocket.
+QZSND 2576 misc/ammo_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a clip.
+QZSND 2576 misc/ammo_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up 4 shotgun shells.
+QZSND 2577 misc/ammo_pkup ch 3 vol 1.00 src DoomPlayer
+RSQCO KIT 20 Clip, as you picked up; he has 40 tic 102 at 880 -3001 -0
+RSQCO KIT 4 Shell, as you picked up; he has 4 tic 102 at 880 -3001 -0
+RSQCO KIT 1 RocketAmmo, as you picked up; he has 1 tic 102 at 880 -3001 -0
+Picked up a health bonus.
+QZSND 2581 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Berserk!
+QZSND 2581 misc/p_pkup ch 3 vol 1.00 src DoomPlayer
+RSQCO IDLE wave: the map has begun tic 105 at 880 -3001 -0
+Picked up a health bonus.
+QZSND 2582 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Partial Invisibility
+QZSND 2582 misc/p_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up 4 shotgun shells.
+QZSND 2582 misc/ammo_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a health bonus.
+QZSND 2585 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a clip.
+QZSND 2585 misc/ammo_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a clip.
+QZSND 2586 misc/ammo_pkup ch 3 vol 1.00 src DoomPlayer
+Picked up a health bonus.
+QZSND 2587 misc/health_pkup ch 3 vol 1.00 src DoomPlayer
+RSQCO KIT 20 Clip, as you picked up; he has 60 tic 119 at 880 -3001 -0
+RSQCO KIT 4 Shell, as you picked up; he has 8 tic 119 at 880 -3001 -0
+QZSND 2603 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 2606 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2608 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2611 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2616 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2620 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2624 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2628 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2631 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2635 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2638 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2643 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2659 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2665 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2668 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2673 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2676 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2680 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2683 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2698 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2701 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2704 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2710 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2713 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2717 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2720 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2725 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2740 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2747 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2750 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2755 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2758 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2762 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2765 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2782 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2787 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2791 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2794 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2799 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2802 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2809 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO STAT MAP13 secs 10 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 58 cuts 0 guard 0 fast 8.9 avggap 105 far 0%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.014 ms a tic, most 0.52; men 1, foes 0, floor 0 squares so far, tic 351
+QZSND 2829 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2834 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2838 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2842 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2845 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2850 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2854 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2867 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2869 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2875 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2879 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2883 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2887 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2890 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2904 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 2908 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2912 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2917 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2920 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2925 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2928 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2934 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2948 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 2952 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2957 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2961 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO PLACE out of your line of fire tic 489 at 107 -1606 -0
+QZSND 2965 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2972 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2975 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2988 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 2999 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3002 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3007 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3011 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3015 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3024 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3040 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3048 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3057 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3065 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3070 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3078 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3087 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3091 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3095 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3101 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3109 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3110 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3114 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3136 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3139 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3142 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3147 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3160 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3168 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3175 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO STAT MAP13 secs 20 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 142 cuts 0 guard 0 fast 9.0 avggap 108 far 0%
+RSQCO STAT fight: shots 0 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.011 ms a tic, most 0.11; men 1, foes 0, floor 0 squares so far, tic 702
+QZSND 3183 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3184 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3191 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3195 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3208 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3213 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3221 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3224 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3230 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3247 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 3248 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3250 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3254 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3259 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3262 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3267 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3270 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3275 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO DUEL in 105 tics, real damage; you 109, he 100 tic 812 at 376 -3404 -0
+RSQCO HUNT begins in 105 tics, 601 from you, 168 crumbs back tic 812 at 880 -2928 -0
+NEXT 1 tic 719: 7204 squares of floor, 169 crumbs, hunting 1
+RSQCO PULSE both controllers, 1 to come tic 812 at 880 -2928 -0
+RSQCO PULSE both controllers, 0 to come tic 820 at 880 -2928 -0
+NEXT 1 tic 735: state 0, cut-off step 0, 0 begun, 0 there, 0 no way, 560 from you
+RSQCO DUEL begins tic 917 at 880 -2928 -0
+RSQCO HUNT he is near: 402 tic 917 at 880 -2928 -0
+RSQCO HUNT a hint, 8 s old, 458 from you, ahead of him on the trail tic 917 at 880 -2928 -0
+RSQCO PULSE both controllers, 0 to come tic 917 at 880 -2927 -0
+QZSND 3399 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3404 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3408 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 840: state 1, cut-off step 1, 0 begun, 0 there, 0 no way, 426 from you
+QZSND 3412 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3416 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3419 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3423 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3426 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT he cuts you off: 18 squares, 1 of them your trail, to 533 from the place and 98 degrees off your way tic 953 at 880 -2590 -0
+QZSND 3439 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3440 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3446 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3450 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3454 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT he sees you, 213 off; he shoots in 15 tics, gauge 1 tic 981 at 668 -2715 -0
+QZSND 3460 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3472 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 13 tic 996 at 726 -2737 -0
+QZSND 3481 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3484 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 3486 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 12 tic 1010 at 757 -2771 -0
+QZSND 3495 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3500 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 11 tic 1024 at 763 -2712 -0
+QZSND 3501 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3506 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3512 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 945: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 269 from you
+QZSND 3514 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 10 tic 1038 at 765 -2642 -0
+QZSND 3517 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO STAT MAP13 secs 30 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 506 crumbs 198 cuts 0 guard 0 fast 8.9 avggap 133 far 9%
+RSQCO STAT fight: shots 4 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+QZSND 3528 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 9 tic 1052 at 770 -2605 -0
+QZSND 3529 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3535 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3540 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3542 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 8 tic 1066 at 762 -2669 -0
+QZSND 3544 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3554 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3555 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3556 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 7 tic 1080 at 710 -2705 -0
+QZSND 3568 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3569 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3570 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 6 tic 1094 at 629 -2777 -0
+QZSND 3575 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3582 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3584 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 5 tic 1108 at 530 -2831 -0
+QZSND 3595 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 3598 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 4 tic 1122 at 493 -2824 -0
+QZSND 3600 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3601 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3611 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3618 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 1050: state 4, cut-off step 0, 1 begun, 0 there, 0 no way, 293 from you
+QZSND 3622 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3629 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3633 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3640 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3644 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3651 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3655 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3666 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 3 tic 1190 at 291 -2609 -0
+QZSND 3668 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3674 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3679 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3680 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 2 tic 1204 at 222 -2598 -0
+QZSND 3694 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 1 tic 1218 at 240 -2566 -0
+QZSND 3697 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3706 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3709 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 0 tic 1233 at 260 -2519 -0
+QZSND 3709 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3720 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3722 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3723 vdvr/pistol/x/magin ch 1 vol 1.00 src RSQCO_Marine
+RSQCO RELOAD Pistol 46 tics tic 1247 at 237 -2459 -0
+NEXT 1 tic 1155: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 324 from you
+QZSND 3735 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3747 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3752 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3769 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 13 tic 1293 at 296 -2317 -0
+QZSND 3771 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3775 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3783 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 12 tic 1307 at 287 -2272 -0
+QZSND 3797 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 11 tic 1321 at 296 -2227 -0
+QZSND 3801 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3808 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3811 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 10 tic 1335 at 281 -2172 -0
+QZSND 3817 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3825 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 9 tic 1349 at 267 -2152 -0
+NEXT 1 tic 1260: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 327 from you
+QZSND 3833 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3839 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 8 tic 1363 at 258 -2081 -0
+QZSND 3841 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3848 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3849 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3853 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 7 tic 1377 at 214 -2031 -0
+QZSND 3863 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3867 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 6 tic 1391 at 203 -2017 -0
+QZSND 3875 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO STAT MAP13 secs 40 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 506 crumbs 240 cuts 0 guard 0 fast 8.9 avggap 183 far 32%
+RSQCO STAT fight: shots 22 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+QZSND 3877 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3881 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 5 tic 1405 at 286 -2023 -0
+QZSND 3887 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3888 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3895 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 4 tic 1419 at 253 -1966 -0
+QZSND 3898 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3909 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 3 tic 1433 at 250 -1934 -0
+QZSND 3911 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3914 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3917 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3923 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 2 tic 1447 at 268 -1895 -0
+NEXT 1 tic 1365: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 305 from you
+QZSND 3937 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 1 tic 1461 at 298 -1834 -0
+QZSND 3941 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3948 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3950 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3951 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 0 tic 1475 at 291 -1772 -0
+QZSND 3963 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3965 vdvr/pistol/x/magin ch 1 vol 1.00 src RSQCO_Marine
+RSQCO RELOAD Pistol 46 tics tic 1489 at 282 -1703 -0
+QZSND 3977 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3978 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3984 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3989 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 3995 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4000 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4004 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4011 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 13 tic 1535 at 254 -1505 -0
+QZSND 4017 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4024 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4025 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 12 tic 1549 at 279 -1454 -0
+QZSND 4033 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4036 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 1470: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 293 from you
+QZSND 4039 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 11 tic 1563 at 275 -1377 -0
+QZSND 4045 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 4053 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 10 tic 1577 at 277 -1353 -0
+QZSND 4060 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4067 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 9 tic 1591 at 278 -1313 -0
+QZSND 4073 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4074 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4080 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4081 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 8 tic 1605 at 279 -1254 -0
+QZSND 4092 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO HUNT he is near: 287 tic 1617 at 281 -1231 -0
+RSQCO PULSE the off hand's controller, 0 to come tic 1617 at 280 -1230 -0
+QZSND 4095 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 7 tic 1619 at 279 -1229 -0
+QZSND 4096 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 4107 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4108 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4109 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 6 tic 1633 at 273 -1178 -0
+QZSND 4120 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4123 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 5 tic 1647 at 280 -1209 -0
+QZSND 4126 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4131 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4137 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 4 tic 1661 at 283 -1274 -0
+QZSND 4137 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 1575: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 254 from you
+QZSND 4151 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 3 tic 1675 at 235 -1280 -0
+QZSND 4158 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4165 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 2 tic 1689 at 175 -1252 -0
+QZSND 4172 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4179 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 1 tic 1703 at 117 -1220 -0
+QZSND 4184 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4193 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 0 tic 1717 at 68 -1219 -0
+QZSND 4195 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4207 vdvr/pistol/x/magin ch 1 vol 1.00 src RSQCO_Marine
+RSQCO RELOAD Pistol 46 tics tic 1731 at 26 -1220 -0
+QZSND 4215 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4220 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4225 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO STAT MAP13 secs 50 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 506 crumbs 281 cuts 0 guard 0 fast 8.6 avggap 206 far 45%
+RSQCO STAT fight: shots 42 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+QZSND 4230 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4236 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4241 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 1680: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 297 from you
+QZSND 4253 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 13 tic 1777 at 21 -1071 -0
+QZSND 4253 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4258 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4265 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4267 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 12 tic 1791 at 12 -1120 -0
+QZSND 4281 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 11 tic 1805 at 59 -1118 -0
+QZSND 4287 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4295 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 10 tic 1819 at 111 -1126 -0
+QZSND 4299 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4309 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 9 tic 1833 at 175 -1146 -0
+QZSND 4323 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 8 tic 1847 at 237 -1178 -0
+QZSND 4337 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 7 tic 1861 at 293 -1231 -0
+QZSND 4343 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4351 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 6 tic 1875 at 344 -1282 -0
+NEXT 1 tic 1785: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 320 from you
+QZSND 4365 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 5 tic 1889 at 386 -1341 -0
+QZSND 4365 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4379 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 4 tic 1903 at 423 -1407 -0
+QZSND 4388 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4393 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 3 tic 1917 at 407 -1470 -0
+QZSND 4399 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4402 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4407 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 2 tic 1931 at 437 -1518 -0
+QZSND 4421 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 1 tic 1945 at 461 -1578 -0
+QZSND 4423 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4424 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4435 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 0 tic 1959 at 473 -1640 -0
+QZSND 4446 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4447 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4449 vdvr/pistol/x/magin ch 1 vol 1.00 src RSQCO_Marine
+RSQCO RELOAD Pistol 46 tics tic 1973 at 488 -1699 -0
+NEXT 1 tic 1890: state 3, cut-off step 0, 1 begun, 0 there, 0 no way, 314 from you
+QZSND 4459 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4471 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4483 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4490 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4494 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4495 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 13 tic 2019 at 524 -1885 -0
+QZSND 4501 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4506 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4515 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 12 tic 2039 at 367 -1766 -0
+QZSND 4518 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4529 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 10 left 11 tic 2053 at 436 -1728 -0
+QZSND 4535 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4554 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 1995: state 4, cut-off step 1, 1 begun, 0 there, 0 no way, 900 from you
+QZSND 4573 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO STAT MAP13 secs 60 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 1049 crumbs 324 cuts 0 guard 0 fast 8.9 avggap 237 far 55%
+RSQCO STAT fight: shots 59 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+QZSND 4591 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4600 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4603 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4605 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 10 tic 2129 at 403 -1128 -0
+QZSND 4609 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4613 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4616 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4619 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 15 left 9 tic 2143 at 258 -1200 -0
+QZSND 4620 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4624 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4627 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4632 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4633 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 8 tic 2157 at 256 -1398 -0
+QZSND 4635 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4639 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4642 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4646 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4648 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 7 tic 2172 at 256 -1611 -0
+QZSND 4649 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4654 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4657 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4661 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4662 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 6 tic 2186 at 256 -1810 -0
+QZSND 4664 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4668 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT 1 tic 2100: state 3, cut-off step 1, 1 begun, 0 there, 0 no way, 721 from you
+QZSND 4671 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4676 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4677 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 5 tic 2201 at 256 -2022 -0
+QZSND 4679 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4683 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4686 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4690 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4691 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 4 tic 2215 at 256 -2221 -0
+QZSND 4693 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4698 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4701 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4705 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 3 tic 2229 at 256 -2420 -0
+QZSND 4705 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4716 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+QZSND 4719 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 2 tic 2243 at 279 -2480 -0
+QZSND 4721 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4726 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4733 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 0 damage 0 left 1 tic 2257 at 222 -2501 -0
+QZSND 4733 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4747 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at DoomPlayer hits 1 damage 5 left 0 tic 2271 at 207 -2516 -0
+QZSND 4761 vdvr/pistol/x/magin ch 1 vol 1.00 src RSQCO_Marine
+RSQCO RELOAD Pistol 46 tics tic 2285 at 198 -2554 -0
+NEXT 1 tic 2205: state 3, cut-off step 1, 1 begun, 0 there, 0 no way, 321 from you
+QZSND 4780 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4781 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT FAIL 1 MAP13: cut off 1 times, there 0, no other way 0; saw you 1 times
+RSQCO DUEL over: called off tic 2312 at 247 -2558 -0
+QZSND 4788 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+RSQCO SQUAD cost 0.010 ms a tic, most 0.09; men 1, foes 0, floor 0 squares so far, tic 2313
+QZSND 4791 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4796 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4799 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4804 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4808 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4814 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 4819 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT ===== scene 4 begins, MAP13, tic 2398
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO END MAP13 secs 68 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 1290 crumbs 349 cuts 0 guard 0 fast 2.2 avggap 276 far 57%
+RSQCO END fight: shots 70 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+
+----------------------------------------
+
+MAP01 - RSQ Companion: the room
+
+QZSND 10876 vdvr/pistol/x/up ch 1 vol 1.00 src DoomPlayer
+RSQCO SERIES 14 of 30 loaded: Arcade Systems, Avatar, Gadgets, Grapple, Grenade, Gun Bonsai VR, Melee, Saber, Score, ShieldSaw, SlowMo, Tactical Rig, Whip, FX Lab: Hits
+RSQCO GUNS 1 lumps, 8 guns, 9 attachments: Chainsaw, Pistol, Shotgun, Super Shotgun, Chaingun, Rocket Launcher, Plasma Rifle, BFG 9000
+RSQCO MAP MAP01 lines 30 sectors 7
+RSQCO SPAWN tic 0 at 0 -680 -0
+RSQCO KIT he has a Pistol too, and 20 rounds with it tic 0 at 0 -680 -0
+RSQCO GUN Pistol (the nothing is 300 off with 60 health) tic 0 at 0 -680 -0
+RSQCO TRUST 50 at the start of the map tic 0 at 0 -680 -0
+RSQCO LEARN you fight at 0 (0 hits), you step 0.00 to the left, 0 kinds known tic 0 at 0 -680 -0
+QZSND 10876 misc/teleport ch 4 vol 1.00 src TeleportFog
+RSQCO MAPMIND 0 doors shut, 0 secrets tic 60 at 0 -673 -0
+Degreelessness Mode ON
+NEXT ===== scene 2 begins, MAP01, tic 91
+RSQCO IDLE wave: the map has begun tic 92 at 0 -500 -0
+NEXT PASS 2 a gun's level 12 pieces of light, his own 28
+RSQCO PLACE out of your line of fire tic 279 at 0 -500 -0
+QZSND 11165 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT ===== scene 3 begins, MAP01, tic 294
+QZSND 11170 rsqco/step ch 4 vol 0.28 src RSQCO_Marine
+NEXT FAIL 3 no upgrade TFLV_Upgrade_Beam
+NEXT PASS 3 Beam is on his Pistol
+RSQCO SIGNAL his head goes to HellKnight tic 297 at -1 -560 -0
+RSQCO BRAIN danger 33 (his 33), 3 awake, 0% behind you, his share 0%, cover 0 tic 315 at -2 -561 -0
+QZSND 11193 ssq/throw ch 0 vol 1.00 src RSQCO_Marine
+RSQCO SAW thrown at HellKnight, 300 off tic 317 at -2 -561 -0
+QZSND 11203 ssq/hit ch 5 vol 1.00 src RSQCO_Saw
+RSQCO SAW in it: damage 42, grinding 21 tics tic 327 at -2 -561 -0
+QZSND 11206 ssq/grind ch 5 vol 0.80 src RSQCO_Saw
+QZSND 11209 ssq/grind ch 5 vol 0.80 src RSQCO_Saw
+QZSND 11212 ssq/grind ch 5 vol 0.80 src RSQCO_Saw
+QZSND 11215 ssq/grind ch 5 vol 0.80 src RSQCO_Saw
+RSQCO LEVELS his Pistol is level 0, 33 in 1000 of the way to the next tic 341 at -2 -561 -0
+QZSND 11217 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 15 left 13 tic 341 at -2 -561 -0
+QZSND 11218 ssq/grind ch 5 vol 0.80 src RSQCO_Saw
+QZSND 11221 ssq/grind ch 5 vol 0.80 src RSQCO_Saw
+QZSND 11224 ssq/grind ch 5 vol 0.80 src RSQCO_Saw
+RSQCO SQUAD counts: round 0 arrived 0 over 0; steps 0 held back 0 legs 0; loads 0 sidearm 0 big 0; doors 0; helped 0; your flank 0
+RSQCO STAT MAP01 secs 10 rung2 0 rung4 0 jumps 0 rung5 0 maxgap 0 crumbs 2 cuts 0 guard 0 fast 0.0 avggap 79 far 0%
+RSQCO STAT fight: shots 1 held 0 kills 0 blank pellets 0 orders 0 down 0 up 0 health 100 ledges 0 jumps 0 dodges 0
+RSQCO SQUAD cost 0.028 ms a tic, most 0.52; men 1, foes 3, floor 0 squares so far, tic 351
+QZSND 11231 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 15 left 12 tic 355 at -2 -561 -0
+QZSND 11236 ssq/catch ch 0 vol 1.00 src RSQCO_Marine
+RSQCO SAW back in his hand tic 360 at -2 -561 -0
+QZSND 11245 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 10 left 11 tic 369 at -2 -561 -0
+QZSND 11259 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 5 left 10 tic 383 at -2 -561 -0
+QZSND 11273 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 15 left 9 tic 397 at -2 -561 -0
+QZSND 11287 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 10 left 8 tic 411 at -2 -561 -0
+QZSND 11301 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 5 left 7 tic 425 at -2 -561 -0
+QZSND 11315 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 10 left 6 tic 439 at -2 -561 -0
+RSQCO NADE he means to throw: a crowd, 390 off tic 440 at -2 -561 -0
+QZSND 11337 rsqgn/toss ch 1 vol 1.00 src RSQCO_Marine
+RSQCO NADE thrown 392 off, up at 2.5, 1 left tic 461 at -2 -561 -0
+QZSND 11337 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+QZSND 11353 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+QZSND 11354 rsqgn/bounce ch 2 vol 1.00 src RSQGN_Thrown
+RSQCO SERIES clear of RSQGN_Thrown, 271 away tic 479 at -2 -561 -0
+QZSND 11361 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 5 left 5 tic 485 at -1 -585 -0
+QZSND 11361 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+QZSND 11361 rsqgn/bounce ch 2 vol 1.00 src RSQGN_Thrown
+QZSND 11367 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+NEXT FAIL 3 his Beam hurt 1 of 3 in a row: 305 500 500 left
+QZSND 11375 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 15 left 4 tic 499 at -0 -633 -0
+QZSND 11379 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+RSQCO LEVELS his bare hands is level 0, 0 in 1000 of the way to the next tic 504 at -0 -633 -0
+RSQCO SIGNAL his head goes to HellKnight tic 504 at -0 -633 -0
+NEXT FAIL 3 Sweep: 0 others hurt by one blow
+NEXT PASS 3 Dark Harvest: his health 50, now 57
+NEXT PASS 3 Shield: 22 of 100 gets through
+NEXT PASS 3 Swiftness: one beside him stands still for 49
+NEXT PASS 3 his bare hands' own XP: 51.0, level 0
+QZSND 11389 vdvr/pistol/x/fire ch 1 vol 1.00 src RSQCO_Marine
+RSQCO SHOT Pistol at HellKnight hits 1 damage 10 left 3 tic 513 at -0 -633 -0
+QZSND 11389 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+QZSND 11398 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+----------------------------------------
+RESPEC: Rip Van Tear's Brass Knuckles, 2 levels to choose again
+----------------------------------------
+NEXT PASS 3 a respec of his bare hands gives its levels back
+QZSND 11407 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+QZSND 11415 rsqgn/tick ch 5 vol 0.50 src RSQGN_Thrown
+QZSND 11422 rsqgn/tick ch 5 vol 0.85 src RSQGN_Thrown
+QZSND 11428 rsqgn/tick ch 5 vol 0.85 src RSQGN_Thrown

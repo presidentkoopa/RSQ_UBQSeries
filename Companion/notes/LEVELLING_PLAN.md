@@ -161,8 +161,8 @@ EVERY GUN UPGRADE, AND WHETHER A GUN OF HIS TAKES IT NOW (Beam and the five mele
 | Decoy Flares | YES NOW | draws off the seekers hunting the one who fired: HIM (`WeaponInfo.RsqPawn`) |
 | Rapid Fire | YES NOW | it speeds up a weapon sprite and he has none: he reads the level ("friend.upgrade") and fires 1 + level/2 times as fast (`LevelGap`) |
 | Elemental Synthesis | YES NOW | it asked "the gun in your main hand"; for a friend's gun it now asks the gun being paid |
-| Beam | NO | it turns the bullet's damage into a rail shot fired by the engine's monster rail call from the PLAYER, along the player's aim. From him it needs his aim and a look at whose XP the rail is. Can be done; needs a rig run to do it right |
-| Cleave, Sweep, Shield, Swiftness, Dark Harvest | NO | melee weapons only, and each measures from or rewards the body that holds the weapon, which Gun Bonsai takes to be the player (Cleave and Sweep: within reach of YOU; Dark Harvest heals YOU; Swiftness stops time for YOU; Shield guards YOU). Each would need rewriting for a holder who is no player |
+| Beam | YES NOW, ONLY HIS | Gun Bonsai's author had taken it out (in no include, in no register line), so nobody had it. It is back for a friend's hitscan gun alone, by a way of its own: through every awake monster in HIS line, never you (play4: 3 of 3) |
+| Cleave, Sweep, Shield, Swiftness, Dark Harvest | YES NOW, on his bare hands | each measures from him and rewards him (play4: all but Cleave run) |
 The other eleven (Blast Shaping, Player Damage, Tough as Nails, Bandoliers, Thorns, ECM, Intuition, Indestructable,
 Hazard Suit, Juggler, the three Leeches) are upgrades of YOUR BODY, never of any gun.
 

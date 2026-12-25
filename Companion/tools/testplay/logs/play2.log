@@ -1,0 +1,551 @@
+Log started: 2026-12-25 13:10:29
+QZDoom version 4.14.3
+W_Init: Init WADfiles.
+adding res/qzdoom.pk3, 709 lumps
+adding res/game_support.pk3, 3308 lumps
+adding /home/claude/rigdata/doom2.wad, 2919 lumps
+adding game_widescreen_gfx.pk3, 214 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Melee.pk3, 592 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Saber.pk3, 1902 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_Whip.pk3, 77 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_SlowMo.pk3, 875 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Score.pk3, 2610 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_Grapple.pk3, 37 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_Grenade.pk3, 1737 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_ShieldSaw.pk3, 246 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_GunBonsaiVR.pk3, 330 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_VisualRewards.pk3, 1399 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Gadgets.pk3, 1131 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_ArcadeSystems.pk3, 5618 lumps
+adding /home/claude/rsq_ubqseries/pk3/RSQ_FXLab_Hits.pk3, 628 lumps
+adding /mnt/user-data/uploads/Desktop/WEAPONTEST/Vanilla_Doom_VR_0.99.10.pk3, 8335 lumps
+adding /home/claude/rigdata/pk3/br/RSQ_Companion.pk3, 271 lumps
+adding /home/claude/rigdata/pk3/br/testplay.pk3, 6 lumps
+S_Init: Setting up sound.
+GL_VENDOR: Mesa
+GL_RENDERER: llvmpipe (LLVM 20.1.2, 256 bits)
+GL_VERSION: OpenGL ES 3.2 Mesa 25.2.8-0ubuntu0.24.04.5 (Compatibility profile)
+GL_SHADING_LANGUAGE_VERSION: OpenGL ES GLSL ES 3.20
+GL_EXTENSIONS: GL_ANDROID_extension_pack_es31a GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_APPLE_sync GL_APPLE_texture_max_level GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_base_instance GL_EXT_blend_func_extended GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_draw_instanced GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_gpu_shader5 GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_multi_draw_arrays GL_EXT_multi_draw_indirect GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_read_format_bgra GL_EXT_render_snorm GL_EXT_robustness GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_shader_io_blocks GL_EXT_shadow_samplers GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_cube_map_array GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_format_BGRA8888 GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_norm16 GL_EXT_texture_query_lod GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_storage_compression GL_EXT_texture_type_2_10_10_10_REV GL_EXT_texture_view GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_bgra GL_MESA_framebuffer_flip_y GL_MESA_sampler_objects GL_MESA_shader_integer_functions GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_draw_buffers GL_NV_fbo_color_attachments GL_NV_generate_mipmap_sRGB GL_NV_image_formats GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_NV_texture_barrier GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_get_program_binary GL_OES_gpu_shader5 GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_primitive_bounding_box GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_image_atomic GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_surfaceless_context GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_viewport_array GL_OVR_multiview GL_OVR_multiview2
+Max. texture size: 16384
+Max. texture units: 32
+Max. combined shader storage blocks: 80
+Max. vertex shader storage blocks: 16
+Resolution: 1400 x 1400
+I_Init: Setting up machine state.
+CPU Vendor ID: GenuineIntel
+  Name: Intel(R) Xeon(R) Processor @ 2.10GHz
+  Family 6, Model 207, Stepping 2
+  Features: SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512 F16C FMA3 BMI1 BMI2 HyperThreading
+V_Init: allocate screen.
+ST_Init: Init startup screen.
+Checking cmd-line parameters...
+S_InitData: Load sound definitions.
+G_ParseMapInfo: Load map definitions.
+Texman.Init: Init texture manager.
+Invalid data encountered for texture RSQ_GunBonsaiVR.pk3:sprites/ui/.gitignore
+ParseTeamInfo: Load team definitions.
+LoadActors: Load actor definitions.
+Script warning, "RSQ_Score.pk3:zscript/rsscore/glossary.zs" line 63:
+Comparison between signed and unsigned value
+Script warning, "RSQ_GunBonsaiVR.pk3:rsq/zscript/series.zs" line 28:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/run.zs" line 110:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/names.zs" line 34:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/handler.zs" line 383:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/handler.zs" line 430:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/handler.zs" line 442:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 101:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 142:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 203:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 214:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 229:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/boardcheck.zs" line 333:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/mainmenu.zs" line 262:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/mainmenu.zs" line 295:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/mainmenu.zs" line 485:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/tally.zs" line 35:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/tally.zs" line 63:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/hologram.zs" line 256:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 83:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 126:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 133:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 138:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 139:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 141:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 161:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 162:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/roomart.zs" line 170:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/fallmap.zs" line 47:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/fallmap.zs" line 179:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/gameover.zs" line 128:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/gameover.zs" line 288:
+Comparison between signed and unsigned value
+Script warning, "RSQ_ArcadeSystems.pk3:zscript/rsqas/arena.zs" line 65:
+Comparison between signed and unsigned value
+33 warnings while parsing scripts
+script parsing took 1175.88 ms
+Initializing Gun Bonsai v0.10.6+RSQ...
+Couldn't find Legendoom, LD-specific features in Gun Bonsai disabled.
+[BONSAIRC] Registered TFLV_Upgrade_AmmoLeech
+[BONSAIRC] Registered TFLV_Upgrade_ArmourLeech
+[BONSAIRC] Registered TFLV_Upgrade_Bandoliers
+[BONSAIRC] Registered TFLV_Upgrade_BlastShaping
+[BONSAIRC] Registered TFLV_Upgrade_ECM
+[BONSAIRC] Registered TFLV_Upgrade_HazardSuit
+[BONSAIRC] Registered TFLV_Upgrade_Intuition
+[BONSAIRC] Registered TFLV_Upgrade_Juggler
+[BONSAIRC] Registered TFLV_Upgrade_LifeLeech
+[BONSAIRC] Registered TFLV_Upgrade_PlayerDamage
+[BONSAIRC] Registered TFLV_Upgrade_Thorns
+[BONSAIRC] Registered TFLV_Upgrade_ToughAsNails
+[BONSAIRC] Registered TFLV_Upgrade_AggressiveDefence
+[BONSAIRC] Registered TFLV_Upgrade_BouncyShots
+[BONSAIRC] Registered TFLV_Upgrade_Cleave
+[BONSAIRC] Registered TFLV_Upgrade_DarkHarvest
+[BONSAIRC] Registered TFLV_Upgrade_DecoyFlares
+[BONSAIRC] Registered TFLV_Upgrade_ExplosiveDeath
+[BONSAIRC] Registered TFLV_Upgrade_ExplosiveShots
+[BONSAIRC] Registered TFLV_Upgrade_FastShots
+[BONSAIRC] Registered TFLV_Upgrade_FragmentationShots
+[BONSAIRC] Registered TFLV_Upgrade_HomingShots
+[BONSAIRC] Registered TFLV_Upgrade_PiercingShots
+[BONSAIRC] Registered TFLV_Upgrade_RapidFire
+[BONSAIRC] Registered TFLV_Upgrade_Shield
+[BONSAIRC] Registered TFLV_Upgrade_Submunitions
+[BONSAIRC] Registered TFLV_Upgrade_Sweep
+[BONSAIRC] Registered TFLV_Upgrade_Swiftness
+[BONSAIRC] Registered TFLV_Upgrade_WeaponDamage
+[BONSAIRC] Registered TFLV_Upgrade_IncendiaryShots
+[BONSAIRC] Registered TFLV_Upgrade_BurningTerror
+[BONSAIRC] Registered TFLV_Upgrade_Conflagration
+[BONSAIRC] Registered TFLV_Upgrade_InfernalKiln
+[BONSAIRC] Registered TFLV_Upgrade_PoisonShots
+[BONSAIRC] Registered TFLV_Upgrade_Weakness
+[BONSAIRC] Registered TFLV_Upgrade_Putrefaction
+[BONSAIRC] Registered TFLV_Upgrade_Hallucinogens
+[BONSAIRC] Registered TFLV_Upgrade_CorrosiveShots
+[BONSAIRC] Registered TFLV_Upgrade_ConcentratedAcid
+[BONSAIRC] Registered TFLV_Upgrade_AcidSpray
+[BONSAIRC] Registered TFLV_Upgrade_Embrittlement
+[BONSAIRC] Registered TFLV_Upgrade_ShockingInscription
+[BONSAIRC] Registered TFLV_Upgrade_Revivification
+[BONSAIRC] Registered TFLV_Upgrade_ChainLightning
+[BONSAIRC] Registered TFLV_Upgrade_Thunderbolt
+[BONSAIRC] Registered TFLV_Upgrade_ElementalBeam
+[BONSAIRC] Registered TFLV_Upgrade_ElementalBlast
+[BONSAIRC] Registered TFLV_Upgrade_ElementalWave
+[BONSAIRC] Activating configuration for class GoldWand.
+[BONSAIRC] Forcing type 0x106 for: Staff
+[BONSAIRC] Forcing type 0x104 for: GoldWand
+[BONSAIRC] Activating configuration for class MWeapWand.
+[BONSAIRC] Forcing type 0x02 for: FWeapFist FWeapAxe CWeapMace
+[BONSAIRC] Forcing type 0x68 for: MWeapLightning
+[BONSAIRC] Disabling upgrades: TFLV_Upgrade_HomingShots TFLV_Upgrade_PiercingShots TFLV_Upgrade_FragmentationShots
+           On weapons: MWeapLightning
+[BONSAIRC] Forcing type 0x68 for: MWeapBloodscourge
+[BONSAIRC] Disabling upgrades: TFLV_Upgrade_BouncyShots
+           On weapons: CWeapWraithverge
+[BONSAIRC] Activating configuration for class StrifeWeapon.
+[BONSAIRC] Forcing type 0x02 for: PunchDagger
+[BONSAIRC] Registered RSQGB_Upgrade_MaxHealth
+[BONSAIRC] Registered RSQGB_Upgrade_Adrenal
+[BONSAIRC] Registered RSQGB_Upgrade_Battery
+[BONSAIRC] Registered RSQGB_Upgrade_Armorer
+[BONSAIRC] Registered RSQGB_Upgrade_SteadyEye
+[BONSAIRC] Registered RSQGB_Upgrade_Prospector
+[BONSAIRC] Registered RSQGB_Upgrade_HeavyHands
+[BONSAIRC] Registered RSQGB_Upgrade_HangTime
+[BONSAIRC] Registered RSQGB_Upgrade_GrenadeBelt
+[BONSAIRC] Registered RSQGB_Upgrade_LongArm
+[BONSAIRC] Registered RSQGB_Upgrade_AmmoBelt
+[BONSAIRC] Activating configuration for class UBQS_SaberBase.
+[BONSAIRC] Forcing type 0x02 for: UBQS_Saber UBQS_SaberOff
+[BONSAIRC] Activating configuration for class RSQ_Glove.
+[BONSAIRC] Forcing type 0x02 for: RSQ_Glove RSQ_GloveOff
+[BONSAIRC] Activating configuration for class RSQWP_WhipWeapon.
+[BONSAIRC] Forcing type 0x02 for: RSQWP_WhipWeapon
+[BONSAIRC] Activating configuration for class SSQ_ShieldSaw.
+[BONSAIRC] Forcing type 0x02 for: SSQ_ShieldSaw
+Gun Bonsai VR/offhand patch active: two hands, two HUDs, provenance-based XP.
+R_Init: Init Doom refresh subsystem.
+DecalLibrary: Load decals.
+M_Init: Init menus.
+P_Init: Init Playloop state.
+Skin 'RSKEO01.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO02.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO03.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO04.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO05.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO06.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO07.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO08.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO09.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO10.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO11.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO12.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO13.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO14.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO15.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO16.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO17.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO18.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO19.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO20.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO21.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO22.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO23.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO24.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO25.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO26.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO27.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO28.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO29.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO30.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO31.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO32.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO33.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO34.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO35.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO36.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO37.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO38.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO39.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO40.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO41.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO42.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO43.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO44.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO45.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO46.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO47.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO48.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO49.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO50.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO51.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO52.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO53.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO54.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO55.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO56.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO57.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO58.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO59.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO60.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO61.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO62.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO63.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKEO64.png' not found in 'RSQAS_SkyGray'
+Skin 'RSKES01.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES02.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES03.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES04.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES05.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES06.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES07.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES08.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES09.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES10.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES11.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES12.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES13.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES14.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES15.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES16.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES17.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES18.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES19.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES20.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES21.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES22.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES23.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES24.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES25.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES26.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES27.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES28.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES29.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES30.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES31.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES32.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES33.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES34.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES35.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES36.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES37.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES38.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES39.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES40.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES41.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES42.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES43.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES44.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES45.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES46.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES47.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES48.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES49.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES50.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES51.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES52.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES53.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES54.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES55.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES56.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES57.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES58.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES59.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES60.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES61.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES62.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES63.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKES64.png' not found in 'RSQAS_SkyStorm'
+Skin 'RSKEV01.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV02.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV03.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV04.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV05.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV06.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV07.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV08.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV09.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV10.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV11.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV12.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV13.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV14.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV15.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV16.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV17.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV18.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV19.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV20.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV21.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV22.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV23.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV24.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV25.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV26.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV27.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV28.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV29.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV30.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV31.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV32.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV33.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV34.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV35.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV36.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV37.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV38.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV39.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV40.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV41.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV42.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV43.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV44.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV45.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV46.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV47.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV48.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV49.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV50.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV51.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV52.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV53.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV54.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV55.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV56.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV57.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV58.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV59.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV60.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV61.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV62.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV63.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKEV64.png' not found in 'RSQAS_SkyStars'
+Skin 'RSKMS01.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS02.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS03.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS04.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS05.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS06.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS07.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS08.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS09.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS10.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS11.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS12.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS13.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS14.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS15.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS16.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS17.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS18.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS19.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS20.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS21.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS22.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS23.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS24.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS25.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS26.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS27.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS28.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS29.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS30.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS31.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS32.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS33.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS34.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS35.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS36.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS37.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS38.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS39.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS40.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS41.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS42.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS43.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS44.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS45.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS46.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS47.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS48.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS49.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS50.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS51.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS52.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS53.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS54.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS55.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS56.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS57.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS58.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS59.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS60.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS61.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS62.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS63.png' not found in 'RSQAS_SkySmoke'
+Skin 'RSKMS64.png' not found in 'RSQAS_SkySmoke'
+ParseSBarInfo: Loading custom status bar definition.
+D_CheckNetGame: Checking network game status.
+player 1 of 1 (1 nodes)
+
+----------------------------------------
+
+MAP01 - RSQ Companion: the room
+
+QZSND 0 vdvr/pistol/x/up ch 1 vol 1.00 src DoomPlayer
+RSQCO SERIES 14 of 30 loaded: Arcade Systems, Avatar, Gadgets, Grapple, Grenade, Gun Bonsai VR, Melee, Saber, Score, ShieldSaw, SlowMo, Tactical Rig, Whip, FX Lab: Hits
+RSQCO GUNS 1 lumps, 8 guns, 9 attachments: Chainsaw, Pistol, Shotgun, Super Shotgun, Chaingun, Rocket Launcher, Plasma Rifle, BFG 9000
+RSQCO MAP MAP01 lines 30 sectors 7
+RSQCO SPAWN tic 0 at 0 -680 -0
+RSQCO KIT he has a Pistol too, and 20 rounds with it tic 0 at 0 -680 -0
+RSQCO GUN Pistol (the nothing is 300 off with 60 health) tic 0 at 0 -680 -0
+RSQCO TRUST 50 at the start of the map tic 0 at 0 -680 -0
+RSQCO LEARN you fight at 0 (0 hits), you step 0.00 to the left, 0 kinds known tic 0 at 0 -680 -0
+QZSND 0 misc/teleport ch 4 vol 1.00 src TeleportFog
+QZSND 31 skeleton/swing ch 1 vol 1.00 src DoomPlayer
+RSQCO MAPMIND 0 doors shut, 0 secrets tic 60 at 0 -673 -0
+T_HEIGHT t70: eye height unset, standing, head still 70 tics within 0.02 m at 1.600 m: Measure My Height
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Tactical Rig: eye height 1.60 m (rig scaled 99%, shoulders 1.50 m up)
+----------------------------------------
+QZSTATE t79 frame 20 menu 0 game 0 | hmd p -0.00 y -0.00 r -0.00 | snapTurn 0.00 doomYaw 90.00 | weapon p -0.00 y -0.00 r -0.00 | offhand p -0.00 y -0.00 r -0.00 | scheme 0 snap 45.0 aimroll 0 hz 0
+Degreelessness Mode ON
+NEXT ===== scene 2 begins, MAP01, tic 85
+RSQCO IDLE wave: the map has begun tic 86 at 0 -500 -0
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+----------------------------------------
+Holster Weapon
+----------------------------------------
+NEXT PASS 2 a gun's level 12 pieces of light, his own 28
+RSQCO PLACE out of your line of fire tic 273 at 0 -500 -0
+----------------------------------------
+Holster Weapon
+----------------------------------------
+QZSND 283 rsqco/step ch 4 vol 0.50 src RSQCO_Marine
+NEXT ===== scene 3 begins, MAP01, tic 284
+VM execution aborted: New without a class
+Called from Object.BuiltinNewDoom [Native]
+Called from TFLV_Upgrade_UpgradeBag.Add at RSQ_GunBonsaiVR.pk3:ca.ancilla.bonsai/upgrades/upgradebag.zsc, line 124
+Called from RSQCP_Play.Bonsai at testplay.pk3:zscript.txt, line 145
+Called from RSQCP_Play.WorldTick at testplay.pk3:zscript.txt, line 76
+
+----------------------------------------
+
+MAP02 - Underhalls
+
+QZSND 260 vdvr/pistol/x/up ch 1 vol 1.00 src DoomPlayer
+RSQCO SERIES 14 of 30 loaded: Arcade Systems, Avatar, Gadgets, Grapple, Grenade, Gun Bonsai VR, Melee, Saber, Score, ShieldSaw, SlowMo, Tactical Rig, Whip, FX Lab: Hits
+RSQCO GUNS 1 lumps, 8 guns, 9 attachments: Chainsaw, Pistol, Shotgun, Super Shotgun, Chaingun, Rocket Launcher, Plasma Rifle, BFG 9000
+RSQCO MAP MAP02 lines 523 sectors 97
+RSQCO SPAWN tic 0 at 1173 2024 -0
+RSQCO KIT he has a Pistol too, and 20 rounds with it tic 0 at 1173 2024 -0
+RSQCO GUN Pistol (the nothing is 300 off with 60 health) tic 0 at 1173 2024 -0
+RSQCO TRUST 50 at the start of the map tic 0 at 1173 2024 -0
+RSQCO LEARN you fight at 0 (0 hits), you step 0.00 to the left, 0 kinds known tic 0 at 1173 2024 -0
+QZSND 260 misc/teleport ch 4 vol 1.00 src TeleportFog
+Degreelessness Mode ON
+No Target ON
+
+----------------------------------------
+
+MAP13 - Downtown
+
+QZSND 2655 vdvr/pistol/x/up ch 1 vol 1.00 src DoomPlayer
+RSQCO SERIES 14 of 30 loaded: Arcade Systems, Avatar, Gadgets, Grapple, Grenade, Gun Bonsai VR, Melee, Saber, Score, ShieldSaw, SlowMo, Tactical Rig, Whip, FX Lab: Hits
+RSQCO GUNS 1 lumps, 8 guns, 9 attachments: Chainsaw, Pistol, Shotgun, Super Shotgun, Chaingun, Rocket Launcher, Plasma Rifle, BFG 9000
+RSQCO MAP MAP13 lines 1196 sectors 247
+RSQCO SPAWN tic 0 at 880 -3008 -0
+RSQCO KIT he has a Pistol too, and 20 rounds with it tic 0 at 880 -3008 -0
+RSQCO GUN Pistol (the nothing is 300 off with 60 health) tic 0 at 880 -3008 -0
+RSQCO TRUST 50 at the start of the map tic 0 at 880 -3008 -0
+RSQCO LEARN you fight at 0 (0 hits), you step 0.00 to the left, 0 kinds known tic 0 at 880 -3008 -0
+QZSND 2655 misc/teleport ch 4 vol 1.00 src TeleportFog
+Degreelessness Mode ON
+No Target ON
