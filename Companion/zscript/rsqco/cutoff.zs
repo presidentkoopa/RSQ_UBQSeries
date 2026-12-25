@@ -1,5 +1,5 @@
 // RSQ Companion: HE CUTS YOU OFF. In a hunt he no longer only comes down your trail: he goes round and meets you from ahead or from the side.
-// The owner, 2026-12-25 12:25: "Let Rip cut you off". Setting: Cuts You Off (rsqco_n_cutoff, percent; 0 never). NOT RUN YET (notes/TO_TEST.md).
+// The owner, 2026-12-25 12:25: "Let Rip cut you off". Setting: Cuts You Off (rsqco_n_cutoff, percent; 0 never). Run 2026-12-25 (play4, notes/TO_TEST.md).
 //
 // HE STILL DOES NOT KNOW WHERE YOU ARE. He goes by what the hunt gives him anyway (rival.zs): the hint, a noise, or where he last saw you, and the way your
 // trail led there. That is a PLACE and a HEADING, some seconds old. He is wrong whenever you have turned off since.
