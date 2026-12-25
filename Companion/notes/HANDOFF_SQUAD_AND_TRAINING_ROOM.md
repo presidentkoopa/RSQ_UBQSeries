@@ -8,7 +8,7 @@ Every line about code below was read in the code today. What was not run says so
 
 ## 1. Start here
 
-1. Read `Companion/HANDOFF.md` (one page), then this. Then `CLAUDE.md` in the repo's root.
+1. Read `Companion/HANDOFF.md` (one page), then this. `WHO_OWNS_WHAT.md` in the repo's root says which mod does what. His standing rules are in section 8: this repo has no `CLAUDE.md`.
 2. Work in `Companion/` (prefix `RSQCO_`, settings `rsqco_`). The room is in `Controls/` (prefix `RSQCT_`, settings `rsqct_`).
 3. `git pull --rebase origin main` before every push. Other lanes push all day.
 4. **Do not launch anything yet.** Launches need his word, by number (section 8).
