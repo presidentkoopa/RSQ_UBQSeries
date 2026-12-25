@@ -69,6 +69,6 @@ handle and the disc sit in his hand is a guess for his eye.
 
 ## `notes/`: he never has to open it, and nothing in it is an instruction
 `TO_TEST.md` (the launch that is owed, then every result), `WORK_ORDER.md` (every item and its state),
-`FURTHEST.md`, `SERIES.md`, `ARCADE_GAMES.md`, `PARTNER_AI_SOURCES.md`, `BUILD_LOG.md`, `MOVEMENT_REPORT.md`,
+`FURTHEST.md`, `SERIES.md`, `ARCADE_GAMES.md`, `PARTNER_AI_SOURCES.md`, `SELACO_SQUADS.md`, `BUILD_LOG.md`, `MOVEMENT_REPORT.md`,
 `MOVEMENT_SOURCES.md`, `WEAPONS_PLAN.md`, the briefs, the rig skill's text. The rig's own files are on the cloud
 machine in `/home/claude/rigdata` (`check.sh`, `sheet.py`, the pinned engine); the big weapon pack is his, on his Desktop.
