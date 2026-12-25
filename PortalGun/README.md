@@ -6,7 +6,7 @@ Shoot two doors onto walls, floors and ceilings. One is the lab's, cold teal. On
 
 You look **through** a portal, not at a picture of one. Lean, and you see round its edge.
 
-**[Download RSQ_PortalGun.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PortalGun.pk3)**. It needs no other mod. New, and not yet played in a headset.
+**[Download RSQ_PortalGun.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PortalGun.pk3)**. It needs no other mod.
 
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 

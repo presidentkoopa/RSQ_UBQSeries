@@ -370,7 +370,7 @@ Every mod adds one row to **Options > Radiant Silvergun Options**, in any load o
 | File | What it is |
 |---|---|
 | [`RSQ_Avatar_Skins`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_Skins.pk3) | The Avatar's 29 painted outfits. Load with `RSQ_Avatar` |
-| [`RSQ_Ballistics`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Ballistics.pk3) | What a shot does to the room: holes, dust, rubble. [Its page](Ballistics/README.md). Rig-tested only |
+| [`RSQ_Ballistics`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Ballistics.pk3) | What a shot does to the room: holes, dust, rubble. [Its page](Ballistics/README.md) |
 | `RSQ_BDXMTiers_<Color>` | Twelve packs of painted tier art for Brutal Doom 22's and XMVE's monsters, about 50 MB each |
 | `RSQ_BabelTiers_<Color>` | The same for Project Babel's monsters |
 | [`RSQ_CorruptionCards_Patch`](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_CorruptionCards_Patch.pk3) | For Corruption Cards v6.3b, loaded after it: no cards are dealt in the Arcade's break room |

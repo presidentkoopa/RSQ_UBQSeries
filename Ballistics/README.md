@@ -4,7 +4,7 @@ What a shot does to the room. Part of the Radiant Silvergun Quest series ("Doom 
 It loads alone, with plain Doom guns or any weapon set; the weapon sets keep their own guns, tracers, flying rounds,
 brass and muzzle work.
 
-Built 2026-12-19. **Rig only: nothing here has been seen in a headset yet.**
+Built 2026-12-19. Played in the headset by its owner, and measured on the test rig.
 
 ## How to play
 
@@ -71,7 +71,7 @@ Options > Radiant Silvergun Options > RSQ Ballistics
   for another actor are not thrown at all.
 - Dust takes the room's own light. It is lit by the lighting packs' flashlight and flares only once its sprite carries
   their sprite shader (proved on the rig; not wired).
-- Not tested: a headset, frame rate on a real graphics card, save games, netplay, any weapon set but BD22 VR Reloaded.
+- Not covered by the test rig: frame rate on a real graphics card, save games, netplay, any weapon set but BD22 VR Reloaded.
 
 ## What the rig showed (2026-12-19)
 
