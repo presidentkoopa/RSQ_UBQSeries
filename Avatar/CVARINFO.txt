@@ -168,7 +168,7 @@ nosave noarchive float rsqav_h1y = 0.0;
 nosave noarchive float rsqav_h1z = 0.0;
 nosave noarchive int rsqav_hat = 0;
 // How far ahead the arms lead the hands, in tics. 1 cancels the one tic the engine's interpolation costs.
-user float rsqav_armfit     = 1.0;     // how much longer than a body's own your arms are: learned as you reach (1 to 1.4)
+user float rsqav_armfit     = 1.0;     // how much longer than a body's own your arms are: learned as you reach (1 to 1.08)
 user float rsqav_predict    = 1.0;
 // How far the head may turn before the body turns with it, in degrees.
 user float rsqav_body_turn  = 35;

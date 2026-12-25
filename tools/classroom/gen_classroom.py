@@ -430,7 +430,7 @@ def build():
     # special 182: hw_portal.cpp), a mark on the floor to stand on, a zombie to be rude to. What clears it is seen by RSQ Avatar (its RSQAV_BodyService) and the controllers
     k = 20; y0 = y
     y = room(k, y0, 480, "CYAN", "GREEN", WALL, x0=-384, nb=(-376, -136), mid=(374, 372))
-    R(-116, y0 + 480, 96, y0 + 482, floor=0, ceil=168, light=255, wall="RQYBLK", side=WALL, mirror=True, lid=970)
+    R(-116, y0 + 480, 96, y0 + 482, floor=0, ceil=168, ftex=neo("F"), wall="RQYBLK", side=WALL, mirror=True, lid=970)      # (the room's own floor and light right up to the glass: any other is a line across its foot, twice as thick in the mirror: the owner, 2026-12-25)
     for mx in (-122, 96): R(mx, y0 + 480, mx + 6, y0 + 482, floor=0, ceil=174, light=255, wall=ctex("CYAN"), side=WALL)
     T(-10, y0 + 190, ttype=1, angle=90)
     pad(-270, y0 + 350, "0TECHB07", half=32, tag=100 + k); T(-270, y0 + 350, tid=100 * k + 1)

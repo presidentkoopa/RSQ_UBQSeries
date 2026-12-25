@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-25 RSQ Avatar and the training hall's mirror (run on the rig, not worn)
+
+- **Arms are a person's length again.** They grew up to 40% as you reached, never shrank, and were saved that way. A saved long arm goes back by itself.
+- **A mirror shows the guns you hold and your own hands**, for weapon sets with the avatar inside.
+- **The line at the foot of the mirror in YOUR BODY is gone**, and so is the streaky shine over the glass.
+
 ## 2026-12-24 RSQ Portal Gun: new (run on the rig, not worn, its sounds not listened to)
 
 - **Two doors you shoot onto walls, floors and ceilings.** Trigger: the lab's, teal. Alt fire: Hell's, ember. Reload: both shut. Walk in one, come out of the other; monsters, rockets and bullets too.

@@ -342,9 +342,12 @@ class RSQAV_Handler : EventHandler
 	// IT NEVER LETS GO OF THE HAND (2026-12-22, his PC, the Slayer: "the arms are short so the hands evidently stretch out and the mesh
 	// seperates". It used to stop at 1.3 times). And IT LEARNS YOUR ARM: each time you reach past it, it grows a little toward the length
 	// that takes, up to ARM_FIT_MAX, and keeps it (rsqav_armfit), so it bends at the elbow like yours and has no need to stretch.
+	// (2026-12-25, the owner: "our arms are long and big we look like a gorilla": the most was 1.4, it never came back down and it was saved, on top of a
+	// length that is a person's already. Now 1.08, a saved 1.4 is read as that, and the shoulder gives more before an arm grows)
 	const ARM_PERSON = 0.321;
 	const ARM_STRETCH = 4.0;             // only against a controller that has lost its tracking
-	const ARM_FIT_MAX = 1.4;
+	const ARM_FIT_MAX = 1.08;
+	const ARM_SHRUG = 3.2;               // how far the shoulder goes with a reach, in the body's units (it was 2.2)
 	const ARM_FIT_STEP = 0.004;          // a tic: a third of the way in a second of reaching
 	transient double armFit;             // 0 not read yet
 	private void Learn(double need)
@@ -1087,7 +1090,7 @@ class RSQAV_Handler : EventHandler
 					Vector3 ma = holdAng[role];
 					Vector3 mw = holdAt[role] + (RSQAV_M.AxX(ma.x, ma.y) * wrc.x + RSQAV_M.AxY(ma.x, ma.y, ma.z) * wrc.y + RSQAV_M.AxZ(ma.x, ma.y, ma.z) * wrc.z) * s;
 					double fullH = arm[sd].l1 + arm[sd].l2;
-					double reach = fullH * s * 0.985 * max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / fullH) * ARM_FIT_MAX + 2.2 * s;
+					double reach = fullH * s * 0.985 * max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / fullH) * ARM_FIT_MAX + ARM_SHRUG * s;
 					double dm = (mw - sh).Length();
 					if (dm > reach * 1.05) { holdFar[role] = true; hm = null; }
 				}
@@ -1100,7 +1103,7 @@ class RSQAV_Handler : EventHandler
 					Vector3 ma = (fm.angle + 90.0, -fm.pitch, RSQAV_M.ROLL_SIGN * fm.roll);
 					Vector3 mw = (fm.pos.x, fm.pos.y, fm.pos.z * ps) + (RSQAV_M.AxX(ma.x, ma.y) * wrc.x + RSQAV_M.AxY(ma.x, ma.y, ma.z) * wrc.y + RSQAV_M.AxZ(ma.x, ma.y, ma.z) * wrc.z) * s;
 					double fullH = arm[sd].l1 + arm[sd].l2;
-					double reach = fullH * s * 0.985 * max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / fullH) * ARM_FIT_MAX + 2.2 * s;
+					double reach = fullH * s * 0.985 * max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / fullH) * ARM_FIT_MAX + ARM_SHRUG * s;
 					if ((mw - sh).Length() < reach * 0.95) holdFar[role] = false;
 				}
 				holdE[role] = clamp(holdE[role] + (hm != null ? HOLD_EASE : -HOLD_EASE), 0.0, 1.0);
@@ -1168,13 +1171,13 @@ class RSQAV_Handler : EventHandler
 			if (armFit <= 0) armFit = clamp(F(cvArmFit, 1.0), 1.0, ARM_FIT_MAX);
 			double base = max(1.0, ARM_PERSON * RSQAV_B.EyeHeight(body) / full);
 			bool holding = holdOn || feel || holdE[role] > 0;        // (a thing it holds is not a reach of his own: the arm learns nothing from it)
-			if (tracked && !holding && geDip < 0.1 && abs(geLp) + abs(geLr) < 2.0) Learn((d - 2.2 * s) / (full * s * 0.985 * base));
+			if (tracked && !holding && geDip < 0.1 && abs(geLp) + abs(geLr) < 2.0) Learn((d - ARM_SHRUG * s) / (full * s * 0.985 * base));
 			double lk = base * armFit;
 			double over = d - full * s * lk * 0.985;
 			if (over > 0 && d > 0.001)
 			{
-				sh += (w / d) * min(over, 2.2 * s);
-				over -= 2.2 * s;
+				sh += (w / d) * min(over, ARM_SHRUG * s);
+				over -= ARM_SHRUG * s;
 				if (over > 0) lk = min(lk + over / (full * s * 0.985), lk * ARM_STRETCH);
 			}
 
