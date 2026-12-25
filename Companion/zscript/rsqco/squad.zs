@@ -1,4 +1,4 @@
-// RSQ Companion: THE SQUAD BRAIN. Run once, 2026-12-25 (notes/TO_TEST.md); what was mended after it is not run.
+// RSQ Companion: THE SQUAD BRAIN. Run on the rig 2026-12-25, every scene passed (notes/TO_TEST.md, squad5).
 //
 // THE OWNER, 2026-12-24 19:56: "Can they coordinate? ... who is to say theh own the market on kickass doom engine combat"; 23:51, to the six below: "Yep!!!"
 // Switch: Squad Tactics (rsqco_tactics, on; Thinks For Himself must be on too). Off, nothing here does anything. Rip alone does 1, 3, 4 and 6 with YOU as the other man.
@@ -19,7 +19,7 @@
 //
 // HOW HE FINDS A WAY. Doom's maps have none for him, so the floor about you is felt out (RSQCO_Field), 24 units a square, 960 each way, FD_ASK squares a tic, once
 // there is a fight, a door or a man down, by an unseen thing of his size. A way is then the cheapest over it: near a monster costs, in front of you costs, another man's way costs.
-// WHAT IT COSTS is counted in milliseconds and said in the log every ten seconds ("SQUAD cost"): 0.05 ms a tic in a fight of 14, 1.6 at the most, on the rig's machine.
+// WHAT IT COSTS is counted in milliseconds and said in the log every ten seconds ("SQUAD cost"): 0.04 ms a tic in a fight of 14, 0.08 with three on MAP13, 1.7 at the most, on the rig's machine.
 
 // ---- what feels the floor: his size, seen by nobody, in nobody's way
 class RSQCO_Feeler : Actor
