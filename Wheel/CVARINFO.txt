@@ -112,7 +112,8 @@ user bool wr_cycle_skip_holstered = false;
 // first ring has an ITEMS card while you carry something for it: inventory bar items of any mod, and RSQ Gadgets' tools
 // (weapons named RSQGA_...), which then leave their weapon slots. Off: no ITEMS card, and the tools sit in their slots.
 user bool wr_items = true;
-user bool wr_sheetrings = true;   // Sheet Rings: a trigger on the data sheet turns the ring: main hand RSQ Companion's orders, off hand RSQ Gadgets' tools
+user bool wr_sheetrings = true;   // Three Wheels: weapons, RSQ Companion's orders, gadgets, each its own; a trigger on the data sheet turns to the next (main hand) or the one before (off hand)
+user int wr_opens = 0;            // Button Opens: 0 the weapon wheel, 1 the companion wheel, 2 the gadget wheel
 user bool wr_tools = true;   // Tools on the Items Ring (owner 2026-12-23): the flashlight, the flare gun and the ShieldSaw as cards there (wr_q_tools.zs)
 
 // RSQ: THE WRIST CARD. Bring a forearm up across your chest as if checking a watch (wrist in front of

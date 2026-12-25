@@ -68,7 +68,7 @@ extend class RSQCO_Marine
 		if (duelOn) { DuelOver("called off"); return; }
 		hunting = false;                // (hunt.zs says so after)
 		if (cvFight == null) cvFight = CVar.FindCVar("rsqco_fight");
-		if (leader == null || InHall() || leader.health <= 0 || isDown || heDown || foe != null || (cvFight != null && !cvFight.GetBool()) || level.MapName.Left(5) ~== "RSQAR")
+		if (leader == null || HallHolds() || leader.health <= 0 || isDown || heDown || foe != null || (cvFight != null && !cvFight.GetBool()) || level.MapName.Left(5) ~== "RSQAR")
 		{
 			refused = true; ackTics = 30;
 			Say("DUEL refused");

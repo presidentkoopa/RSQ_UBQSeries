@@ -1,6 +1,7 @@
 // Written by tools/classroom/letters.py
 HardwareShader Texture "models/rsqct/letters/l_abyss.png" { Shader "shaders/rsqct/letters3d.fp" }
 HardwareShader Texture "models/rsqct/letters/l_black.png" { Shader "shaders/rsqct/letters3d.fp" }
+HardwareShader Texture "models/rsqct/letters/l_blue.png" { Shader "shaders/rsqct/letters3d.fp" }
 HardwareShader Texture "models/rsqct/letters/l_brown.png" { Shader "shaders/rsqct/letters3d.fp" }
 HardwareShader Texture "models/rsqct/letters/l_common.png" { Shader "shaders/rsqct/letters3d.fp" }
 HardwareShader Texture "models/rsqct/letters/l_cyan.png" { Shader "shaders/rsqct/letters3d.fp" }

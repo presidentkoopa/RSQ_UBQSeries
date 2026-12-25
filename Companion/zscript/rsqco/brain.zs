@@ -362,7 +362,7 @@ extend class RSQCO_Marine
 	const BNA_IDLE = 5;             // looking about, his wrist, his gun
 	bool BnMay(int what, Actor who = null)
 	{
-		if (!BrainOn()) return true;
+		if (!BrainOn() || lsCue != "") return true;
 		int now = level.maptime;
 		if (what == BNA_GIFT) return BnBand() < 2 && now >= bnKindNext;
 		if (what == BNA_POINT) return who == null || leader.CheckSight(who);    // never at what you could not then see

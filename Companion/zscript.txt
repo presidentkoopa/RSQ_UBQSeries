@@ -54,6 +54,7 @@ version "4.14"
 #include "zscript/rsqco/loadout.zs"   // three guns: his sidearm, a main gun and a heavy you give him (extends RSQCO_Marine; after commands.zs)
 #include "zscript/rsqco/hall.zs"      // RSQ Controls' training hall: he behaves in it (extends RSQCO_Marine)
 #include "zscript/rsqco/stage.zs"
+#include "zscript/rsqco/lessons.zs"   // ...his own wing of it: there he is himself, and does one move when asked (extends RSQCO_Marine)
 #include "zscript/rsqco/gadget.zs"    // his gadgets, with RSQ Gadgets loaded (extends RSQCO_Marine)
 #include "zscript/rsqco/shoulder.zs"  // your hand on his shoulder holds him back (extends RSQCO_Marine)
 #include "zscript/rsqco/pulse.zs"     // ...a pulse in both your controllers when he goes down (the engine's own buzz, as RSQ Distance Grab reaches it)

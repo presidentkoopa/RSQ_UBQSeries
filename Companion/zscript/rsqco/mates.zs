@@ -85,7 +85,7 @@ extend class RSQCO_Handler
 	void PassAll(Actor by, bool through)
 	{
 		if (by == null || marine == null || (by != marine.leader && !(by is "RSQCO_Marine"))) return;
-		if (marine != by && !(by == marine.leader && marine.DuelLive())) marine.bShootable = !through && !marine.isDown && !marine.InHall();
+		if (marine != by && !(by == marine.leader && marine.DuelLive())) marine.bShootable = !through && !marine.isDown && (!marine.InHall() || marine.duelOn);
 		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null && mates[i] != by) mates[i].bShootable = !through && !mates[i].isDown;
 	}
 
@@ -109,7 +109,7 @@ extend class RSQCO_Handler
 	{
 		if (cvSquad == null) cvSquad = CVar.FindCVar("rsqco_squad");
 		int want = cvSquad != null ? clamp(cvSquad.GetInt(), 1, RSQCO_Marine.MT_MOST + 1) - 1 : 0;
-		if (marine == null || marine.InHall()) want = 0;
+		if (marine == null || marine.HallHolds()) want = 0;
 		for (int i = mates.Size() - 1; i >= 0; i--)
 		{
 			if (mates[i] == null) mates.Delete(i);

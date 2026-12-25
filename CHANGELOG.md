@@ -19,6 +19,8 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 - **RSQ Avatar: the game could fall over** when the first gun went into a holster, or Holstered Guns was switched High / Low Poly, while the whip or the flare showed on your body.
 - **New arcade letters**, DoDonPachi (Patrick H. Lauke), in the Tutorial's signs and the staff roll, with bands of light climbing through them.
+- **RIP has a wing of his own in the Tutorial, behind the first gate**: ORDERS, HIS GUNS, TEAMWORK, HIS TOYS, YOUR BACKUP, VERSUS, WHO HE IS. Each room also has a board of what he does by himself. In there he is himself: 1 v 1, hunts, a squad and his gadgets work.
+- **RSQ Wheel is three wheels: weapons, your companion, gadgets.** Point at the data sheet: the main hand's trigger goes to the next, the off hand's to the one before. His cards are Rip himself, acting out each order. RSQ Wheel > Button Opens picks the one that comes up first.
 - **The big letters are solid and turn round one after another**, as DoDonPachi's PLAYER-1. Radiant Silvergun Options > Arcade Letters: Both, Climbing Light, Spinning.
 - **The lobby says DOOM ARCADE VR** in the title screen's letters, glowing.
 

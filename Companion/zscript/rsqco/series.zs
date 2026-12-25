@@ -92,6 +92,7 @@ extend class RSQCO_Marine
 	transient CVar cvToys;
 	bool ToysOn()
 	{
+		if (lsCue != "") return true;                           // (a lesson shows each of them: lessons.zs)
 		if (cvToys == null) cvToys = CVar.FindCVar("rsqco_toys");
 		return cvToys != null && cvToys.GetBool();
 	}
@@ -142,6 +143,13 @@ class RSQCO_Service : Service
 		if (request == "bumps") return m.nBump;
 		if (request == "poses") return m.nPose;
 		if (request == "sent") return (m.sent) ? 1 : 0;
+		// (lessons.zs: his own rooms of the training hall)
+		if (request == "n") return m.LsCount(stringArg);
+		if (request == "state") return m.LsState(stringArg);
+		if (request == "can") return m.LsCan(stringArg) ? 1 : 0;
+		if (request == "cue") { m.LsBegin(stringArg, Actor(objectArg)); return m.lsCue != "" ? 1 : 0; }
+		if (request == "cued") return m.lsCue != "" ? 1 : 0;
+		if (request == "set") return m.LsSet(stringArg, intArg, objectArg);
 		if (request == "down") return m.isDown ? 1 : 0;
 		if (request == "staying") return m.staying ? 1 : 0;
 		if (request == "fighting") return m.foe != null ? 1 : 0;
@@ -158,6 +166,8 @@ class RSQCO_Service : Service
 		let m = Him();
 		if (m == null) return "";
 		if (request == "at") return String.Format("%.1f %.1f %.1f", m.pos.x, m.pos.y, m.pos.z);
+		if (request == "gun") return m.Gun() != null ? m.Gun().title : "";
+		if (request == "gun.other") return m.LsOther();
 		if (request == "foe") return m.foe != null ? m.foe.GetClassName() .. "" : "";
 		return "";
 	}

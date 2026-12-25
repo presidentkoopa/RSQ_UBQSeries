@@ -15,7 +15,7 @@
 //   his grenades    its own ammo item, RSQGN_Ammo, real in his inventory: two to start with, and one more each time your
 //                   own count goes up, to four
 //   how it falls    0.35 of Doom's gravity, RSQ Grenade's own for a thrown thing (throw.zs FALL_GRAVITY)
-//   the order       FRAG OUT, a thing you carry as his other orders are; its picture is RSQ Grenade's own grenade (QGN1A0)
+//   the order       FRAG OUT, a thing you carry as his other orders are; its picture is him with one in his hand (graphics/RQCIFG.png)
 //   the sound       rsqgn/toss
 // WHAT IS THIS LANE'S: how fast it leaves him (NADE_SPEED: a lob that lands on the place, worked out from the fall), the
 // margins, what counts as a crowd, and how often he may throw one unasked.
@@ -29,7 +29,7 @@
 
 class RSQCO_CmdFrag : RSQCO_Command
 {
-	Default { Tag "Rip: Frag Out"; }      // (its picture is RSQ Grenade's own, QGN1A0, put on when it is given: named here it is a warning on every start without RSQ Grenade)
+	Default { Tag "Rip: Frag Out"; Inventory.Icon "RQCIFG"; }
 	override bool Give(RSQCO_Marine him)
 	{
 		let pmo = PlayerPawn(owner);
@@ -91,7 +91,7 @@ extend class RSQCO_Marine
 	{
 		if (HallNoNades()) return false;
 		double far = (at.xy - pos.xy).Length();
-		return far > NADE_SAFE_HIM && far < NADE_FAR && (at.xy - leader.pos.xy).Length() > NADE_SAFE_YOU;
+		return far > NADE_SAFE_HIM && far < NADE_FAR && (lsCue != "" || (at.xy - leader.pos.xy).Length() > NADE_SAFE_YOU);
 	}
 
 	int NadeCrowd(Actor mid)
@@ -196,8 +196,6 @@ extend class RSQCO_Marine
 			if (want && have == null)
 			{
 				leader.GiveInventory(oc, 1);
-				let got = leader.FindInventory(oc);
-				if (got != null) got.Icon = TexMan.CheckForTexture("QGN1A0", TexMan.Type_Any);
 			}
 			else if (!want && have != null) have.Destroy();
 		}

@@ -103,7 +103,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there, if he can see a way; if not he shakes his head |
 | **A hand on his shoulder**, shut | He waits as long as you hold it |
 | **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he carries the gun you hold from then on), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
-| **RSQ Wheel** | Point at the sheet in the middle of the ring and pull the main hand's trigger: a ring of his orders alone. The off hand's trigger: your gadgets alone. The same again, BACK or Open Wheel returns. The sheet says so. The orders are on the ITEMS ring too |
+| **RSQ Wheel** | His own wheel: ten tall cards, him acting out each order. Point at the sheet in the middle and pull the main hand's trigger to go from the weapons to it; the off hand's trigger goes back a wheel. RSQ Wheel > Button Opens can make it the first |
 | **Both fists up** | He strikes a pose for a photo. (The pose has run; the sign itself needs a headset to check) |
 | **1 v 1** | An order that starts a duel with him; again, and it is called off |
 

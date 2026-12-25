@@ -234,7 +234,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (Distance3D(mo) < SG_HEAR && (now >= sgSeeNext || mo.bBoss)) SgNotice(null, mo.pos + (0, 0, 24));
 		// (a dead thing's target is what killed it: trust.zs)
-		if (mo.bBoss && mo.bIsMonster && !InHall() && (mo.target == leader || HisLately(mo) || BnClaimOf(mo) >= 0.3)) sgBigTic = now;
+		if (mo.bBoss && mo.bIsMonster && !HallHolds() && (mo.target == leader || HisLately(mo) || BnClaimOf(mo) >= 0.3)) sgBigTic = now;
 	}
 
 	// no further round than his neck goes (body.zs Pose looks straight ahead for what is more than 120 degrees off his chest)
@@ -455,7 +455,7 @@ extend class RSQCO_Marine
 		if (sgBigTic == 0 || now < sgBigTic + SG_BIG_AT) return;
 		sgBigTic = 0;
 		double gap = Distance2D(leader);
-		if (InHall() || gap > SG_HEAR || !CheckSight(leader)) return;
+		if (HallHolds() || gap > SG_HEAR || !CheckSight(leader)) return;
 		bool more = foe != null || sgRet != 0;
 		for (int i = 0; i < bnWho.Size() && !more; i++) if (Hostile(bnWho[i])) more = true;
 		if (!more && gap >= SG_NEAR && gap <= POSE_LEASH * 2.0 && OnFloor() && !psOn && !idOn && !idGun && !bmOn && !body.shotOn && body.captured)
@@ -572,7 +572,7 @@ extend class RSQCO_Marine
 		if (now < sgRetNext || now < sgRetTry || ((now + born) % BN_SENSE) != 2 || !SgRetWanted()) return false;
 		if (bnHardTic == 0 || now - bnHardTic < SG_HARD) return false;
 		if (leader.health >= SG_WEAK && health >= SG_WEAK && (sgFightTic == 0 || now - max(sgKillTic, sgFightTic) < SG_DRY)) return false;
-		if (staying || holdFire || shoOn || InHall() || foe == null || !OnFloor() || level.maptime < dashTic + 14) return false;
+		if (staying || holdFire || shoOn || HallHolds() || foe == null || !OnFloor() || level.maptime < dashTic + 14) return false;
 		if (body.shotOn || psOn || hookPhase != 0 || hkkPhase != 0 || nadeWind > 0 || shWind > 0 || mantleTics > 0 || shoveTics > 0) return false;
 		if (leader.pos.z > leader.floorz + 1.0 && !leader.bOnMobj) return false;
 		if (Distance2D(leader) > FM_LEASH || !sgSees) return false;
@@ -608,7 +608,7 @@ extend class RSQCO_Marine
 			return;
 		}
 		int since = now - sgRetTic;
-		if (staying || holdFire || shoOn || InHall() || !SgRetWanted()) { SgLeave(0, "over: another order"); return; }
+		if (staying || holdFire || shoOn || HallHolds() || !SgRetWanted()) { SgLeave(0, "over: another order"); return; }
 		sgCool = bnDanger < 50.0 ? sgCool + 1 : 0;
 		if (sgCool >= SG_COOL)
 		{

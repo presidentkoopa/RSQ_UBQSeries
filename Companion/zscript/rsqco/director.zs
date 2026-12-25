@@ -33,7 +33,7 @@ extend class RSQCO_Marine
 	void DrTick()
 	{
 		if (cvDirector == null) cvDirector = CVar.FindCVar("rsqco_director");
-		if ((cvDirector != null && !cvDirector.GetBool()) || leader == null || duelOn || against || InHall()) { drNow = DR_BUILD; drBig = null; drEasy = 0; return; }
+		if ((cvDirector != null && !cvDirector.GetBool()) || leader == null || duelOn || against || HallHolds()) { drNow = DR_BUILD; drBig = null; drEasy = 0; return; }
 		int now = level.maptime;
 		if (bnDanger >= 50.0) drEasy = 0; else if (bnDanger > 5.0) drEasy++;
 		if (drNow == DR_BUILD) { if (bnDanger >= DR_HIGH) { DrTurn(DR_PEAK, "peak"); nPeaks++; } }

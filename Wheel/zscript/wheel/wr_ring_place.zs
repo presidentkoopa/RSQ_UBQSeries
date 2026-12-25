@@ -32,14 +32,14 @@ extend class wr_Rig
 	private double ringRadiusFor(int n, double sc) const
 	{
 		double radius = cv("wr_radius", 5.0); if (radius < 0.5) radius = 5.0;
-		double panelW = cv("wr_panel_w", 4.2); if (panelW < 0.5) panelW = 4.2;
+		double panelW = cardW();
 		radius *= sc; panelW *= sc;
 		double r = radius;
-		double minR = (panelW * 1.25 * 0.5) / max(sin(180.0 / max(n, 2)), 0.05);
+		double minR = (panelW * cellOf() * 0.5) / max(sin(180.0 / max(n, 2)), 0.05);
 		if (minR > r) r = minR;
 		if (cv("wr_sheet", 1.0) > 0.0)
 		{
-			double sheetR = panelW * (SHEET_W_CARDS * sheetScale() * 0.5 + 0.5 + SHEET_GAP_CARDS);
+			double sheetR = panelW * sheetBy() * (SHEET_W_CARDS * sheetScale() * 0.5 + 0.5 + SHEET_GAP_CARDS);
 			if (sheetR > r) r = sheetR;
 		}
 		return r;
@@ -60,8 +60,8 @@ extend class wr_Rig
 		if (shrink) mWallK = 1.0;
 		if (!pmo || !pmo.player || !cvBool("wr_walls", true)) return;
 		double sc = cv("wr_scale", 1.0); if (sc < 0.05) sc = 1.0;
-		double pw = cv("wr_panel_w", 4.2); if (pw < 0.5) pw = 4.2;
-		double ph = cv("wr_panel_h", 3.0); if (ph < 0.5) ph = 3.0;
+		double pw = cardW();
+		double ph = cardH();
 		double k = (mWallK > 0.0) ? mWallK : 1.0;
 		double r = ringRadiusFor(mTypes.Size(), sc);
 		// at k 1: from the centre to the ring's outer edge, across and up (the picked card is the biggest a card gets)
@@ -372,8 +372,8 @@ extend class wr_Rig
 		double radius = cv("wr_radius",   5.0);
 		double rise   = cv("wr_rise",     2.0);
 		double tilt   = cv("wr_tilt",    12.0);
-		double panelW = cv("wr_panel_w",  4.2);
-		double panelH = cv("wr_panel_h",  3.0);
+		double panelW = cardW();
+		double panelH = cardH();
 
 		if (radius < 0.5) radius = 5.0;
 		if (panelW < 0.5) panelW = 4.2;
@@ -419,7 +419,7 @@ extend class wr_Rig
 		double viewYaw = pmo.angle;
 		Vector3 viewRight = (cos(viewYaw - 90), sin(viewYaw - 90), 0);
 
-		double cellW = panelW * 1.25;
+		double cellW = panelW * cellOf();
 
 
 		// Ring radius grows with the count so the cards never crowd: eight fit at
@@ -445,7 +445,7 @@ extend class wr_Rig
 		// back to being sized by wr_radius and the card count alone.
 		if (cv("wr_sheet", 1.0) > 0.0)
 		{
-			double sheetR = panelW * (SHEET_W_CARDS * sheetScale() * 0.5 + 0.5 + SHEET_GAP_CARDS);
+			double sheetR = panelW * sheetBy() * (SHEET_W_CARDS * sheetScale() * 0.5 + 0.5 + SHEET_GAP_CARDS);
 
 			// RSQ (2026-11-02): WIDTH ONLY. The ring's floor used to follow the sheet's height too, and the sheet's
 			// height follows the hovered gun's row count -- so every hover resized the whole ring (rig: 11.01 with an
@@ -488,7 +488,7 @@ extend class wr_Rig
 		// is shared.
 		double sheetLateral = 0.0;
 
-		layoutSheet(wrist, viewYaw, viewRight, tilt, rise, ringR, panelW, panelH, sheetLateral);
+		layoutSheet(wrist, viewYaw, viewRight, tilt, rise, ringR, panelW * sheetBy(), ripUp() ? cv("wr_panel_h", 3.0) * sc : panelH, sheetLateral);
 
 		// The field goes down BEFORE the cards, so anything the cards paint
 		// this tic lands in front of it rather than behind. Faded in by the
@@ -880,7 +880,7 @@ extend class wr_Rig
 				wr_BB.MoveBillboard(mAccents[i],
 					pos + lift + (0, 0, panelH * (0.5 - ACCENT_H_FRAC * 0.5) * pulse));
 				wr_BB.ResizeBillboard(mAccents[i], panelW * pulse,
-				                                   panelH * ACCENT_H_FRAC * pulse);
+				                                   panelH * (ripUp() ? 0.0 : ACCENT_H_FRAC) * pulse);
 				wr_BB.OrientBillboard(mAccents[i], faceYaw, tilt, wr_BB.BBF_FIXED);
 				wr_BB.RollBillboard(mAccents[i], roll);
 			}
@@ -930,7 +930,7 @@ extend class wr_Rig
 			// keeping the same anchor -- billboards are centre-origin.
 			if (i < mIcons.Size() && mIcons[i] != 0)
 			{
-				wr_BB.MoveBillboard(mIcons[i], pos + lift + par + (0, 0, panelH * 0.17 * pulse));
+				wr_BB.MoveBillboard(mIcons[i], pos + lift + par + (0, 0, panelH * (ripUp() ? RIP_ICON_AT : 0.17) * pulse));
 				wr_BB.ResizeBillboard(mIcons[i], panelW * mIconW[i] * pulse,
 				                                 panelH * mIconH[i] * pulse);
 				wr_BB.OrientBillboard(mIcons[i], faceYaw, tilt, wr_BB.BBF_FIXED);
@@ -939,7 +939,7 @@ extend class wr_Rig
 
 			if (i < mLabels.Size())
 			{
-				wr_BB.MoveBillboard(mLabels[i], pos + lift - (0, 0, panelH * 0.07 * pulse));
+				wr_BB.MoveBillboard(mLabels[i], pos + lift - (0, 0, panelH * (ripUp() ? RIP_LABEL_AT : 0.07) * pulse));
 				// Height measured at spawn against this card's width, so a long
 				// name is drawn smaller instead of running off both edges.
 				wr_BB.ResizeBillboard(mLabels[i], panelW * pulse,

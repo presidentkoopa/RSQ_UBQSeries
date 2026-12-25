@@ -31,7 +31,7 @@
 
 extend class RSQCO_Marine
 {
-	const HA_ROOMS = 24;            // classes.zs NR
+	const HA_ROOMS = 31;            // classes.zs NR
 	const HA_ROOM = 100;            // ...TAG_ROOM
 	const HA_DOOR = 200;            // ...TAG_DOOR
 	const HA_PLATE = 150;           // ...TAG_CALL
@@ -44,7 +44,7 @@ extend class RSQCO_Marine
 	const HA_R_RIP = 21;            // his own: he is with you there as anywhere, once its stage lets him go (stage.zs)
 	// the rooms that give you guns, a bit each (Enter: GunKit): THE WHEEL, HOLSTERS, GUNS, TWO HANDS (1 to 4), SLOW, DOWN, MONSTER TIERS,
 	// THE BOSS (12 to 15). Every other room takes yours as you come in and gives none back
-	const HA_ARMED = 0xF01E;
+	const HA_ARMED = 0x7F00F01E;     // (and his own seven, 24 to 30: lessons.zs)
 	const HA_HELD = 50000;          // half the health its teachers are kept at: one that has just been hit is still over it
 	const HA_DOORX = 176.0;         // every door's middle (gen_classroom.py DX; measured: 112 to 240)
 	const HA_IN = 24.0;             // * this far inside the door he turns aside
@@ -141,7 +141,7 @@ extend class RSQCO_Marine
 			Sector fl = level.Sectors[i];
 			for (int n = 0; n < fl.lines.Size(); n++) haSouth = min(haSouth, min(fl.lines[n].v1.p.y, fl.lines[n].v2.p.y));
 		}
-		if (haSouth < 1000000.0 && haRoom != HA_R_RIP)
+		if (haSouth < 1000000.0 && !HallHis())
 		{
 			Sector one = level.PointInSector((haCol + HA_X, haSouth + HA_Y));
 			Sector two = level.PointInSector((haCol + HA_X2, haSouth + HA_Y));
@@ -157,7 +157,7 @@ extend class RSQCO_Marine
 	// DOWN's room, and nobody has been DOWN and up again in it yet
 	bool HallLesson() { return HallRoom() == HA_R_DOWN && !HallOver(HA_R_DOWN); }
 	// his grenades: only in MONSTER TIERS, the one room to fight in where no teacher stands. (GRENADES' lock takes anybody's)
-	bool HallNoNades() { int k = HallRoom(); return k >= 0 && k != HA_R_RANK; }
+	bool HallNoNades() { int k = HallRoom(); return k >= 0 && k != HA_R_RANK && k < HA_R_HIS; }
 	bool HallNoHook() { return InHall() && leader != null && leader.pos.z - pos.z <= height * 1.2; }      // (1.2: what he can climb, marine.zs TryMantle)
 
 	// not his to shoot, strike, or point out to you
@@ -242,7 +242,7 @@ extend class RSQCO_Marine
 	bool HallTick()
 	{
 		int k = HallRoom();
-		if (k < 0 || k == HA_R_RIP) return false;
+		if (k < 0 || HallHis()) return false;
 		bool lead = haPlace && foe == null && !heDown && OnFloor();
 		Vector2 p = (haCol + HA_DOORX, haSouth + HA_IN);                // not in yet: in at the door
 		bool inside = HallIn();

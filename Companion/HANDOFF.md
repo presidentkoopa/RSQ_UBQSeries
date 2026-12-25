@@ -11,6 +11,7 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - HIS NAME IS RIP VAN TEAR (09:06). No words of this lane's in his mouth: "stop inventing dialogue" (08:48).
 - **F1**: what you WANT on the left, HOW on the right, in whole sentences. His word on the first draft: "teaches me fuckin nothing" (13:39). The words live in `design/controls/F1_CORE.md` (tables Tab and Explain),
   `Controls/zscript/rsqct/howto_data.zs` and `help.zs`: change all three. NEVER run the generator over `howto.zs`: it has hand-made fixes the generator lacks.
+- **HIS WING OF THE TRAINING HALL** (18:51, the avatar lane): `lessons.zs` (HallHis, the cues, the counters), Controls' `room_rip.zs`, `tools/classroom/room_rip.py`. Use `HallHolds()`, not `InHall()`, for what the hall holds back. His order pictures: `tools/portraits`.
 - **HIS MENU** (12:47): 15 choices in front, some 90 rows in Test and Debug, a tip on every row, no brackets (`design/MENU_STANDARD.md`). His numbers are settings (`tune.zs`, cvars `rsqco_n_*`). A new row goes to
   Test and Debug unless a player would change it.
 - **NOT ONLY A VR MOD** (12:21): new work must hold on a flat screen too.

@@ -7,7 +7,7 @@ The series' buttons and its How To Play. RSQ_Controls.pk3 is the pk3 that sets t
 Options, where the same row switches back to **your own controls** (saved the moment you switched away from them).
 It also carries the series' one How To Play page, "HOW TO RIP AND TEAR": core moves only, five tabs (CONTROLS,
 BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: your own body first, your companion second, then a lobby
-with five gates, GUNS, HANDS, POWERS, GEAR and THE FIGHT. You walk into the wing you want, in any order. Each room is
+with six gates, RIP, GUNS, HANDS, POWERS, GEAR and THE FIGHT. You walk into the wing you want, in any order. Each room is
 taught by one of the colored monsters and opened by making its move, and each has a SKIP button.
 
 <a name="how-to-play"></a>
@@ -30,7 +30,7 @@ taught by one of the colored monsters and opened by making its move, and each ha
 | Start a new game | About 5 seconds into the first map, one line: "HOW TO PLAY: OPTIONS > RADIANT SILVERGUN OPTIONS", once that game | |
 | Open How To Play and press Left on the CONTROLS tab | The TUTORIAL tab: one row, PLAY THE TUTORIAL. Select asks yes / no; Yes starts the Tutorial (the map RSQCLASS) | |
 | Press Go to Tutorial (Options > Radiant Silvergun Options, the first row, in gold), then Yes | The Tutorial starts (from the title screen or a game: the game you are in is left) | |
-| Start the Tutorial | YOUR BODY, YOUR COMPANION, then the lobby. **GUNS**: HOLSTERS, THE WHEEL, GUNS, TWO HANDS. **HANDS**: THE DOOR, HANDS, HEADLOCK, SHIELDSAW, REACH. **POWERS**: SABER, THE FORCE, THE WHIP, GRAPPLE, SLOW. **GEAR**: GRENADES, FLASHLIGHT AND FLARE, GADGETS. **THE FIGHT**: DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK. The last door of a wing brings you back to the lobby; THE WAY OUT is behind you there. In each room, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
+| Start the Tutorial | YOUR BODY, YOUR COMPANION, then the lobby. **RIP** (RSQ Companion): ORDERS, HIS GUNS, TEAMWORK, HIS TOYS, YOUR BACKUP, VERSUS, WHO HE IS. **GUNS**: HOLSTERS, THE WHEEL, GUNS, TWO HANDS. **HANDS**: THE DOOR, HANDS, HEADLOCK, SHIELDSAW, REACH. **POWERS**: SABER, THE FORCE, THE WHIP, GRAPPLE, SLOW. **GEAR**: GRENADES, FLASHLIGHT AND FLARE, GADGETS. **THE FIGHT**: DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK. The last door of a wing brings you back to the lobby; THE WAY OUT is behind you there. In each room, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
 | Hold a hand on the small SKIP button on your right as you come in (or Use beside it) | The room's door opens without its lesson | In any room |
 | Start the Tutorial without a room's mod | That room is open from the start, its teacher says NOT LOADED | |
 

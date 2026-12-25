@@ -1,0 +1,2 @@
+map RSQPHOTO "photo" { sky1 = "GRNSCR" nointermission }
+gameinfo { AddEventHandlers = "PH_H" }

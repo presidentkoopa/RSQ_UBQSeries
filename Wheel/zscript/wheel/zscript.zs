@@ -624,7 +624,7 @@ class wr_Rig : EventHandler
 	{
 		double baseRadius = cv("wr_radius", 5.0) * ringSc();
 		double radius = (mLastRingR > 0.0) ? mLastRingR : baseRadius;
-		double panelHalfW = cv("wr_panel_w", 4.2) * ringSc() * 0.5;
+		double panelHalfW = cardW() * ringSc() * 0.5;
 		return radius + panelHalfW;
 	}
 

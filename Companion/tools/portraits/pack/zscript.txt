@@ -1,0 +1,37 @@
+version "4.14"
+class PH_Prop : Actor { Default { +NOINTERACTION } States { Spawn: TNT1 A -1; Stop; } }
+class PH_H : EventHandler
+{
+	int was, t0; Actor tgt;
+	override void WorldTick()
+	{
+		let p = players[0].mo; let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		if (!p || !h || !h.marine || !h.marine.body) return;
+		let m = h.marine;
+		p.SetOrigin((0, 0, 0), false); p.angle = 90; p.vel = (0,0,0); p.bInvisible = true;
+		if (level.maptime == 50) p.ClearInventory();
+		static const String C[] = { "A:wave", "A:wave", "A:five", "A:five", "A:five", "A:offer", "A:offer", "A:throw", "A:throw", "A:throw", "A:throw", "A:jab", "A:jab", "A:upper", "A:upper", "A:slash", "A:slash", "combo", "combo", "combo", "round", "round", "sidek", "A:kick", "A:kick", "run", "run", "run", "GEST2", "GEST3", "GEST4", "GEST1", "STAND", "AIM", "AIM", "squats", "flex", "flex", "flex", "crouch", "A:shove", "A:watch" };
+		static const double T[] = { 25, 38, 14, 22, 30, 40, 60, 18, 26, 32, 38, 12, 16, 24, 30, 16, 24, 14, 22, 30, 18, 24, 20, 18, 22, 4, 9, 15, 0, 0, 0, 0, 0, 0, 0, 60, 60, 110, 150, 20, 20, 60 };
+		static const double Y[] = { -30, -30, -25, -25, -25, -40, -40, -50, -50, -60, -50, -40, -60, -40, -40, -40, -40, -40, -40, -40, -40, -40, -60, -55, -55, -60, -60, -60, -25, -25, -25, -60, -30, -50, -20, -40, -30, -30, -30, -50, -50, -30 };
+		int n = CVar.FindCVar("ph_n").GetInt();
+		if (n < 0 || n >= C.Size()) return;
+		if (n != was) { was = n; t0 = level.maptime; m.body.shotOn = false; m.staying = false; }
+		int k = level.maptime - t0;
+		double yaw = 270 - Y[n];
+		m.SetOrigin((0, 56, 0), false); m.vel = (0, 0, 0); m.angle = yaw; m.wantYaw = yaw; if (!tgt) { m.foe = null; m.hadFoe = false; } m.orderTic = 0;
+		if (k == 1)
+		{
+			m.body.snap = true;
+			if (tgt) tgt.Destroy();
+			if (C[n] == "GEST2") { m.staying = true; m.post = m.pos; }
+			else if (C[n] == "AIM") { tgt = Actor.Spawn("BaronOfHell", (cos(yaw) * 700, 78 + sin(yaw) * 700, 0)); if (tgt) { tgt.health = 99999; tgt.bInvisible = true; } }
+			else if (C[n].Left(2) == "A:") m.body.DoArm(C[n].Mid(2), yaw, 1.0);
+			else if (C[n].Left(4) != "GEST" && C[n] != "STAND") m.body.DoMove(C[n], yaw, 1.0);
+		}
+		if (C[n] == "GEST4") { m.ackTics = 26; m.refused = true; }
+		if (tgt) { tgt.freezetics = 3; tgt.target = m; m.foe = tgt; m.hadFoe = true; m.foeSeen = level.maptime; m.nextShot = level.maptime + 20; }
+		if (C[n] == "GEST3") { m.ackTics = 26; m.refused = false; }
+		if (k > 1 && m.body.shotOn && m.body.ShotAt() >= T[n]) m.body.shotRate = 0;
+		if (k == 58) Console.Printf("PHOTO %d %s at %.0f on %d", n, C[n], m.body.ShotAt(), m.body.shotOn);
+	}
+}

@@ -20,3 +20,6 @@ HardwareShader Sprite "RQGAR0" { Shader "shaders/rsqct/letters.fp" }
 HardwareShader Sprite "RQGAS0" { Shader "shaders/rsqct/letters.fp" }
 HardwareShader Sprite "RQGAT0" { Shader "shaders/rsqct/letters.fp" }
 HardwareShader Sprite "RQGAU0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAV0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAW0" { Shader "shaders/rsqct/letters.fp" }
+HardwareShader Sprite "RQGAX0" { Shader "shaders/rsqct/letters.fp" }

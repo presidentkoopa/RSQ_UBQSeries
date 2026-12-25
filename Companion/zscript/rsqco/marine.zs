@@ -135,7 +135,7 @@ class RSQCO_Marine : Actor
 		if (other == null) return true;
 		if (other.player != null || other is "RSQCO_Marine") return false;      // (nor two of a squad: mates.zs)
 		// a monster's missile hits him; yours, a friend's and his own fly through
-		if (other.bMissile) return !isDown && !InHall() && other.target != null && ((other.target.bIsMonster && !other.target.bFriendly) || (other.target == leader && DuelLive()));      // (yours too, in a duel: duel.zs)
+		if (other.bMissile) return !isDown && (!InHall() || DuelLive()) && other.target != null && ((other.target.bIsMonster && !other.target.bFriendly) || (other.target == leader && DuelLive()));      // (yours too, in a duel: duel.zs)
 		return true;
 	}
 
@@ -250,7 +250,7 @@ class RSQCO_Marine : Actor
 
 	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
 	{
-		if (isDown || damage <= 0 || InHall()) return 0;        // (nothing in the training hall hurts him: hall.zs)
+		if (isDown || damage <= 0 || (InHall() && !DuelLive())) return 0;        // (nothing in the training hall hurts him: hall.zs)
 		if (source != null && source == leader && DuelLive()) return DuelHimHurt(inflictor, damage);      // (duel.zs)
 		if (source == null || !source.bIsMonster || source.bFriendly || source.player != null) return 0;
 		if (!hunting) DuelOver("a monster has hurt him");
@@ -330,7 +330,7 @@ class RSQCO_Marine : Actor
 			}
 		}
 		if (stDown) downTic = level.maptime;                    // (stage.zs: no clock)
-		if (stDown && InHall() && HallRoom() != HA_R_RIP) { GetUp("you left his room", HEALTH_FULL); return false; }
+		if (stDown && HallHolds()) { GetUp("you left his room", HEALTH_FULL); return false; }
 		int since = level.maptime - downTic;
 		if (!downDuel && (downedBy == null || downedBy.health <= 0))      // (put down by you in a duel: nothing is owed for him)
 		{
@@ -1296,6 +1296,7 @@ class RSQCO_Marine : Actor
 	// is this spot in front of your gun? (where you face, out to 512 units, your own width and a little)
 	bool InYourFire(Vector2 p)
 	{
+		if (lsCue != "") return false;                          // (a lesson: nobody is hurt in there. lessons.zs)
 		Vector2 u = (cos(leader.angle), sin(leader.angle));
 		Vector2 r = p - leader.pos.xy;
 		double along = r.x * u.x + r.y * u.y;
@@ -1595,8 +1596,9 @@ class RSQCO_Marine : Actor
 
 		HelpLook();                                             // are you DOWN? (rescue.zs)
 		if (Downed()) return;
+		LsTick();                                               // a room has asked for one of his moves (lessons.zs)
 		if (StageTick()) { lastPos = pos; return; }                   // a room has him on its stage (stage.zs)
-		bShootable = !InHall();                                 // (the handler takes it off for the length of the player's own shots)
+		bShootable = !InHall() || duelOn;                                 // (the handler takes it off for the length of the player's own shots)
 		if (health < HEALTH_FULL && !duelOn && foe == null && level.maptime > hurtTic + 175 && (level.maptime & 3) == 0) health++;
 		if (mate == 0 && RestTick()) return;                                 // sat, or out cold on a couch (couch.zs)
 		if (LoungeTick()) { lastPos = pos; return; }            // what he does with himself in the Break Room (lounge.zs)

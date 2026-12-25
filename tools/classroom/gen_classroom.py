@@ -29,7 +29,7 @@ NUMBERS (classes.zs says the same). Room k: every floor sector tag 100+k; its ex
 import math, os, re, sys, struct, glob, shutil
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import neon, showroom, room_gadgets
+import neon, showroom, room_gadgets, room_rip
 from showroom import show
 
 HUB = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
@@ -257,19 +257,20 @@ def stage_room(k, y0, colour, nxt, R0=440, half=72):
 def mouth(x, y, z, north, id, to=0, type=2, align=0):
     """a portal's mouth, 128 wide, across the hall at y: a dark closet behind it to step into. north: the closet is north of the line (you walk north into it); else south (you come out of it, north)"""
     R(x - DOORW, y if north else y - 72, x + DOORW, y + 72 if north else y, floor=z, ceil=z + 128, ftex="RQYBLK", light=255, wall="RQYBLK", side=WALL, use=dict(special=0, args=(0, 0, 0), portal=dict(id=id, to=to, type=type, align=align, y=y)))
-WINGS = (("GUNS", "PURPLE"), ("HANDS", "GRAY"), ("POWERS", "CYAN"), ("GEAR", "YELLOW"), ("THE FIGHT", "RED"))
+WINGS = (("GUNS", "PURPLE"), ("HANDS", "GRAY"), ("POWERS", "CYAN"), ("GEAR", "YELLOW"), ("THE FIGHT", "RED"), ("RIP", "GREEN"))
+GATES = (5, 0, 1, 2, 3, 4); GSTEP = 196      # the gates west to east by wing, and how far apart: RIP's first, his wing is the newest column
 def lobby(y0, R0=600, half=232):
     """THE LOBBY (owner 2026-12-24 17:34: "restruicture the training course at your convience, you have carte blance to make this visually spectacular, user friendly, and informative"): half round, 1200
-    across, five gates in its flat north wall. Each gate is a portal of the engine's own (Line_SetPortal) onto its wing; a wing's last door gives onto the lobby again. The way out is behind you"""
+    across, six gates in its flat north wall. Each gate is a portal of the engine's own (Line_SetPortal) onto its wing; a wing's last door gives onto the lobby again. The way out is behind you"""
     CUR[0] = "BLUE"; d = int(math.sqrt(R0 * R0 - half * half)); cx = DX; cy = y0 + 8 + d; yn = cy + 160; tag = 195
     main_ = psec(0, CEIL, neo("F"), tag); LOB.append((cx, cy, yn, main_)); A = lambda p, q, o=0.: facet(p, q, main_, o)
     # north wall, west to east: the gates
     x = cx - R0
-    for i, (name, colour) in enumerate(WINGS):
-        gx = cx + (i - 2) * 232; CUR[0] = "BLUE"; A((x, yn), (gx - 72, yn), x); LINK.append((yn, gx - 72, gx + 72, main_)); x = gx + 72
+    for p_, i in enumerate(GATES):
+        name, colour = WINGS[i]; gx = int(cx + (p_ - 2.5) * GSTEP); CUR[0] = "BLUE"; A((x, yn), (gx - 72, yn), x); LINK.append((yn, gx - 72, gx + 72, main_)); x = gx + 72
         CUR[0] = colour; R(gx - 72, yn, gx + 72, yn + 8, ftex=neo("F"), tag=tag, wall=WALL)
         for jx in (gx - 72, gx + 64): R(jx, yn + 8, jx + 8, yn + 10, floor=0, ceil=136, light=255, wall=ctex(colour), side=WALL)
-        mouth(gx, yn + 8, 0, True, 801 + i, 811 + i, 3); hang(name, colour, gx, yn - 5, 172, 30, 200); light(gx, yn - 70, 60, TIER[colour][1], 140)
+        mouth(gx, yn + 8, 0, True, 801 + i, 811 + i, 3); hang(name, colour, gx, yn - 5, 172, 30, 176); light(gx, yn - 70, 60, TIER[colour][1], 140)
     CUR[0] = "BLUE"; A((x, yn), (cx + R0, yn), x)
     A((cx + R0, yn), (cx + R0, cy))
     A((cx - R0, cy), (cx - R0, yn))
@@ -334,7 +335,7 @@ BOARD = {
          ["CRACK IT AT THE MONSTER: TRIGGER HELD, HAND BACK, THROW IT FORWARD, STOP DEAD", "SHIELD: TRIGGER HELD, SPIN YOUR WRIST ROUND AND ROUND",
           "CATCH: OFF HAND UP AT YOUR EYES, CRACK IT UP AT THE BODY THAT GLINTS, KEEP THE TRIGGER HELD", "SWING OVER THE PIT, LET GO OF THE TRIGGER",
           "FLAME WHIP: HOLD IT HIGH AND STILL, THEN BRING IT DOWN HARD"]),
-    23: room_gadgets.BOARD,
+    23: room_gadgets.BOARD, **room_rip.BOARD,
     0: ("THE DOOR", "COMMON", "YOU START WITH YOUR FISTS. A WORKS ON BOTH TOO",
         ["PUT YOUR FIST ON THE RED BUTTON", "PUT A HAND ON THE DOOR, HOLD ITS GRIP, LIFT"]),
     1: ("THE WHEEL", "FIREBLU", "HOLD RIGHT GRIP, CLICK THE RIGHT STICK: THE WHEEL OPENS",
@@ -599,6 +600,8 @@ def build():
     R(44, y0 + 244, 76, y0 + 276, floor=zb, ceil=zb + CEIL, ftex="0TECHB02", light=255, tag=400 + k, wall=WALL, side="0WRNGA01", nobars=True)
     T(60, y0 + 260, tid=100 * k + 3, z=0)
     wing_end(4, y, 0)
+    # ======== RIP, the sixth wing, behind the first gate
+    room_rip.build(sys.modules[__name__], 5)
     OX[0] = ROOMY[3][3]; CUR[0] = "PURPLE"
     for i, q in enumerate((540, 420)): glass(-4, 84, ROOMY[3][0] + q, 0, i, 103)          # before the lock: shoot your way through, or punch
     OX[0] = 0
@@ -637,10 +640,10 @@ def dress_rooms():
     at(22, "Whip", "RSQWP_WhipStar", 176, 260, 60, z=150, spin=2); at(22, "Whip", "RSQWP_WhipHandle", -190, 540, 90, z=150, spin=1)
     at(17, "Avatar", "RSQTR_CigProp", 150, 230, 90, z=150, spin=1, pitch=20)
     at(17, "ArcadeSystems", "RSQAS_PropJukebox", 214, 90, 74, angle=90); at(17, "ArcadeSystems", "RSQAS_PropCouch2", -214, 110, 84, angle=270); at(17, "ArcadeSystems", "RSQAS_PropLava", -220, 190, 34); at(17, "ArcadeSystems", "RSQAS_PropMonstera", 214, 400, 60)
-    room_gadgets.dress(sys.modules[__name__], at)
+    room_gadgets.dress(sys.modules[__name__], at); room_rip.dress(sys.modules[__name__], at)
     cx, cy, yn, _ = LOB[0]
     for i, (f, c, h, kw) in enumerate((("Avatar", "RSQTR_VH_SuperShotgun", 80, {}), ("Avatar", "RSQAV_HandR", 50, {}), ("QuestSaber", "UBQS_WorldSaber", 90, dict(pitch=30)), ("Grenade", "RSQGN_Thrown", 46, {}), ("ShieldSaw", "SSQ_Disc", 70, {}))):
-        show(None, f, c, cx + (i - 2) * 232 + 116 * (1 if i < 4 else 0) - (0 if i < 4 else -116), yn - 60, h, z=70, spin=1.5, bob=4, **kw)
+        show(None, f, c, cx + (i - 2) * GSTEP, yn - 60, h, z=70, spin=1.5, bob=4, **kw)
     for a, c, h in ((100, "RSQAS_PropArcade", 78), (260, "RSQAS_PropArcade", 78), (135, "RSQAS_PropCrane", 92), (225, "RSQAS_PropJukebox", 76), (117, "RSQAS_PropMonstera", 60), (243, "RSQAS_PropCactus", 60)):
         show(None, "ArcadeSystems", c, cx + 530 * math.sin(math.radians(a)), cy + 530 * math.cos(math.radians(a)), h, angle=(180 - a) % 360)   # (these face a quarter turn left of their angle: lounge.zs TURN)
 
@@ -735,6 +738,7 @@ def write_boards():
         for f in glob.glob(os.path.join(d, "RQKB*.png")) + glob.glob(os.path.join(d, "RQB*.png")) + glob.glob(os.path.join(d, "RQL*.png")): os.remove(f)
     for name, (n, rgb) in TIER.items():
         Image.new("RGB", (8, 8), ((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255)).save(os.path.join(d, "RQCL%02d.png" % n))
+    room_rip.facts(sys.modules[__name__], d)
     GREEN, WHITE, DIM = (64, 255, 96), (240, 240, 240), (150, 150, 150)
     both = []
     for k, (name, colour, info, steps) in BOARD.items():
