@@ -188,4 +188,4 @@ The full list is in **CREDITS.txt**.
   (`tools/gen_whip.py`, `tools/gen_whipcoil.py`, `tools/gen_whiphand.py`), on RSQ Grapple's rope tube.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 
-Written from the code as changed on 2026-12-24. That code ran on the test rig with a scripted hand; nobody has worn it.
+Written from the code as changed on 2026-12-24. That code ran on the test rig with a scripted hand.

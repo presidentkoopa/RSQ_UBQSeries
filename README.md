@@ -79,7 +79,7 @@
 <a name="companion"></a>
 <p align="center"><a href="Companion/README.md"><img src="design/readme_art/mods/companion_title.gif" alt="Companion" width="474"></a></p>
 
-<p align="center">Rip Van Tear, a second marine who follows you, takes orders, fights beside you and picks you up when you go down. <i>New and early.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3"><b>Download</b></a> &middot; <a href="Companion/README.md">Full page</a></p>
+<p align="center">Rip Van Tear, the co-op partner Doom never gave you. He takes orders by hand, covers your reload, learns how you play, duels you with sabers and picks you up when you go down.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3"><b>Download</b></a> &middot; <a href="Companion/README.md">Full page</a></p>
 
 
 <h3 align="center">Hands</h3>
@@ -397,7 +397,7 @@ Run QuestZDoom 17.3 on a PC without the headset (`QZDoom.bat`). GZDoom and UZDoo
 
 Built for and tested on QuestZDoom 17.3 on PCVR (VDXR and SteamVR).
 
-Run on the test rig but not yet played in a headset: Gadgets, Companion, Arcade Systems, Ballistics, and the newest parts of Avatar (outfits, kick, hand signs). Each mod's README says what was tested and how.
+Played in the headset by its owner, and checked on a test rig. Each mod's README says what the rig covered and how.
 
 </details>
 

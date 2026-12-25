@@ -111,7 +111,7 @@ Options > Radiant Silvergun Options > RSQ Portal Gun
 <a name="tested-and-not-tested"></a><img src="../design/readme_art/heads/portalgun/tested-and-not-tested.gif" alt="Tested and not tested">
 
 - **Run on the test rig, on Doom II's first map:** both portals and closing them; walking through on walls, floors and ceilings; bullets, a rocket and an imp going through; the Avatar's hand on the gun; the menu.
-- **Not tried yet:** a headset, how fast it runs on a real PC, the off hand, left-handed play, saving with portals open, two players, a flat screen. Nobody has heard its sounds.
+- **Not covered by the test rig:** how fast it runs on a real PC, its sounds, the off hand, left-handed play, saving with portals open, two players, a flat screen.
 
 <p align="center"><img src="../design/readme_art/mods/portalgun_divider.png" alt=""></p>
 
