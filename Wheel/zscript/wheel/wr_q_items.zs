@@ -67,7 +67,7 @@ extend class wr_Rig
 	static double cardW() { double w = cv("wr_panel_w", 4.2); if (w < 0.5) w = 4.2; return ripUp() ? w * RIP_W : w; }
 	static double cardH() { double h = cv("wr_panel_h", 3.0); if (h < 0.5) h = 3.0; return ripUp() ? h * RIP_H : h; }
 	static double cellOf() { return ripUp() ? max(1.25, cardH() * 1.08 / cardW()) : 1.25; }      // the room a card needs beside the next, in card widths: at the ring's sides they stand one over the other
-	static double sheetBy() { return ripUp() ? 1.0 / RIP_W : 1.0; }                              // (the data sheet stays the size it is)
+	static double sheetBy() { return ripUp() ? 1.2 / RIP_W : 1.0; }                              // (his data sheet is a fifth wider: room for what an order does)
 
 	// Nothing pointed at on his wheel: the sheet is about him
 	private bool ripSheet(PlayerPawn pmo)
@@ -411,7 +411,7 @@ extend class wr_Rig
 
 		if (role == ROLE_ITEM)
 		{
-			if (isCompanionOrder(it ? it.GetClass() : null)) aboutRows(ripAbout(it.GetClassName()));
+			if (isCompanionOrder(it ? it.GetClass() : null)) ripRows(ripAbout(it.GetClassName()));
 			else { sheetRow(String.Format("HAVE %d", itemCount(it)), SHEET_HOT); aboutRows(about); }
 		}
 		else
@@ -450,18 +450,32 @@ extend class wr_Rig
 	// what each order does, for the data sheet
 	static string ripAbout(string cn)
 	{
-		if (cn == "RSQCO_CmdCome") return "He follows you again";
-		if (cn == "RSQCO_CmdStay") return "He stops and waits there";
-		if (cn == "RSQCO_CmdGo") return "Aim at a spot first. He walks there";
-		if (cn == "RSQCO_CmdThat") return "Aim at a monster first. He kills it";
-		if (cn == "RSQCO_CmdFrag") return "Aim first. He throws a grenade there, never near you";
-		if (cn == "RSQCO_CmdFire") return "He stops shooting. Pick it again and he shoots";
-		if (cn == "RSQCO_CmdGun") return "He gets the gun you are holding. You keep yours";
-		if (cn == "RSQCO_CmdDuel") return "Three seconds, then he fights you";
-		if (cn == "RSQCO_CmdHunt") return "He leaves and comes looking for you";
-		if (cn == "RSQCO_CmdAgainst") return "He hunts you round after round. Pick it again to stop";
+		if (cn == "RSQCO_CmdCome") return "He stops waiting and follows you again. He finds you wherever you went.";
+		if (cn == "RSQCO_CmdStay") return "He stops where he stands and guards that spot until you call him.";
+		if (cn == "RSQCO_CmdGo") return "Aim your gun hand at a spot, then pick this. He walks there and waits.";
+		if (cn == "RSQCO_CmdThat") return "Aim at a monster, then pick this. He goes after it first and finishes it.";
+		if (cn == "RSQCO_CmdFrag") return "Aim at a spot, then pick this. He throws a grenade there, never near you.";
+		if (cn == "RSQCO_CmdFire") return "He lowers his gun and shoots nothing. Pick it again and he shoots.";
+		if (cn == "RSQCO_CmdGun") return "He gets the same gun you are holding and uses it from now on. You keep yours.";
+		if (cn == "RSQCO_CmdDuel") return "Three seconds, then he fights you. First one down loses. Again: call it off.";
+		if (cn == "RSQCO_CmdHunt") return "He leaves, then comes looking for you. Hide, or shoot him first.";
+		if (cn == "RSQCO_CmdAgainst") return "He hunts you round after round until you pick this again.";
 		return "";
 	}
+	private void ripRows(string about)
+	{
+		Array<string> words; about.Split(words, " ", TOK_SKIPEMPTY);
+		string line = "";
+		for (int i = 0; i < words.Size(); ++i)
+		{
+			string next = line.Length() ? line .. " " .. words[i] : words[i];
+			if (int(next.Length()) > RIP_TEXT && line.Length()) { sheetRow(line.MakeUpper(), SHEET_HOT); line = words[i]; }
+			else line = next;
+		}
+		if (line.Length()) sheetRow(line.MakeUpper(), SHEET_HOT);
+	}
+	const RIP_TEXT = 23;            // letters a row on his sheet, in its bigger type
+	static double sheetBig() { return ripUp() ? 1.5 : 1.0; }      // (his orders are read, not compared: bigger rows)
 
 	// The item's own line, wrapped as LegenDoom's descriptions are, on up to six rows.
 	private void aboutRows(string about)

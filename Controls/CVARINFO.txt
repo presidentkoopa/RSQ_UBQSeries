@@ -30,3 +30,4 @@ nosave int rsqct_thrall_was = -1;
 nosave int rsqct_lives_was = -1;
 // The arcade letters (show.zs RSQCT_Letter; RSQ Arcade Systems' staff roll reads it by name): 0 both, 1 the climbing light, 2 spinning
 nosave int rsqct_letters = 0;
+nosave int rsqct_goto = -1;      // the room the Tutorial is entered in, once (RSQ Companion's Go To Rip's Rooms sets it); -1 the front door

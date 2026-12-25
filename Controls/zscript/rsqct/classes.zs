@@ -653,6 +653,7 @@ class RSQCT_Classes : EventHandler
 			if (blocks && cur != R_BACKUP && players[i].mo.health > 0 && players[i].mo.health < 100) { players[i].mo.health = 100; players[i].health = 100; }
 		}
 		if (!started) { if (level.maptime >= 2) Start(mo); return; }
+		StraightTo(mo);
 		for (int k = 0; k < NR; k++) Hold(k);
 		if (pulses > 0 && level.maptime % 12 == 0) { pulses--; Flare(TAG_ROOM + pulseRoom, pulseRgb); }
 		if (level.maptime % 35 == 0) Recolour();

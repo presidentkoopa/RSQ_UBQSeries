@@ -136,6 +136,7 @@ extend class wr_Rig
 		if (!pmo || mPage != PAGE_WEAPONS || !threeWheels()) return;
 		int was = wheelNow(), next = wheelBy(pmo, was, 1), prev = wheelBy(pmo, was, -1);
 		if (next == was) return;
+		if (ripUp()) { sheetRow("TRIGGER: " .. wheelName(next), SHEET_COOL); sheetRow("OFF TRIGGER: " .. wheelName(prev), SHEET_COOL); return; }
 		sheetRow("TRIGGER " .. wheelName(next) .. "  OFF " .. wheelName(prev), SHEET_COOL);
 	}
 
@@ -845,7 +846,7 @@ extend class wr_Rig
 		int barsShown = int(mSheetBars.Size());
 
 		double usedFrac = SHEET_ROWS_TOP
-			+ (rowsShown + barsShown) * SHEET_ROW_FRAC * SHEET_ROW_PITCH
+			+ (rowsShown + barsShown) * SHEET_ROW_FRAC * sheetBig() * SHEET_ROW_PITCH
 			+ 0.04;   // a row's worth of daylight under the last line
 
 		// Never taller than authored, and never so short the title has nowhere to
@@ -967,7 +968,7 @@ extend class wr_Rig
 		// Measured against shFull, NOT the shrunk plate -- otherwise shortening
 		// the sheet would shrink the text with it, which is the one thing the
 		// growth comments on SHEET_H_CARDS were careful never to do.
-		double rowH = shFull * SHEET_ROW_FRAC;
+		double rowH = shFull * SHEET_ROW_FRAC * sheetBig();
 		double y    = top - shFull * SHEET_ROWS_TOP;
 
 		for (int i = 0; i < mSheetRows.Size(); ++i)

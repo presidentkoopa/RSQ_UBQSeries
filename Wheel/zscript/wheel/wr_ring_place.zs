@@ -618,6 +618,7 @@ extend class wr_Rig
 			{
 				Vector3 toEye = eye - pos;
 				if (toEye.Length() > 0.01) pos += toEye.Unit() * cv("wr_pop", 1.5);
+				if (ripUp()) pos += (viewRight * cos(bearing) + (0, 0, sin(bearing))) * (abs(cos(bearing)) * panelW * 0.75 + abs(sin(bearing)) * panelH * 0.45);      // (outward, off the data sheet: its text is about this card)
 			}
 			// RSQ HOLSTER WEB (11-07): a holster-assigned gun's card sits back on the ring (wr_web.zs)
 			int wst = (mPage == PAGE_WEAPONS && roleOf(i) == ROLE_GUN) ? webState(mTypes[i]) : -1;   // RSQ: a slot card has no holster

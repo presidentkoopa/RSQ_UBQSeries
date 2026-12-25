@@ -14,6 +14,29 @@ extend class RSQCT_Classes
 	Actor rpGun;
 	int rpButton[5];                                            // how long each of WHO HE IS's buttons has been pressed
 	bool rpDark; int rpDarkAt; Array<int> rpLight;
+	// STRAIGHT TO A ROOM (owner 2026-12-24 19:27: "maybe a Go to Rip's Room option in his option"): the setting rsqct_goto names it, once
+	void StraightTo(PlayerPawn mo)
+	{
+		let c = CVar.FindCVar("rsqct_goto");
+		if (!c || c.GetInt() < 0 || level.maptime < 12) return;
+		int k = c.GetInt();
+		c.SetInt(-1);
+		if (k >= NR) return;
+		// just inside its south wall, in the middle, looking north
+		double lo = 1000000, x0 = 1000000, x1 = -1000000;
+		let it = level.CreateSectorTagIterator(TAG_ROOM + k);
+		int i;
+		while ((i = it.Next()) >= 0)
+			foreach (l : level.Sectors[i].lines) { lo = min(lo, min(l.v1.p.y, l.v2.p.y)); x0 = min(x0, min(l.v1.p.x, l.v2.p.x)); x1 = max(x1, max(l.v1.p.x, l.v2.p.x)); }
+		if (lo > 999999) return;
+		Vector2 at = ((x0 + x1) * 0.5, lo + 60);
+		let s = level.PointInSector(at);
+		mo.SetOrigin((at, s.floorplane.ZatPoint(at)), false);
+		mo.vel = (0, 0, 0); mo.angle = 90; mo.player.viewz = mo.pos.z + mo.player.viewheight;
+		mo.Spawn("TeleportFog", mo.pos + (cos(90), sin(90), 0) * 40, ALLOW_REPLACE);
+		RpSet("at", 0, mo);
+		Log(String.Format("straight to room %d", k));
+	}
 	int RpCount(String what) { let sv = Svc("RSQCO_Service"); return sv ? sv.GetInt("n", what) : 0; }
 	int RpState(String what) { let sv = Svc("RSQCO_Service"); return sv ? sv.GetInt("state", what) : 0; }
 	int RpSet(String what, int v = 0, Actor o = null) { let sv = Svc("RSQCO_Service"); return sv ? sv.GetInt("set", what, v, 0, o) : 0; }

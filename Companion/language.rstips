@@ -47,6 +47,7 @@ RSTIP_RSQCO_Options_HisCamera = "Look at your free wrist as at a watch and see w
 RSTIP_RSQCO_Options_HisCamera_D = "On";
 RSTIP_RSQCO_Options_HisCamera_V = "1";
 RSTIP_RSQCO_Options_GunsAndLevels = "Every gun he has fought with, its level and upgrades, and the card to pick when one is waiting. In the game: Use on him twice.";
+RSTIP_RSQCO_Options_GoToRipsRooms = "Takes you to Rip's own rooms in the Tutorial. The game you are in is left behind. Needs RSQ Controls.";
 RSTIP_RSQCO_Options_Help = "How to give him orders, revive him, and understand his signals. With RSQ Controls he is on F1 too.";
 RSTIP_RSQCO_Options_TestandDebug = "Every toy and move of his with its own switch, all his numbers, and the debug log.";
 RSTIP_RSQCO_Options_ResetAll = "Puts every RSQ Companion setting back to its default. Asks first.";

@@ -187,3 +187,24 @@ class RSQCO_HelpMenu : ListMenu
 		HTxt(hSmall, white, (HVW - hSmall.StringWidth(foot)) / 2, 376, foot, 1.0, 0, 0.8);
 	}
 }
+
+// GO TO RIP'S ROOMS (owner 2026-12-24 19:27): his wing of RSQ Controls' Tutorial (map RSQCLASS, its room ORDERS), in one press. In the Tutorial already, you are taken there and the map goes on.
+// RSQ Controls is asked by name; without it the row says what is missing.
+class OptionMenuItemRSQCORooms : OptionMenuItemSafeCommand
+{
+	const ROOM = 24;                // RSQ Controls classes.zs R_ORDERS
+	String myName;
+	OptionMenuItemRSQCORooms Init(String label) { Super.Init(label, "map RSQCLASS"); myName = label; return self; }
+	bool Has() { return CVar.FindCVar("rsqct_goto") != null; }
+	override void Ticker() { Super.Ticker(); mLabel = Has() ? myName : myName .. ": Load RSQ Controls"; }
+	override bool Activate()
+	{
+		let c = CVar.FindCVar("rsqct_goto");
+		if (c == null) { Menu.MenuSound("menu/invalid"); return true; }
+		Menu.MenuSound("menu/choose");
+		c.SetInt(ROOM);
+		if (gamestate != GS_LEVEL || !(level.MapName ~== "RSQCLASS")) Super.MenuEvent(Menu.MKEY_MBYes, false);
+		for (int i = 0; i < 16; i++) { let m = Menu.GetCurrentMenu(); if (!m) break; m.Close(); }
+		return true;
+	}
+}
