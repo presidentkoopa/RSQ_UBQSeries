@@ -31,7 +31,7 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
 Three sentries, four mines, a car bomb, a shield, a burner, jump pads, a hologram decoy, a motion scanner, an emergency button and stingers. You hold them, throw them, stick them on walls and work them **with both hands**. **Every one of them is used up.** Nothing recharges. Each is a weapon in slot 0, so either hand, RSQ Wheel and the holsters hold it like a gun.
 
-Re-forged 2026-12-24, with RSQ Avatar's own hands closed on each. Run on the 17.3 rig.
+Re-forged 2026-12-24, with RSQ Avatar's own hands closed on each.
 
 <p align="center"><img src="../design/readme_art/mods/gadgets_divider.png" alt=""></p>
 

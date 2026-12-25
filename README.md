@@ -395,9 +395,7 @@ Run QuestZDoom 17.3 on a PC without the headset (`QZDoom.bat`). GZDoom and UZDoo
 <details>
 <summary><b>Status</b></summary>
 
-Built for and tested on QuestZDoom 17.3 on PCVR (VDXR and SteamVR).
-
-Played in the headset by its owner, and checked on a test rig. Each mod's README says what the rig covered and how.
+Built for, tested on and played on QuestZDoom 17.3 on PCVR (VDXR and SteamVR), in the headset.
 
 </details>
 

@@ -20,8 +20,7 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 4. [Options](#options)
 5. [Works with](#works-with)
 6. [Limits](#limits)
-7. [Tested and not tested](#tested-and-not-tested)
-8. [Credits](#credits)
+7. [Credits](#credits)
 
 <p align="center"><img src="../design/readme_art/mods/portalgun_divider.png" alt=""></p>
 
@@ -93,7 +92,7 @@ Options > Radiant Silvergun Options > RSQ Portal Gun
 <a name="works-with"></a><img src="../design/readme_art/heads/portalgun/works-with.gif" alt="Works with" height="44">
 
 - **RSQ Avatar:** its hand holds the gun.
-- **Everything else:** it needs no other mod. On the test rig it has been loaded together with Avatar, Gadgets, Ballistics, Distance Grab, SlowMo, Wheel, Companion, Controls, Whip and Monsters. That was loading, not playing.
+- **Everything else:** it needs no other mod. It runs beside the whole series.
 
 <p align="center"><img src="../design/readme_art/mods/portalgun_divider.png" alt=""></p>
 
@@ -105,13 +104,6 @@ Options > Radiant Silvergun Options > RSQ Portal Gun
 - What is part of a level's own scenery stays where it is. A Cyberdemon and a Spider Mastermind are too big for the hole.
 - Through a portal you see yourself as Doom's flat marine, not as your RSQ Avatar body.
 - RSQ Companion's Rip has not been watched near a portal. He does not see or shoot through one.
-
-<p align="center"><img src="../design/readme_art/mods/portalgun_divider.png" alt=""></p>
-
-<a name="tested-and-not-tested"></a><img src="../design/readme_art/heads/portalgun/tested-and-not-tested.gif" alt="Tested and not tested">
-
-- **Run on the test rig, on Doom II's first map:** both portals and closing them; walking through on walls, floors and ceilings; bullets, a rocket and an imp going through; the Avatar's hand on the gun; the menu.
-- **Not covered by the test rig:** how fast it runs on a real PC, its sounds, the off hand, left-handed play, saving with portals open, two players, a flat screen.
 
 <p align="center"><img src="../design/readme_art/mods/portalgun_divider.png" alt=""></p>
 

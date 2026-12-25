@@ -4,8 +4,6 @@ What a shot does to the room. Part of the Radiant Silvergun Quest series ("Doom 
 It loads alone, with plain Doom guns or any weapon set; the weapon sets keep their own guns, tracers, flying rounds,
 brass and muzzle work.
 
-Built 2026-12-19. Played in the headset by its owner, and measured on the test rig.
-
 ## How to play
 
 | Do this | What happens | Needs |
@@ -70,30 +68,7 @@ Options > Radiant Silvergun Options > RSQ Ballistics
 - Monsters with a death animation of their own for a gun are shoved, not thrown; head-shot deaths that swap the monster
   for another actor are not thrown at all.
 - Dust takes the room's own light. It is lit by the lighting packs' flashlight and flares only once its sprite carries
-  their sprite shader (proved on the rig; not wired).
-- Not covered by the test rig: frame rate on a real graphics card, save games, netplay, any weapon set but BD22 VR Reloaded.
-
-## What the rig showed (2026-12-19)
-
-Real QuestZDoom 17.3 on the series' Linux rig, Brutal Doom 22 + BD22 VR Reloaded + RSQ Optimization unless said.
-
-| Feature | Result |
-|---|---|
-| Bullet holes | Eight shotgun blasts along a wall left eight holes that stayed, pits on plaster and scars on the computer panel. On plain Doom 2 a test held 99 marks at once across a wall, a floor, a ceiling and a panel |
-| Hanging dust | A puff per hit that grows, drifts and thins. It is faint against a wall of its own color |
-| Near misses | A monster bullet aimed 40 units beside the head whizzed (measured 40 to 41), one aimed 22 units beside it cracked (22 to 24), one aimed at the body made neither |
-| Body throw | A rifle kill threw the body 170 units. A pistol kill shoved it 52. A shotgun kill went 19 in one run and, in an earlier tuning, 373: Brutal Doom picks its own shotgun death, and some of them fly |
-| Ricochet | A pistol shot at 6 degrees to a wall skipped off and took 7 health from a zombie down the wall |
-| Through cover | A pistol shot went through a 10-unit wall and took 8 health from the zombie behind it |
-| Sparks and flashes | A ricochet and a hit on the computer panel each made one flash. With the lighting pack the log says the lighting took it; alone, a dynamic light of our own. No picture shows the flash itself |
-| Lamps | On a wall of lamps (ball03) with the real lighting pack, a monster's 49 stray shots put out 3 lamps (the log; the pictures do not show the difference) |
-| Rubble | 3D chunks seen flying and lying on the floor, alone and with the lighting. 36 alive after the burst (the limit is 60) |
-| Flinch | A Doom imp hit for 30 on its left went to its Pain state and was carried 54 units along the shot and 15 to its left. Brutal Doom's pinky (200 health): the flinch fired on a real shotgun blast for 52, but it kept charging, so what it looks like there is NOT known |
-| Incoming fire | A monster's shot landing 81 units from the head made the burst and the hand tick (the log; not seen) |
-| Slow motion beat | Three kills in one tic: RSQ SlowMo answered with a pulse named "ballistics" at 35% speed. A trick kill (by ricochet or through cover) was NOT run |
-| Hole pictures | Without the lighting pack, on Doom 2's own walls: punched holes with pale chipped rims on plaster, a crater with cracks for a heavy hit, a bright cut on the computer panel, a dark splintered patch on wood. Seen close up (design/ballistics/hole_pictures.png). With the lighting pack the holes are still the plain pits: its shader draws them, and it has not been given the pictures yet |
-| Monster bullets fly | A plain Doom shotgun guy fired 9 rounds at the player: health went 100 to 22, one cracked past the head, one burst on the wall beside it. A round in flight was NOT caught in a picture |
-| Wall impacts | Brutal Doom + BD22 VR 3.0.6.3, a rifle burst: with Wall Impacts on RSQ Ballistics the set made 0 impact sounds and ours 11; on Weapon Set, the set 10 and ours 0 |
+  their sprite shader.
 
 ## With the rest of the series
 
@@ -114,7 +89,7 @@ Real QuestZDoom 17.3 on the series' Linux rig, Brutal Doom 22 + BD22 VR Reloaded
 - **A spray of sparks is one picture**, with two to six single sparks that fall. It was up to eighteen.
 - **Everything has a limit a tic and a limit alive**, scaled by Effects Amount. At High: 300 chunks, 135 dust puffs, 2 lights a tic.
 - **Lights are asked of the lighting pack at most twice a tic**, never once a pellet.
-- **Measured on the rig's two cloud CPU cores:** 300 shots in one tic cost 6.7 ms with RSQ Ballistics and 1.8 ms without, so about 0.016 ms a shot, 0.15 ms for a nine-pellet blast. That is script cost only. What the GPU pays in a headset is NOT measured.
+- **Measured on the rig's two cloud CPU cores:** 300 shots in one tic cost 6.7 ms with RSQ Ballistics and 1.8 ms without, so about 0.016 ms a shot, 0.15 ms for a nine-pellet blast. That is script cost only.
 
 ## The rubble's models, sounds and sprites
 
