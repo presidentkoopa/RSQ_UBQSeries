@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-25 RIP's wing: SQUAD TACTICS, a room whose floor builds itself (run on the rig, not worn)
+
+- **You walk in on an empty floor, and it rises into what the lesson needs.** 285 platforms: walls, crates, pillars, a dais, a chamber with a doorway.
+- **Seven steps:** he goes around, you go around, three marines take both sides, everybody on a Baron, a marine down, a doorway taken together, and a real fight of two waves. The floor changes again between them.
+- **HIS GUNS, VERSUS and WHO HE IS say what is new:** respec, Beam, his fists' XP, cutting you off in a hunt, air hockey, pool and the gun bench.
+- **RIP no longer gets stuck on some corners** when he goes around the side. On any map, not only here.
+
 ## 2026-12-25 RSQ Avatar and the training hall's mirror (run on the rig, not worn)
 
 - **Arms are a person's length again.** They grew up to 40% as you reached, never shrank, and were saved that way. A saved long arm goes back by itself.

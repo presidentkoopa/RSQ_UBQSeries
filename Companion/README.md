@@ -284,7 +284,7 @@ Options > Radiant Silvergun Options > RSQ Companion. Every row has a tip in the 
 | Together | He Revives You, Can Turn On You | On |
 | Look | His Laser, Helmet Lamp, His Camera | On, In The Dark, On |
 | | Guns And Levels | opens his screen |
-| | Go To Rip's Rooms | takes you to his seven rooms in RSQ Controls' Tutorial |
+| | Go To Rip's Rooms | takes you to his eight rooms in RSQ Controls' Tutorial |
 | | Help | opens how to use him |
 
 **Test and Debug** holds everything else, 90 rows and more: a switch for each toy and move, and his numbers. Among them: how near he follows, his fighting range, reaction time and

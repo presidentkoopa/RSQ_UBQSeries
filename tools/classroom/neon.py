@@ -41,6 +41,10 @@ def surfaces():
         save('RQZ%02dA' % n, a, 96, HIGH, 200)
         for q, c0 in enumerate(combs): save('RQZ%02dF%02d' % (n, q), to(c0, foot) * .9, 128, 64, 48)
         for i in range(3): save('RQZ%02dW%d' % (n, i), to(tun[i], foot), 96, 132)
+        # one platform of SQUAD TACTICS' floor (owner 2026-12-25 15:02: "a floor comprised of tiny individual platforms, so the whole arena can reconfigure"): its side, lit along its edges, and its top
+        if c == 'BROWN':
+            t = fit(to(low, foot), 256, 512) * 1.6; e = fit(to(lip, top), 256, 40); po = fit(to(post, top), 12, 512); t[:40] = np.maximum(t[:40], e); t[:, :12] = np.maximum(t[:, :12], po); t[:, -12:] = np.maximum(t[:, -12:], po); save('RQZ%02dK' % n, t, 64, 128)
+            q = fit(to(combs[4], foot), 256, 256) * .9; r = fit(to(post, top), 12, 256); q[:, :12] = np.maximum(q[:, :12], r); q[:, -12:] = np.maximum(q[:, -12:], r); r = r.transpose(1, 0, 2); q[:12] = np.maximum(q[:12], r); q[-12:] = np.maximum(q[-12:], r); save('RQZ%02dQ' % n, q, 64, 64)
         save('RQZ%02dS' % n, to(lip, foot), 32, 16); save('RQZ%02dP' % n, to(post, foot), 10, 160)
         # a door: the break room's arch of light on its dark plate. Where somebody stands: its ring of light, on the honeycomb
         d = np.concatenate([plate] * 2, 1); d = fit(np.concatenate([d] * 2, 0), 512, 512) * .8; arch = fit(to(ringed, foot), 512, 512); save('RQZ%02dD' % n, np.maximum(d, arch), 128, 128, 96)

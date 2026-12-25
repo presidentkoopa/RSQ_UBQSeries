@@ -5,6 +5,8 @@ Model RSQCT_L065BLACK { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "l
 Model RSQCT_L065BLACK { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "p_black.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L065BLUE { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "l_blue.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L065BLUE { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "p_blue.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
+Model RSQCT_L065BROWN { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "l_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
+Model RSQCT_L065BROWN { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "p_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L065CYAN { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "l_cyan.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L065CYAN { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "p_cyan.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L065FIREBLU { Path "models/rsqct/letters" Model 0 "l065.md3" Skin 0 "l_fireblu.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
@@ -31,6 +33,8 @@ Model RSQCT_L066WHITE { Path "models/rsqct/letters" Model 0 "l066.md3" Skin 0 "l
 Model RSQCT_L066WHITE { Path "models/rsqct/letters" Model 0 "l066.md3" Skin 0 "p_white.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L067ABYSS { Path "models/rsqct/letters" Model 0 "l067.md3" Skin 0 "l_abyss.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L067ABYSS { Path "models/rsqct/letters" Model 0 "l067.md3" Skin 0 "p_abyss.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
+Model RSQCT_L067BROWN { Path "models/rsqct/letters" Model 0 "l067.md3" Skin 0 "l_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
+Model RSQCT_L067BROWN { Path "models/rsqct/letters" Model 0 "l067.md3" Skin 0 "p_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L067CYAN { Path "models/rsqct/letters" Model 0 "l067.md3" Skin 0 "l_cyan.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L067CYAN { Path "models/rsqct/letters" Model 0 "l067.md3" Skin 0 "p_cyan.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L067GRAY { Path "models/rsqct/letters" Model 0 "l067.md3" Skin 0 "l_gray.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
@@ -211,6 +215,8 @@ Model RSQCT_L080CYAN { Path "models/rsqct/letters" Model 0 "l080.md3" Skin 0 "l_
 Model RSQCT_L080CYAN { Path "models/rsqct/letters" Model 0 "l080.md3" Skin 0 "p_cyan.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L080GREEN { Path "models/rsqct/letters" Model 0 "l080.md3" Skin 0 "l_green.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L080GREEN { Path "models/rsqct/letters" Model 0 "l080.md3" Skin 0 "p_green.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
+Model RSQCT_L081BROWN { Path "models/rsqct/letters" Model 0 "l081.md3" Skin 0 "l_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
+Model RSQCT_L081BROWN { Path "models/rsqct/letters" Model 0 "l081.md3" Skin 0 "p_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L081GOLD { Path "models/rsqct/letters" Model 0 "l081.md3" Skin 0 "l_gold.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L081GOLD { Path "models/rsqct/letters" Model 0 "l081.md3" Skin 0 "p_gold.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L082ABYSS { Path "models/rsqct/letters" Model 0 "l082.md3" Skin 0 "l_abyss.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
@@ -275,6 +281,8 @@ Model RSQCT_L084WHITE { Path "models/rsqct/letters" Model 0 "l084.md3" Skin 0 "l
 Model RSQCT_L084WHITE { Path "models/rsqct/letters" Model 0 "l084.md3" Skin 0 "p_white.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L084YELLOW { Path "models/rsqct/letters" Model 0 "l084.md3" Skin 0 "l_yellow.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L084YELLOW { Path "models/rsqct/letters" Model 0 "l084.md3" Skin 0 "p_yellow.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
+Model RSQCT_L085BROWN { Path "models/rsqct/letters" Model 0 "l085.md3" Skin 0 "l_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
+Model RSQCT_L085BROWN { Path "models/rsqct/letters" Model 0 "l085.md3" Skin 0 "p_brown.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L085CYAN { Path "models/rsqct/letters" Model 0 "l085.md3" Skin 0 "l_cyan.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }
 Model RSQCT_L085CYAN { Path "models/rsqct/letters" Model 0 "l085.md3" Skin 0 "p_cyan.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 B 0 0 }
 Model RSQCT_L085GOLD { Path "models/rsqct/letters" Model 0 "l085.md3" Skin 0 "l_gold.png" Scale 1 1 1 CORRECTPIXELSTRETCH NOPERPIXELLIGHTING FrameIndex BAL1 A 0 0 }

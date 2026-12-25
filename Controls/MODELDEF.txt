@@ -780,6 +780,7 @@ Model RSQCT_Show49
 	Model 0 "m082.md3"
 	SurfaceSkin 0 0 "m071.png"
 	SurfaceSkin 0 1 "m071.png"
+	SurfaceSkin 0 2 "m071.png"
 	Scale 3.2922 3.2922 3.2922
 	CORRECTPIXELSTRETCH
 	USEACTORPITCH

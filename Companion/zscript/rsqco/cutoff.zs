@@ -38,7 +38,7 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		if (cuStep >= 3) return;
 		int i = rvTo - hand.tbase;
-		if (CU_ODDS <= 0 || InHall() || svOn || i < 0 || i >= hand.tx.Size() || hand.tk[i] != RSQCO_Handler.CR_WALK || (rvToP.xy - pos.xy).Length() < CU_NEAR) { cuStep = 0; return; }
+		if (CU_ODDS <= 0 || HallHolds() || svOn || i < 0 || i >= hand.tx.Size() || hand.tk[i] != RSQCO_Handler.CR_WALK || (rvToP.xy - pos.xy).Length() < CU_NEAR) { cuStep = 0; return; }
 		if (cuStep > 0 && cuOn != null && (rvToP.xy - cuAt.xy).Length() < 192.0 && abs(rvToP.z - cuAt.z) < 24.0) return;      // (much the same place: he goes on with it)
 		cuStep = 0;
 		if (now < cuNext) return;

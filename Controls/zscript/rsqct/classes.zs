@@ -51,7 +51,7 @@
 class RSQCT_Classes : EventHandler
 {
 	const MAPNAME = "RSQCLASS";
-	const NR = 31;
+	const NR = 32;
 	const TAG_ROOM = 100;
 	const TAG_DOOR = 200;
 	const TAG_DOOR2 = 300;
@@ -67,31 +67,31 @@ class RSQCT_Classes : EventHandler
 
 	static const String NAMES[] = { "THE DOOR", "THE WHEEL", "HOLSTERS", "GUNS", "TWO HANDS", "HANDS", "HADOUKEN", "SHIELDSAW", "SABER",
 		"REACH", "GRENADES", "GRAPPLE", "SLOW", "DOWN", "MONSTER TIERS", "THE BOSS", "HEADLOCK", "SMOKE BREAK", "THE FORCE", "FLASHLIGHT AND FLARE", "YOUR BODY", "YOUR COMPANION", "THE WHIP", "GADGETS",
-		"ORDERS", "HIS GUNS", "TEAMWORK", "HIS TOYS", "YOUR BACKUP", "VERSUS", "WHO HE IS" };
-	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13, 13, 5, 2, 6, 7, 2, 4, 3, 7, 5, 10, 13 };
+		"ORDERS", "HIS GUNS", "TEAMWORK", "HIS TOYS", "YOUR BACKUP", "VERSUS", "WHO HE IS", "SQUAD TACTICS" };
+	static const int TIERS[] = { 1, 8, 6, 4, 8, 9, 3, 12, 13, 11, 7, 2, 5, 6, 1, 10, 9, 8, 13, 13, 5, 2, 6, 7, 2, 4, 3, 7, 5, 10, 13, 6 };
 	static const int TCOL[] = { 0xE0E0E0, 0x60A0FF, 0xB08040, 0xC060FF, 0x60A0FF, 0xA0A0A0, 0x4090FF, 0x606060, 0xFFFFFF, 0x8040C0,
 		0xFFE040, 0x40FF40, 0x40FFFF, 0xB08040, 0xE0E0E0, 0xFF3030, 0xA0A0A0, 0x60A0FF, 0xFFFFFF, 0xFFFFFF, 0x40FFFF, 0x40FF40, 0xB08040, 0xFFE040,
-		0x40FF40, 0xC060FF, 0x4090FF, 0xFFE040, 0x40FFFF, 0xFF3030, 0xFFFFFF };
+		0x40FF40, 0xC060FF, 0x4090FF, 0xFFE040, 0x40FFFF, 0xFF3030, 0xFFFFFF, 0xB08040 };
 	static const String BODY[] = { "ZombieMan", "DoomImp", "DoomImp", "ChaingunGuy", "DoomImp", "HellKnight", "DoomImp", "HellKnight",
-		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "ZombieMan", "ZombieMan", "DoomImp", "ZombieMan", "", "", "", "", "", "", "" };
+		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "ZombieMan", "ZombieMan", "DoomImp", "ZombieMan", "", "", "", "", "", "", "", "" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
-		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp", "RifleZombie", "RifleZombie", "Imp", "RifleZombie", "", "", "", "", "", "", "" };
+		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp", "RifleZombie", "RifleZombie", "Imp", "RifleZombie", "", "", "", "", "", "", "", "" };
 	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
 		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK ME, THEN KICK",
-		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "OFF GRIP TWICE: LIGHT", "LOOK DOWN", "WATCH THIS", "CRACK IT AT ME", "TRY THESE", "", "", "", "WATCH THIS", "", "", "" };
+		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "OFF GRIP TWICE: LIGHT", "LOOK DOWN", "WATCH THIS", "CRACK IT AT ME", "TRY THESE", "", "", "", "WATCH THIS", "", "", "", "" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
-		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler", "RSQAV_Handler", "RSQCO_Service", "RSQWP_Service", "RSQGA_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service" };
+		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler", "RSQAV_Handler", "RSQCO_Service", "RSQWP_Service", "RSQGA_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service" };
 	static const String PUNCHES[] = { "JAB", "HOOK", "UPPERCUT" };
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 3, 4, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 4, 6, 4, 4, 6, 6, 5, 6, 6, 5, 6, 6, 4, 3, 6 };
+	static const int NSTEP[] = { 2, 4, 3, 4, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 4, 6, 4, 4, 6, 6, 5, 6, 6, 5, 6, 6, 4, 3, 6, 7 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
 	// tested": SHIELDSAW's sixth step, bit 5, and GRAPPLE's first two, the kick and the chain, are asked for the door as the rest are)
-	static const int XTRA[] = { 0, 0, 4, 12, 0, 0, 2, 39, 6, 8, 12, 7, 4, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+	static const int XTRA[] = { 0, 0, 4, 12, 0, 0, 2, 39, 6, 8, 12, 7, 4, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 	bool core[NR];
 	void Finish(int k)
 	{
@@ -177,7 +177,7 @@ class RSQCT_Classes : EventHandler
 	// enter the room, with it repeating the motions it is supposed to be teaching"): in these rooms the avatar's copy of
 	// you stands on the room's pad (the map's spot +7) from the moment you come in until the room is done, and the ghost
 	// hand plays the room's move over and over ("" no figure). HOLSTERS: the holster, then the off hand's draw.
-	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "", "flare", "", "", "", "", "", "", "", "", "", "", "" };
+	static const String DEMO[] = { "", "", "holster", "", "", "", "", "shield", "saber", "", "nade", "", "", "", "", "pulse", "", "", "", "flare", "", "", "", "", "", "", "", "", "", "", "", "" };
 
 	bool active, started, bd, leaving;
 	int godSet, notSet, jumpAt;
@@ -653,6 +653,7 @@ class RSQCT_Classes : EventHandler
 			if (blocks && cur != R_BACKUP && players[i].mo.health > 0 && players[i].mo.health < 100) { players[i].mo.health = 100; players[i].health = 100; }
 		}
 		if (!started) { if (level.maptime >= 2) Start(mo); return; }
+		ArTick();                                            // (SQUAD TACTICS' floor: room_rip.zs)
 		StraightTo(mo);
 		for (int k = 0; k < NR; k++) Hold(k);
 		if (pulses > 0 && level.maptime % 12 == 0) { pulses--; Flare(TAG_ROOM + pulseRoom, pulseRgb); }
@@ -703,7 +704,7 @@ class RSQCT_Classes : EventHandler
 	// THE MAP'S ORDER, wing by wing since 2026-12-24: YOUR BODY, YOUR COMPANION, the lobby; its gates GUNS, HANDS, POWERS, GEAR, THE FIGHT (gen_classroom.py). Before that, one line (HOLSTERS before THE WHEEL, owner 2026-12-15 02:58: "we need to learn holstering before the wheel has
 	// us assign a weapon to a holster"; HEADLOCK after HANDS, THE FORCE after SABER, SMOKE BREAK last)
 	// (HADOUKEN, number 6, is not in the map since 2026-12-24: RSQ Melee, now inside RSQ Avatar, sends no shot back with a fist. The shield does that, and SHIELDSAW teaches it)
-	static const int MAPORDER[] = { R_BODY, R_RIP,  R_FIT, R_WHEEL, R_GUNS, R_TWO,  R_DOOR, R_HANDS, R_HOLD, R_SHIELD, R_REACH,  R_SABER, R_FORCE, R_WHIP, R_FLOOR, R_SLOW,  R_FIRE, R_LIGHT, R_GADGET,  R_DOWN, R_RANK, R_BOSS, R_SMOKE,  R_ORDERS, R_HISGUNS, R_TEAM, R_TOYS, R_BACKUP, R_VERSUS, R_WHO };
+	static const int MAPORDER[] = { R_BODY, R_RIP,  R_FIT, R_WHEEL, R_GUNS, R_TWO,  R_DOOR, R_HANDS, R_HOLD, R_SHIELD, R_REACH,  R_SABER, R_FORCE, R_WHIP, R_FLOOR, R_SLOW,  R_FIRE, R_LIGHT, R_GADGET,  R_DOWN, R_RANK, R_BOSS, R_SMOKE,  R_ORDERS, R_HISGUNS, R_TEAM, R_SQUAD, R_TOYS, R_BACKUP, R_VERSUS, R_WHO };
 	int NextRoom(int k)
 	{
 		for (int i = 0; i + 1 < MAPORDER.Size(); i++) if (MAPORDER[i] == k) return MAPORDER[i + 1];

@@ -1,12 +1,12 @@
-// THE TRAINING HALL: RIP'S WING, rooms 24 to 30 (owner 2026-12-24 18:51: "we need a dedicated training room for the companion, we have one, but it needs to cover all of his features, you know?
-// there are a absolute ton of them"). ORDERS, HIS GUNS, TEAMWORK, HIS TOYS, YOUR BACKUP, VERSUS, WHO HE IS. The boards' words: tools/classroom/room_rip.py. Each room's second board says what he
+// THE TRAINING HALL: RIP'S WING, rooms 24 to 31 (owner 2026-12-24 18:51: "we need a dedicated training room for the companion, we have one, but it needs to cover all of his features, you know?
+// there are a absolute ton of them"). ORDERS, HIS GUNS, TEAMWORK, SQUAD TACTICS (number 31; his squad brain, 2026-12-25), HIS TOYS, YOUR BACKUP, VERSUS, WHO HE IS. The boards' words: tools/classroom/room_rip.py. Each room's second board says what he
 // does by himself, which no lesson can ask of him.
 // A room does its steps in order, one at a time: RipBegin sets one up, RipSee looks whether it is done, both by number (room * 10 + step). He is asked through RSQCO_Service: his counters
 // ("n"), his state ("state"), one move of his at one monster ("cue"), a thing made ready ("set"). All of it is Companion/zscript/rsqco/lessons.zs.
 // NOBODY IS KEPT: a step whose mod is not loaded is passed (RipCan), one of his own that does not come off is shown again and passed after RP_TRIES, and the skip button passes a room.
 extend class RSQCT_Classes
 {
-	const R_ORDERS = 24; const R_HISGUNS = 25; const R_TEAM = 26; const R_TOYS = 27; const R_BACKUP = 28; const R_VERSUS = 29; const R_WHO = 30;
+	const R_ORDERS = 24; const R_HISGUNS = 25; const R_TEAM = 26; const R_TOYS = 27; const R_BACKUP = 28; const R_VERSUS = 29; const R_WHO = 30; const R_SQUAD = 31;
 	const RP_TRIES = 4;
 	static bool RipRoom(int k) { return k == R_RIP || k >= R_ORDERS; }
 	int rpStep, rpAt, rpTry, rpPart, rpN, rpN2, rpNext;      // the step (room * 10 + n, -1 none), the tic it began, how often he has tried, how far it is, his counters as it began
@@ -76,6 +76,13 @@ extend class RSQCT_Classes
 		case 303: return "LIGHTS OUT: THE LAST ONE";
 		case 304: return "LOOK AT YOUR OFF WRIST";
 		case 305: return "STAND STILL A MOMENT";
+		case 310: return "STAY IN FRONT. I GO AROUND";
+		case 311: return "NOW YOU GO AROUND";
+		case 312: return "THREE OF US";
+		case 313: return "ALL OF US ON THE BIG ONE";
+		case 314: return "MAN DOWN. WATCH";
+		case 315: return "STAND STILL AT THE DOORWAY";
+		case 316: return "HERE THEY COME. GO";
 		}
 		return "";
 	}
@@ -111,7 +118,7 @@ extend class RSQCT_Classes
 	// a monster on this place. after: whom it wants (none: it sleeps, and he leaves it alone). It stands where it is, and its hands are tied
 	Actor RpMake(String cn, Vector2 at, Actor after, int hp)
 	{
-		if (bd) { if (cn == "DoomImp") cn = "Imp"; else if (cn == "ZombieMan") cn = "RifleZombie"; else if (cn == "HellKnight") cn = "HellKnight2"; }
+		if (bd) { if (cn == "DoomImp") cn = "Imp"; else if (cn == "ZombieMan") cn = "RifleZombie"; else if (cn == "HellKnight") cn = "HellKnight2"; else if (cn == "BaronOfHell") cn = "BaronofHell2"; else if (cn == "ShotgunGuy") cn = "ShotgunGuy1"; else if (cn == "ChaingunGuy") cn = "ChaingunGuy1"; }
 		class<Actor> c = cn;
 		if (!c) return null;
 		Sector s = level.PointInSector(at);
@@ -162,7 +169,7 @@ extend class RSQCT_Classes
 	{
 		rpStep = -1; RpClear(); rpGun = null;
 		FistsOnly(mo, true);
-		if (k == R_HISGUNS || k == R_TEAM || k == R_BACKUP || k == R_VERSUS) { GunKit(mo); GunsHand(mo); }
+		if (k == R_HISGUNS || k == R_TEAM || k == R_SQUAD || k == R_BACKUP || k == R_VERSUS) { GunKit(mo); GunsHand(mo); }
 		RpSet("calm");
 	}
 	void RipLeave(int k, PlayerPawn mo)
@@ -170,6 +177,8 @@ extend class RSQCT_Classes
 		let sv = Svc("RSQCO_Service");
 		if (sv) { sv.GetInt("cue", ""); sv.GetInt("stage"); }
 		RpSet("duel.off"); RpSet("calm");
+		RpSet("mate.up"); RpSet("squad", 0);
+		if (k == R_SQUAD) ArTo(0);
 		RpClear();
 		if (rpGun && !rpGun.bDestroyed && !Inventory(rpGun).owner) rpGun.Destroy();
 		rpGun = null;
@@ -192,7 +201,7 @@ extend class RSQCT_Classes
 		}
 	}
 	// (the damage has to land for his lessons: 1 v 1's guard, and the hurt one. RipSafe keeps you alive)
-	bool RipBare(int k) { return !open[k] && !dark[k] && (k == R_VERSUS || k == R_BACKUP); }
+	bool RipBare(int k) { return !open[k] && !dark[k] && (k == R_VERSUS || k == R_BACKUP || (k == R_SQUAD && rpStep == 316)); }
 
 	void RipWing(PlayerPawn mo)
 	{
@@ -209,11 +218,13 @@ extend class RSQCT_Classes
 		if (k == R_WHO) { RpButtons(mo); if (rpDark && level.maptime - rpDarkAt > 420) RpLights(false); }
 		int n = 0;
 		while (n < NSTEP[k] && (stepsDone[k] & (1 << n))) n++;
+		if (n >= NSTEP[k] && k == R_SQUAD) ArTo(0);
 		if (n >= NSTEP[k]) { if (level.maptime - rpAt > 50) OpenRoom(k); return; }
 		int s = k * 10 + n;
 		if (s != rpStep)
 		{
 			if (level.maptime < rpNext) return;
+			if (k == R_SQUAD && !RpFloor(s)) return;
 			rpStep = s; rpAt = level.maptime; rpTry = 0; rpPart = 0;
 			RpClear();
 			if (!RipCan(s, mo)) { Log(String.Format("rip %d: not asked here", s)); Step(k, n); rpNext = 0; return; }
@@ -233,6 +244,7 @@ extend class RSQCT_Classes
 	// a monster of these rooms does not walk and does not fight; what throws it about still can
 	void RpTie(Actor a, Actor him, PlayerPawn mo)
 	{
+		if (rpStep == 316) return;                                    // (but for SQUAD TACTICS' last step: that is a fight)
 		if (a.pos.z <= a.floorz + 1 && a.vel.Length() < 0.5) a.freezetics = max(a.freezetics, 3);
 	}
 	// he does one move: he walks to the middle, a monster comes, he does it. rpPart 0 walking, 1 asked, 2 a rest before he tries again. True once it has worked, or he has tried enough
@@ -286,8 +298,144 @@ extend class RSQCT_Classes
 		case 290: case 291: rpN = RpCount("duel"); if (s == 291) RpHand(mo, "UBQS_Saber"); RpSet("calm"); break;
 		case 292: rpN = RpCount("hunt"); FistsOnly(mo, true); GunKit(mo); GunsHand(mo); RpSet("calm"); break;
 		case 304: rpN = RpCount("look"); break;
+		case 310: RpSet("squad", 1); rpN = RpCount("round"); RpSet("calm"); RpRow(4, "DoomImp", far, mo); break;
+		case 311: RpSet("squad", 1); rpN = RpCount("round.yours"); RpSet("calm"); RpRow(4, "DoomImp", far, mo); break;
+		case 312: RpSet("squad", 3); rpN = RpCount("round"); RpSet("calm"); break;
+		case 313: RpSet("squad", 3); rpN = RpCount("big"); RpSet("calm"); break;
+		case 314: RpSet("squad", 3); rpN = RpCount("helped"); RpSet("calm"); break;
+		case 315: RpSet("squad", 3); rpN = RpCount("door"); RpSet("calm"); break;
+		case 316: RpSet("squad", 3); RpSet("calm"); GunKit(mo); RpWave(0, mo); break;
 		case 305: rpN = RpCount("sit"); RpSet("calm"); break;
 		}
+	}
+	// a row of them, awake and after you, that nothing kills till the lesson says so (RpSoft)
+	void RpRow(int n, String cn, Vector2 at, PlayerPawn mo) { for (int i = 0; i < n; i++) RpMake(cn, at + ((i - (n - 1) * 0.5) * 56.0, 0), mo, 5000); }
+	void RpSoft(int hp) { for (int i = 0; i < rpMob.Size(); i++) if (rpMob[i] && rpMob[i].health > hp) rpMob[i].health = hp; }
+	// the floor takes its next shape before the step begins; the last step's bodies go first
+	int arSaid;
+	bool RpFloor(int s)
+	{
+		if (arSaid != s) { arSaid = s; RpClear(); Say(R_SQUAD, s == 310 ? "WATCH THE FLOOR" : ""); rpWait = level.maptime + (s == 310 ? 70 : 0); }
+		if (level.maptime < rpWait) return false;
+		return ArTo(ArShapeOf(s));
+	}
+	int rpWait;
+	// SQUAD TACTICS' FLOOR (owner 2026-12-25 15:02: "a floor comprised of tiny individual platforms, so the whole arena can reconfigure as we need it to. you walk in, empty floor, and then, it raises
+	// and changes into what you need it to do"). 19 by 15 platforms, 64 square; a shape is their heights, the south row first: . 0, a 24, b 48, h 72 (a stair up), l 40 cover, c 64 a crate, w 128, p 192.
+	// It goes out from the middle as a wave. A platform somebody stands on does not go up past a step: it waits for him, and is left out if he stays.
+	const AR_W = 19; const AR_H = 15; const AR_TILE = 64.0; const AR_SPEED = 3.0;
+	int arShape, arSince; bool arMoving;
+	Array<Sector> arSec; Array<int> arWant, arAt;
+	double arBase; TextureID arFlat, arLit;
+	static int ArShapeOf(int s) { return s >= 310 && s <= 316 ? s - 309 : 0; }
+	static int ArHigh(int c) { return c == 97 ? 24 : c == 98 ? 48 : c == 104 ? 72 : c == 108 ? 40 : c == 99 ? 64 : c == 119 ? 128 : c == 112 ? 192 : 0; }
+	bool ArReady()
+	{
+		if (arSec.Size() == AR_W * AR_H) return true;
+		let sw = Spot(100 * R_SQUAD + 8);
+		if (!sw) return false;
+		arSec.Clear(); arWant.Clear(); arAt.Clear();
+		for (int i = 0; i < AR_W * AR_H; i++)
+		{
+			let s = level.PointInSector(sw.pos.xy + ((i % AR_W + 0.5) * AR_TILE, (i / AR_W + 0.5) * AR_TILE));
+			s.Flags |= Sector.SECF_SILENTMOVE;                       // (one sound for all of them, not 285)
+			arSec.Push(s); arWant.Push(0); arAt.Push(0);
+		}
+		arBase = sw.floorz; arFlat = arSec[0].GetTexture(Sector.floor); arLit = TexMan.CheckForTexture("RQY06Q", TexMan.Type_Any);
+		return true;
+	}
+	Vector2 ArMid(int i) { return Spot(100 * R_SQUAD + 8).pos.xy + ((i % AR_W + 0.5) * AR_TILE, (i / AR_W + 0.5) * AR_TILE); }
+	// into this shape (0 flat). True once it stands
+	bool ArTo(int n)
+	{
+		static const String SHAPES[] = {
+		"..........................l...l.............l.....l.........w...........w......w...........w......ww.........ww.................................................................................p.............p............................ll.ll.........c.............c.....................",
+		".....................c.............c.........................w...l.l...w........w.........w.......c...........c..............................................................w.............w.......................w.............w.........................c.........c.......................",
+		"..........................l...l........p...............p......ll.....ll..........................ww...........ww..............................................................w...........w......w...........w...........................................c.............c...c...............c.",
+		"........................................l...l.....l...l.........................p.........p...........aaaaa..............abbba..............abbba..............abbba..............aaaaa..............................p.........p.........................c.............c.....................",
+		".........................................c...........c............................l.....l...........................ll...........ll.........................lll.....lll...................................................................................c...........c......................",
+		"....................................................................................................wwww.wwww..........w.......w..........w.......w..........w.......w..........w.......w..........w.......w..........wc.....cw..........wwwwwwwww...........................................",
+		"........................................hh...lll.....hh...abh...........hba......w.......w........l...........l..........c...c........c...............c.......l.....l.........p...........p...........lll.........cc.............cc.......c.....c.........l...........l......................",
+		".........................................c...........c........l.......l.............c.c..........w.............w..........................ll.....ll......p...............p........c...c..........c...........c.......l.........l..............................w...w.........................."
+		};
+		if (!ArReady()) return true;
+		if (n != arShape)
+		{
+			arShape = n; arSince = level.maptime; arMoving = true;
+			for (int i = 0; i < arSec.Size(); i++)
+			{
+				arWant[i] = n > 0 ? ArHigh(SHAPES[n - 1].ByteAt(i)) : 0;
+				arAt[i] = level.maptime + int((((i % AR_W) - 9, (i / AR_W) - 7)).Length() * 3.0);
+			}
+			let m = Spot(100 * R_SQUAD + 3);
+			if (m) { m.A_StartSound("plats/pt1_strt", CHAN_BODY, 0, 1.0, ATTN_NORM); m.A_StartSound("plats/pt1_mid", CHAN_ITEM, CHANF_LOOPING, 0.6, ATTN_NORM); }
+		}
+		return !arMoving;
+	}
+	void ArTick()
+	{
+		if (!arMoving || !ArReady()) return;
+		int now = level.maptime, left = 0;
+		for (int i = 0; i < arSec.Size(); i++)
+		{
+			let s = arSec[i];
+			if (now < arAt[i]) { left++; continue; }
+			double z = s.floorplane.ZatPoint(ArMid(i)) - arBase;
+			if (abs(z - arWant[i]) < 0.5) { if (arWant[i] == 0 && s.GetTexture(Sector.floor) != arFlat) s.SetTexture(Sector.floor, arFlat); continue; }
+			if (s.PlaneMoving(Sector.floor)) { left++; continue; }
+			if (arWant[i] > z + 25 && ArOn(i)) { if (now < arSince + 140) left++; else arWant[i] = int(z); continue; }
+			if (arWant[i] > 0 && arLit.IsValid()) s.SetTexture(Sector.floor, arLit);
+			level.CreateFloor(s, Floor.floorMoveToValue, null, AR_SPEED, arBase + arWant[i]);
+			left++;
+		}
+		if (left > 0) return;
+		arMoving = false;
+		let m = Spot(100 * R_SQUAD + 3);
+		if (m) { m.A_StopSound(CHAN_ITEM); m.A_StartSound("plats/pt1_stop", CHAN_BODY, 0, 1.0, ATTN_NORM); }
+		RpSet("floor");
+		Log(String.Format("the floor stands in shape %d after %d tics", arShape, now - arSince));
+	}
+	// is somebody alive on it?
+	bool ArOn(int i)
+	{
+		Vector2 c = ArMid(i);
+		let it = BlockThingsIterator.CreateFromPos(c.x, c.y, arBase, 256, 64, false);
+		while (it.Next())
+		{
+			let a = it.thing;
+			if (!a || a.health <= 0 || !(a.player || a.bIsMonster || a.bFriendly || a.GetClassName() == 'RSQCO_Marine')) continue;
+			if (abs(a.pos.x - c.x) < 32 + a.radius && abs(a.pos.y - c.y) < 32 + a.radius) return true;
+		}
+		return false;
+	}
+	// SQUAD TACTICS' fight: they come from the far end, on their own feet, after you
+	void RpWave(int n, PlayerPawn mo)
+	{
+		static const int WX[] = { -300, 300, 0, -80, 80, -420, 420, -560, 560 };
+		static const int WY[] = { 340, 340, 300, 420, 420, 420, 420, 200, 200 };         // (from the middle of the row, spot 3)
+		static const String W0[] = { "ZombieMan", "ZombieMan", "DoomImp", "ZombieMan", "ZombieMan", "DoomImp", "DoomImp", "Demon", "Demon" };
+		static const String W1[] = { "ShotgunGuy", "ShotgunGuy", "HellKnight", "DoomImp", "DoomImp", "ChaingunGuy", "DoomImp", "Demon", "Demon" };
+		let sp = Spot(100 * R_SQUAD + 3);
+		if (!sp) return;
+		for (int i = 0; i < 9; i++)
+		{
+			String c = n == 0 ? W0[i] : W1[i];
+			let a = RpMake(c, sp.pos.xy + (WX[i], WY[i]), mo, 1);
+			if (a) { a.health = a.SpawnHealth(); a.freezetics = 0; }
+		}
+	}
+	// one of the squad's moves is seen: then all of you finish them off. what: his counter, want: so many times, plan: lessons.zs "plan"
+	bool RpSquad(String what, int want, int plan, String word, int now)
+	{
+		if (rpPart == 0)
+		{
+			RpSet("plan", plan);
+			if (RpCount(what) >= rpN + want) { rpPart = 1; rpAt = now; Say(cur, word); RpSoft(60); }
+			else if (now - rpAt > 1750) { Log(String.Format("rip %d: %s did not come off, passed", rpStep, what)); return true; }
+			return false;
+		}
+		RpSet("plan", 3);
+		return !RpAlive() || now - rpAt > 420;
 	}
 	static void RpHealth(PlayerPawn mo, int h) { mo.health = h; mo.player.health = h; }
 
@@ -451,6 +599,61 @@ extend class RSQCT_Classes
 			rpPart = 0; rpTry = 0; Say(k, RipSays(s));               // (called off before it began)
 			return false;
 		}
+		// ---- SQUAD TACTICS
+		case 310: return RpSquad("round", 1, 1, "NOW WE BOTH SHOOT", now);
+		case 311: return RpSquad("round.yours", 1, 2, "I HAVE THE FRONT", now);
+		case 312:
+			if (rpPart == 0 && rpMob.Size() == 0)
+			{
+				if (RpCount("men") < 3 && since < 210) return false;
+				if (RpCount("men") < 2) return true;
+				rpAt = now; RpRow(6, "DoomImp", Spot(100 * k + 3) ? Spot(100 * k + 3).pos.xy : mo.pos.xy, mo);
+				return false;
+			}
+			return RpSquad("round", min(2, RpCount("men") - 1), 1, "ONE EACH SIDE", now);
+		case 313:
+			if (rpPart == 0)
+			{
+				if (RpCount("men") < 3 && since < 210) return false;
+				rpPart = 1; rpAt = now;
+				RpMake("BaronOfHell", Spot(100 * k + 3) ? Spot(100 * k + 3).pos.xy : mo.pos.xy, mo, 2000);
+				return false;
+			}
+			RpSet("plan", 3);
+			{ let big = RpAlive(); if (rpPart == 1 && big && big.health == 1) { rpPart = 2; Say(k, "THE LAST SHOT IS YOURS"); } }
+			return !RpAlive() || since > 1400;
+		case 314:
+			RpSet("plan", 4);
+			if (rpPart == 0)
+			{
+				if (since < 35 || (RpCount("men") < 3 && since < 210)) return false;
+				if (RpCount("men") < 3 || since > 420) return true;
+				// not beside you: whoever is near you is yours to get up
+				Actor at = null; double most = 160;
+				for (int i = 4; i <= 6; i++) { let sp = Spot(100 * k + i); if (sp && mo.Distance2D(sp) > most) { most = mo.Distance2D(sp); at = sp; } }
+				if (at && RpSet("mate.down", 0, at) == 1) { rpPart = 1; rpAt = now; }
+				return false;
+			}
+			if (RpCount("helped") > rpN) return true;
+			if (since > 700) { RpSet("mate.up"); return true; }       // (you got him up yourself, or nobody found a way)
+			return false;
+		case 315:
+		{
+			RpSet("plan", 5);
+			let sp = Spot(100 * k + 7);                               // (the middle of the doorway)
+			if (!sp) return true;
+			if (rpPart == 0)
+			{
+				if (RpCount("door") > rpN && mo.Distance2D(sp) < 260) { rpPart = mo.pos.y < sp.pos.y ? 1 : 2; rpAt = now; Say(k, "NOW GO IN"); }
+				return since > 4200;
+			}
+			return (rpPart == 1 ? mo.pos.y > sp.pos.y + 90 : mo.pos.y < sp.pos.y - 90) || since > 1400;
+		}
+		case 316:
+			if (RpAlive()) return since > 35 * 180;                   // (one stuck somewhere keeps nobody)
+			if (rpPart == 0) { rpPart = 1; rpAt = now; Say(k, "MORE OF THEM"); return false; }
+			if (rpPart == 1) { if (!ArTo(8) || since < 70) return false; rpPart = 2; rpAt = now; RpClear(); GunKit(mo); RpWave(1, mo); return false; }
+			return true;
 		// ---- WHO HE IS
 		case 304: return RpCount("look") > rpN;
 		case 305:

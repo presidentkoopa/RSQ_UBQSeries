@@ -311,7 +311,7 @@ class RSQCO_Squad play
 		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i] != null) men.Push(h.mates[i]);
 		for (int i = 0; i < men.Size(); i++) if (men[i].sqOf != self) { men[i].sqRole = 0; men[i].sqOf = self; men[i].sqWay.Clear(); men[i].sqOn = null; men[i].sqArm = 0; men[i].sqKneel = 0; }      // (a game loaded)
 		let r = men.Size() > 0 ? men[0] : null;
-		live = r != null && r.BrainOn() && Asked() && you.health > 0 && !r.InHall() && !(level.MapName.Left(5) ~== "RSQAR") && !r.NotYours();
+		live = r != null && r.BrainOn() && Asked() && you.health > 0 && (!r.InHall() || r.HallTactics()) && !(level.MapName.Left(5) ~== "RSQAR") && !r.NotYours();
 		if (!live) { Off("nothing to plan"); return; }
 		for (int i = 0; i < men.Size(); i++) men[i].SqUpkeep();
 		Lies(r, you);
@@ -387,7 +387,8 @@ class RSQCO_Squad play
 			while ((o = Actor(it.Next())) != null) { if (feeler == null) feeler = RSQCO_Feeler(o); }
 			if (feeler == null) feeler = RSQCO_Feeler(Actor.Spawn("RSQCO_Feeler", you.pos));
 			if (feeler == null) return null;
-			feeler.A_SetSize(you.radius, you.height);
+			// (half a unit wider than he is: a square he fits in to a hair, his side ON a wall's line, let him plan along it and catch on its corner for good, a rounding off. The hall's platforms, 2026-12-25)
+			feeler.A_SetSize(you.radius + 0.5, you.height);
 			feeler.MaxStepHeight = you.MaxStepHeight;
 		}
 		return feeler;
@@ -913,6 +914,7 @@ class RSQCO_Squad play
 extend class RSQCO_Handler
 {
 	transient RSQCO_Squad squad;
+	transient int lsSquad;          // the hall's room SQUAD TACTICS wants so many of them, 0 as the setting says (lessons.zs)
 	// once a tic (WorldTick)
 	void SquadTick(PlayerPawn you)
 	{

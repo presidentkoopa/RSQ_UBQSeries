@@ -31,7 +31,7 @@
 
 extend class RSQCO_Marine
 {
-	const HA_ROOMS = 31;            // classes.zs NR
+	const HA_ROOMS = 32;            // classes.zs NR
 	const HA_ROOM = 100;            // ...TAG_ROOM
 	const HA_DOOR = 200;            // ...TAG_DOOR
 	const HA_PLATE = 150;           // ...TAG_CALL
@@ -44,7 +44,7 @@ extend class RSQCO_Marine
 	const HA_R_RIP = 21;            // his own: he is with you there as anywhere, once its stage lets him go (stage.zs)
 	// the rooms that give you guns, a bit each (Enter: GunKit): THE WHEEL, HOLSTERS, GUNS, TWO HANDS (1 to 4), SLOW, DOWN, MONSTER TIERS,
 	// THE BOSS (12 to 15). Every other room takes yours as you come in and gives none back
-	const HA_ARMED = 0x7F00F01E;     // (and his own seven, 24 to 30: lessons.zs)
+	const HA_ARMED = 0x7F00F01E;     // (and his own eight, 24 to 31: 31 by name, HallNoGuns: lessons.zs)
 	const HA_HELD = 50000;          // half the health its teachers are kept at: one that has just been hit is still over it
 	const HA_DOORX = 176.0;         // every door's middle (gen_classroom.py DX; measured: 112 to 240)
 	const HA_IN = 24.0;             // * this far inside the door he turns aside
@@ -152,7 +152,7 @@ extend class RSQCO_Marine
 
 	// ------------------------------------------------------------------------------------------------ what he leaves to you
 
-	bool HallNoGuns() { int k = HallRoom(); return k >= 0 && (HA_ARMED & (1 << k)) == 0; }
+	bool HallNoGuns() { int k = HallRoom(); return k >= 0 && k != HA_R_SQUAD && (HA_ARMED & (1 << k)) == 0; }
 	bool HallNoStop() { int k = HallRoom(); return k == HA_R_BACK || k == HA_R_SHIELD || k == HA_R_SABER; }
 	// DOWN's room, and nobody has been DOWN and up again in it yet
 	bool HallLesson() { return HallRoom() == HA_R_DOWN && !HallOver(HA_R_DOWN); }

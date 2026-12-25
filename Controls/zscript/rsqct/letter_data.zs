@@ -2,6 +2,7 @@
 class RSQCT_L065ABYSS : RSQCT_Letter {}
 class RSQCT_L065BLACK : RSQCT_Letter {}
 class RSQCT_L065BLUE : RSQCT_Letter {}
+class RSQCT_L065BROWN : RSQCT_Letter {}
 class RSQCT_L065CYAN : RSQCT_Letter {}
 class RSQCT_L065FIREBLU : RSQCT_Letter {}
 class RSQCT_L065GRAY : RSQCT_Letter {}
@@ -15,6 +16,7 @@ class RSQCT_L066GOLD : RSQCT_Letter {}
 class RSQCT_L066RED : RSQCT_Letter {}
 class RSQCT_L066WHITE : RSQCT_Letter {}
 class RSQCT_L067ABYSS : RSQCT_Letter {}
+class RSQCT_L067BROWN : RSQCT_Letter {}
 class RSQCT_L067CYAN : RSQCT_Letter {}
 class RSQCT_L067GRAY : RSQCT_Letter {}
 class RSQCT_L067GREEN : RSQCT_Letter {}
@@ -105,6 +107,7 @@ class RSQCT_L079YELLOW : RSQCT_Letter {}
 class RSQCT_L080BROWN : RSQCT_Letter {}
 class RSQCT_L080CYAN : RSQCT_Letter {}
 class RSQCT_L080GREEN : RSQCT_Letter {}
+class RSQCT_L081BROWN : RSQCT_Letter {}
 class RSQCT_L081GOLD : RSQCT_Letter {}
 class RSQCT_L082ABYSS : RSQCT_Letter {}
 class RSQCT_L082BLUE : RSQCT_Letter {}
@@ -137,6 +140,7 @@ class RSQCT_L084PURPLE : RSQCT_Letter {}
 class RSQCT_L084RED : RSQCT_Letter {}
 class RSQCT_L084WHITE : RSQCT_Letter {}
 class RSQCT_L084YELLOW : RSQCT_Letter {}
+class RSQCT_L085BROWN : RSQCT_Letter {}
 class RSQCT_L085CYAN : RSQCT_Letter {}
 class RSQCT_L085GOLD : RSQCT_Letter {}
 class RSQCT_L085GREEN : RSQCT_Letter {}

@@ -1,4 +1,4 @@
-// RSQ Companion: HIS OWN WING OF THE TRAINING HALL (RSQ Controls' map RSQCLASS, rooms 24 to 30; the owner, 2026-12-24 18:51: "we need a dedicated training room for the companion, we have one, but
+// RSQ Companion: HIS OWN WING OF THE TRAINING HALL (RSQ Controls' map RSQCLASS, rooms 24 to 31; the owner, 2026-12-24 18:51: "we need a dedicated training room for the companion, we have one, but
 // it needs to cover all of his features"). In those rooms, and on his stage (room 21), HE IS HIMSELF: what hall.zs holds back in the others (1 v 1, hunts, his gadgets, his squad, what he
 // throws you, his calls) is on. HallHolds() says which it is; every file that used to ask InHall() for that asks it instead.
 //   GetInt "n"      "<what>": how many times he has done it (LsCount)
@@ -11,10 +11,12 @@ extend class RSQCO_Marine
 {
 	const LS_FOR = 280;             // 8 s
 	const HA_R_HIS = 24;            // the first of his rooms (RSQ Controls classes.zs R_ORDERS)
+	const HA_R_SQUAD = 31;          // ...and the one the squad brain is on in, no other (R_SQUAD: SQUAD TACTICS, owner 2026-12-25 14:48: "he has new features and needs another pass")
 	String lsCue; int lsEnd, lsWas; Actor lsAt;
 
 	bool HallHis() { int k = HallRoom(); return k == HA_R_RIP || k >= HA_R_HIS; }
 	bool HallHolds() { return InHall() && !HallHis(); }
+	bool HallTactics() { return HallRoom() == HA_R_SQUAD; }
 	bool Cued(String what) { return lsCue == what; }
 
 	int LsCount(String w)
@@ -26,6 +28,12 @@ extend class RSQCO_Marine
 		if (w == "screen") return nScreen; if (w == "rescue") return nRescue; if (w == "reload") return nReload; if (w == "kills") return nKills;
 		if (w == "duel") return nDuel; if (w == "duel.won") return nDuelWon; if (w == "duel.lost") return nDuelLost; if (w == "hunt") return nHunt;
 		if (w == "sit") return nFloor; if (w == "pose") return nPose; if (w == "orders") return nOrder; if (w == "up") return nUp;
+		let sq = hand != null ? hand.squad : null;
+		if (sq != null)
+		{
+			if (w == "round") return sq.nArrived; if (w == "round.yours") return sq.nYours; if (w == "big") return sq.nBig;
+			if (w == "door") return sq.nStack; if (w == "helped") return sq.nHelped; if (w == "men") return 1 + hand.mates.Size();
+		}
 		if (w == "look") { let wc = RSQCO_WristCam(EventHandler.Find("RSQCO_WristCam")); return wc ? wc.nLook : 0; }
 		return -1;
 	}
@@ -73,10 +81,51 @@ extend class RSQCO_Marine
 		if (w == "five") { fvNext = 0; fvQuiet = 100; fvPeak = max(fvPeak, 90); idSees = true; return 1; }
 		if (w == "sit") { rsStill = SIT_AFTER + 5; lastFoeTic = -SIT_AFTER * 2; return 1; }
 		if (w == "down") { let by = Actor(o); if (isDown || by == null) return 0; stOn = null; staying = false; GoDown(by); return isDown ? 1 : 0; }
+		if (hand != null && (w == "squad" || w == "plan" || w == "floor" || w == "mate.down" || w == "mate.up")) return LsSquadSet(w, v, Actor(o));
 		if (w == "play") { duReal = false; duYou = DU_PRETEND; duHim = DU_PRETEND; return 1; }         // (a duel that hurts nobody, whatever Real Duel Damage says)
 		if (w == "duel.off") { if (duelOn) DuelOver("the room says so"); against = false; return 1; }
 		if (w == "at") { let a = Actor(o); if (a != null) HallPut(a.pos.xy); return 1; }
 		return 0;
+	}
+	// SQUAD TACTICS. "squad": so many of them. "plan": the one thing they are to do now, 1 go round, 2 hold the front, 3 the big one, 4 a man down, 5 a doorway; the others wait.
+	// "mate.down", o where: one of the others is DOWN there. "mate.up": whoever is down is up
+	int LsSquadSet(String w, int v, Actor o)
+	{
+		int now = level.maptime;
+		if (w == "squad") { hand.lsSquad = v; return 1; }
+		if (w == "mate.up")
+		{
+			for (int i = 0; i < hand.mates.Size(); i++) if (hand.mates[i] != null && hand.mates[i].isDown) hand.mates[i].GetUp("the lesson", HEALTH_FULL);
+			return 1;
+		}
+		if (w == "mate.down")
+		{
+			if (o == null || hand.mates.Size() == 0 || hand.mates[0] == null || hand.mates[0].isDown) return 0;
+			let m = hand.mates[0];
+			if (m.sqRole != 0) m.SqLeave("the lesson", false);
+			m.HallPut(o.pos.xy);
+			m.GoDown(o);
+			return m.isDown ? 1 : 0;
+		}
+		let sq = hand.squad;
+		if (sq == null) return 0;
+		if (w == "floor")                                       // (the room has changed under them: what they had felt out of it is wrong)
+		{
+			sq.Off("the floor has moved");
+			for (int i = -1; i < hand.mates.Size(); i++) { let m = i < 0 ? hand.marine : hand.mates[i]; if (m != null) { m.WsForget(); m.HallTrail(); } }
+			return 1;
+		}
+		if (v == 1) sq.roundNext = min(sq.roundNext, now); else sq.roundNext = max(sq.roundNext, now + 70);
+		if (v == 2) sq.holdNext = min(sq.holdNext, now); else sq.holdNext = max(sq.holdNext, now + 70);
+		for (int i = -1; i < hand.mates.Size(); i++)
+		{
+			let m = i < 0 ? hand.marine : hand.mates[i];
+			if (m == null) continue;
+			// (nothing else of theirs comes between: no neck held, no kick, no throw, no high five, no sitting down)
+			m.hlNext = max(m.hlNext, now + 35); m.hkkNext = max(m.hkkNext, now + 35); m.nadeNext = max(m.nadeNext, now + 35); m.ucNext = max(m.ucNext, now + 35); m.sawNext = max(m.sawNext, now + 35);
+			m.fvNext = max(m.fvNext, now + 70); m.sgRetNext = max(m.sgRetNext, now + 70);
+		}
+		return 1;
 	}
 	void LsBegin(String w, Actor v)
 	{

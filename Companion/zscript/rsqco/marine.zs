@@ -1238,7 +1238,7 @@ class RSQCO_Marine : Actor
 						hits++; total += dmg;
 						if (v.health <= 0) nKills++;
 						// now and then what he hits turns on him: that is how he comes to be hurt
-						else if (!InHall() && i == 0 && !v.bNoTargetSwitch && SqTurns(v)) v.target = self;      // (squad.zs: one in three, as ever, but for the front man)
+						else if ((!InHall() || HallTactics()) && i == 0 && !v.bNoTargetSwitch && SqTurns(v)) v.target = self;      // (squad.zs: one in three, as ever, but for the front man)
 					}
 				}
 				else SpawnPuff("BulletPuff", tr.HitLocation, a, a, 2);

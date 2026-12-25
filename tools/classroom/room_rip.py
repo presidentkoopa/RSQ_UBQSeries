@@ -1,4 +1,4 @@
-"""TOOL ONLY. RIP'S WING of the training hall: seven rooms for RSQ Companion (owner 2026-12-24 18:51: "we need a dedicated training room for the companion ... it needs to cover all of his features").
+"""TOOL ONLY. RIP'S WING of the training hall: eight rooms for RSQ Companion (owner 2026-12-24 18:51: "we need a dedicated training room for the companion ... it needs to cover all of his features").
 The boards, the second boards (what he does by himself), the rooms. gen_classroom.py calls it; the lessons are Controls/zscript/rsqct/room_rip.zs."""
 BOARD = {
     24: ("ORDERS", "GREEN", "HE DOES WHAT YOU SAY",
@@ -8,7 +8,7 @@ BOARD = {
     25: ("HIS GUNS", "PURPLE", "HE CARRIES WHAT YOU CARRY",
          ["HOLD A GUN AND PICK USE THIS ON HIS WHEEL: HE HAS THE SAME ONE", "PULL THE GUN OFF THE FLOOR TO YOUR HAND AND HOLD IT AT HIS CHEST: HE HAS THAT ONE TOO",
           "WATCH THE NUMBERS OVER HIS GUN GO FROM GREEN TO RED, THEN WATCH HIM RELOAD", "HIS LASER IS ON THE ONE HE SHOOTS NEXT: YOU KILL THE OTHER ONE",
-          "PRESS A ON HIM TWICE, FAST: HIS GUNS, THEIR LEVELS AND UPGRADES"]),
+          "PRESS A ON HIM TWICE, FAST: HIS GUNS, THEIR LEVELS AND UPGRADES. RESPEC LETS YOU PICK AGAIN"]),
     26: ("TEAMWORK", "BLUE", "HE FIGHTS WITH YOU, NOT FOR YOU",
          ["TWO BUZZES IN ONE HAND: A MONSTER BEHIND YOU ON THAT SIDE. TURN AND SHOOT", "STAND BACK, AIM AT THE CROWD, PICK FRAG OUT",
           "HE GRABS ONE BY THE NECK FOR YOU: SHOOT IT", "HE PUNCHES ONE INTO THE AIR FOR YOU: SHOOT IT", "SHOOT THIS ONE. HE LEAVES YOU THE LAST SHOT",
@@ -20,39 +20,51 @@ BOARD = {
           "YOU ARE DOWN: STAY THERE. HE RUNS TO YOU AND GETS YOU UP"]),
     29: ("VERSUS", "RED", "HE IS ALSO THE BEST ENEMY YOU HAVE. NOBODY GETS HURT IN THIS ROOM",
          ["PICK 1 V 1 ON HIS WHEEL. THREE SECONDS, THEN FIGHT", "SABERS: HOLD YOURS AND PICK 1 V 1. PUT YOUR BLADE IN THE WAY OF HIS. THREE TOUCHES WIN",
-          "PICK HUNT ME. HE LEAVES AND COMES LOOKING FOR YOU. HIDE, STAY LOW, KEEP QUIET, SHOOT FIRST"]),
+          "PICK HUNT ME. HE COMES DOWN YOUR TRAIL, OR GOES AROUND AND CUTS YOU OFF. HIDE, STAY LOW, KEEP QUIET, SHOOT FIRST"]),
     30: ("WHO HE IS", "WHITE", "THE BUTTONS ON YOUR LEFT CHANGE HIM. WHAT YOU PICK STAYS PICKED",
          ["OUTFIT: 30 OF THEM", "CHARACTER: ROOKIE, VETERAN, MANIAC, GUARDIAN OR HIMSELF", "SQUAD: RIP, OR TWO, OR THREE OF THEM", "LIGHTS OUT: THE LAMP ON HIS HELMET SHINES WHERE HE LOOKS",
           "LOOK AT YOUR OFF WRIST LIKE A WATCH: YOU SEE WHAT HE SEES", "STAND STILL A WHILE: HE SITS DOWN. WALK AWAY AND HE COMES"]),
+    31: ("SQUAD TACTICS", "BROWN", "THE FLOOR BUILDS WHAT YOU NEED. WATCH IT",
+         ["STAY ON THE MARK AND SHOOT: HE GOES AROUND THE SIDE", "NOW YOU GO AROUND: HE KEEPS THEM BUSY", "THREE MARINES: ONE LEFT, ONE RIGHT, ONE WITH YOU", "A BIG ONE: ALL OF YOU SHOOT IT",
+          "MARINE DOWN: ANOTHER GETS HIM UP", "STAND STILL AT THE DOORWAY. THEY NOD: GO IN", "THE WALLS DROP: A REAL FIGHT. USE THE COVER"]),
 }
 FACTS = {   # what he does by himself: no step can ask it of him
     24: ("HE KEEPS UP", ["HE OPENS DOORS, RIDES LIFTS AND TAKES TELEPORTERS AFTER YOU", "HE NEVER PRESSES A SWITCH AND NEVER WAKES A MONSTER", "YOU WALK THROUGH HIM. YOUR SHOTS GO THROUGH HIM", "HE SHAKES HIS HEAD: HE CAN'T GET THERE",
                          "BY HAND: FIST UP = STAY. PULL IT TO YOUR CHEST = COME. POINT = GO"]),
-    25: ("HE STOCKS UP", ["PICK UP A GUN AND HE HAS ONE TOO", "PICK UP AMMO AND HE GETS HIS SHARE", "YOUR ATTACHMENTS ARE ON HIS GUNS", "HE PICKS THE GUN THAT FITS THE FIGHT", "HIS GUNS EARN XP. YOU CHOOSE HIS UPGRADES"]),
+    25: ("HE STOCKS UP", ["PICK UP A GUN AND HE HAS ONE TOO", "PICK UP AMMO AND HE GETS HIS SHARE", "YOUR ATTACHMENTS ARE ON HIS GUNS", "HE PICKS THE GUN THAT FITS THE FIGHT", "HIS GUNS AND HIS FISTS EARN XP. YOU CHOOSE THE UPGRADES", "BEAM: AN UPGRADE ONLY HIS GUNS CAN HAVE"]),
     26: ("HE THINKS", ["EASY FIGHT: HE LEAVES YOU THE KILLS. HARD FIGHT: HE HOLDS NOTHING BACK", "HE STAYS OUT OF YOUR LINE OF FIRE", "WHILE YOU RELOAD HE COVERS YOU", "AT A DOOR HE TAKES THE OTHER HALF OF THE ROOM",
                        "HAND UP, LASER BACK THE WAY YOU CAME: HE SAYS FALL BACK"]),
     27: ("GOOD TO KNOW", ["WHIP, UPPERCUT AND MINE: TURN ON EVERY TOY IN HIS MENU", "HIS SABER COMES OUT WHEN YOURS IS OUT", "SHIELD AND SABER ALSO STOP SHOTS AT HIM", "HE GRAPPLES AFTER YOU WHERE HE CAN'T CLIMB", "HE DIVES FROM A ROCKET AND TIME SLOWS"]),
     28: ("HE NEVER DIES", ["BOTH HANDS BUZZ THREE TIMES: HE IS DOWN", "OR WALK TO HIM AND PRESS A", "20 SECONDS TO HELP HIM, LESS EACH TIME", "BOTH DOWN? KILL WHAT GOT HIM AND HE COMES FOR YOU",
                            "LEAVE HIM DOWN TOO OFTEN AND HE TURNS ON YOU. BEAT HIM AND HELP HIM UP TO MAKE PEACE"]),
-    29: ("PLAY FAIR", ["AGAINST ME: HE HUNTS YOU, ROUND AFTER ROUND", "PICK THE SAME ORDER AGAIN TO CALL IT OFF", "HE ONLY KNOWS WHAT HE SEES AND HEARS", "HE LEARNS THE SWING YOU REPEAT", "BLADES LOCKED? PUSH, OR PULL AWAY"]),
-    30: ("HE HAS A LIFE", ["HE LEARNS HOW YOU FIGHT", "LOST? HE LOOKS AT A DOOR YOU HAVE NOT OPENED, THEN AT YOU", "MAP CLEAR: HE SALUTES", "IN THE BREAK ROOM HE DANCES, DRINKS AND STROKES THE PETS", "TELL HIM TO STAY THERE AND HE SITS THE NEXT MAP OUT"]),
+    29: ("PLAY FAIR", ["AGAINST ME: HE HUNTS YOU, ROUND AFTER ROUND", "PICK THE SAME ORDER AGAIN TO CALL IT OFF", "HE ONLY KNOWS WHAT HE SEES AND HEARS", "HE ONLY GUESSES WHERE YOU GO. TURN OFF AND HE WAITS IN THE WRONG PLACE", "HE LEARNS THE SWING YOU REPEAT", "BLADES LOCKED? PUSH, OR PULL AWAY"]),
+    30: ("HE HAS A LIFE", ["HE LEARNS HOW YOU FIGHT", "LOST? HE LOOKS AT A DOOR YOU HAVE NOT OPENED, THEN AT YOU", "MAP CLEAR: HE SALUTES", "BREAK ROOM: PICK UP A PADDLE OR A POOL CUE AND HE PLAYS YOU", "HE DANCES, DRINKS AND STROKES THE PETS THERE. HIS GUNS LIE ON THE BENCH", "TELL HIM TO STAY THERE AND HE SITS THE NEXT MAP OUT"]),
+    31: ("ALL BY THEMSELVES", ["SQUAD SIZE IS IN HIS MENU: 1, 2 OR 3", "ONE MOVES WHILE THE OTHERS SHOOT", "FALLING BACK: THEY RUN PAST YOU ONE BY ONE AND TURN AROUND", "EMPTY WHILE ANOTHER RELOADS: HE DRAWS HIS SIDEARM",
+                               "A BOSS IS ON YOU: HE KEEPS THE SMALL ONES OFF YOU"]),
 }
 #      room, colour, next, half width, length, chart
-ROOMS = ((24, "GREEN", "PURPLE", 256, 560), (25, "PURPLE", "BLUE", 256, 576), (26, "BLUE", "YELLOW", 384, 768), (27, "YELLOW", "CYAN", 384, 736), (28, "CYAN", "RED", 256, 576), (29, "RED", "WHITE", 480, 896), (30, "WHITE", "BLUE", 288, 560))
+ROOMS = ((24, "GREEN", "PURPLE", 256, 560), (25, "PURPLE", "BLUE", 256, 576), (26, "BLUE", "BROWN", 384, 768), (31, "BROWN", "YELLOW", 640, 1280), (27, "YELLOW", "CYAN", 384, 736), (28, "CYAN", "RED", 256, 576), (29, "RED", "WHITE", 480, 896), (30, "WHITE", "BLUE", 288, 560))
 def build(g, n):
     y = g.wing(n); BUT = ("OUTFIT", "CHARACTER", "SQUAD", "LIGHTS")
     for k, col, nxt, w, l in ROOMS:
         y0 = y; tag = 100 + k
         y = g.room(k, y0, l, col, nxt, g.WALL, x0=-w, x1=w, chart=False, mid=(w, l // 2))
         yf = y0 + l - 150                                                            # what he does by himself, on the east wall
-        g.R(w, yf - 116, w + 2, yf + 116, floor=36, ceil=152, light=255, wall="RQKR%02d" % k, side=g.WALL, wscale=1024 / 232.)
-        ym = y0 + (l // 2 if k not in (26, 27, 29) else 330); g.pad(0, ym, "", half=56, tag=tag); g.T(0, ym, tid=100 * k + 1)
-        far = y0 + l - 130; X = min(w - 110, 200)
-        for i, (px, py) in enumerate(((0, far), (-X, y0 + 120), (X - 10, y0 + 190), (-X, far))): g.T(px, py, tid=100 * k + 3 + i)
+        if k == 31: g.R(w, y0 + 120, w + 2, y0 + 560, floor=30, ceil=250, light=255, wall="RQKR%02d" % k, side=g.WALL, wscale=1024 / 440.)
+        else: g.R(w, yf - 116, w + 2, yf + 116, floor=36, ceil=152, light=255, wall="RQKR%02d" % k, side=g.WALL, wscale=1024 / 232.)
+        ym = y0 + (l // 2 if k not in (26, 27, 29, 31) else 128 if k == 31 else 330); g.pad(0, ym, "", half=56, tag=tag); g.T(0, ym, tid=100 * k + 1)
+        far = y0 + (l - 130 if k != 31 else 672); X = min(w - 110, 200)
+        for i, (px, py) in enumerate(((0, far), (-X, y0 + 120), (X - 10, y0 + 190), (-X, far)) if k != 31 else ((0, far), (-200, y0 + 800), (200, y0 + 864), (0, y0 + 992))): g.T(px, py, tid=100 * k + 3 + i)
         if k == 25: g.pad(-X, y0 + 120, "", half=32, tag=tag)
         if k in (24, 26, 28):
             src, pw = {24: ("Companion/renders/aiming.png", 180), 26: ("Companion/renders/2026-12-24/room41_fight.jpg", 260), 28: ("Companion/renders/down.png", 180)}[k]; g.onwall("w", -w, y0 + 250, pw, 34, src)
         if k == 25: g.onwall("w", -w, y0 + 330, 230, 40, "Companion/renders/gunrack.png")
+        if k == 31:                                                                  # THE FLOOR IS 19 BY 15 PLATFORMS, each a sector 64 square on the map's 64 grid: room_rip.zs ArShape raises them into what a step needs
+            for c in range(19):
+                for r in range(15): g.R(-608 + 64 * c, y0 + 192 + 64 * r, -544 + 64 * c, y0 + 256 + 64 * r, ftex=g.neo("F"), tag=tag, wall=g.WALL, side=g.neo("K"))
+            g.used.add(g.neo("Q")); g.T(0, y0 + 544, tid=100 * k + 7); g.T(-608, y0 + 192, tid=100 * k + 8)      # (the doorway of its fifth shape; the floor's south-west corner)
+            for px, py in ((-400, 420), (400, 420), (-400, 900), (400, 900), (0, 660)): g.light(px, y0 + py, 150, 0xFF8020, 330)
+            g.R(-w - 2, y0 + 120, -w, y0 + 560, floor=30, ceil=250, light=255, wall="RQB%02d00" % k, side=g.WALL, wscale=1024 / 440., lid=900 + k)
         if k == 29:
             for px, py in ((-230, 200), (230, 200), (76, 520), (-300, 470), (300, 470), (-150, 680), (150, 680)): g.R(px - 28, y0 + py - 28, px + 28, y0 + py + 28, floor=168, ceil=g.CEIL, ftex="RQYBLK", tag=tag, side=g.WALL, post=True)
         if k == 30:
