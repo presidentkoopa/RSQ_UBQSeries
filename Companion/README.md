@@ -359,7 +359,7 @@ It changes RSQ Gun Bonsai VR's core. The plan, every file read and what is still
 | Fire, poison, acid, lightning and their masteries, Elemental Synthesis | yes | They act on the hit |
 | Bouncy, High Velocity, Piercing, Homing, Fragmentation, Decoy Flares | yes | Gun Bonsai changes his missile as it does yours; Decoy Flares draws off what hunts him |
 | Rapid Fire | yes | He reads the level and fires 1 + level/2 times as fast |
-| Beam | yes | From his gun, through every awake monster in its line. Never through you |
+| Beam | yes, only his | From his gun, through every awake monster in its line. Never through you. Your own guns are not offered it: Gun Bonsai's author switched it off |
 | Cleave, Sweep, Shield, Dark Harvest | on his bare hands (Dark Harvest on a pistol too) | They reach from him, guard him and heal him |
 | Swiftness | on his bare hands, and a pistol | The monsters around him stand still for a moment. Shots in the air fly on |
 

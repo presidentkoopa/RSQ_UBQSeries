@@ -1,24 +1,16 @@
 // #namespace TFLV::Upgrade;
 // #debug on
 
+// RSQ PATCH (2026-12-25): Gun Bonsai's author took Beam out of the game ("Disabled due to not working right", LANGUAGE.en-upgrades): its file was in
+// no include and its name in no register line, so nobody had it. It is back FOR A FRIEND'S GUN ONLY (RSQ Companion's Rip; the owner's yes), by a way of its
+// own: the engine's rail went along the player's aim. A gun of the player's is still never offered it.
 class TFLV_Upgrade_Beam : TFLV_Upgrade_BaseUpgrade {
-  override double ModifyDamageDealt(Actor pawn, Actor shot, Actor target, double damage) {
+  override double ModifyDamageDealt(Actor pawn, Actor shot, Actor target, double damage, Name attacktype) {
     if (shot && shot is "TFLV_Upgrade_Beam_Puff") return damage;
-
-    double multiplier = 1.0 - (0.5 ** level);
-    // RSQ PATCH (2026-12-25, a friend's gun: WeaponInfo rsqFriend): from the friend's own gun, not along the player's aim
     let info = RsqFriendInfo(pawn);
-    if (info) {
-      if (!shot || shot != info.wpn.master) return damage;   // (a blast or a burn of his: as it is)
-      RsqBeam(pawn, shot, target, info, max(1, int(ceil(damage * multiplier))));
-      return 0;
-    }
-    pawn.A_CustomRailgun(
-      ceil(damage * multiplier),
-      0, 0, 0, // horizontal offset and colours
-      RGF_SILENT|RGF_FULLBRIGHT,
-      0, 0, // spread
-      "TFLV_Upgrade_Beam_Puff");
+    if (!info || !shot || shot != info.wpn.master) return damage;   // (a blast or a burn of his: as it is)
+    double multiplier = 1.0 - (0.5 ** level);
+    RsqBeam(pawn, shot, target, info, max(1, int(ceil(damage * multiplier))));
     return 0;
   }
 
@@ -47,7 +39,9 @@ class TFLV_Upgrade_Beam : TFLV_Upgrade_BaseUpgrade {
     // ("level" here is the upgrade's own: the game's is the actor's)
     if (rsqNearTic != from.Level.totaltime) {            // (a shotgun's pellets ask once)
       rsqNearTic = from.Level.totaltime;
-      TFLV_Util.MonstersInRadius(from, 2048, rsqNear);
+      Array<Actor> got;
+      TFLV_Util.MonstersInRadius(from, 2048, got);
+      rsqNear.Copy(got);
     }
     RsqBeamHit(target, a + d * len, d, who, info, damage);
     for (int i = 0; i < rsqNear.Size(); ++i) {
@@ -70,18 +64,12 @@ class TFLV_Upgrade_Beam : TFLV_Upgrade_BaseUpgrade {
   }
 
   override bool IsSuitableForWeapon(TFLV_WeaponInfo info) {
-    return info.IsHitscan() && !info.weapon.bMELEEWEAPON;
+    return info.rsqFriend && info.wpn && !info.wpn.bMELEEWEAPON && info.IsHitscan();
   }
 }
 
 // No recursion guard so that other weapon upgrades like dots, explosions, etc
 // trigger properly.
 class TFLV_Upgrade_Beam_Puff : BulletPuff {
-  double x,y,z;
   Default { +ALWAYSPUFF; +PUFFONACTORS; }
-  override void PostBeginPlay() {
-//    DEBUG("BeamPuff spawned: [%d, %d, %d]", pos.x, pos.y, pos.z);
-    x = pos.x; y = pos.y; z = pos.z;
-  }
 }
-

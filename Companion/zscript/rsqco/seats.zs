@@ -65,7 +65,7 @@ extend class RSQCO_Marine
 		LgOver("a game");
 		// the hockey's ends are south (0) and north (1) of its middle; at the pool table any side will do
 		Vector2 at2 = t == "hockey" ? table.pos.xy + (0, s == 1 ? 48.0 : -48.0) : table.pos.xy;
-		if (!(t == "hockey" ? LgStand(f, at2, 0.0, 34.0) : LgEdge(f, table)) || !f.Way(pos.xy, lgTo, lgWay)) { nLgNoWay++; return false; }
+		if (!(t == "hockey" ? LgStand(f, at2, 0.0, 64.0) : LgEdge(f, table)) || !f.Way(pos.xy, lgTo, lgWay)) { nLgNoWay++; return false; }
 		lgSee = table.pos + (0, 0, 24.0);
 		seToy = t; seSeat = s;
 		lgWhat = LGW_SEAT; lgNow = LG_WALK; lgTic = level.maptime; lgAt = 0; lgStuck = 0; lgFilms = 0;

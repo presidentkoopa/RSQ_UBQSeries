@@ -53,6 +53,7 @@ register
   # generic weapon upgrades
   TFLV_Upgrade_AggressiveDefence
   TFLV_Upgrade_BouncyShots
+  TFLV_Upgrade_Beam
   TFLV_Upgrade_Cleave
   TFLV_Upgrade_DarkHarvest
   TFLV_Upgrade_DecoyFlares

@@ -12,6 +12,7 @@
 
 #include "ca.ancilla.bonsai/upgrades/AggressiveDefence.zsc"
 #include "ca.ancilla.bonsai/upgrades/Bandoliers.zsc"
+#include "ca.ancilla.bonsai/upgrades/Beam.zsc"
 #include "ca.ancilla.bonsai/upgrades/DecoyFlares.zsc"
 #include "ca.ancilla.bonsai/upgrades/ECM.zsc"
 #include "ca.ancilla.bonsai/upgrades/Explosive.zsc"

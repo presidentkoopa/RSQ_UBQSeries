@@ -108,12 +108,18 @@ class RSQCP_Play : EventHandler
 		if (walkOn != null && !walkOn.done) { for (int i = 0; i < 4; i++) walkOn.Feel(p); keep = k; return; }
 		if (step == 0) { Stroll(p, 60); if (k - keep > 700) { Calm(m); m.HuntAsk(false); step = 1; keep = k; Console.Printf("NEXT 1 tic %d: %d squares of floor, %d crumbs, hunting %d", k, walkOn.todo.Size(), h.tx.Size(), m.hunting); } return; }
 		if (!m.duelOn && k % 70 == 0 && k - keep < 1300) { Calm(m); m.HuntAsk(false); }             // (it had ended: another)
-		if (k - keep < 1500) { m.rvGauge = min(m.rvGauge, 50.0); if (k & 1) Stroll(p, 20); }          // (you go on, at half that)
+		if (k - keep < 1500)
+		{
+			m.rvGauge = min(m.rvGauge, 50.0);
+			// you stand still and well hidden (his eyes are not let come to it), so that the whole of the cut-off is seen: on MAP13 in play3 he met you on the way
+			if (m.nCutThere < 2 && !m.rvHas) m.rvNote = 0;
+		}
+		if (m.cuStep != cntA) { cntA = m.cuStep; if (cntA == 5) cntB++; }
 		if (k % 105 == 0) Console.Printf("NEXT 1 tic %d: state %d, cut-off step %d, %d begun, %d there, %d no way, %.0f from you", k, m.rvState, m.cuStep, m.nCut, m.nCutThere, m.nCutNone, m.Distance2D(p));
 		if (m.cuStep >= 3) FilmHim(m, 120.0, 150.0, 90.0);
 		if (k - keep == 1500)
 		{
-			Told(m.nCut > 0 && m.nCutThere > 0, String.Format("%s: cut off %d times, there %d, no other way %d; saw you %d times", level.MapName, m.nCut, m.nCutThere, m.nCutNone, m.nRvFound));
+			Told(m.nCut > 0 && m.nCutThere > 0, String.Format("%s: cut off %d times, there %d, no other way %d; came in from there %d; saw you %d times", level.MapName, m.nCut, m.nCutThere, m.nCutNone, cntB, m.nRvFound));
 			if (m.duelOn) m.HuntAsk(false);
 		}
 	}
@@ -165,7 +171,7 @@ class RSQCP_Play : EventHandler
 		}
 		if (k == 210)
 		{
-			Clear(); Calm(m); m.health = 50;
+			Clear(); Calm(m); m.health = 50; Put(m, 0, -560, 90);
 			m.LevelBare();
 			let i = Rec(m, p, m.lvHands);
 			if (i) { AddUp(p, i, "TFLV_Upgrade_Cleave", 3); AddUp(p, i, "TFLV_Upgrade_Sweep", 3); AddUp(p, i, "TFLV_Upgrade_Shield", 3); AddUp(p, i, "TFLV_Upgrade_Swiftness", 3); AddUp(p, i, "TFLV_Upgrade_DarkHarvest", 3); }
@@ -173,6 +179,7 @@ class RSQCP_Play : EventHandler
 		}
 		if (k == 214 && made.Size() == 4 && made[1])
 		{
+			Put(m, 0, -560, 90);                                    // (he had stepped back out of its 128 in play3)
 			m.LevelBare();
 			made[1].DamageMobj(m, m.HitBy(), 20, 'Melee');
 			cntA = 0;
