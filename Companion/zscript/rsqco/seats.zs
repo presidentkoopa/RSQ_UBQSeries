@@ -173,7 +173,8 @@ extend class RSQCO_Marine
 		{
 			nPlayWon++;
 			body.reOn[0] = false; body.reOn[1] = false;
-			if (body.DoMove("flex", wantYaw, 1.0)) seSvc.GetInt("busy", seToy, seSeat, 90);
+			body.DoMove("flex", wantYaw, 1.0);
+			if (body.shotOn) seSvc.GetInt("busy", seToy, seSeat, 90);
 		}
 		if (news > 2) Say(String.Format("GAMES %s: %s", seToy, news == 3 ? "he has won" : "he has lost"));
 	}
