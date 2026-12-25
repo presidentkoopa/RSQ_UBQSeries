@@ -20,20 +20,21 @@
 <td align="center" width="14%"><a href="#gadgets"><img src="design/readme_art/mods/gadgets_icon.png" alt=""><br><b>Gadgets</b></a></td>
 <td align="center" width="14%"><a href="#grapple"><img src="design/readme_art/mods/grapple_icon.png" alt=""><br><b>Grapple</b></a></td>
 <td align="center" width="14%"><a href="#distance-grab"><img src="design/readme_art/mods/distancegrab_icon.png" alt=""><br><b>Distance Grab</b></a></td>
+<td align="center" width="14%"><a href="#portal-gun"><img src="design/readme_art/mods/portalgun_icon_front.png" alt=""><br><b>Portal Gun</b></a></td>
 <td align="center" width="14%"><a href="#slowmo"><img src="design/readme_art/mods/slowmo_icon.png" alt=""><br><b>SlowMo</b></a></td>
 <td align="center" width="14%"><a href="#score"><img src="design/readme_art/mods/score_icon.png" alt=""><br><b>Score</b></a></td>
-<td align="center" width="14%"><a href="#miniboss"><img src="design/readme_art/mods/miniboss_icon.png" alt=""><br><b>Miniboss</b></a></td>
 </tr>
 <tr>
+<td align="center" width="14%"><a href="#miniboss"><img src="design/readme_art/mods/miniboss_icon.png" alt=""><br><b>Miniboss</b></a></td>
 <td align="center" width="14%"><a href="#monsters"><img src="design/readme_art/mods/monsters_icon.png" alt=""><br><b>Monsters</b></a></td>
 <td align="center" width="14%"><a href="#gun-bonsai-vr"><img src="design/readme_art/mods/gunbonsaioffhandvr_icon.png" alt=""><br><b>Gun Bonsai VR</b></a></td>
 <td align="center" width="14%"><a href="#visual-rewards"><img src="design/readme_art/mods/visualrewards_icon.png" alt=""><br><b>Visual Rewards</b></a></td>
 <td align="center" width="14%"><a href="#wheel"><img src="design/readme_art/mods/wheel_icon.png" alt=""><br><b>Wheel</b></a></td>
 <td align="center" width="14%"><a href="#graveyard"><img src="design/readme_art/mods/graveyard_icon.png" alt=""><br><b>Graveyard</b></a></td>
 <td align="center" width="14%"><a href="#arcade-systems"><img src="design/readme_art/mods/arcadesystems_icon.png" alt=""><br><b>Arcade Systems</b></a></td>
-<td align="center" width="14%"><a href="#glow-in-the-dark"><img src="design/readme_art/mods/glowinthedark_icon.png" alt=""><br><b>Glow In The Dark</b></a></td>
 </tr>
 <tr>
+<td align="center" width="14%"><a href="#glow-in-the-dark"><img src="design/readme_art/mods/glowinthedark_icon.png" alt=""><br><b>Glow In The Dark</b></a></td>
 <td align="center" width="14%"><a href="#texturelights"><img src="design/readme_art/mods/texturelights_icon.png" alt=""><br><b>Texture Lights</b></a></td>
 <td align="center" width="14%"><a href="#environment"><img src="design/readme_art/mods/environment_icon.png" alt=""><br><b>Environment</b></a></td>
 <td align="center" width="14%"><a href="#droplets"><img src="design/readme_art/mods/droplets_icon.png" alt=""><br><b>Droplets</b></a></td>
@@ -121,6 +122,11 @@
 
 <p align="center">Point your palm, flick your wrist, and it flies to your hand. Pick up a barrel and throw it.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_DistanceGrab.pk3"><b>Download</b></a> &middot; <a href="DistanceGrab/README.md">Full page</a></p>
 
+<a name="portal-gun"></a>
+<p align="center"><a href="PortalGun/README.md"><img src="design/readme_art/mods/portalgun_title.gif" alt="Portal Gun" width="497"></a></p>
+
+<p align="center">Shoot two doors onto walls, floors and ceilings. Walk in one, come out of the other. So do monsters, rockets and bullets. <i>New.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PortalGun.pk3"><b>Download</b></a> &middot; <a href="PortalGun/README.md">Full page</a></p>
+
 
 <h3 align="center">The arcade</h3>
 
@@ -163,11 +169,6 @@
 <p align="center"><a href="Graveyard/README.md"><img src="design/readme_art/mods/graveyard_title.gif" alt="Graveyard" width="482"></a></p>
 
 <p align="center">A gravestone stands where you died the next time you play the map.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Graveyard.pk3"><b>Download</b></a> &middot; <a href="Graveyard/README.md">Full page</a></p>
-
-<a name="portal-gun"></a>
-<p align="center"><a href="PortalGun/README.md"><img src="PortalGun/renders/in_the_hand.png" alt="Portal Gun" width="620"></a></p>
-
-<p align="center"><b>Portal Gun.</b> Two doors you shoot onto walls, floors and ceilings. Walk in one, come out of the other. So does everything else. <i>New.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_PortalGun.pk3"><b>Download</b></a> &middot; <a href="PortalGun/README.md">Full page</a></p>
 
 <a name="arcade-systems"></a>
 <p align="center"><a href="ArcadeSystems/README.md"><img src="design/readme_art/mods/arcadesystems_title.gif" alt="Arcade Systems" width="623"></a></p>

@@ -22,11 +22,19 @@ M={ # folder: (title, sprite prefix, colour)
 # RSQ Companion (2026-12-24): the player's sprite too, he is the other marine; blue, the nearest of the twelve to his indigo
 'Companion':('RSQ COMPANION','PLAY','blue'),
 'ArcadeSystems':('RSQ ARCADE SYSTEMS','CYBR','purple'),
+# RSQ Portal Gun (2026-12-25): the imp, teal on one side and ember on the other, as its two portals are (TWO, below)
+'PortalGun':('RSQ PORTAL GUN','TROO','cyan'),
 # RSQ Gadgets (2026-12-24): the arachnotron, a machine on legs as the sentry is; purple, its menu's own colour
 'Gadgets':('RSQ GADGETS','BSPI','purple'),
 # the FX Lab packs and Vanilla+ (2026-12-15)
 'FXLabGuns':('RSQ FX LAB GUNS','CPOS','fireblu'),'FXLabHits':('RSQ FX LAB HITS','HEAD','red'),'FXLabEnemies':('RSQ FX LAB ENEMIES','BOSS','abyss'),
 'GITDExperimental':('GLOW IN THE DARK EXPERIMENTAL','PAIN','cyan'),'Environment':('RSQ ENVIRONMENT','HEAD','cyan'),'Droplets':('RSQ DROPLETS','CPOS','red'),'TextureLights':('RSQ TEXTURE LIGHTS','PAIN','yellow'),'VanillaPlus':('VANILLA PLUS','SPOS','green'),'Renders':('RENDERS','HEAD','red'),'TestRig':('TESTRIG','BSPI','cyan'),'front':('RSQ UBQ SERIES','TROO','yellow')}
+# a title in two colours: folder: (the words in the second colour, that colour, and the right-hand monster's)
+TWO={'PortalGun':('GUN','fireblu')}
+# make_mod_art.py <repo> <out dir> <folder...>: only those
+if len(sys.argv)>3: M={k:v for k,v in M.items() if k in sys.argv[3:]}
+def two(a,b,la,lb):
+    x,y=word(a,la,4),word(b,lb,4); c=Image.new('RGBA',(x.width+28+y.width,max(x.height,y.height)),(0,0,0,0)); c.alpha_composite(x,(0,0)); c.alpha_composite(y,(x.width+28,0)); return c
 def walk(col,pre,hmax):
     names=[pre+x for x in ('A1','B1','C1','D1')]
     if not os.path.exists(RC+col+'/'+names[0]+'.png'): names=[pre+x for x in ('A1D1','B1E1','C1F1','B1E1')]
@@ -36,7 +44,10 @@ def walk(col,pre,hmax):
 for folder,(title,pre,col) in M.items():
     key=folder.lower()
     look=TXT[col]; base=word(title,look,4); hot=word(title,WHITE,4)
-    w=walk(col,pre,72); mw=max(i.width for i in w); Hh=max(base.height,max(i.height for i in w))+8
+    w=wr=walk(col,pre,72)
+    if folder in TWO:
+        b,c2=TWO[folder]; a=title[:-len(b)].strip(); base,hot=two(a,b,look,TXT[c2]),two(a,b,WHITE,WHITE); wr=walk(c2,pre,72)
+    mw=max(i.width for i in w); Hh=max(base.height,max(i.height for i in w))+8
     W=mw*2+base.width+int(base.height*0.5)+60; tx=mw+30
     frames=[]
     for f in range(36):
@@ -45,7 +56,7 @@ for folder,(title,pre,col) in M.items():
         else: t=hot if (f<10 and f%2==0) else base
         c.alpha_composite(t.crop((0,0,min(t.width,W-tx),t.height)),(tx,(Hh-base.height)//2))
         s=w[(f//3)%4]; c.alpha_composite(s,((mw-s.width)//2,Hh-s.height-2))
-        s2=w[(f//3+2)%4].transpose(Image.FLIP_LEFT_RIGHT); c.alpha_composite(s2,(W-mw+(mw-s2.width)//2,Hh-s2.height-2))
+        s2=wr[(f//3+2)%4].transpose(Image.FLIP_LEFT_RIGHT); c.alpha_composite(s2,(W-mw+(mw-s2.width)//2,Hh-s2.height-2))
         frames.append(c)
     save_gif(frames,[110]*36,f'{OUT}/{key}_title.gif')
     # the still divider: this mod's monster in the twelve ladder colours
