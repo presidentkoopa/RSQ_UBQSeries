@@ -97,7 +97,7 @@ def lex(src, kw, ops):
 
 def check(path, T, lib):
     ids, sym, tk, kw, ops = T
-    kw = {k: v for k, v in kw.items() if k not in ('bright', 'fast', 'slow', 'nodelay', 'offset', 'canraise', 'light')}      # (these only in state code)
+    kw = {k: v for k, v in kw.items() if k not in ('bright', 'fast', 'slow', 'nodelay', 'offset', 'canraise', 'light', 'none')}      # (these only in state code; none: zcc_parser.cpp 358, a plain name here)
     src = rd(path)
     src = re.sub(r'\bstatic([ \t]+)const\b', lambda m: 'staticconst' + m.group(1), src, flags=re.I)                       # (one token: sc_man_scanner.re)
     src = re.sub(r'^\s*version\s+"[^"]*"', '', src, count=1)
