@@ -128,6 +128,7 @@ extend class RSQCO_Marine
 		bool still = vel.xy.Length() < IDLE_STILL && leader.vel.xy.Length() < IDLE_STILL && idSees && far < IDLE_NEAR;
 		if (!still) { idStill = 0; return false; }
 		idStill++;
+		if (rsStill >= SIT_AFTER && !InRoom() && !HallNoGuns() && BnMay(BNA_IDLE) && RestSit()) return true;      // (couch.zs)
 		if (idStill >= IDLE_AFTER && now >= idNext && BnMay(BNA_IDLE))
 		{
 			// every second time it is his gun he looks at, when it is one he loads

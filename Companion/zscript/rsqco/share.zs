@@ -53,7 +53,7 @@ extend class RSQCO_Marine
 
 	bool ShareOn()
 	{
-		if (InHall()) return false;                             // (its rooms hand out their own: hall.zs)
+		if (HallHolds()) return false;                             // (its rooms hand out their own: hall.zs)
 		if (cvShare == null) cvShare = CVar.FindCVar("rsqco_share");
 		return cvShare == null || cvShare.GetBool();
 	}

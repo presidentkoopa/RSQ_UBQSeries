@@ -35,7 +35,7 @@ class RSQCO_Series play
 	static clearscope String Probe(int i)
 	{
 		static const String n[] = {
-			"rsqas_card", "rsqav_body", "rsqbl_on", "rsqct_layout_asked", "rsqdg_on", "rsdr_on", "rsenv_world", "rsqff_on", "rsqga_comp_body", "ddz_mode",
+			"rsqas_card", "rsqav_body", "rsqbl_on", "rsqct_layout_asked", "rsqdg_on", "rsdr_on", "rsenv_world", "rsqff_on", "rsqga_start", "ddz_mode",
 			"rsqgo_on", "rsqgr_aim_assist", "rsqgn_on", "bonsai_hud_x", "rsqgc_card", "rsqls_on", "rsqml_on", "rsqmb_ldl", "rs_chp_whitespider", "rsqpl_on", "ubqs_on",
 			"rs_score_monstermin", "ssq_start", "rsm_depth", "rsqtr_on", "rstl_on", "wr_wheel_mode", "rsqwp_on", "rsqfxgx_on", "rsqhx_on" };
 		return n[clamp(i, 0, M_COUNT - 1)];
@@ -92,6 +92,7 @@ extend class RSQCO_Marine
 	transient CVar cvToys;
 	bool ToysOn()
 	{
+		if (lsCue != "") return true;                           // (a lesson shows each of them: lessons.zs)
 		if (cvToys == null) cvToys = CVar.FindCVar("rsqco_toys");
 		return cvToys != null && cvToys.GetBool();
 	}
@@ -142,6 +143,13 @@ class RSQCO_Service : Service
 		if (request == "bumps") return m.nBump;
 		if (request == "poses") return m.nPose;
 		if (request == "sent") return (m.sent) ? 1 : 0;
+		// (lessons.zs: his own rooms of the training hall)
+		if (request == "n") return m.LsCount(stringArg);
+		if (request == "state") return m.LsState(stringArg);
+		if (request == "can") return m.LsCan(stringArg) ? 1 : 0;
+		if (request == "cue") { m.LsBegin(stringArg, Actor(objectArg)); return m.lsCue != "" ? 1 : 0; }
+		if (request == "cued") return m.lsCue != "" ? 1 : 0;
+		if (request == "set") return m.LsSet(stringArg, intArg, objectArg);
 		if (request == "down") return m.isDown ? 1 : 0;
 		if (request == "staying") return m.staying ? 1 : 0;
 		if (request == "fighting") return m.foe != null ? 1 : 0;
@@ -158,6 +166,8 @@ class RSQCO_Service : Service
 		let m = Him();
 		if (m == null) return "";
 		if (request == "at") return String.Format("%.1f %.1f %.1f", m.pos.x, m.pos.y, m.pos.z);
+		if (request == "gun") return m.Gun() != null ? m.Gun().title : "";
+		if (request == "gun.other") return m.LsOther();
 		if (request == "foe") return m.foe != null ? m.foe.GetClassName() .. "" : "";
 		return "";
 	}

@@ -1,0 +1,11 @@
+// His orders' pictures (tools/portraits): drawn large on RSQ Wheel's cards, and at the inventory bar's size everywhere else
+Graphic "RQCIST", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIST.png", 0, 0 }
+Graphic "RQCICM", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCICM.png", 0, 0 }
+Graphic "RQCIGO", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIGO.png", 0, 0 }
+Graphic "RQCITG", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCITG.png", 0, 0 }
+Graphic "RQCIFG", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIFG.png", 0, 0 }
+Graphic "RQCIFR", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIFR.png", 0, 0 }
+Graphic "RQCIGN", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIGN.png", 0, 0 }
+Graphic "RQCIVS", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIVS.png", 0, 0 }
+Graphic "RQCIHU", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIHU.png", 0, 0 }
+Graphic "RQCIAG", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIAG.png", 0, 0 }

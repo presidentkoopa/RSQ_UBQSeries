@@ -1,4 +1,4 @@
-# HANDOFF: RSQ Companion, 2026-12-24 14:08. ONE PAGE. EVERYTHING IS ON `main` AND IN pk3/, RUN ON THE RIG (room44 to room47). NO LAUNCH IS LEFT
+# HANDOFF: RSQ Companion, 2026-12-24 18:45. ONE PAGE. EVERYTHING IS ON `main` AND IN pk3/, RUN ON THE RIG (room44 to 47, next1 to next9)
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
@@ -11,12 +11,13 @@ A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on s
 - HIS NAME IS RIP VAN TEAR (09:06). No words of this lane's in his mouth: "stop inventing dialogue" (08:48).
 - **F1**: what you WANT on the left, HOW on the right, in whole sentences. His word on the first draft: "teaches me fuckin nothing" (13:39). The words live in `design/controls/F1_CORE.md` (tables Tab and Explain),
   `Controls/zscript/rsqct/howto_data.zs` and `help.zs`: change all three. NEVER run the generator over `howto.zs`: it has hand-made fixes the generator lacks.
-- **HIS MENU** (12:47): 14 choices in front, 79 rows in Test and Debug, a tip on every row, no brackets (`design/MENU_STANDARD.md`). His numbers are settings (`tune.zs`, cvars `rsqco_n_*`). A new row goes to
+- **HIS WING OF THE TRAINING HALL** (18:51, the avatar lane): `lessons.zs` (HallHis, the cues, the counters), Controls' `room_rip.zs`, `tools/classroom/room_rip.py`. Use `HallHolds()`, not `InHall()`, for what the hall holds back. His order pictures: `tools/portraits`.
+- **HIS MENU** (12:47): 15 choices in front, some 90 rows in Test and Debug, a tip on every row, no brackets (`design/MENU_STANDARD.md`). His numbers are settings (`tune.zs`, cvars `rsqco_n_*`). A new row goes to
   Test and Debug unless a player would change it.
 - **NOT ONLY A VR MOD** (12:21): new work must hold on a flat screen too.
 - A NEW WEAPON SET: when he puts the pk3 on his Desktop, run Forge2's `forge2.companion` on it here (bpy 5.3.1 by pip; 48 s) and `tools/packcheck.py`.
 - RSQ Melee and ShieldSaw are being merged into RSQ Avatar by that lane (13:28). He finds them by class name, so it should make no difference: look at it once such a set exists.
-- WAITS: Touche's `animation_data.zip` and ACCAD's film from him; minigames, Break Room and gun bench ("Wait until that chat is done", 09:00).
+- WAITS: Touche's `animation_data.zip` and ACCAD's film from him.
 - New work: a branch for each feature, off `main`. The room test: `tools/testroom/room.sh <name> all|rest|final|last|short`, with his word for each launch. Run nothing heavy beside it (room46 died of memory).
 - It changes nine other mods, each by his word: RSQ Melee, Gun Bonsai VR, Visual Rewards, Wheel, Gadgets, SlowMo, Score, Saber, and the RIP tab in Controls. They must ship together with it.
 
@@ -27,12 +28,14 @@ Wheel's sheet opens his orders (trigger) and the gadgets (off trigger). New 12-2
 grenade (R4); he calls a target behind you: laser, an edge arrow, a knock on that side (R5); your hand on his shoulder holds him (R6);
 he checks his gun (R7); his spring mine and holo decoy (R8).
 
-## Not done, and why (`notes/WORK_ORDER.md` has every item)
-- R6 high five; R7 salute (no filmed clip exists) and sit (chairs and stools only). R9 a headlock of his own (he said "Skip it", then "All of it": LAST).
-  R10 Beam and the melee upgrades on his guns: to look at.
-- A respec, ammo shown on his gun, the wrist camera ("check forge2 parts
-  kit"), FX Lab when he levels (needs his word to change FX Lab).
-- AFTER THE FIRST TEST, his word: the Break Room, pool, personalities. ANY weapon pack, "a dozen or more" (03:30).
+## The list of 12-24 17:24 (`notes/NEXT.md`), on `main` since 18:45
+Sitting a map out and the couch (`couch.zs`), his life in the lounge (`lounge.zs`, with a floor plan he feels out), his camera on your wrist (`wristcam.zs`), five characters (`people.zs`), learning (`learn.zs`),
+a director (`director.zs`), a squad of up to three (`mates.zs`: the same class with `mate` 1 or 2), his headlock, high five, salute, a gun held out, his rounds on his gun, a door not opened (`mapmind.zs`).
+The test for it: `tools/testnext/next.sh <name> [short]`; it has a camera of its own (the rig cannot turn the player's head from script).
+
+## Not done, and why
+- WAITS FOR HIS YES, each needs another mod changed: FX Lab when he levels; a respec, Beam and the five melee upgrades (Gun Bonsai VR); the Break Room's games and gun bench (Arcade Systems); F1's new rows (Controls).
+- NEEDS SOMETHING FROM HIM: sounds, for him to talk.
 
 ## His answers that bind the code
 Whip "Cut to 64"; what he launches or kicks "Let him finish it"; up close "Butt and fist first", his blade only while yours is out; the

@@ -1,5 +1,16 @@
 # HANDOFF -- RSQ_Whip (PROJECT WHIP), 2026-10-30
 
+## 2026-12-24: the same as RSQ Castlevania's whip (owner: "rewrite the whip to be the same as the RSQ Castlevania whip in its behavior")
+- Already here since 12-23: the trigger as the coil, the crack, the shield, the perfect crack, the hum, the forward lash.
+- New: grapple.zs (catch a light overhead with the other hand raised, swing), flame.zs (the Flame Whip: gesture or alt fire
+  held), every shootable thing is struck (lash.zs ThingAdd / Things; a barrel goes to RSQ Melee first), counts and states for
+  other mods (service.zs "count.*", "is.*"; answered by Tell in flame.zs).
+- The grapple goes against his "No, leave it out" of 12-23: his later order has it. One row switches it off.
+- Not the same: one level (the holy chain, his pick), damage kind Whip, shield sends Doom's shots back (his order), no hearts,
+  stock fire sounds, Doom's own fixtures as hook points.
+- Rig: doom2 + Visual Rewards + Whip, the hand scripted through TestHand: every move above seen in the log except a perfect
+  crack (74.6 of the 75 it needs). A save made and loaded without an error; the whip was not swung after it. Not worn.
+
 ## 2026-11-17: the beam never stacks up (owner, headset) -- CODE ONLY, not run (owner's call: no rig checks for now)
 Owner: "usiong the wheel with the whips's lock on beam causers it to stack up as we move it around enventually i have
 like 5000 static beams".

@@ -34,7 +34,7 @@ MODS = {
     'LaserSight':   ('RSQ_LaserSight.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
                      'MODELDEF.txt', 'CREDITS.txt', 'README.md', 'VOXELDEF.txt', 'VOXELDEF.sets', 'zscript', 'sprites', 'graphics', 'models/rsqls',
                      'MODELDEF.rods', 'TEXTURES.rsqls', 'GLDEFS.rsqls', 'shaders']),   # MODELDEF.rods .. shaders: the main hand's md3 beam and its looks (LaserSight/tools/gen_beams.py --rods, 2026-12-15)
-    'Controls':     ('RSQ_Controls.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'CREDITS.txt', 'TEXTURES.txt', 'ANIMDEFS.txt', 'graphics', 'zscript', 'maps', 'textures', 'flats', 'music']),   # music: the Tutorial's song (2026-12-16); 2026-11-27: How To Play and RSQoopaControls (its .cfg goes beside the pk3, CFG_BESIDE); maps: the Tutorial, maps/RSQCLASS.wad (tools/classroom)
+    'Controls':     ('RSQ_Controls.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'CREDITS.txt', 'TEXTURES.txt', 'ANIMDEFS.txt', 'MODELDEF.txt', 'SNDINFO.txt', 'GLDEFS.txt', 'GLDEFS.letters', 'MODELDEF.letters', 'shaders', 'graphics', 'models', 'sounds', 'zscript', 'maps', 'textures', 'flats', 'music']),   # music: the Tutorial's song (2026-12-16); 2026-11-27: How To Play and RSQoopaControls (its .cfg goes beside the pk3, CFG_BESIDE); maps: the Tutorial, maps/RSQCLASS.wad (tools/classroom)
     'PlayLog':      ('RSQ_PlayLog.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'README.md', 'zscript']),   # step 4 (2026-11-24): real play to a file, for tuning
     'Grapple':      ('RSQ_Grapple.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt',
                      'SNDINFO.txt', 'TRNSLATE.txt', 'CREDITS.txt', 'README.md', 'zscript', 'sprites', 'sounds']),   # Grapple 2.0 (2026-11-13): no models
@@ -50,7 +50,7 @@ MODS = {
     'Wheel':        ('RSQ_Wheel.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'KEYCONF', 'MENUDEF.txt',
                      'SNDINFO.txt', 'MODELDEF.txt', 'TEXTURES.txt', 'WRPALS.txt', 'WRFONTS.txt', 'CREDITS.txt', 'README.md',
                      'zscript', 'sounds', 'models', 'sprites', 'graphics']),
-    'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'CVARINFO.companion', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'SNDINFO.companion', 'MODELDEF.txt', 'MODELDEF.companion', 'MODELDEF.forged', 'GLDEFS.txt', 'GLDEFS.forged', 'GLDEFS.looks', 'GLDEFS.holo', 'MODELDEF.holo', 'RSQAVHND.txt', 'TEXTURES.txt', 'TEXTURES.looks', 'CREDITS.txt', 'README.md', 'language.rstips', 'zscript', 'shaders', 'models', 'sprites', 'sounds', 'graphics']),   # eleven tools for the off hand and the Beacon's marine (2026-12-23)
+    'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'MODELDEF.txt', 'MODELDEF.forged', 'GLDEFS.txt', 'GLDEFS.forged', 'GLDEFS.looks', 'GLDEFS.holo', 'MODELDEF.holo', 'RSQAVHND.txt', 'TEXTURES.txt', 'TEXTURES.looks', 'CREDITS.txt', 'README.md', 'language.rstips', 'zscript', 'shaders', 'models', 'sprites', 'sounds', 'graphics']),   # the tools you hold, throw and put down
     'GunCards':     ('RSQ_GunCards.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt',
                      'MODELDEF.txt', 'TEXTURES.txt', 'GLDEFS.txt', 'VOXELDEF.txt', 'CREDITS.txt', 'README.md', 'zscript', 'models',
                      'sprites', 'graphics', 'voxels', 'shaders']),   # GLDEFS + shaders: Card Effects (2026-12-15, cardfx.zs)
@@ -70,7 +70,7 @@ MODS = {
                      'VOXELDEF.txt', 'voxels', 'sounds', 'MODELDEF.torch', 'RSQAVHND.txt']),
     'Environment':  ('RSQ_Environment.pk3', 'all', ['tools/*', 'docs/*']),   # World, Ambience and Weather: FancyWorld, Universal Ambience, Ambient Decorations and Universal Rain and Snow, rebuilt and merged (2026-12-16)
     'ArcadeSystems': ('RSQ_ArcadeSystems.pk3', 'all', ['renders/*', '*.sh', '*.pk3']),   # RSQ Arcade Systems (2026-12-22): ArcadeSystems/build.sh checks its words first (tools/arcade/words.py)
-    'Companion':    ('RSQ_Companion.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'MODELDEF.gun', 'MODELDEF.lamp', 'RQCMOVES.txt', 'SNDINFO.txt', 'CREDITS.txt', 'README.md',
+    'Companion':    ('RSQ_Companion.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'MODELDEF.txt', 'MODELDEF.gun', 'MODELDEF.lamp', 'MODELDEF.wrist', 'ANIMDEFS.txt', 'TEXTURES.txt', 'RQCMOVES.txt', 'SNDINFO.txt', 'CREDITS.txt', 'README.md',
                      'zscript', 'models', 'sprites', 'graphics', 'sounds']),   # RSQ Companion (2026-12-23): a second marine in RSQ Avatar's body; models/, MODELDEF.txt and gen_avatar.zs are made by Companion/tools/wear_avatar.py
     'Droplets':     ('RSQ_Droplets.pk3', 'all', ['tools/*', '*.sh', '*.pk3']),   # Droplets 1.3.1 (Josh771) rebuilt: drops are particles, marks are painted into canvas tiles (2026-12-16)
     'TextureLights': ('RSQ_TextureLights.pk3', 'all', ['tools/*', '*.sh', '*.pk3']),   # Texture Lights (Marisa Kirisame) rebuilt: lamps by arithmetic, lamps that glow in the dark and light painted onto the room, with dynamic lights off (2026-12-16)

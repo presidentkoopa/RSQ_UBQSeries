@@ -1,0 +1,148 @@
+// RSQ Companion: A SQUAD (FURTHEST.md: "a squad of two or three"). Run on the rig: notes/TO_TEST.md.
+//
+// Squad Size (rsqco_squad) 1, 2 or 3 marines, Rip among them. 1 is him alone, and then nothing in this file does anything.
+// THE OTHERS ARE HIM WITH LESS OF HIM: the same code (mate 1 or 2 on RSQCO_Marine, 0 is Rip), walking, fighting, dodging, going DOWN, his kicks and
+// blades. NOT THEIRS: levels, trust, what he learns, gifts, his wrist camera, orders from the wheel but stay and come, a retreat of their own, a
+// duel or a hunt, the fist bump and the high five, his grenades, his gadgets, his lamp. Those are between you and Rip.
+//   They have no names: "Marine" is what the game calls them.
+//   EACH DRESSED APART: the outfits after Rip's in the list. Each takes another gun than the ones in the others' hands when it has the choice.
+//   THEY STAND APART: farther back on your trail (MT_BACK each), a place near another marine is worth less, and one man's target is worth less to
+//   the next. They walk through one another as he walks through you.
+//   A shot of yours or of one of theirs passes through all of them (handler.zs).
+//   Told to stay or come, they do as he does. None in the training hall, none while he sits a map out.
+// EACH IS EIGHTEEN PICTURES AND A THINKING MARINE MORE (NOT MEASURED YET). EVERY NUMBER HERE IS THIS LANE'S.
+
+extend class RSQCO_Marine
+{
+	const MT_MOST = 2;
+	const MT_BACK = 52.0;
+	int mate;                       // 0 Rip; 1, 2 the others
+
+	void MateIs(int n)
+	{
+		mate = n;
+		trRead = true; trust = TR_START;
+		SetTag("Marine");
+		HOLD_OUT += MT_BACK * n; HOLD_IN = HOLD_OUT * 0.625;
+	}
+	// (tune.zs, once a second)
+	void MateTune() { if (mate > 0) { HOLD_OUT += MT_BACK * mate; HOLD_IN = HOLD_OUT * 0.625; } }
+
+	private RSQCO_Marine MateOf(int i)
+	{
+		if (hand == null) return null;
+		RSQCO_Marine m = i == 0 ? hand.marine : i - 1 < hand.mates.Size() ? hand.mates[i - 1] : null;
+		return m == self ? null : m;
+	}
+	private bool MateAny() { return hand != null && hand.mates.Size() > 0; }
+
+	// (brain.zs BnWorth) somebody else is on that one already
+	double MateWorth(Actor mo)
+	{
+		if (!MateAny()) return 0;
+		double w = 0;
+		for (int i = 0; i <= MT_MOST; i++) { let m = MateOf(i); if (m != null && m.foe == mo && !m.isDown) w -= mo.SpawnHealth() >= 300 ? 8.0 : 25.0; }
+		return w;
+	}
+	// (place.zs WsScore) a place by another marine
+	double MatePlace(Vector2 p)
+	{
+		if (!MateAny()) return 0;
+		double w = 0;
+		for (int i = 0; i <= MT_MOST; i++)
+		{
+			let m = MateOf(i);
+			if (m == null) continue;
+			Vector2 q = m.wsHas ? m.wsSpot : m.pos.xy;
+			w -= 3.0 * clamp(1.0 - ((q - p).Length() - 32.0) / 64.0, 0.0, 1.0);
+		}
+		return w;
+	}
+	// (marine.zs Choose) the same gun as another's
+	double MateGun(RSQCO_Gun g)
+	{
+		if (mate == 0) return 0;
+		double w = 0;
+		for (int i = 0; i <= MT_MOST; i++) { let m = MateOf(i); if (m != null && m.held == g) w -= 25.0; }
+		return w;
+	}
+	// (marine.zs Order) what he is told, they do
+	void MateOrder(int what)
+	{
+		if (mate > 0 || !MateAny() || what == O_GO) return;
+		for (int i = 0; i < hand.mates.Size(); i++) if (hand.mates[i] != null) hand.mates[i].Order(what, hand.mates[i].pos);
+	}
+	// (marine.zs Wear) the next outfits of the list, never the hologram that ends it
+	int MateFit(int his) { return mate == 0 ? his : (his + mate * 3) % (RSQCO_Fit.COUNT - 1); }
+}
+
+extend class RSQCO_Handler
+{
+	Array<RSQCO_Marine> mates;
+	transient CVar cvSquad;
+
+	// every marine: does this shot pass him by? (WorldHitscanPreFired and the like)
+	void PassAll(Actor by, bool through)
+	{
+		if (by == null || marine == null || (by != marine.leader && !(by is "RSQCO_Marine"))) return;
+		if (marine != by && !(by == marine.leader && marine.DuelLive())) marine.bShootable = !through && !marine.isDown && (!marine.InHall() || marine.duelOn);
+		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null && mates[i] != by) mates[i].bShootable = !through && !mates[i].isDown;
+	}
+
+	// the oldest crumb one of them still wants
+	int Hindmost()
+	{
+		if (marine == null) return tbase;
+		int a = marine.at;
+		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) a = min(a, mates[i].at);
+		return a;
+	}
+
+	void MatesGone()
+	{
+		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].Destroy();
+		mates.Clear();
+	}
+
+	// once a second (WorldTick)
+	void Muster(PlayerPawn pmo)
+	{
+		if (cvSquad == null) cvSquad = CVar.FindCVar("rsqco_squad");
+		int want = cvSquad != null ? clamp(cvSquad.GetInt(), 1, RSQCO_Marine.MT_MOST + 1) - 1 : 0;
+		if (marine == null || marine.HallHolds()) want = 0;
+		for (int i = mates.Size() - 1; i >= 0; i--)
+		{
+			if (mates[i] == null) mates.Delete(i);
+			else if (mates[i].mate > want) { mates[i].Destroy(); mates.Delete(i); }
+			else mates[i].leader = pmo;
+		}
+		if (mates.Size() >= want || pmo.health <= 0 || level.maptime < 40) return;
+		bool have[3];
+		for (int i = 0; i < 3; i++) have[i] = false;
+		for (int i = 0; i < mates.Size(); i++) have[clamp(mates[i].mate, 0, 2)] = true;
+		int n = have[1] ? 2 : 1;
+		let m = RSQCO_Marine(Actor.Spawn("RSQCO_Marine", pmo.pos));
+		if (m == null) return;
+		m.MateIs(n);
+		m.leader = pmo;
+		m.hand = self;
+		m.angle = pmo.angle;
+		m.PlaceNear(pmo.pos, pmo.angle + (n == 1 ? 60.0 : -60.0));
+		m.SpawnTeleportFog(m.pos, false, false);
+		mates.Push(m);
+		if (Debug()) Console.Printf("RSQCO SQUAD marine %d tic %d", n, level.maptime);
+	}
+}
+
+// ---- the floor of the Break Room, for lounge.zs (here, because the handler must be read before it is added to)
+extend class RSQCO_Handler
+{
+	transient RSQCO_Floor plan;
+	// (a marine asks for it while he is in the room)
+	RSQCO_Floor FloorPlan(Actor a)
+	{
+		if (plan == null) plan = RSQCO_Floor.Begin(a);
+		if (!plan.done) plan.Feel(a);
+		return plan;
+	}
+}

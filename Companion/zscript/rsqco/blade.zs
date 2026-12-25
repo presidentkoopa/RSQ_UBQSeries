@@ -107,7 +107,7 @@ extend class RSQCO_Marine
 		if (cvBlade == null) cvBlade = CVar.FindCVar("rsqco_blade");
 		if (cvBlade != null && !cvBlade.GetBool()) return false;
 		if (svOn) return false;                 // (a duel of sabers: saberduel.zs has his blade)
-		return sbOut || YourSaberOut();         // (a cut that has begun is finished, whatever you do with yours)
+		return sbOut || Cued("saber") || YourSaberOut();         // (a cut that has begun is finished, whatever you do with yours)
 	}
 
 	// is this one of RSQ Saber's own sabers? (its classes are asked by name: the pack may not be there)

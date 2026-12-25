@@ -55,6 +55,13 @@ OptionValue "wr_RingArt"
 	1, "Stone"
 }
 
+OptionValue "wr_Opens"
+{
+	0, "Weapon Wheel"
+	1, "Companion Wheel"
+	2, "Gadget Wheel"
+}
+
 OptionValue "wr_WheelMode"
 {
 	1, "On"
@@ -126,12 +133,14 @@ OptionMenu wr_Options
 	Option "Either Hand",               "wr_either_hand",  "OnOff"
 	// tip: Next and previous weapon skip guns that have a holster.
 	Option "Skip Holstered Guns",       "wr_cycle_skip_holstered", "OnOff"
+	// tip: Which wheel the Open Wheel button brings up first. One with nothing in it opens the weapon wheel.
+	Option "Button Opens",              "wr_opens",        "wr_Opens"
 	// tip: A card on the wheel that opens a ring of your items and gadgets.
 	Option "Items Card",                "wr_items",        "OnOff"
-	// tip: Pull a trigger on the data sheet in the middle: the main hand's shows only your companion's orders, the off hand's only your gadgets. Again, or BACK, returns. Needs Items Card.
-	Option "Sheet Rings",               "wr_sheetrings",   "OnOff"
-	// tip: Puts the flashlight, the flare gun and the ShieldSaw on the items ring. Take a card to bring one out or put it away.
-	Option "Tools on the Items Ring",   "wr_tools",        "OnOff"
+	// tip: Weapons, your companion's orders and your gadgets each get a wheel of their own. Point at the data sheet in the middle: the main hand's trigger goes to the next wheel, the off hand's to the one before. Off: orders and gadgets are behind the Items Card. Needs Items Card.
+	Option "Three Wheels",              "wr_sheetrings",   "OnOff"
+	// tip: Puts the flashlight, the flare gun and the ShieldSaw on the gadget wheel. Take a card to bring one out or put it away.
+	Option "Tools With Gadgets",        "wr_tools",        "OnOff"
 	// tip: How big the whole wheel is.
 	Slider "Wheel Size",                "wr_scale",        0.3, 3.0, 0.05, 2
 	StaticText " "

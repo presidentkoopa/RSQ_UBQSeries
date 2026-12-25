@@ -129,22 +129,15 @@ extend class wr_Rig
 		}
 	}
 
-	// THE SHEET'S TWO RINGS (wr_q_items.zs openOnly): the sheet says what a trigger on it does, the main hand's first, on its
-	// last row, and only for what you carry: "TRIGGER ORDERS  OFF GADGETS"; the ring that is up says BACK.
+	// THE THREE WHEELS (wr_q_items.zs turnWheel): the sheet's last row says where a trigger on it goes: "TRIGGER RIP  OFF GADGETS"
 	private void sheetRingsRow()
 	{
 		let pmo = players[consoleplayer].mo;
-		if (!pmo || mPage != PAGE_WEAPONS || !itemsOn() || !cvBool("wr_sheetrings", true)) return;
-		bool orders = false, tools = false;
-		for (let it = pmo.Inv; it && !(orders && tools); it = it.Inv)
-		{
-			if (it is 'Weapon') { if (!tools && gadgetFits(pmo, Weapon(it))) tools = true; }
-			else if (!orders && isCompanionOrder(it.GetClass()) && barItem(it)) orders = true;
-		}
-		string says = "";
-		if (orders) says = "TRIGGER " .. (onItems() && mItemOnly == ONLY_COMPANION ? "BACK" : "ORDERS");
-		if (tools) says = says .. (says.Length() ? "  " : "") .. "OFF TRIGGER " .. (onItems() && mItemOnly == ONLY_GADGETS ? "BACK" : "GADGETS");
-		if (says.Length()) sheetRow(says, SHEET_COOL);
+		if (!pmo || mPage != PAGE_WEAPONS || !threeWheels()) return;
+		int was = wheelNow(), next = wheelBy(pmo, was, 1), prev = wheelBy(pmo, was, -1);
+		if (next == was) return;
+		if (ripUp()) { sheetRow("TRIGGER: " .. wheelName(next), SHEET_COOL); sheetRow("OFF TRIGGER: " .. wheelName(prev), SHEET_COOL); return; }
+		sheetRow("TRIGGER " .. wheelName(next) .. "  OFF " .. wheelName(prev), SHEET_COOL);
 	}
 
 	private void buildSheetRows(Weapon w)
@@ -853,7 +846,7 @@ extend class wr_Rig
 		int barsShown = int(mSheetBars.Size());
 
 		double usedFrac = SHEET_ROWS_TOP
-			+ (rowsShown + barsShown) * SHEET_ROW_FRAC * SHEET_ROW_PITCH
+			+ (rowsShown + barsShown) * SHEET_ROW_FRAC * sheetBig() * SHEET_ROW_PITCH
 			+ 0.04;   // a row's worth of daylight under the last line
 
 		// Never taller than authored, and never so short the title has nowhere to
@@ -975,7 +968,7 @@ extend class wr_Rig
 		// Measured against shFull, NOT the shrunk plate -- otherwise shortening
 		// the sheet would shrink the text with it, which is the one thing the
 		// growth comments on SHEET_H_CARDS were careful never to do.
-		double rowH = shFull * SHEET_ROW_FRAC;
+		double rowH = shFull * SHEET_ROW_FRAC * sheetBig();
 		double y    = top - shFull * SHEET_ROWS_TOP;
 
 		for (int i = 0; i < mSheetRows.Size(); ++i)

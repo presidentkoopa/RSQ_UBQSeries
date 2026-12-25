@@ -725,7 +725,7 @@ extend class RSQCO_Marine
 				for (int i = 0; i < k.kpBy.Size(); i++) if (k.kpWho[i] == 0 && k.kpBy[i] != "" && rvKinds.Find(k.kpBy[i]) == rvKinds.Size()) rvKinds.Push(k.kpBy[i]);
 			}
 		}
-		bool mapOk = !InHall() && !(level.MapName.Left(5) ~== "RSQAR");
+		bool mapOk = !HallHolds() && !(level.MapName.Left(5) ~== "RSQAR");
 		if (youDown && !rvYouWas && !downByHim && mapOk)
 		{
 			// what did it: the monster you owe (RSQ SlowMo says which), else what hurt you last
@@ -757,7 +757,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (rvOwn != null && (rvOwn.health <= 0 || !Hostile(rvOwn) || now > rvOwnTic + 1050)) rvOwn = null;
-		if (rvOwn != null || rvKinds.Size() == 0 || bnWho.Size() == 0 || against || isDown || youDown || heDown || holdFire || thatFoe != null || InHall()) return;
+		if (rvOwn != null || rvKinds.Size() == 0 || bnWho.Size() == 0 || against || isDown || youDown || heDown || holdFire || thatFoe != null || HallHolds()) return;
 		rvAsk = (rvAsk + 1) % bnWho.Size();
 		Actor mo = bnWho[rvAsk];
 		if (mo == null || mo.bBoss || mo == rvDownBy || (rvDownTic > 0 && now < rvDownTic + 700) || !Hostile(mo)) return;      // (the big ones are yours)
@@ -780,7 +780,7 @@ extend class RSQCO_Marine
 	// A PLACE WHERE ONE OF YOU WENT DOWN (marine.zs Think, when nothing else has him). True: this tic is that
 	bool RvTellTick()
 	{
-		if (!BrainOn() || leader == null || duelOn || against || InHall()) { rvTell = 0; return false; }
+		if (!BrainOn() || leader == null || duelOn || against || HallHolds()) { rvTell = 0; return false; }
 		int now = level.maptime;
 		if (rvTell == 0) { if (((now + born) % 9) != 4) return false; RvTellLook(); if (rvTell == 0) return false; }
 		else if (now > rvTellRun + 1) { rvTell = 0; return false; }      // (something else has had him in between: it is over)

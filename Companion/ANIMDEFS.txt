@@ -1,0 +1,3 @@
+// RSQ Companion: what he sees (zscript/rsqco/wristcam.zs). Its name is eight letters because the engine looks it up by a short name (his own
+// scopes' ANIMDEFS.rsq says why). fit: 3.05 to 1, the pane's own shape, times the map's pixel stretch of 1.2.
+cameratexture RSQCOCAM 288 96 fit 366 100

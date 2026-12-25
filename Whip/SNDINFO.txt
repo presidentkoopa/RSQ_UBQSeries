@@ -16,3 +16,9 @@ rsqwp/whip/chain1   RSWPCWH1
 rsqwp/whip/chain2   RSWPCWH2
 $random rsqwp/hit { rsqwp/whip/chain1 rsqwp/whip/chain2 }
 $alias rsqwp/crack rsqwp/whip/crack
+// The Flame Whip (flame.zs, 2026-12-24). In RSQ Castlevania these are Simon's Destiny's own sounds, which are in no repo of
+// the Series; the game's own stand in (stock Doom II).
+$alias rsqwp/flame/ready misc/i_pkup
+$alias rsqwp/flame/lit   vile/firestrt
+$alias rsqwp/flame/burn  vile/firecrkl
+$alias rsqwp/flame/out   imp/shotx

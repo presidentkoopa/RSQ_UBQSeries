@@ -6,7 +6,8 @@
 // rope's buttons and the lasso went.
 // 2026-12-23 (owner: "replace RSQ Whip mesh logic and sound with RSQ Castlevania whip, the chain form"): with Real Whip
 // on (real.zs) THE TRIGGER IS THE COIL: held, the thong runs out; let go, it gathers. It is read from the player's
-// buttons there (real.zs RealTrig), not here: this weapon still fires nothing (WRF_NOFIRE), and alt fire does nothing.
+// buttons there (real.zs RealTrig), not here: this weapon still fires nothing (WRF_NOFIRE).
+// 2026-12-24: ALT FIRE held half a second and let go lights the FLAME WHIP (flame.zs, read there from the buttons too).
 // Either hand, ONE whip: Whip In (rsqwp_whip_hand) picks the hand (whip.zs WhipIn).
 //
 // Hand on the Handle (on): the weapon draws the FBX hand round the drawn handle (A_WhipLook); off, no model: the whip
@@ -30,6 +31,10 @@ class RSQWP_WhipWeapon : Weapon
 		+WEAPON.NOAUTOSWITCHTO
 		+INVENTORY.UNDROPPABLE
 	}
+
+	// THE FLAME WHIP (flame.zs): the weapon carries the flame
+	int flameUntil;               // the whip burns until this tic
+	double flameHurt;             // and every blow it deals is this many times as hard
 
 	int Hand() { return (owner && owner.player && owner.player.OffhandWeapon == self) ? 1 : 0; }
 

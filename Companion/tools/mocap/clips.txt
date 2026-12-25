@@ -4,6 +4,7 @@
 #   side:  the same for a sideways stride; writes <name>l (to his left) and <name>r (its mirror)
 #   loop:  those seconds on the spot, made to loop          once: those seconds, played through one time
 #   oncem: a one-off mirrored, so that HIS LEFT ARM does what the filmed man's right did (his right hand holds his gun)
+#   oncemu: as oncem, but only from the hips up: a move filmed walking, played standing (his legs are "ready"'s)
 #   A one-off may have a sixth number, degrees: straight ahead in the table is then that far to the LEFT of the way the filmed
 #   man faced at its start (as filmed, before any mirroring). For a kick that goes out to his side.
 # Clips are the Carnegie Mellon database's own numbers (subject_motion); its index says what each is.
@@ -43,3 +44,25 @@ combo     oncem   141_14   0.60  1.80      # "Punch and Kick": three straight pu
 blockhi   oncem   144_26   15.40 16.60     # "Right_Blocks": a rising block, the forearm across and over the head. Mirrored to his left arm. Hand fastest (2.5 m/s) at 15.75 s: tic 12 of 42; it stays up to 16.1 s, tic 25
 blocklo   oncem   144_27   10.00 11.10     # "Right_Blocks001": a downward block, the forearm swept down and out before his thighs. Mirrored. Fastest (2.8 m/s) at 10.42 s: tic 15 of 38; held there to tic 26
 slashr    once    02_08    6.20  7.50      # the cut of "slash", NOT mirrored: his RIGHT hand (for the saber duel, work order H1). Tic 23 of 45
+# ---- sitting, lying, waking (2026-12-24 17:30, his word "there is a chance you come back and he is passed out on couch"): sheet_rest_moves.png
+sitdown   once    113_15   1.00  3.60     # "Sit in chair and get up": down onto a chair. Sat (hips at half a leg) from tic 70 of 91
+standup   once    113_15   4.20  6.60     # the same man getting up again: 84 tics
+seat      loop    114_05   7.40  10.20    # "Sitting in chair": leaning back, his right ankle on his left knee
+outback   once    140_08   0.10  6.00     # "Get Up From Ground Laying on Back": its first second he lies on his back, knees up, arms flung out; then he gets up. Moves from tic 45 of 206
+outside   once    140_04   0.10  7.00     # "Get Up Laying on Side": its first second he lies on his front and side; then he gets up. Moves from tic 60 of 241
+floorsit  once    114_16   3.20  9.00     # "Sit down and stretch": down onto the floor
+floor     loop    82_05    2.00  6.00     # "sitting on ground relaxing": sat on the floor, leaning back on one hand
+floorup   once    140_08   3.30  6.00     # the end of outback: from sitting on the floor to his feet
+yawn      once    111_32   0.30  6.20     # "Stretch and yawn": both arms up and wide, feet planted
+five      oncemu  141_22   0.30  1.60     # "High Five" (filmed walking past): the RIGHT hand up and forward, highest at tic 23 of 45. Mirrored to his left hand, from the hips up
+# ---- what he does with himself in the lounge (2026-12-24, his word 17:58: "he will need some character, idle behavior, activity in the lounge"): sheet_lounge_moves.png
+drink     once    13_09    0.20  9.10     # "drink soda": his RIGHT hand to his mouth, twice; feet planted
+loosen    once    42_01    0.20  9.40     # "stretch - rotate head, shoulders, arms, legs"
+jacks     once    13_29    0.20  7.00     # "jumping jacks, side twists, bend over, squats": the jumping jacks
+squats    once    13_29    31.0  37.8     # ...and the squats
+lean      loop    22_18    1.90  4.30     # "leans with hands on high stool": bent forward, both hands on something
+twist     loop    15_05    110.0 116.0    # "dance - Egyptian walk, the Dive, the Twist, the Cabbage Patch": the feet turning on the spot
+groove    loop    15_05    118.5 124.5    # ...and both arms going round before him
+chicken   once    18_15    0.20  12.2     # "chicken dance"
+spar      once    79_08    1.00  3.60     # "boxing": at nobody
+pat       once    77_08    0.20  8.20     # "investigating thing on ground with two hands"

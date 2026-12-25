@@ -132,7 +132,8 @@ class RSQGA_SentryBarrel : RSQGA_SentryPart
 	override void Work()
 	{
 		if (!home || !home.tur) return;
-		sprite = GetSpriteIndex(home.tur.Pic(2));
+		home.Pics();
+		sprite = home.sprBarrel;
 		frame = (level.maptime < home.flashTill ? 4 : 0) + (int(home.turned) & 3);
 	}
 	override void Dress(String look) { if (home && home.tur) RSQGA_Looks.Wear(self, 0, home.tur.Skin(), look); }
@@ -143,6 +144,4 @@ class RSQGA_Figure : Actor
 {
 	Default { +NOINTERACTION +NOBLOCKMAP +DONTSPLASH +BRIGHT +INTERPOLATEANGLES }
 	States { Spawn: QGNG A -1; Stop; Frames: QGNG ABCDEFGHIJ 0; QGNY ABCDEFGHIJ 0; QGNO ABCDEFGHIJ 0; QGNR ABCDEFGHIJ 0; Stop; }
-	// what is left, in colours: share 0 to 1
-	static Name Tint(double share) { return share > 0.5 ? 'QGNG' : share > 0.25 ? 'QGNY' : share > 0.1 ? 'QGNO' : 'QGNR'; }
 }

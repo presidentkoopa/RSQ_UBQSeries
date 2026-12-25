@@ -1,3 +1,20 @@
+# RESULTS, 2026-12-24 17:45 to 18:45: next1 to next9 (`tools/testnext`), the list of 17:24 and the lounge
+
+Launches: next1 (one start before it stopped by a word the language keeps, no map reached), 2, 3, 4, 5 (one start stopped by a class name, no map reached), 6 whole; 7 and 8 short. No script error in 6 to 9. next9: with `main` of 18:41 merged in.
+| Scene | Result |
+|---|---|
+| Rounds on his gun, five characters, learning, a gun held out, sitting on the floor | pass in every launch |
+| Highs and lows | pass from next2 (a peak is danger 50 now, was 70: a heavy fight only came to 51) |
+| Headlock | pass from next7, twice of twice: he had counted the monster itself as a crowd |
+| High five, his and yours; salute | pass from next6 (he walks over to you for it now) |
+| A door not opened; a secret's wall | door from next3, wall from next5 (MAP02) |
+| Squad of three: all fire, one DOWN and up, all wait, back to one | pass from next1 |
+| Told to wait in the Break Room, not on MAP04, back on a couch: out cold and sat, Use wakes him | pass from next5 |
+| The lounge, ten things | ten of ten in next6 |
+| His camera | seen above the wrist in next8, a live picture, upright. Put 3 cm higher and 2 cm wider: seen in next9, clear of the sleeve |
+NEVER SEEN: the corner picture on a flat screen; two or three marines in the lounge; a map played through with a squad; how a squad does on frame rate; the wrist with a real arm.
+FOR HIS EYE: does the salute read as one; the dances; the size and place of the wrist screen; how often he shows a door.
+
 # ROOM47, 2026-12-24 14:03 (launch 3 of 3, the last he granted). NO SCRIPT ERROR, TO ITS END. WHAT IT RAN IS WHAT WENT TO `main`
 
 PASS: a claw blocked, high (Hell Knight, 20 of 40 through) and low (pinky, 0 of 24): room46's 0 was three monsters hurting each other. 72, 54, 41, 42, 63, 64, 68, 66, 65, 50 every gun, 60, 56, MAP02.

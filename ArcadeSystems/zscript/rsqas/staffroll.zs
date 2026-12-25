@@ -118,8 +118,8 @@ class RSQAS_RollBand play
 		{
 			int ch = s.ByteAt(i);
 			if (ch <= 32) continue;
-			String t = String.Format("graphics/rsqas/roll/word_%s/%03d.png", color.MakeLower(), ch);
-			if (color == "" || !TexMan.CheckForTexture(t, TexMan.Type_Any).IsValid()) t = String.Format("graphics/rsqas/RQCW%03d.png", ch);
+			String t = String.Format("graphics/rsqas/roll/word_%s/%03d.png", color == "" ? "plain" : color.MakeLower(), ch);
+			if (!TexMan.CheckForTexture(t, TexMan.Type_Any).IsValid()) t = String.Format("graphics/rsqas/RQCW%03d.png", ch);
 			Piece(t, x + i * adv, z, k, k / RSQAS_Roll.TALL, 1.5, int(when + i * every));
 		}
 	}
@@ -367,6 +367,14 @@ class RSQAS_Roll play
 		return g;
 	}
 
+	// THE TITLE'S LETTERS GO ROUND, one after another, as the training hall's do (RSQ Controls, show.zs RSQCT_Letter; the row Arcade Letters: 1 is the light alone). The picture for letter i at tic t
+	static clearscope String TitlePic(int i, int t)
+	{
+		let c = CVar.FindCVar("rsqct_letters");
+		int u = (t + 520 - i * 4) % 130;
+		if (u <= 0 || u >= 24 || (c && c.GetInt() == 1)) return String.Format("graphics/rsqas/roll/title_%02d.png", i);
+		return String.Format("graphics/rsqas/roll/title_%02d_%02d.png", i, u);
+	}
 	// the black over the bands' way out and beside the screen, the title before it
 	void Frame()
 	{
@@ -479,6 +487,7 @@ class RSQAS_Roll play
 		if (t <= DARK) { if (back) back.alpha = double(t) / DARK; return true; }
 		if (t == DARK + 1) Frame();
 		int w = t - DARK - 8;
+		for (int i = 0; w >= 60 && i < title.Size(); i++) if (title[i]) title[i].picnum = TexMan.CheckForTexture(TitlePic(i < 5 ? i : i + 1, t), TexMan.Type_Any);
 		if (w >= 0 && w % 3 == 0 && w / 3 < title.Size() && title[w / 3]) title[w / 3].bInvisible = false;
 		if (w == title.Size() * 3 && still.Size() > title.Size()) still[still.Size() - title.Size() - 1].bInvisible = false;
 		if (w < title.Size() * 3 + 6) return true;

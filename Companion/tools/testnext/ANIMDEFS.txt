@@ -1,0 +1,2 @@
+// TEST ONLY: a camera of the test's own, drawn over the picture (the rig cannot turn the player's head from a script)
+cameratexture RSQCNCAM 512 512

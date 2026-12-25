@@ -6,8 +6,9 @@ The series' buttons and its How To Play. RSQ_Controls.pk3 is the pk3 that sets t
 **RSQoopaControls**, the owner's controller layout, once when it first loads, and any time from Radiant Silvergun
 Options, where the same row switches back to **your own controls** (saved the moment you switched away from them).
 It also carries the series' one How To Play page, "HOW TO RIP AND TEAR": core moves only, five tabs (CONTROLS,
-BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: twenty-one rooms, each taught by one of the colored monsters, each
-opened by making that room's move.
+BODY, HANDS, ARCADE, TUTORIAL), and the **Tutorial**: your own body first, your companion second, then a lobby
+with six gates, RIP, GUNS, HANDS, POWERS, GEAR and THE FIGHT. You walk into the wing you want, in any order. Each room is
+taught by one of the colored monsters and opened by making its move, and each has a SKIP button.
 
 <a name="how-to-play"></a>
 ## How to play
@@ -29,7 +30,8 @@ opened by making that room's move.
 | Start a new game | About 5 seconds into the first map, one line: "HOW TO PLAY: OPTIONS > RADIANT SILVERGUN OPTIONS", once that game | |
 | Open How To Play and press Left on the CONTROLS tab | The TUTORIAL tab: one row, PLAY THE TUTORIAL. Select asks yes / no; Yes starts the Tutorial (the map RSQCLASS) | |
 | Press Go to Tutorial (Options > Radiant Silvergun Options, the first row, in gold), then Yes | The Tutorial starts (from the title screen or a game: the game you are in is left) | |
-| Type `map RSQCLASS` in the console | The Tutorial starts: twenty-one rooms (YOUR BODY, YOUR COMPANION, THE DOOR, HOLSTERS, THE WHEEL, GUNS, TWO HANDS, HANDS, HEADLOCK, SHIELDSAW, SABER, THE FORCE, REACH, GRENADES, FLASHLIGHT AND FLARE, GRAPPLE, SLOW, DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK). In each, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
+| Start the Tutorial | YOUR BODY, YOUR COMPANION, then the lobby. **RIP** (RSQ Companion): ORDERS, HIS GUNS, TEAMWORK, HIS TOYS, YOUR BACKUP, VERSUS, WHO HE IS. **GUNS**: HOLSTERS, THE WHEEL, GUNS, TWO HANDS. **HANDS**: THE DOOR, HANDS, HEADLOCK, SHIELDSAW, REACH. **POWERS**: SABER, THE FORCE, THE WHIP, GRAPPLE, SLOW. **GEAR**: GRENADES, FLASHLIGHT AND FLARE, GADGETS. **THE FIGHT**: DOWN, MONSTER TIERS, THE BOSS, SMOKE BREAK. The last door of a wing brings you back to the lobby; THE WAY OUT is behind you there. In each room, a monster of one color says the move over its head and a sign on the wall names the room and what clears it; the way out opens when you make the move. You are in god mode for the whole map. `netevent rsqct_class_open <room>` opens a room from the console | |
+| Hold a hand on the small SKIP button on your right as you come in (or Use beside it) | The room's door opens without its lesson | In any room |
 | Start the Tutorial without a room's mod | That room is open from the start, its teacher says NOT LOADED | |
 
 ## Keys
@@ -60,6 +62,7 @@ Its three rows sit first in Options > Radiant Silvergun Options, put there by th
 |---|---|---|
 | How To Play | (page) | Opens the How To Play page (the same as F1). |
 | VR HUD | RSQ Controls / My Own (shows which is on) | Sets eight of QuestZDoom's own settings (Options > VR Options > VR HUD/Automap Options): VR HUD Scale 0.50, HUD Item Scale to fullscreen, Alt-HUD Item Scale default, Stereo Effect 1.40, Distance 1.00, Pitch Rotate 10, Fix Pitch off, Fix Roll on. Asks first; your own are saved. Never changed by the Controls row. |
+| Arcade Letters | Both | The big arcade letters of the Tutorial and the staff roll. Climbing Light: bands of light go up through them. Spinning: solid letters turn round, one after another. Both |
 | Controls | RSQ Controls (Right Hand) / RSQ Controls (Left Hand) / My Own (shows which is on) | Asks "Switch to ...? Do you really want to do this?"; Yes switches: to RSQoopaControls (your own set saved first, every button set, natural crouch on) or back to My Own (your saved binds and setting written back). |
 
 ## Works with

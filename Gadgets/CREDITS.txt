@@ -46,10 +46,6 @@ SWARMERS (Swarmers.wad)
   Submitted, Decorate: Mor'ladim.  Sounds: Mor'ladim, Atomic Bomberman.  Sprites: Mor'ladim, Raven Software.
   Ships: three of its sounds; the ball and the mite (only without models).
 
-BEACON (Beacon.wad)
-  Submitted, Decorate: scalliano.  Sprites: Rogue Entertainment.  Sprite Edit: scalliano.  Idea Base: Strife/CIF3 Beacon.
-  Ships: its sprite (only without models). The marine it calls is RSQ Avatar's body with a mind of our own: zscript/rsqga/companion.zs.
-
 NOT USED: Elemental Gems (ElementalGems.wad), the eleventh. Nothing of it is in here.
 
 OURS, FROM ELSEWHERE IN THE SERIES
@@ -60,8 +56,8 @@ THE LOOKS (burning away, running dry, overdriven, charged, the hologram's lines)
   shaders/rsqga/RSQGA_Look.fp (presidentkoopa's series).
 
 THE FORGED PIECES (2026-12-24): every gadget's mesh and skin is made in RS_Forge2 (examples/gadgets, NOTES.md there says which kit each is out of), after things in the owner's
-  mods: the cannon (Aliens Eradication), the heavy gatling (Doomablo), the light gatling (DoomRL Arsenal), the clamp mine (Doom 64), the decoy (Deus Ex's bio cell), the beacon
-  (Strife) and others. No file of theirs is in here.
+  mods: the cannon (Aliens Eradication), the heavy gatling (Doomablo), the light gatling (DoomRL Arsenal), the clamp mine (Doom 64), the decoy (Deus Ex's bio cell)
+  and others. No file of theirs is in here.
 
 SOUNDS AND EFFECTS OUT OF THE OWNER'S LIBRARIES (tools/wells.py lists each file): RS CombatFX, RS Ballistics, RSQ Saber's blade for the laser mine, and RSQ FX Lab Hits' fire,
   sparks, panes and lightning. They replace the packs' own fire, flame, rocket, electric and explosion sounds, and the explosion XPL1 and the flame TFLM.

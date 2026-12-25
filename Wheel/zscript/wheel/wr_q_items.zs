@@ -23,6 +23,7 @@ extend class wr_Rig
 	const ITEM_WAIT   = 35;
 	const ITEM_ROWS   = 12;         // the ITEMS card's list on the data sheet
 	const COLOR_ITEMS = 0x5DCAA5;
+	const COLOR_RIP   = 0x40FFC0;   // his own colour: his laser's, his mark's
 
 	int mItemPage;                          // which lot of items is on the ring (MORE)
 	Array<Class<Inventory> > mItemCls;      // everything the open ITEMS ring was built from, all lots
@@ -48,30 +49,80 @@ extend class wr_Rig
 		return n.Left(9) ~== "RSQCO_Cmd";
 	}
 
-	// A trigger on the data sheet (kind: ONLY_GADGETS the off hand's, ONLY_COMPANION the main hand's). Nothing of that
-	// kind carried: the dull sound and the ring stays as it is.
-	private void openOnly(PlayerPawn pmo, int kind)
+	// THREE WHEELS (owner 2026-12-24 18:55: "he was mxied with the gadget wheel. the wheel opens weapon wheel but offhand fire on the datapad cycnes prev wheel and mainhand fire on datapad goes to
+	// companion command wheel ... option in wheel to say keybind opens : Weapon Wheel / Companion Wheel / Gadget Wheel"). They stand in a round: WEAPONS, RIP, GADGETS. On the data sheet the main
+	// hand's trigger goes on to the next, the off hand's back to the one before; one with nothing in it is passed over. The key (Open Wheel) opens the one wr_opens says, and closes any.
+	// Each holds its own and nothing else: his orders are on his wheel alone, the gadgets and the series' tools on theirs, and the ITEMS card is what is left of the inventory bar.
+	// With Sheet Rings off there is one wheel, as before, and everything is behind ITEMS.
+	const WHEELS = 3;
+	private bool threeWheels() const { return itemsOn() && cvBool("wr_sheetrings", true); }
+	private int kindOf(int wheel) const { return wheel == 1 ? ONLY_COMPANION : wheel == 2 ? ONLY_GADGETS : ONLY_ALL; }
+	private int wheelNow() const { return !onItems() || mItemOnly == ONLY_ALL ? 0 : mItemOnly == ONLY_COMPANION ? 1 : 2; }
+	static string wheelName(int wheel) { return wheel == 1 ? "RIP" : wheel == 2 ? "GADGETS" : "WEAPONS"; }
+
+	// HIS WHEEL'S CARDS ARE TALL, as a playing card is, and he fills them: his own ten poses (RSQ Companion's order icons, 256 high), the order's name under his feet
+	const RIP_W = 1.12; const RIP_H = 2.10;          // of a gun card's own width and height
+	const RIP_ICON_W = 1.30; const RIP_ICON_H = 0.74; const RIP_ICON_AT = 0.10; const RIP_LABEL = 0.62; const RIP_LABEL_AT = 0.31;
+	static bool ripUp() { let r = wr_Rig(EventHandler.Find("wr_Rig")); return r && r.mItemOnly == ONLY_COMPANION && r.mSlotOpen == SLOT_ITEMS + 1; }
+	static double cardW() { double w = cv("wr_panel_w", 4.2); if (w < 0.5) w = 4.2; return ripUp() ? w * RIP_W : w; }
+	static double cardH() { double h = cv("wr_panel_h", 3.0); if (h < 0.5) h = 3.0; return ripUp() ? h * RIP_H : h; }
+	static double cellOf() { return ripUp() ? max(1.25, cardH() * 1.08 / cardW()) : 1.25; }      // the room a card needs beside the next, in card widths: at the ring's sides they stand one over the other
+	static double sheetBy() { return ripUp() ? 1.2 / RIP_W : 1.0; }                              // (his data sheet is a fifth wider: room for what an order does)
+
+	// Nothing pointed at on his wheel: the sheet is about him
+	private bool ripSheet(PlayerPawn pmo)
 	{
-		if (!pmo || !mOpen || mPage != PAGE_WEAPONS || mTestCard || !itemsOn() || !cvBool("wr_sheetrings", true)) return;
-		if (onItems() && mItemOnly == kind)       // that ring is up: back to the first ring
+		if (!ripUp()) { mRipSheet = false; return false; }
+		if (mRipSheet && level.maptime - mSheetBuiltTic < SHEET_TICK) return true;
+		mRipSheet = true; mSheetBuiltTic = level.maptime; mSheetValid = false; mSheetItem = 0; mSheetUsed = 0;
+		if (mSheetTitle != 0) { wr_BB.SetBillboardText(mSheetTitle, "RIP VAN TEAR"); wr_BB.UpdateBillboard(mSheetTitle, 0, mGL ? color(0xFFF8EC) : color(COLOR_RIP)); }
+		if (mGLSheetShadow != 0) wr_BB.SetBillboardText(mGLSheetShadow, "RIP VAN TEAR");
+		if (mSheetAccent != 0) wr_BB.UpdateBillboard(mSheetAccent, 0, mGL ? wr_GunLook.Scale(color(COLOR_RIP), 0.62) : color(COLOR_RIP));
+		let sv = RSQWR_Lookup.Find("RSQCO_Service").Next();
+		if (sv)
 		{
-			mSlotOpen = 0;
-			mItemOnly = ONLY_ALL;
-			ringTurned(pmo);
-			return;
+			bool down = sv.GetInt("down") == 1;
+			sheetRow(String.Format("HEALTH  %d", sv.GetInt("health")), SHEET_HOT);
+			sheetRow(down ? "DOWN: PRESS A ON HIM" : sv.GetInt("fighting") == 1 ? "FIGHTING" : sv.GetInt("staying") == 1 ? "WAITING" : "WITH YOU", SHEET_TEXT);
+			string g = sv.GetString("gun");
+			if (g.Length()) sheetRow(g.MakeUpper(), SHEET_TEXT);
 		}
-		int wasOpen = mSlotOpen, wasOnly = mItemOnly, wasPage = mItemPage;
-		mSlotOpen = SLOT_ITEMS + 1;
-		mItemOnly = kind;
-		mItemPage = 0;
+		sheetRingsRow();
+		setSheetBar(0, SHEET_MEAS, false);
+		blankRestOfSheet();
+		return true;
+	}
+	bool mRipSheet;
+
+	// is there anything on it? (The weapons always count)
+	private bool wheelHas(PlayerPawn pmo, int wheel)
+	{
+		if (wheel == 0) return true;
+		int wasOpen = mSlotOpen, wasOnly = mItemOnly;
+		mSlotOpen = SLOT_ITEMS + 1; mItemOnly = kindOf(wheel);
 		Array<Class<Inventory> > list;
 		itemList(pmo, list);
-		if (list.Size() == 0)
-		{
-			mSlotOpen = wasOpen; mItemOnly = wasOnly; mItemPage = wasPage;
-			feedback(Sound("wristrig/nope"), 0.35, 60);
-			return;
-		}
+		mSlotOpen = wasOpen; mItemOnly = wasOnly;
+		return list.Size() > 0;
+	}
+	private int wheelBy(PlayerPawn pmo, int from, int way)
+	{
+		for (int i = 1; i < WHEELS; ++i) { int w = (from + way * i + WHEELS * 2) % WHEELS; if (wheelHas(pmo, w)) return w; }
+		return from;
+	}
+	private void setWheel(int wheel)
+	{
+		mItemOnly = kindOf(wheel);
+		mSlotOpen = wheel == 0 ? 0 : SLOT_ITEMS + 1;
+		mItemPage = 0;
+	}
+	// A trigger on the data sheet. way: 1 the main hand's, -1 the off hand's
+	private void turnWheel(PlayerPawn pmo, int way)
+	{
+		if (!pmo || !mOpen || mPage != PAGE_WEAPONS || mTestCard || !threeWheels()) return;
+		int was = wheelNow(), to = wheelBy(pmo, was, way);
+		if (to == was) { feedback(Sound("wristrig/nope"), 0.35, 60); return; }
+		setWheel(to);
 		ringTurned(pmo);
 	}
 
@@ -116,13 +167,28 @@ extend class wr_Rig
 		for (let it = pmo.Inv; it; it = it.Inv)   // newest first, so each goes in at the front
 		{
 			Class<Inventory> c = (class<Inventory>)(it.GetClass());
+			bool rip = isCompanionOrder(c), tool = it is 'RSQWR_Tool';
+			// with three wheels each has its own; with one, ITEMS has everything
+			bool here = !threeWheels() ? only == ONLY_ALL : only == ONLY_COMPANION ? rip : only == ONLY_GADGETS ? (tool || isGadget(c)) : !(rip || tool || isGadget(c));
+			if (!here) continue;
 			if (it is 'Weapon')
 			{
-				if (only != ONLY_COMPANION && gadgetFits(pmo, Weapon(it)) && into.Find(c) == into.Size()) into.Insert(0, c);
+				if (gadgetFits(pmo, Weapon(it)) && into.Find(c) == into.Size()) into.Insert(0, c);
 			}
-			else if (only != ONLY_GADGETS && (only == ONLY_ALL || isCompanionOrder(c)) && barItem(it) && bag.Find(c) == bag.Size()) bag.Insert(0, c);
+			else if (barItem(it) && bag.Find(c) == bag.Size()) bag.Insert(0, c);
 		}
+		if (only == ONLY_COMPANION) ripOrder(bag);
 		for (int i = 0; i < bag.Size(); ++i) into.Push(bag[i]);
+	}
+
+	// His orders always stand in the same places, whatever order they came to your pockets in
+	private void ripOrder(out Array<Class<Inventory> > bag)
+	{
+		static const String STAND[] = { "RSQCO_CmdCome", "RSQCO_CmdStay", "RSQCO_CmdGo", "RSQCO_CmdThat", "RSQCO_CmdFrag", "RSQCO_CmdFire", "RSQCO_CmdGun", "RSQCO_CmdDuel", "RSQCO_CmdHunt", "RSQCO_CmdAgainst" };
+		Array<Class<Inventory> > was; was.Copy(bag);
+		bag.Clear();
+		for (int i = 0; i < STAND.Size(); ++i) for (int k = 0; k < was.Size(); ++k) if (was[k].GetClassName() == STAND[i]) bag.Push(was[k]);
+		for (int k = 0; k < was.Size(); ++k) if (bag.Find(was[k]) == bag.Size()) bag.Push(was[k]);
 	}
 
 	// ---- its picture, its name, its count -------------------------------------------------------------------
@@ -252,7 +318,8 @@ extend class wr_Rig
 		// one over is no reason for a MORE card: it would stand where that one item can
 		int per = n <= ITEM_CARDS + 1 ? n : ITEM_CARDS;
 		if (mItemPage < 0 || mItemPage * per >= n) mItemPage = 0;
-		pushItemCard((class<Inventory>)('wr_BackCard'), ROLE_BACK, "BACK", COLOR_BACK, -1);
+		int whl = wheelNow();
+		if (whl == 0) pushItemCard((class<Inventory>)('wr_BackCard'), ROLE_BACK, "BACK", COLOR_BACK, -1);      // (a wheel of its own has no way back but the data sheet's)
 		for (int i = mItemPage * per; i < n && i < (mItemPage + 1) * per; ++i)
 		{
 			let it = pmo.FindInventory(mItemCls[i]);
@@ -261,7 +328,11 @@ extend class wr_Rig
 			[nm, about] = itemWords(it);
 			let w = Weapon(it);
 			if (w) pushItemCard(mItemCls[i], ROLE_GUN, nm, int(cardColorFor(w, glSlotOf(w))), glSlotOf(w));
-			else   pushItemCard(mItemCls[i], ROLE_ITEM, nm, COLOR_ITEMS, -1);
+			else
+			{
+				if (whl == 1 && nm.Left(5) ~== "Rip: ") nm = nm.Mid(5);
+				pushItemCard(mItemCls[i], ROLE_ITEM, nm, whl == 1 ? COLOR_RIP : COLOR_ITEMS, -1);
+			}
 		}
 		if (per < n) pushItemCard((class<Inventory>)('wr_BackCard'), ROLE_MORE, "MORE", COLOR_BACK, -1);
 		return true;
@@ -310,7 +381,8 @@ extend class wr_Rig
 	{
 		int i = cardIndexOf(mHovered);
 		int role = roleOf(i);
-		if (i < 0 || (role != ROLE_ITEM && role != ROLE_ITEMS && role != ROLE_MORE)) { mSheetItem = 0; return false; }
+		if (i < 0 || (role != ROLE_ITEM && role != ROLE_ITEMS && role != ROLE_MORE)) { mSheetItem = 0; return ripSheet(pmo); }
+		mRipSheet = false;
 		if (mSheetItem == mHovered && level.maptime - mSheetBuiltTic < SHEET_TICK) return true;
 		mSheetItem = mHovered;
 		mSheetBuiltTic = level.maptime;
@@ -327,6 +399,7 @@ extend class wr_Rig
 		string title, about;
 		title = role == ROLE_MORE ? "MORE" : "ITEMS";
 		if (role == ROLE_ITEM) [title, about] = itemWords(it);
+		if (ripUp() && title.Left(5) ~== "Rip: ") title = title.Mid(5);
 		color tint = color(mCardColor[i]);
 		if (mSheetTitle != 0)
 		{
@@ -338,8 +411,8 @@ extend class wr_Rig
 
 		if (role == ROLE_ITEM)
 		{
-			sheetRow(String.Format("HAVE %d", itemCount(it)), SHEET_HOT);
-			aboutRows(about);
+			if (isCompanionOrder(it ? it.GetClass() : null)) ripRows(ripAbout(it.GetClassName()));
+			else { sheetRow(String.Format("HAVE %d", itemCount(it)), SHEET_HOT); aboutRows(about); }
 		}
 		else
 		{
@@ -359,6 +432,7 @@ extend class wr_Rig
 				sheetRow(String.Format("%s  %d", nm, itemCount(li)), SHEET_TEXT);
 			}
 		}
+		sheetRingsRow();
 		setSheetBar(0, SHEET_MEAS, false);
 		blankRestOfSheet();
 	}
@@ -372,6 +446,36 @@ extend class wr_Rig
 		[nm, about] = itemWords(w);
 		aboutRows(about);
 	}
+
+	// what each order does, for the data sheet
+	static string ripAbout(string cn)
+	{
+		if (cn == "RSQCO_CmdCome") return "He stops waiting and follows you again. He finds you wherever you went.";
+		if (cn == "RSQCO_CmdStay") return "He stops where he stands and guards that spot until you call him.";
+		if (cn == "RSQCO_CmdGo") return "Aim your gun hand at a spot, then pick this. He walks there and waits.";
+		if (cn == "RSQCO_CmdThat") return "Aim at a monster, then pick this. He goes after it first and finishes it.";
+		if (cn == "RSQCO_CmdFrag") return "Aim at a spot, then pick this. He throws a grenade there, never near you.";
+		if (cn == "RSQCO_CmdFire") return "He lowers his gun and shoots nothing. Pick it again and he shoots.";
+		if (cn == "RSQCO_CmdGun") return "He gets the same gun you are holding and uses it from now on. You keep yours.";
+		if (cn == "RSQCO_CmdDuel") return "Three seconds, then he fights you. First one down loses. Again: call it off.";
+		if (cn == "RSQCO_CmdHunt") return "He leaves, then comes looking for you. Hide, or shoot him first.";
+		if (cn == "RSQCO_CmdAgainst") return "He hunts you round after round until you pick this again.";
+		return "";
+	}
+	private void ripRows(string about)
+	{
+		Array<string> words; about.Split(words, " ", TOK_SKIPEMPTY);
+		string line = "";
+		for (int i = 0; i < words.Size(); ++i)
+		{
+			string next = line.Length() ? line .. " " .. words[i] : words[i];
+			if (int(next.Length()) > RIP_TEXT && line.Length()) { sheetRow(line.MakeUpper(), SHEET_HOT); line = words[i]; }
+			else line = next;
+		}
+		if (line.Length()) sheetRow(line.MakeUpper(), SHEET_HOT);
+	}
+	const RIP_TEXT = 23;            // letters a row on his sheet, in its bigger type
+	static double sheetBig() { return ripUp() ? 1.5 : 1.0; }      // (his orders are read, not compared: bigger rows)
 
 	// The item's own line, wrapped as LegenDoom's descriptions are, on up to six rows.
 	private void aboutRows(string about)

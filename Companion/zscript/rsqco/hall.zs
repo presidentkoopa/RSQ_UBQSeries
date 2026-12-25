@@ -1,6 +1,6 @@
 // RSQ Companion: IN THE TRAINING HALL (RSQ Controls' map RSQCLASS). The owner, 2026-12-24 11:02: "rsq controls has a tutorial room, we will
 // need have him come with us if he is loaded". This is plan A of notes/TRAINING_HALL.md: HE BEHAVES. He does no lesson of yours, spoils
-// none, and walks along. NOT COMPILED, NOT RUN.
+// none, and walks along. Compiled and run on the rig 2026-12-24 (his room and the tour of the others; no lesson played with him beside you).
 //
 // RSQ CONTROLS IS NOT CHANGED and none of its classes is named to the compiler. All that is read of it is on the map or by name
 // (Controls/zscript/rsqct/classes.zs and tools/classroom/gen_classroom.py, read 2026-12-24; the map itself measured from its TEXTMAP):
@@ -31,7 +31,7 @@
 
 extend class RSQCO_Marine
 {
-	const HA_ROOMS = 22;            // classes.zs NR
+	const HA_ROOMS = 31;            // classes.zs NR
 	const HA_ROOM = 100;            // ...TAG_ROOM
 	const HA_DOOR = 200;            // ...TAG_DOOR
 	const HA_PLATE = 150;           // ...TAG_CALL
@@ -44,7 +44,7 @@ extend class RSQCO_Marine
 	const HA_R_RIP = 21;            // his own: he is with you there as anywhere, once its stage lets him go (stage.zs)
 	// the rooms that give you guns, a bit each (Enter: GunKit): THE WHEEL, HOLSTERS, GUNS, TWO HANDS (1 to 4), SLOW, DOWN, MONSTER TIERS,
 	// THE BOSS (12 to 15). Every other room takes yours as you come in and gives none back
-	const HA_ARMED = 0xF01E;
+	const HA_ARMED = 0x7F00F01E;     // (and his own seven, 24 to 30: lessons.zs)
 	const HA_HELD = 50000;          // half the health its teachers are kept at: one that has just been hit is still over it
 	const HA_DOORX = 176.0;         // every door's middle (gen_classroom.py DX; measured: 112 to 240)
 	const HA_IN = 24.0;             // * this far inside the door he turns aside
@@ -69,6 +69,8 @@ extend class RSQCO_Marine
 	int haGoTic, haLook;            // the last tic he was walking to it, and when it is next asked whether he gets anywhere
 	Vector3 haFrom;
 
+	const HA_COL = 2000.0;          // each wing of the hall is a column of rooms, so far east of the one before (gen_classroom.py COL)
+	double haCol;
 	bool InHall()
 	{
 		if (haIs == 0) haIs = level.MapName ~== "RSQCLASS" ? 1 : 2;
@@ -99,6 +101,7 @@ extend class RSQCO_Marine
 		int k = haRoom;                                         // (a doorway has no tag, or its own: still the room before it)
 		if (sign >= HA_ROOM && sign < HA_ROOM + HA_ROOMS) k = sign - HA_ROOM;
 		else if (sign == HA_PLATE) k = HA_R_BOSS;
+		else if (sign == 195) k = -1;                           // the lobby: he is with you as anywhere
 		if (k != haRoom && haRoom == HA_R_BOSS && HallFight()) k = haRoom;      // (the hall: THE BOSS is where its squad is, wherever you step)
 		if (k != haRoom || !haSeen) { haSeen = true; haRoom = k; HallEnter(); }
 		if (haExit >= 0 && !HallOver(haRoom))
@@ -125,7 +128,8 @@ extend class RSQCO_Marine
 	// once a room: its door, its south wall
 	void HallEnter()
 	{
-		haExit = -1; haPlace = false; haOther = false; haThere = false;
+		haExit = -1; haPlace = false; haCol = floor((leader.pos.x + HA_COL * 0.5) / HA_COL) * HA_COL;
+		if (haRoom < 0) return; haOther = false; haThere = false;
 		let dit = level.CreateSectorTagIterator(HA_DOOR + haRoom);
 		haExit = dit.Next();
 		if (haExit >= level.Sectors.Size()) haExit = -1;
@@ -137,10 +141,10 @@ extend class RSQCO_Marine
 			Sector fl = level.Sectors[i];
 			for (int n = 0; n < fl.lines.Size(); n++) haSouth = min(haSouth, min(fl.lines[n].v1.p.y, fl.lines[n].v2.p.y));
 		}
-		if (haSouth < 1000000.0 && haRoom != HA_R_RIP)
+		if (haSouth < 1000000.0 && !HallHis())
 		{
-			Sector one = level.PointInSector((HA_X, haSouth + HA_Y));
-			Sector two = level.PointInSector((HA_X2, haSouth + HA_Y));
+			Sector one = level.PointInSector((haCol + HA_X, haSouth + HA_Y));
+			Sector two = level.PointInSector((haCol + HA_X2, haSouth + HA_Y));
 			haPlace = one != null && two != null && one.GetTag(0) == HA_ROOM + haRoom && two.GetTag(0) == HA_ROOM + haRoom;
 		}
 		Say(String.Format("HALL room %d, %s", haRoom, haPlace ? "his place is by the door" : "no place for him: he follows as anywhere"));
@@ -153,7 +157,7 @@ extend class RSQCO_Marine
 	// DOWN's room, and nobody has been DOWN and up again in it yet
 	bool HallLesson() { return HallRoom() == HA_R_DOWN && !HallOver(HA_R_DOWN); }
 	// his grenades: only in MONSTER TIERS, the one room to fight in where no teacher stands. (GRENADES' lock takes anybody's)
-	bool HallNoNades() { int k = HallRoom(); return k >= 0 && k != HA_R_RANK; }
+	bool HallNoNades() { int k = HallRoom(); return k >= 0 && k != HA_R_RANK && k < HA_R_HIS; }
 	bool HallNoHook() { return InHall() && leader != null && leader.pos.z - pos.z <= height * 1.2; }      // (1.2: what he can climb, marine.zs TryMantle)
 
 	// not his to shoot, strike, or point out to you
@@ -238,17 +242,17 @@ extend class RSQCO_Marine
 	bool HallTick()
 	{
 		int k = HallRoom();
-		if (k < 0 || k == HA_R_RIP) return false;
+		if (k < 0 || HallHis()) return false;
 		bool lead = haPlace && foe == null && !heDown && OnFloor();
-		Vector2 p = (HA_DOORX, haSouth + HA_IN);                // not in yet: in at the door
+		Vector2 p = (haCol + HA_DOORX, haSouth + HA_IN);                // not in yet: in at the door
 		bool inside = HallIn();
 		if (lead && inside)
 		{
-			p = (haOther ? HA_X2 : HA_X, haSouth + HA_Y);
+			p = (haCol + (haOther ? HA_X2 : HA_X), haSouth + HA_Y);
 			if ((leader.pos.xy - p).Length() < HA_YOURS)
 			{
 				haOther = !haOther; haThere = false;
-				p = (haOther ? HA_X2 : HA_X, haSouth + HA_Y);
+				p = (haCol + (haOther ? HA_X2 : HA_X), haSouth + HA_Y);
 			}
 		}
 		if (lead) lead = HallClear(p);

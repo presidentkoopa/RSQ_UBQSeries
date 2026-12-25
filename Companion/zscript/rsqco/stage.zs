@@ -32,7 +32,7 @@ extend class RSQCO_Marine
 	// Once a tic, before anything else he might do. True while the stage has him
 	bool StageTick()
 	{
-		if (stOn != null && InHall() && HallRoom() != HA_R_RIP) stOn = null;        // you have left his room
+		if (stOn != null && HallHolds()) stOn = null;        // you have left his room
 		if (stOn == null || isDown) return false;
 		Vector2 way = stOn.pos.xy - pos.xy;
 		double off = way.Length();

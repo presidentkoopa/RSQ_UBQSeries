@@ -52,10 +52,14 @@ HOW HE MOVES (standing, walking, running, and the moves waiting in the table)
       poses for a photo), 15_13 ("boxing": his uppercut), 79_30 ("pushing a swing": the shove of his shield bash),
       135_07 ("Mawashigeri": his roundhouse), 135_11 ("Yokogeri": his side kick), 141_14 ("Punch and Kick": his run of
       three blows), 144_26 and 144_27 ("Right_Blocks", "Right_Blocks001": his arm up, and down, at a claw).
+      And at rest: 113_15, 114_05, 111_32, 114_16, 82_05, 140_08, 140_04 (sitting down, sat, lying, getting up, a yawn: the couch
+      and the floor), 141_22 ("High Five").
+      And in the lounge: 13_09 ("drink soda"), 42_01 (stretching), 13_29 (jumping jacks, squats), 22_18 (hands on a high stool),
+      15_05 (the Twist and the Cabbage Patch), 18_15 ("chicken dance"), 79_08 ("boxing"), 77_08 (on one knee, both hands down).
   Bruce Hahne (cgspeed.com)
       The BVH conversion of that database, which is what the tool reads. Its READMEFIRST.txt is in tools/mocap/bvh.
 
-THE MARK ON A MONSTER YOU GIVE HIM (sprites/RQCM*, RQCN*; the THAT ONE order's icon graphics/RQCITG.png)
+THE MARK ON A MONSTER YOU GIVE HIM (sprites/RQCM*, RQCN*)
   RSQ ShieldSaw's lock diamond, the series' own (ShieldSaw/sprites SSQR*, SSQC*; see ShieldSaw/CREDITS.txt), copied
   as it is and shown in his colour.
 
@@ -135,14 +139,7 @@ READ, NOT SHIPPED
   Vortex Universal Objective System 0.40; zdoom-pathfinding (disasteroftheuniverse); Brutal Doom 22 test 6 (Sergeant Mark IV).
 
 HIS ORDERS' PICTURES AND HIS BOOTS: THE SERIES' OWN (2026-12-24; the owner: "never invent art, use from the series")
-      graphics/RQCIST.png  Stay Here: RSQ Visual Rewards' "gripped" marker, the hand (its graphics/rsqthp/RQK4.png), three times its size.
-      graphics/RQCICM.png  Come Along: RSQ Visual Rewards' "hooked" marker, the hook (RQK1.png), three times its size.
-      graphics/RQCIFR.png  Hold Fire: RSQ Visual Rewards' "locked" marker (RQK3.png), three times its size.
-      graphics/RQCIGN.png  Use This: RSQ Visual Rewards' arrow marker (its graphics/rsqthp/RQS3.png), three times its size.
-      graphics/RQCIHU.png  Hunt Me: RSQ SlowMo's fifth crosshair (its graphics/rsqsmp/RSPI05F.png), as it is.
-      graphics/RQCIAG.png  Against Me: RSQ Visual Rewards' fire marker (its graphics/rsqthp/RQS5.png), three times its size.
-      graphics/RQCIVS.png  1 v 1: RSQ Wheel's fist card (its graphics/WRIFIST.png: LegenDoom 3.0's brass knuckles), as it is.
-      graphics/RQCIGO.png  Go Where I Point: RSQ Score's dash (its graphics/RSSCCH06.png), as it is.
+      graphics/RQCI*.png  his ten orders: he himself, photographed in the game in his own filmed poses (tools/portraits; owner 2026-12-24 18:58). The grenade in his hand is RSQ Grenade's (QGN1A0).
       sounds/rsqco/thud1.ogg, thud2.ogg  his boots and his landing: RSQ Melee's thuds (its sounds/rsqml/fx/), as they are.
       Each is credited in the mod it comes from. Nothing of this lane's own drawing or sound is left in the pack.
 

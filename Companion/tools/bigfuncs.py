@@ -7,7 +7,7 @@ number, and gets the same one.) The test room's scenes 93 and 94 ran inside ever
 This is an estimate from the text, on the high side: fields and constants by name, numbers by value. 230 and up: split it."""
 import re, sys, os, glob
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-args = sys.argv[1:] or [HERE + '/zscript/rsqco', HERE + '/tools/testroom/zscript.txt', HERE + '/tools/checktest/zscript.txt', HERE + '/tools/checktest2/zscript.txt', HERE + '/tools/checktest3/zscript.txt']
+args = sys.argv[1:] or [HERE + '/zscript/rsqco', HERE + '/tools/testnext/zscript.txt', HERE + '/tools/testroom/zscript.txt', HERE + '/tools/checktest/zscript.txt', HERE + '/tools/checktest2/zscript.txt', HERE + '/tools/checktest3/zscript.txt']
 files = []
 for a in args: files += sorted(glob.glob(a + '/**/*.zs', recursive=True)) if os.path.isdir(a) else [a]
 def clean(t):

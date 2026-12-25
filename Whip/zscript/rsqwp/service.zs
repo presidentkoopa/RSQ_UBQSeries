@@ -18,7 +18,21 @@
 // A MISSILE (objectArg = the missile)
 //   "returned"       -1
 // THE PLAYER (objectArg = the player's pawn)
-//   "swinging" 0, "airborne" 0, "swings" 0, "released" -1, "landed" -1, "rope.speed" -1, "released.speed" -1
+//   "airborne" 0, "landed" -1, "rope.speed" -1, "released.speed" -1
+//   2026-12-24, the whip swings again (grapple.zs):
+//   "swinging"       1 while the whip has caught a hook point and the feet are off the floor, else 0
+//   "swings"         how many catches have taken the player off the floor, this level
+//   "released"       tics since the whip last let go; -1 never, or more than 10 s ago
+//   HOW OFTEN, THIS LEVEL (2026-12-24; for a lesson, a score, anything that wants to see a move happen: ask before and after):
+//   "count.out" the trigger let the chain out     "count.crack" a crack          "count.hit" a crack that struck something
+//   "count.perfect" a perfect crack               "count.ground" a crack on the floor (the shockwave)
+//   "count.touch" the moving chain cut something  "count.shield" the twirl raised the shield
+//   "count.aside" a shot knocked out or aside     "count.back" a shot sent back
+//   "count.catch" caught on a hook point          "count.swing" off the floor on it      "count.letgo" let go of it
+//   "count.flame" the Flame Whip lit              "count.wide", "count.lash" the Wide Swing, the Forward Lash (Real Whip off)
+//   AS IT IS NOW: "is.held" the whip is in a hand (1 the main, 2 the off hand; 0 neither), "is.out" the trigger is held,
+//   "is.shield", "is.glint" a hook point in reach glints, "is.caught", "is.ready" the Flame Whip is gathered,
+//   "is.burning" tics it still burns
 //
 // WHEN "whipped" IS WRITTEN, which is what makes it safe for a scorer: BEFORE the blow lands (lash.zs Sweep calls Whipped
 // first), so a scorer hearing the death inside DamageMobj already reads "whipped" as 0.
@@ -119,9 +133,10 @@ class RSQWP_Events : EventHandler
 		let pmo = PlayerPawn(a);
 		if (pmo && pmo.player)
 		{
-			// no rope any more: he is never swinging on one, was never let go by one
+			let w = RSQWP_Whip.Get();
+			if (w) { int r; bool known; [r, known] = w.Tell(pmo, req); if (known) return r; }
 			if (req ~== "swinging" || req ~== "airborne" || req ~== "swings") return 0;
-			return -1;     // "released", "landed", "rope.speed", "released.speed", and anything unknown
+			return -1;     // "landed", "rope.speed", "released.speed", and anything unknown
 		}
 		if (req ~== "returned") return -1;
 		int r = Rec(a, false);

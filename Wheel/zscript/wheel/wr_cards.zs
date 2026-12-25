@@ -2289,8 +2289,8 @@ extend class wr_Rig
 	// only the solved one reads.
 	// The live card size, for the places that need it OUTSIDE layout() -- the
 	// label fitter runs at spawn, before layout has computed anything.
-	private static double panelWNow() { return cv("wr_panel_w", 4.2) * ringSc(); }
-	private static double panelHNow() { return cv("wr_panel_h", 3.0) * ringSc(); }
+	private static double panelWNow() { return cardW() * ringSc(); }
+	private static double panelHNow() { return cardH() * ringSc(); }
 
 	private static int plateKind()
 	{
@@ -2654,8 +2654,8 @@ extend class wr_Rig
 		mLabelH.Clear();
 		mAmmoW.Clear();
 
-		double panelW = cv("wr_panel_w", 4.2) * ringSc();
-		double panelH = cv("wr_panel_h", 3.0) * ringSc();
+		double panelW = cardW() * ringSc();
+		double panelH = cardH() * ringSc();
 
 		// PAINTED FACES ARE ALL OR NOTHING, decided here for the whole ring
 		// rather than per card in the loop.
@@ -2786,13 +2786,13 @@ extend class wr_Rig
 			}
 			else if (role == ROLE_BACK) rawTag = "BACK";
 			else if (role == ROLE_ITEMS) rawTag = mSlotCount[i] == 1 ? "1 ITEM" : String.Format("%d ITEMS", mSlotCount[i]);
-			string tag = wrapLabel(rawTag, panelW * LABEL_FIT_FRAC, panelH);
+			string tag = wrapLabel(rawTag, panelW * LABEL_FIT_FRAC, ripUp() ? panelH * RIP_LABEL : panelH);
 			int lid = wr_BB.AddBillboardPersistent(
 				(0, 0, 0), 3.5, 2.5, 0, 0,
 				wr_BB.BBF_FIXED, wr_BB.BB_TEXT, 0,
 				COLOR_LABEL, wr_BB.BBFL_NOHIT, 0, tag);
 			mLabels.Push(lid);
-			mLabelH.Push(fitLabel(tag, panelW * LABEL_FIT_FRAC, panelH));
+			mLabelH.Push(fitLabel(tag, panelW * LABEL_FIT_FRAC, ripUp() ? panelH * RIP_LABEL : panelH) * (ripUp() ? RIP_LABEL : 1.0));
 
 			// The weapon's own icon. One engine call resolves it -- DI_ALTICONFIRST
 			// prefers AltHudIcon and falls back to the pickup icon by itself, which
@@ -2844,7 +2844,7 @@ extend class wr_Rig
 					// Worked out once, here, rather than every tic in layout:
 					// the texture cannot change while the rig is up, and this is
 					// a texture lookup per card per frame otherwise.
-					[iw, ih] = fitIcon(icon, ICON_W_FRAC, ICON_H_FRAC);
+					[iw, ih] = fitIcon(icon, ripUp() ? RIP_ICON_W : ICON_W_FRAC, ripUp() ? RIP_ICON_H : ICON_H_FRAC);
 
 					iid = wr_BB.AddBillboardPersistent(
 						(0, 0, 0), 3.5, 2.5, 0, 0,
@@ -2871,7 +2871,7 @@ extend class wr_Rig
 			double aw = AMMO_W_FRAC;
 			int rounds = ammoLoaded(held);
 			bool counted = itemCounted(i);   // RSQ ITEMS: how many, not how many rounds
-			if (counted) rounds = itemCount(heldItem);
+			if (counted) rounds = ripUp() ? -1 : itemCount(heldItem);      // (an order is not a thing you have so many of)
 			if (cv("wr_ammo", 1.0) > 0.0 && rounds >= 0)
 			{
 				// WG13 reads its number from `data`; the other two read `text`.

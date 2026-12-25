@@ -1,3 +1,11 @@
 // RSQ Whip. The chain whip's handle glows where Castlevania painted it to (its GLDEFS.rscv, whip1.png and whip1_b.png: the handle awake;
 // tools/gen_chainwhip.py brings both).
 brightmap texture "models/rsqwp/rsqwp_chandle.png" { map "models/rsqwp/rsqwp_chandle_b.png" }
+// The swing's vignette (zscript/rsqwp/grapple.zs GrLook; RSQ Castlevania's GLDEFS.grapple): off until a swing turns it on.
+// (The file sits in models/rsqwp because the pack takes no shaders folder.)
+HardwareShader PostProcess scene
+{
+	Name "rsqwp_vignette"
+	Shader "models/rsqwp/rsqwp_vignette.fp" 330
+	Uniform float amount
+}

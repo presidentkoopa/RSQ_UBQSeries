@@ -6,4 +6,4 @@ addslotdefault 1 RSQWP_WhipWeapon
 // all: the whip's two moves are read from the hand.
 
 // Reset All (generated from CVARINFO's defaults: tools/gen_reset.py)
-alias rsqwp_reset "rsqwp_on 1; rsqwp_whip_weapon 1; rsqwp_whip_hand 0; rsqwp_hand_handle 1; rsqwp_show 1; rsqwp_whip_bend 1.0; rsqwp_whip_bend_damp 1.0; rsqwp_whip_drag 1.0; rsqwp_whip_smooth 0.8; rsqwp_rope_width 1.0; rsqwp_debug 0; rsqwp_real 1; rsqwp_crack_speed 1.0; rsqwp_shield 1; rsqwp_perfect 1; rsqwp_feel 1.0"
+alias rsqwp_reset "rsqwp_on 1; rsqwp_whip_weapon 1; rsqwp_whip_hand 0; rsqwp_hand_handle 1; rsqwp_show 1; rsqwp_whip_bend 1.0; rsqwp_whip_bend_damp 1.0; rsqwp_whip_drag 1.0; rsqwp_whip_smooth 0.8; rsqwp_rope_width 1.0; rsqwp_debug 0; rsqwp_real 1; rsqwp_crack_speed 1.0; rsqwp_shield 1; rsqwp_perfect 1; rsqwp_feel 1.0; rsqwp_grapple 1; rsqwp_grapple_hand 1; rsqwp_grapple_vignette 0.6; rsqwp_flame 1; rsqwp_flame_button 1; rsqwp_flame_dazzle 1; rsqwp_flame_from_head 1; rsqwp_flame_over 0.20; rsqwp_flame_height 1.8; rsqwp_flame_down 2.5"
