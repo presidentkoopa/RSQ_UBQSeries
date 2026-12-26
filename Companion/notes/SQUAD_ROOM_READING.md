@@ -1,5 +1,23 @@
 # The squad room: what Rip's own code says about it (2026-12-25)
 
+**HE CORRECTED THIS, 21:12: "It's more about what to do with a modular arena / floor that can allow us to test him out in various ways. Maybe this is a dead end."**
+So the room is for TESTING RIP. "Put him ACROSS from you" below is a game, not that: read it as a note on his kick, no more.
+
+## Is it a dead end? Floors made up from nothing, yes. Places from the owner's own maps, no
+MEASURED from the five sets in `WADs/`, 161 maps: the busiest fight in each that you can walk to, laid on 19 by 15 platforms of 64 (`tools/classroom/floorfit`; picture `floors.png` there). NOT TRIED IN THE ENGINE.
+| | median of each set |
+|---|---|
+| Of the area, comes out at its own height | 89 to 94 of 100 |
+| Ways a monster can walk that are still there | 97 to 98 of 100 |
+| Blocked ways that open by mistake (thin walls) | 8 to 17 of 100 |
+| Open floor within 192 above the commonest one | 59 to 86 of 100 |
+LOST: thin walls, doors, ceilings, slants, anything taller than 192. So taking a door is tested on a real map, not here. And nothing can hurt Rip in that room (`hall.zs`), so he never goes DOWN there.
+WHAT IT GIVES that a map does not: the same ten seconds again at once, with one thing changed (a ledge a step higher, other monsters, one marine or three).
+FIRST PLACES, if he wants it: where he saw Rip grapple, kick off, shoot and throw the disc (he has not said which map); the window niche on MAP13 his hook took him up to, where he stood (`TO_TEST.md`).
+WHEN THE REAL MAP IS ENOUGH: `testsquad` already runs him on MAP13 by itself. The room is worth it only for doing one moment over and over.
+
+# What was read before that
+
 READ: `main` at 0c7e15319, the same files as his folder. NOTHING HERE WAS RUN. The idea at the end is Claude's; he has not agreed to it.
 It answers the handoff "what he wanted, and how I kept missing it", which left this open: "If the air is Rip's, what do you do that makes HIM look over?"
 
