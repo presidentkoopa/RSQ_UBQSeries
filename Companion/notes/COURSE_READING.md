@@ -1,5 +1,7 @@
 # The course that introduces Rip: a reading (2026-12-26)
 
+**THE OWNER, 2026-12-26 10:15: "none of this is right. nevermind." Every idea on this page is Claude's and is REJECTED. Do not build from it. What is read from the code, with a file named, still stands.**
+
 **The owner, 05:15:** "We need a training course that introduces this dude, and if it's a 'long' course, who fuckin cares? He is meant to be a 'long-term' buddy, so it is worth the investment. The capstone to it was this 'massive' arena ... By the time we get to the arena, we should know his ins and outs, and the squad."
 READ from `main` and `feature/arena-floors`. NOTHING RUN, NOTHING BUILT, and he has not agreed to the idea below. A research pass on it was started the same morning.
 

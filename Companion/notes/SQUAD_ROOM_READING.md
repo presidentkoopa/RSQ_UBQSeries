@@ -1,5 +1,7 @@
 # The squad room: what Rip's own code says about it (2026-12-25)
 
+**THE OWNER, 2026-12-26 10:15: "none of this is right. nevermind." Every idea on this page is Claude's and is REJECTED. Do not build from it. What is read from the code, with a file named, still stands.**
+
 **HE CORRECTED THIS, 21:12: "It's more about what to do with a modular arena / floor that can allow us to test him out in various ways. Maybe this is a dead end."**
 So the room is for TESTING RIP. "Put him ACROSS from you" below is a game, not that: read it as a note on his kick, no more.
 
