@@ -11,7 +11,7 @@ The owner, 2026-12-25: "This is the standard" for readmes going forward. Live ex
 
 1. **Players first, short.** One or two paragraphs on what it feels like and what you do. No settings, class names, rig notes or dates.
 2. **The deep dive goes behind the Contents.** Technical, as long as it needs to be. Nothing useful is thrown away: it moves down.
-3. **No photos, renders or screenshots.** Only the monster graphics: animated titles, icons, monster dividers and word headers.
+3. **No photos, renders or screenshots on the series pages.** Only the monster graphics: animated titles, icons, monster dividers and word headers. The showpiece page (below) is the one exception.
 4. **True to the code.** Read the code and the shipped pk3 before claiming anything. Handoff notes describe old builds in places. Never write that a mod is untested or has not been worn in a headset: the owner plays the whole series (his word, 2026-12-25). Doubts go to him, not on the page.
 5. **No stale copies.** The page in the repo and the README.md inside the pk3 match.
 6. **Plain words.** Short sentences, American spelling, no hype the code cannot back.
@@ -38,6 +38,23 @@ Keep every credit and licence line. When sections are renamed, keep the old `<a 
 - Offer only the weapon set the owner says is current. Check, since it changes.
 - Load order, conflicts, buttons, flat-screen play and credits: folded in `<details>` under Technical.
 - Its headings are `###` on purpose. Do not run `apply_readme_art.py` on it.
+
+## The showpiece page
+
+For the flagship and the weapon sets, when he asks for wow. Here the pictures do the talking.
+
+1. **Open with movement.** A wide moving title, one line of what it is, one short line of what you do. Then one more moving picture that shows the whole range at once.
+2. **One line a section, then pictures.** A joke or a plain fact, ten words or so. "Junk that shoots." "Five games. One fire." If a line explains, cut it or fold it away.
+3. **Show it changing.** A gun that swaps its parts beats three pictures of it. One wall, one light, one place in the frame, so only the gun moves. Heat, sparks, a clean cut. No spinning.
+4. **Rhythm.** One wide, then two, then three close-ups, then wide again. Never the same gun twice in a row.
+5. **Look closer.** Find what somebody hid on the model: writing scratched in a stock, a sticker, a plug on a cord. Crop tight and let the caption be dry. Read the writing off the picture before quoting it.
+6. **Names sit on the picture,** small, bottom left, in one style. No tables of specs.
+7. **The strongest picture leads its section,** even when it is not the whole gun.
+8. **Fold the rest.** "The other nine", and every technical word, go in `<details>` at the end. Alt text says what is in the picture.
+9. **Where it stands:** a short table near the end, one plain line a set, checked against the repo that day. What plays, what is next.
+10. **Only finished pictures from the repo.** Newest look only: when a gun gets a new look, every old picture of it goes. Keep the scripts that made them beside the pictures.
+
+Budget: about 30 MB of pictures on the page, no single one over 2.5 MB. Cut frames first, then quality.
 
 ## The art
 
