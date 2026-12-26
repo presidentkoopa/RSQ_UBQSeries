@@ -27,7 +27,21 @@ Whoever wins, somebody gives the other a hand. That is what he is for the rest o
 - The fist comes later, when there is a reason to want him to stop.
 - The long hunt comes later too, when you know him.
 - Then his ways, met in fights and not on boards; then the squad; the arena last, and there he uses what he learned about you.
-OPEN: what makes you walk up to a man you have just shot, and not leave him. In the hall nobody is hurt today, so this fight needs real damage there.
+**What makes you help a man you just shot (the owner, 10:05, pointed at Visual Rewards and the Gadgets' shield).** Claude's reading of it, not agreed:
+HE HELPS YOU FIRST. He is on his knee. An arrival beam comes down (`beams.zs`) and something worse steps out. From the floor he throws a shield up in front of YOU. Their shots stop at it and yours go through, so you do what Doom taught you: go on shooting. Blue to red is how long you have. Punch it and it flies at them.
+Visual Rewards does the telling, with no board: his bar over him as you shoot him (it has one for him, "bar"), the beam, REVIVE! as he gets up.
+
+**The same shield is cover for a man who can not use cover** (`Gadgets/zscript/rsqga/shield.zs`, read):
+- It stops monsters and their shots, and lets yours and any friend's through. 35 seconds or 700 damage. Wide enough for two side by side. No ducking, and no map has to be built for it.
+- IT NEVER STOPS RIP. He is FRIENDLY in the engine also in a 1 v 1 and a hunt, so his shots come through your own shield. True to who he is, or a fault: the owner's call.
+
+IN THE WAY, from the code:
+1. He can not set one. `friend.set` (`drops.zs`) takes his mine and his decoy only, and there where he stands, not in front of you.
+2. DOWN, he does nothing but crawl, unless you are DOWN too.
+3. His gadgets are off until Every Toy is on, and he uses only a kind you carry.
+4. ON THE MOVING FLOOR the wall stays at the height it was raised at: its posts and its picture never move (`ShieldPost.Tick` is empty). A platform that rises leaves it behind.
+5. A rocket that bursts on it still reaches you (Gadgets' own README).
+6. In the hall nobody is hurt today, so all of this needs real damage there.
 
 ## The research report, 12-26
 READ only; nothing watched or played. It found nothing it would stand on for eleven of his references: Dawn of War, Syndicate, System Shock 2, Rainbow Six, Opposing Force, Left 4 Dead 2, UT99, Smash TV, Borderlands 2, Zero Hour, Wild Gunman. Those are still open.
