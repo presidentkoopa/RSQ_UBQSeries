@@ -17,10 +17,17 @@ READ from `main` and `feature/arena-floors`. NOTHING RUN, NOTHING BUILT, and he 
 - **He remembers** the places where you went DOWN and where he did (`rival.zs`).
 - **He learns you**: how far off you fight, which way you step, what hurts you (`learn.zs`). All of it is used FOR you. In a duel how near he comes is switched back to plain (`LrNear`), and only his saber learns a swing you repeat.
 
-## The idea (Claude's)
-Meet him as a threat, find out that he listens, earn the partner, then the squad, then the arena.
-1. No board. You are alone, and something hunts you that does not know where you are. You put a fist up, and he stops. That is the first order you learn, and you found it.
-2. Then what he does for you, met in fights and not read off a wall. The toys and guns belong in here.
-3. Then two and three of them.
-4. The arena last: all of it on one floor, with him, and at the end against him, when he has watched you play the whole course.
-OPEN: the skip button and the straight way to a room must stay, for the second time through. A first room with a hunter in it is not for everyone.
+## The first meeting: NOT a raised fist
+**The owner, 09:36:** "'put your hands up' is not the first player reaction in Doom". Claude's first idea here was that he hunts you and stops when you put a fist up. Wrong: in Doom you shoot. The research report of the same morning was handed that idea, kept it, and had to paint a fist on the floor so that anyone would do it.
+
+**So let them shoot (Claude's, not agreed).** You meet a man with a gun and you fight. Both ends of that fight are in the code (`duel.zs`, read, not run for this):
+- You win: he does not die. He goes DOWN on a knee, your shots do nothing more to him, and Use gets him up.
+- He wins: you go DOWN, and he comes and gets you up (with RSQ SlowMo and He Revives You; without them you are left on 1 health and it is over).
+Whoever wins, somebody gives the other a hand. That is what he is for the rest of the game, and nobody had to be told.
+- The fist comes later, when there is a reason to want him to stop.
+- The long hunt comes later too, when you know him.
+- Then his ways, met in fights and not on boards; then the squad; the arena last, and there he uses what he learned about you.
+OPEN: what makes you walk up to a man you have just shot, and not leave him. In the hall nobody is hurt today, so this fight needs real damage there.
+
+## The research report, 12-26
+READ only; nothing watched or played. It found nothing it would stand on for eleven of his references: Dawn of War, Syndicate, System Shock 2, Rainbow Six, Opposing Force, Left 4 Dead 2, UT99, Smash TV, Borderlands 2, Zero Hour, Wild Gunman. Those are still open.
