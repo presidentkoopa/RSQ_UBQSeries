@@ -25,9 +25,9 @@ class RSQAV_Echo : Actor
 
 extend class RSQAV_Handler
 {
-	enum EGesture { GE_FINGERS, GE_TOUCH, GE_DRAW, GE_TUCK, GE_NOD, GE_LISTEN, GE_FAR, GE_WOUND, GE_WIPE, GE_ALIVE, GE_SIGNS, GE_ZERK, GE_SWEEP, GE_DYING, GE_ELEMENTS, GE_GOLD, GE_COUNT }
+	enum EGesture { GE_FINGERS, GE_TOUCH, GE_DRAW, GE_TUCK, GE_NOD, GE_LISTEN, GE_FAR, GE_WOUND, GE_WIPE, GE_ALIVE, GE_SIGNS, GE_ZERK, GE_SWEEP, GE_DYING, GE_ELEMENTS, GE_GOLD, GE_ELBOWS, GE_COUNT }
 	static const Name GE_SET[] = { 'rsqav_fingers', 'rsqav_touch', 'rsqav_quickdraw', 'rsqav_tuck', 'rsqav_nod', 'rsqav_listen', 'rsqav_far', 'rsqav_wound', 'rsqav_wipe', 'rsqav_alive',
-		'rsqav_signs', 'rsqav_zerk', 'rsqav_sweep', 'rsqav_dying', 'rsqav_elements', 'rsqav_gold' };
+		'rsqav_signs', 'rsqav_zerk', 'rsqav_sweep', 'rsqav_dying', 'rsqav_elements', 'rsqav_gold', 'rsqav_elbows' };
 	transient CVar geCv[GE_COUNT];
 	bool GeOn(int g)
 	{
@@ -330,6 +330,51 @@ extend class RSQAV_Handler
 		bool on = !geBare[role] && !(tw && tw.GetClassName() == /*keep*/'SSQ_ShieldSaw') && geReal[role] && GeOn(GE_TUCK) && h.x > -2 - m && h.x < 34 + m && own > -4 - m && own < 28 + m && h.z > -34 - m && h.z < -4 + m;
 		geTuck[role] = clamp(geTuck[role] + (on ? 0.15 : -0.15), 0.0, 1.0);
 		return geTuck[role];
+	}
+
+	// ------------------------------------------------------------------ 5b. the elbows stay out of the ribs
+	// The first solve has been done: arm[sd].mid is the elbow. Where it or the forearm is in the torso (the bands a hand stops at, above), the elbow goes
+	// round the line from shoulder to hand by the least that brings it out, 40 degrees at the most: past that it is a chicken's wing (2026-12-28, tried on
+	// 658 moments of captured movement; the same rule is RS Engine's VRArm_ClearElbowFromBody). Shoulder and hand stay where they are.
+	transient double geOutTurn[2];
+	private double GeInRibs(Vector3 v, Vector3 neck, Vector3 tx, Vector3 ty, Vector3 tz, double s)
+	{
+		Vector3 d = (v - neck) / s;
+		double at = (d dot tz - RSQAV_Touch.Foot(body * 2)) / RSQAV_Touch.Foot(body * 2 + 1);
+		if (at < 0 || at > RSQAV_Touch.BANDS) return 0;
+		double k = clamp(at - 0.5, 0.0, RSQAV_Touch.BANDS - 1.0);
+		int i = min(int(k), RSQAV_Touch.BANDS - 2), a = (body * RSQAV_Touch.BANDS + i) * 3;
+		k -= i;
+		double x0 = RSQAV_Touch.Torso(a) * (1.0 - k) + RSQAV_Touch.Torso(a + 3) * k, x1 = RSQAV_Touch.Torso(a + 1) * (1.0 - k) + RSQAV_Touch.Torso(a + 4) * k;
+		double rx = max(1.0, (x1 - x0) * 0.5), ry = max(1.0, RSQAV_Touch.Torso(a + 2) * (1.0 - k) + RSQAV_Touch.Torso(a + 5) * k);
+		double ex = (d dot tx - (x0 + x1) * 0.5) / rx, ey = (d dot ty) / ry;
+		return max(0.0, 1.0 - sqrt(ex * ex + ey * ey)) * min(rx, ry);
+	}
+	private double GeArmIn(Vector3 m, Vector3 w, Vector3 neck, Vector3 tx, Vector3 ty, Vector3 tz, double s)
+	{
+		return max(GeInRibs(m, neck, tx, ty, tz, s), max(GeInRibs(m + (w - m) * 0.33, neck, tx, ty, tz, s), GeInRibs(m + (w - m) * 0.66, neck, tx, ty, tz, s)));
+	}
+	private Vector3 GeElbowOut(int sd, Vector3 sh, Vector3 wrist, Vector3 hint, Vector3 neck, Vector3 tx, Vector3 ty, Vector3 tz, double s)
+	{
+		Vector3 u = RSQAV_M.Norm(wrist - sh, (0, 0, -1)), e = arm[sd].mid - sh, ue = u cross e, al = u * (u dot e);
+		double want = 0;
+		if (GeOn(GE_ELBOWS))
+		{
+			double was = GeArmIn(arm[sd].mid, wrist, neck, tx, ty, tz, s);
+			if (was > 0)
+			{
+				double best = was * 0.8;                 // not worth a swing for less than a fifth of it
+				for (int k = 1; k <= 10 && best > 0; k++) for (int g = -1; g <= 1; g += 2)
+				{
+					double a = 4.0 * k * g, d = GeArmIn(sh + (e - al) * cos(a) + ue * sin(a) + al, wrist, neck, tx, ty, tz, s);
+					if (d < best) { best = d; want = a; }
+				}
+			}
+		}
+		geOutTurn[sd] += clamp(want - geOutTurn[sd], -8.0, 8.0);     // it goes there, it does not jump
+		if (abs(geOutTurn[sd]) < 0.01) return hint;
+		Vector3 b = hint - u * (hint dot u);
+		return b * cos(geOutTurn[sd]) + (u cross b) * sin(geOutTurn[sd]);
 	}
 
 	// ------------------------------------------------------------------ 8. a nod, a shake

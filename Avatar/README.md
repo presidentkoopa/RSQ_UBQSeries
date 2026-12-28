@@ -113,6 +113,7 @@ No buttons. Each has its own switch.
 | **Hold the wound** | At low health, a hand on your chest quiets the red pulse. It does not heal |
 | **Wipe off blood** | Rub your arm or chest and the blood comes off, until you are hurt again |
 | **Shoulder tuck** | Pull a gun in to your shoulder and your elbow tucks in under it |
+| **Elbows out** | Your elbows go round your chest plate, not through it |
 | **Nod and shake** | Look at your Companion: nod and he comes, shake your head and he stays |
 
 <p align="center"><img src="../design/readme_art/mods/avatar_divider.png" alt=""></p>

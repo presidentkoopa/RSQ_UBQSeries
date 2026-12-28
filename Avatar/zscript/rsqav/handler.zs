@@ -1236,6 +1236,7 @@ class RSQAV_Handler : EventHandler
 			}
 			// two passes: the forearm's twist needs the forearm, which needs the solve
 			arm[sd].Solve(sh, wrist, hint, s * lk, 0);
+			if (wantTorso && tracked) hint = GeElbowOut(sd, sh, wrist, hint, neck, tx, ty, tz, s);
 			Vector3 kh = RSQAV_B.HandHinge(body, sd);
 			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);
 			arm[sd].Solve(sh, wrist, hint, s * lk, tw * 0.5);

@@ -167,6 +167,8 @@ OptionMenu "RSQTR_Test"
 	Option "Quickdraw Hand", "rsqav_quickdraw", "OnOff"
 	// tip: Pull a gun in to your shoulder and your elbow tucks in under it.
 	Option "Shoulder Tuck", "rsqav_tuck", "OnOff"
+	// tip: Your elbows go round your chest plate, not through it.
+	Option "Elbows Out", "rsqav_elbows", "OnOff"
 	StaticText " "
 	StaticText "Gestures", "Gold"
 	// tip: Your body breathes, flinches when hit, lands on its knees and leans as you strafe.
