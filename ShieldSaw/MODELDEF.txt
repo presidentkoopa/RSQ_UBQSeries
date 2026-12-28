@@ -3,7 +3,7 @@
 // draws at the off controller every frame; its live placement comes from the weapon's
 // ModifyBobLayer3D hook (zscript/ssq/shield.zs), not from here.
 //
-// Meshes: see CREDITS.txt (Ermac's are MIT; the ripped id mesh is not). shield.md3: frames 0 (closed) to 3 (open).
+// Meshes: forged 2026-12-28 (../forge/shield, togame.py), but for Ermac's hand (MIT) and the disc's glow. One picture for all of it. shield.md3: frames 0 (closed) to 3 (open).
 // shieldsaw.md3: 0 blades in, 1-4 deploying, 5-7 spinning. hand_ssq.md3: frame 0 open, 1 fist
 // (frames 0 and 1 of his hand.md3, nothing else). The placement -- Scale -1 1 1, Offset 0 -24 -10
 // -- is Ermac's own for this hand, the same the BD22 Quest pack draws its free hand with, and the
@@ -14,9 +14,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -36,9 +36,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -58,10 +58,7 @@ Model SSQ_Disc
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_weapon.md3"
-	Skin 0 "shieldsaw_HD.png"
-	SurfaceSkin 0 0 "shieldsaw_HD.png"
-	SurfaceSkin 0 1 "shieldsaw_b_HD.png"
-	SurfaceSkin 0 2 "shieldsaw_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Scale 0.35 0.35 0.35
 	UseActorPitch
 	UseActorRoll
@@ -102,9 +99,9 @@ Model SSQ_Prop
 {
 	Path "models/shieldsaw"
 	Model 0 "shield.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Scale 0.34 0.34 0.34
 	UseActorPitch
 	UseActorRoll
@@ -138,9 +135,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -160,9 +157,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -182,9 +179,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s2.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s2.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -204,9 +201,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s2.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s2.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -226,9 +223,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s3.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s3.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -248,9 +245,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s3.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s3.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -270,9 +267,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s4.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s4.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -292,9 +289,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s4.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s4.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -314,9 +311,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s5.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s5.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"
@@ -336,9 +333,9 @@ Model SSQ_ShieldSaw
 {
 	Path "models/shieldsaw"
 	Model 0 "shield_s5.md3"
-	Skin 0 "shieldsaw_b_HD.png"
+	Skin 0 "shieldsaw_forged.png"
 	Model 1 "shieldsaw_s5.md3"
-	Skin 1 "shieldsaw_HD.png"
+	Skin 1 "shieldsaw_forged.png"
 	Path "models/hand"
 	Model 2 "hand_ssq.md3"
 	Skin 2 "hand.png"

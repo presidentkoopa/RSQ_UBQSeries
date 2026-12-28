@@ -1,0 +1,88 @@
+version "4.14"
+// TEST ONLY, never ships. Every fault as a scene, with the engine's pretend hands. Run by run.py; lines start with "T:".
+class TDummy : Actor
+{
+	Default { Health 900; Radius 20; Height 56; Mass 100000; +ISMONSTER +SHOOTABLE +SOLID +NOGRAVITY +NOBLOOD +DONTTHRUST }
+	States { Spawn: POSS A -1; Stop; }
+	int lastT;
+	override int DamageMobj(Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		if (inflictor is 'SSQ_Disc')
+		{
+			if (level.maptime - lastT > 12) Console.Printf("T: hit %d t%d", args[0], level.maptime);	// a new visit, not the same grind going on
+			lastT = level.maptime;
+		}
+		return 0;
+	}
+}
+class TProbe : EventHandler
+{
+	Vector3 rel, vel;		// the off hand from the player, units; its speed, units a tic
+	TDummy d[4]; Actor ball; bool seen, told; int hold;
+	static double Speed(int k) { static const double S[] = { 2, 4, 6, 6, 4, 2 }; return (k >= 0 && k < 6) ? S[k] * 34 / 35 : 0; }
+	int St() { return SSQ_Handler.Get().StateOf(0); }
+	TDummy Put(int n, double x, double y) { let a = TDummy(Actor.Spawn('TDummy', (x, y, 0))); a.args[0] = n; return a; }
+	override void WorldTick()
+	{
+		let mo = players[0].mo; let p = players[0]; let h = SSQ_Handler.Get();
+		if (!mo || !h) return;
+		int t = level.maptime;
+		if (t == 1) { rel = (10, 8, 40); Console.Printf("T: hands %d", VRTestHands.On()); }
+		if (t == 12) EventHandler.SendNetworkEvent("ssq-draw");
+		if (t == 30) Console.Printf("T: drawn %d invr %d", St(), p.PlayInVR);
+		let saw = SSQ_ShieldSaw(mo.FindInventory('SSQ_ShieldSaw'));
+		int b = 0; double trig = 0, fwd = 0;
+		vel = (0, 0, 0);
+		// 1 the gun's alt fire alone, then the off trigger
+		if (t >= 40 && t < 70) b = BT_ALTATTACK;
+		if (t == 69) Console.Printf("T: alt fire alone: rev %d", saw.rev);
+		if (t >= 72 && t < 100) { b = BT_ALTATTACK; trig = 1; }
+		if (t == 99) Console.Printf("T: off trigger: rev %d", saw.rev);
+		// ... and let go in a swing
+		if (t >= 120 && t < 145) b = BT_ALTATTACK;
+		vel.x += Speed(t - 140);
+		if (t == 156) Console.Printf("T: alt fire let go in a swing: state %d", St());
+		if (t == 158 && St() != 1) h.DiscHome(0, true);
+		// 2 a throw: peak 6 m/s, let go a tic past it
+		if (t >= 170 && t < 200) { b = BT_ALTATTACK; trig = 1; }
+		vel.x += Speed(t - 195);
+		let dc = SSQ_Disc(h.mDisc[0]);
+		if (dc && !seen) { seen = true; Console.Printf("T: disc size %.2f held %.2f speed %.1f dir %.2f %.2f %.2f trail %.2f", dc.scale.x, SSQ_Guard.Scale(0), dc.vel.Length(), dc.vel.x / dc.vel.Length(), dc.vel.y / dc.vel.Length(), dc.vel.z / dc.vel.Length(), dc.trail ? dc.trail.scale.x : 0); }
+		// 5 twelve seconds are up
+		if (t == 212) { if (dc) { dc.age = 35 * 12; dc.phase = SSQ_Disc.PH_OUT; dc.SetOrigin((1200, 0, 60), false); } Console.Printf("T: out at the limit: state %d", St()); }
+		if (t > 212 && t < 360 && St() != 2 && !told) { told = true; Console.Printf("T: the disc is gone from the air at t%d: state %d (0 lost, 1 in the hand)", t, St()); }
+		if (t == 360) { Console.Printf("T: after the limit: state %d (1 in the hand)", St()); if (St() != 1) EventHandler.SendNetworkEvent("ssq-draw"); }
+		// 1b three rings, the third in the way of the first
+		if (t == 380) { d[1] = Put(1, 600, 0); d[2] = Put(2, 600, 300); d[3] = Put(3, 300, 6); }
+		if (t >= 390 && t < 415) { b = BT_ALTATTACK; trig = 1; }
+		if (t == 408) { h.ClearLocks(0); for (int k = 1; k < 4; k++) { h.mLocks[0].Push(d[k]); h.mLockMiss[0].Push(0); } }
+		vel.x += Speed(t - 410);
+		if (t == 420) Console.Printf("T: rings thrown: state %d", St());
+		if (t == 700) { Console.Printf("T: rings over: state %d", St()); for (int k = 1; k < 4; k++) if (d[k]) d[k].Destroy(); if (St() != 1) { if (h.mDisc[0]) SSQ_Disc(h.mDisc[0]).Done(true); else EventHandler.SendNetworkEvent("ssq-draw"); } }
+		// 4 an enemy's shot and a friend's, at the plate
+		for (int k = 0; k < 2; k++)
+		{
+			int at = 730 + k * 30;
+			if (t == at)
+			{
+				let who = Put(9, 500, 500); who.bFriendly = k == 1;
+				let ps = h.PoseOf(0); Vector3 n = SSQ_Guard.PlateNormal(mo, ps);
+				ball = Actor.Spawn("DoomImpBall", SSQ_Guard.PlateCentre(mo, ps) + n * 60 + (4, 0, -4));		// past the player, through the plate
+				ball.target = who; ball.vel = -n * 12;
+			}
+			if (t == at + 12) Console.Printf("T: %s shot: %s", k ? "friend's" : "enemy's", ball && ball.target == mo ? "turned, it is mine now" : (ball ? "flew on, still his" : "gone"));
+		}
+		// 6 running, the hand still, trigger let go
+		if (t >= 800 && t < 830) { b = BT_ALTATTACK; trig = 1; fwd = 1; }
+		if (t == 829) Console.Printf("T: running at %.1f", mo.vel.Length());
+		if (t == 840) Console.Printf("T: let go while running: state %d", St());
+		if (t == 850) Console.Printf("T: DONE");
+		if (t < 5) mo.angle = 0;
+		rel += vel; if (vel.Length() == 0) rel += (((t > 700 && t < 796) ? (42, 8, 40) : (10, 8, 40)) - rel) * 0.1;
+		Vector3 at = mo.pos + mo.vel;
+		VRTestHands.Hand(0, at.x + 10, at.y - 8, at.z + 40, 0, 0, 0);
+		VRTestHands.Hand(1, at.x + rel.x, at.y + rel.y, at.z + rel.z, 0, 0, 0);
+		VRTestHands.Squeeze(1, 0, trig); VRTestHands.Squeeze(0, 0, 0);
+		VRTestHands.Controls(b, fwd, 0);
+	}
+}

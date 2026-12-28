@@ -471,7 +471,7 @@ class SSQ_Guard : Inventory
 			}
 		}
 		int spartan = Spartan(mo);
-		if (kind == 0 && inflictor && (ssq_deflect != 0 || perfect || revLv >= 2 || spartan >= 1) && PlateTurns())
+		if (kind == 0 && inflictor && (ssq_deflect != 0 || perfect || revLv >= 2 || spartan >= 1) && PlateTurns() && !Friends(source))
 		{
 			if (spartan >= 1) SSQ_Upg.Touch("spartan", mo, source);
 			Deflect(mo, inflictor, source, P, outward, perfect ? 1.6 : 1.0);
@@ -533,6 +533,9 @@ class SSQ_Guard : Inventory
 	// rest of the guard.
 	//
 	// Returns true if this player's shield eats the shot.
+	// [RS_ENGINE] a player or a friendly monster, outside deathmatch: what he fires is stopped if it would hit you, never taken over
+	static bool Friends(Actor who) { return who && !deathmatch && (who.player || who.bFriendly); }
+
 	// THE PLATE MET IT (the perfect block's test, for every path that stops an attack: AbsorbDamage, the sweep's BatBack
 	// and the muzzle block's StopsHitscan). `outward` is the face on the attacker's side; the plate has to have been
 	// moving that way at ssq_perfect_speed (units/sec). Needs Plate() this tic (plateHeld).
@@ -721,6 +724,7 @@ class SSQ_Guard : Inventory
 			if ((sh.pos - C).Length() > reach) continue;
 			if (sh.target == mo) continue;		// ours already, or one we just turned
 			if (sh is 'SSQ_Disc') continue;		// never our own shield
+			if (Friends(sh.target)) continue;	// [RS_ENGINE] nor a friend's shot: the bullet stop always let those by, the sweep took them
 			Vector3 v = sh.vel;
 			if (v.Length() <= 0) continue;
 			Vector3 A = sh.pos - v;				// a tic behind

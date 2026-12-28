@@ -1,3 +1,16 @@
+> **Branch `RS_ENGINESAW`, 2026-12-28: the ShieldSaw for RS_Engine.** It needs RS_Engine `uzdoom5` from `11fa6ea7` on (network revision 106) and stops at the start on QuestZDoom 17.3. `main` has the one for 17.3, unchanged.
+> **New:** every shield, saw and disc model and their picture, forged in RS Forge2 with the same look; throws read by the engine (`VRThrow`, Quake VR's method); five faults mended. Built: `pk3/RS_ENGINESAW.pk3`. Load it instead of RSQ_ShieldSaw.pk3, never beside it or a pack with the avatar in it.
+>
+> | Was | Is now | Where (`[RS_ENGINE]`) |
+> |---|---|---|
+> | A ringed monster could be left out when another was hit on the way | Each is hit once | `disc.zs` Next |
+> | A friend's shot across the plate was taken over | It stays his | `guard.zs` Friends |
+> | The main gun's alt fire worked the saw | Only the off hand's own trigger does | `state.zs` OffTrigger |
+> | The disc flew at 1.0 whatever the shield's size | As big as the shield | `state.zs` Throw |
+> | After 12 seconds out it was gone | It comes home | `disc.zs` Tick |
+>
+> `tools/forge` makes the models (`F2=<RS_Forge2>`; `shield/weapon.py` shapes, `look.py` paint, `togame.py` into the game), `tools/enginetest` plays it all with pretend hands. **Never in a real headset yet.** About 40,000 triangles in the hand: too heavy for a Quest alone.
+
 <p align="center"><img src="../design/readme_art/mods/shieldsaw_title.gif" alt="RSQ ShieldSaw"></p>
 
 # RSQ ShieldSaw

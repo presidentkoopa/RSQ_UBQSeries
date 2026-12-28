@@ -1,0 +1,25 @@
+version "4.14"
+// TEST ONLY: holds the shield up in front of the eyes (as the world draws it) and turns it, then lets the disc fly past. look.py takes the pictures.
+class LProbe : EventHandler
+{
+	override void WorldTick()
+	{
+		let mo = players[0].mo; if (!mo) return; int t = level.maptime;
+		if (t < 5) mo.angle = 0;
+		if (t == 12) EventHandler.SendNetworkEvent("ssq-draw");
+		if (t == 226) EventHandler.SendNetworkEvent("ssq-draw");
+		double yaw = t < 80 ? 90 : (t < 120 ? 55 : (t < 160 ? -90 : (t < 200 ? -55 : -60)));		// the face looks to the hand's right: 90 turned left shows him the front
+		int b = 0; double trig = 0;
+		if ((t >= 95 && t < 120) || (t >= 175 && t < 215)) { b = BT_ALTATTACK; trig = 1; }
+		VRTestHands.Hand(0, mo.pos.x + 5, mo.pos.y - 30, mo.pos.z + 20, 0, 0, 0);
+		if (t > 236) VRTestHands.Hand(1, mo.pos.x - 30, mo.pos.y + 60, mo.pos.z + 20, 0, 0, 0); else VRTestHands.Hand(1, mo.pos.x + 38, mo.pos.y + (t < 120 ? 5 : -5), mo.pos.z + 43, yaw, 0, 0);
+		VRTestHands.Squeeze(1, 0, trig); VRTestHands.Controls(b, 0, 0);
+		if (t == 240 || t == 262)
+		{
+			let d = SSQ_Disc(Actor.Spawn('SSQ_Disc', (62, 0, 41))); d.A_SetScale(1.5); d.thrower = PlayerPawn(mo); d.vel = (0, 0, 0); d.angle = t == 240 ? 75 : -70; d.pitch = 0; d.roll = t == 240 ? 25 : 20; d.age = 0; d.phase = SSQ_Disc.PH_OUT; d.bouncehold = 9999;
+			if (dd) dd.Destroy(); dd = d;
+		}
+		if (dd) { dd.vel = (0, 0, 0); dd.SetOrigin((62, 0, 41), false); dd.age = 1; }
+	}
+	SSQ_Disc dd;
+}

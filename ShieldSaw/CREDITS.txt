@@ -3,6 +3,9 @@ RSQ ShieldSaw -- credits
 
 The same credits as README.md's "Credits and licence".
 
+- THE RS_ENGINESAW BRANCH, 2026-12-28: the shield, saw and disc models and their picture are new, forged in RS Forge2 for
+  presidentkoopa. None of the meshes spoken of below is in it but the hand; the disc's glow is the old one.
+  How throws are read: Quake VR, Vittorio Romeo (GPLv2 or later), in the engine.
 - id Software: the shield saw itself, the weapon of Doom: The Dark Ages (2025): its design, and the mesh Ermac
   ripped from the game.
 - Ermac (iAmErmac), Rusted Legacy (https://github.com/iAmErmac/rusted-legacy): brought the shield saw to Doom VR

@@ -124,7 +124,7 @@ class SSQ_ShieldSaw : Weapon
 		// no WRF flags that fire: the off trigger is ours
 		A_WeaponReady(WRF_NOFIRE | WRF_NOBOB | WRF_NOSWITCH);
 		int n = ssq_rev_tics;
-		bool trig = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;	// the off trigger arrives as alt fire too (state.zs)	// off primary held revs (main primary stays the gun's)
+		bool trig = SSQ_Handler.OffTrigger(p, invoker.rev > 0);	// the off trigger arrives as alt fire too (state.zs)	// off primary held revs (main primary stays the gun's)
 		if (trig) { if (invoker.rev < n) invoker.rev++; }
 		else if (invoker.rev > 0) invoker.rev = max(0, invoker.rev - 2);
 

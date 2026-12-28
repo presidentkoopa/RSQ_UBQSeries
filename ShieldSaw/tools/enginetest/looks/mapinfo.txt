@@ -1,0 +1,1 @@
+GameInfo { AddEventHandlers = "LProbe" } map TROOM "test room" { sky1 = "SKY1" }

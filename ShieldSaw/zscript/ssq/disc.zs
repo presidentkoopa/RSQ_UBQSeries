@@ -244,7 +244,7 @@ class SSQ_Disc : Actor
 		Crumb();
 		FindLocks(mo, aim);
 		trail = Spawn('SSQ_DiscTrail', pos);
-		if (trail) trail.target = self;
+		if (trail) { trail.target = self; trail.scale = scale; }
 	}
 
 	// targets in a cone from a point along an aim, nearest angle first, line of sight required.
@@ -300,7 +300,8 @@ class SSQ_Disc : Actor
 			if (!shown[i] || shown[i].health <= 0) continue;
 			locks.Push(shown[i]);
 			let m = Spawn('SSQ_LockMark', shown[i].pos + (0, 0, shown[i].height + 8));
-			if (m) { m.tracer = shown[i]; marks.Push(m); }
+			if (m) m.tracer = shown[i];
+			marks.Push(m);		// one for every lock, so the two lists never slip
 		}
 		if (locks.Size() > 0) A_StartSound("ssq/lock", CHAN_6);
 	}
@@ -322,7 +323,10 @@ class SSQ_Disc : Actor
 		if (IsFrozen()) return;
 		age++;
 		if (!thrower || thrower.health <= 0) { Home(); }
-		if (age > 35 * 12) { Done(false); return; }
+		// [RS_ENGINE] IT ALWAYS COMES BACK. After 12 seconds it was simply gone, Return to Hand or not. Now it turns for home there,
+		// straight through whatever is in the way; still out 3 seconds later, it is in the hand.
+		if (age > 35 * 15) { Done((ssq_catch ? 1 : 0) != 0); return; }
+		if (age > 35 * 12) { Home(); huntLeft = 0; huntT = null; homeTics = max(homeTics, ssq_home_patience + 1); }
 
 		if (phase == PH_OUT && ricPend > 0)
 		{
@@ -579,7 +583,7 @@ class SSQ_Disc : Actor
 			fodder = int(fodder * SSQ_Upg.Num("Cleaver.fodder", cleaver, 1.0));
 			mid = int(mid * SSQ_Upg.Num("Cleaver.mid", cleaver, 1.0));
 		}
-		bool wasLock = locks.Find(victim) < locks.Size();
+		int ring = RingOf(victim);
 
 		// NOT THROUGH A BUDDHA: the bisect is DMG_FORCED, which the engine lets past a monster's BUDDHA
 		// (p_interaction.cpp: the monster buddha test is skipped for DMG_FORCED). Champions' Dark Red
@@ -601,7 +605,7 @@ class SSQ_Disc : Actor
 			if (victim && victim.health > 0) victim.bNoExtremeDeath = ne;
 			A_StartSound("ssq/hit", CHAN_5);
 			SSQ_FX.Sparks(self, pos, (0, 0, 1), 6);
-			Next(wasLock);
+			Next(ring);
 			return 1;
 		}
 		if (tiers && !victim.bBoss && sh <= mid && phase == PH_OUT)
@@ -615,10 +619,10 @@ class SSQ_Disc : Actor
 				embedOfs = pos - victim.pos;
 				embedTics = ssq_embed_tics;
 				A_StartSound("ssq/hit", CHAN_5);
-				Next(wasLock);
+				Next(ring);
 				return 1;
 			}
-			Next(wasLock);
+			Next(ring);
 			return 1;
 		}
 		// heavy, or tiers off: a glance
@@ -634,7 +638,7 @@ class SSQ_Disc : Actor
 		// ON TO THE NEXT LOCK either way. With Hit Tiers off this was inside the tiers branch,
 		// so a multi-lock throw kept hitting lock 0 and never moved on.
 		// Next() homes when the last lock is done; a free throw (no locks) flies on.
-		Next(wasLock);
+		Next(ring);
 		return 1;
 	}
 
@@ -672,9 +676,23 @@ class SSQ_Disc : Actor
 		return sh;
 	}
 
-	void Next(bool wasLock)
+	// [RS_ENGINE] WHICH RING THIS BODY WEARS, of those still to be visited; -1 none
+	int RingOf(Actor victim)
 	{
-		if (wasLock) lockAt++;
+		for (int k = lockAt; k < locks.Size(); k++) if (locks[k] == victim) return k;
+		return -1;
+	}
+
+	// ONE BODY HIT, ONE RING DONE: ITS OWN. It ticked off the ring it was flying to whichever ringed body it hit, so clipping the
+	// third on the way to the first left the first out and went to the third twice.
+	void Next(int ring)
+	{
+		if (ring == lockAt) lockAt++;
+		else if (ring > lockAt && ring < locks.Size())
+		{
+			locks.Delete(ring);
+			if (ring < marks.Size()) { if (marks[ring]) marks[ring].Destroy(); marks.Delete(ring); }	// the marks stand in the locks' order
+		}
 		// the last lock is done: home. A free throw (no locks) flies on until a wall or its time
 		if (phase == PH_OUT && locks.Size() > 0 && !CurrentLock()) Home();
 	}

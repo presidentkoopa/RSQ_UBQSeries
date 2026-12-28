@@ -1,0 +1,14 @@
+version "4.14"
+// TEST ONLY: every machine says what it saw every player throw, and on which tic.
+class NProbe : EventHandler
+{
+	override void WorldTick()
+	{
+		for (int i = 0; i < MAXPLAYERS; i++) if (playeringame[i]) for (int h = 0; h < 2; h++) for (int c = 0; c < 2; c++)
+		{
+			int age; Vector3 v, w;
+			[age, v, w] = VRThrow.Last(i, h, c);
+			if (age == 0) Console.Printf("NT: tic %d player %d hand %d control %d vel %.4f %.4f %.4f = %.2f m/s", level.maptime, i, h, c, v.x, v.y, v.z, v.Length());
+		}
+	}
+}

@@ -443,8 +443,8 @@ class SSQ_Handler : EventHandler
 			if (!playeringame[i] || !players[i].mo) continue;
 			let p = players[i];
 			if (p.playerstate != PST_LIVE || p.mo.health <= 0) continue;
-			mTrigWas[i] = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
-			mLockWas[i] = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
+			mTrigWas[i] = OffTrigger(p, mTrigWas[i]);
+			mLockWas[i] = mTrigWas[i];
 		}
 	}
 	void GoAway()
@@ -558,7 +558,7 @@ class SSQ_Handler : EventHandler
 			// "squeezed again meanwhile: forgotten"); a let-go is begun only with the saw in the hand and no menu open.
 			// the off controller's trigger: QZD sends it as alt fire (ltrigger +altattack, the stock and the owner's bind);
 			// BT_OFFHANDATTACK only came with the grip held (owner 15:16: "why am i still needing to use grip to throw")
-			bool off = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
+			bool off = OffTrigger(p, mTrigWas[i]);
 			bool offUp = !off && mTrigWas[i];
 			mTrigWas[i] = off;
 			if (!mRelease[i]) mRelease[i] = new('SSQ_ThrowRelease');
@@ -583,6 +583,24 @@ class SSQ_Handler : EventHandler
 			LocksTick(i);
 			Props(i);
 		}
+	}
+
+	// [RS_ENGINE] THE OFF HAND'S TRIGGER, AND ONLY ITS. ltrigger is bound to +altattack, and so is the main gun's alt fire: by
+	// the button alone the gun's alt fire revved the saw, ringed targets, and threw it when let go in a swing. The engine sends
+	// each hand's own trigger in the command (PlayerInfo.GetVRHandInput: the same on every machine), so alt fire counts only
+	// while the off hand's trigger is the one that is down. BT_OFFHANDATTACK is the off hand's by name and always counts.
+	// No hands at all (a flat screen): the button is all there is. The off hand lost for a moment: as it was (`was`), so
+	// losing sight of a controller is never a let-go.
+	static bool OffTrigger(PlayerInfo p, bool was)
+	{
+		int b = p.cmd.buttons;
+		if (b & BT_OFFHANDATTACK) return true;
+		if (!(b & BT_ALTATTACK)) return false;
+		int g, t, main, off, x, y;
+		[g, t, main, x, y] = p.GetVRHandInput(0);
+		[g, t, off, x, y] = p.GetVRHandInput(1);
+		if (off & 1) return (off & 4) != 0;		// 1 tracked, 4 trigger
+		return (main & 1) ? was : true;
 	}
 
 	bool CycledLately(int i) { return mCycleTic[i] > 0 && gametic - mCycleTic[i] <= 20; }
@@ -665,7 +683,17 @@ class SSQ_Handler : EventHandler
 			return;
 		}
 		double ms; Vector3 hv; bool ahead, fresh;
-		[ms, hv, ahead, fresh] = SSQ_Throw.Read(mo, 1);
+		// [RS_ENGINE] THE ENGINE SAYS WHAT THE HAND THREW WITH (VRThrow, src/vr_throw.h: Quake VR's method): the controller's own speed at
+		// its fastest just before the finger opened, noted every picture. Without it (a flat screen): worked out from the hand's places, as before.
+		int age; Vector3 tv, spin;
+		[age, tv, spin] = VRThrow.Last(i, 1, VRThrow.TRIGGER);
+		if (age >= 0 && age <= SSQ_Throw.LOOK_TICS)
+		{
+			double c = cos(mo.angle), s = sin(mo.angle), u = SSQ_Throw.Vu() / TICRATE;
+			ms = SSQ_Throw.Throwing((tv.x * c + tv.y * s, tv.y * c - tv.x * s, tv.z)) ? tv.Length() : 0;
+			hv = (tv.x * u, tv.y * u, tv.z * u / SSQ_Throw.Ps(mo));
+		}
+		else [ms, hv, ahead, fresh] = SSQ_Throw.Read(mo, 1);
 		if (ms < SSQ_Throw.RELEASE_MPS)
 		{
 			if (dbg) Console.Printf("ssq: p%d trigger let go at %.2f m/s (under %.1f, or not away from you): the saw stays in the hand", i, ms, SSQ_Throw.RELEASE_MPS);
@@ -900,7 +928,7 @@ class SSQ_Handler : EventHandler
 		// 2026-11-27 17:00 (owner): the OFF hand's trigger held rings targets, nearest the OFF hand's line (the saw's own
 		// hand, mPose). Main fire no longer rings anything: it is the main gun's alone.
 		// (2026-12-24: by either name it comes under, as the rev and the throw read it. RSQ Controls sends the left trigger as alt fire: the saw revved and nothing was ringed)
-		bool aiming = (p.cmd.buttons & (BT_OFFHANDATTACK | BT_ALTATTACK)) != 0;
+		bool aiming = mTrigWas[i];	// this tic's, read just above in WorldTick
 		mMainFrom[i] = pose.pos[0];
 		mMainAim[i] = pose.F;
 		// let go of the lock: the rings stay ssq_keep_marks tics (5 s), long enough to rev and throw
@@ -1100,6 +1128,7 @@ class SSQ_Handler : EventHandler
 		Unstow(i);
 		let d = SSQ_Disc(Actor.Spawn('SSQ_Disc', pose.pos[0]));
 		if (!d) { mState[i] = SS_STOWED; ClearLocks(i); return; }
+		d.A_SetScale(SSQ_Guard.Scale(i));	// [RS_ENGINE] as big as the shield that left the hand (it flew at 1.0 whatever Shield Size said)
 		d.Claim(saw);
 		d.Launch(mo, pose, handMps, hv);	// (2026-11-27: the rev no longer goes with it; the swing is the bonus, disc.zs Launch)
 		ClearLocks(i);
