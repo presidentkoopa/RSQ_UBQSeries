@@ -316,7 +316,10 @@ class RSQCO_TacMind play
 	// the map's doors, lifts and teleporters, some lines a tic
 	private void Lines()
 	{
-		for (int i = 0; i < TM_LINES && lineAt < level.Lines.Size(); i++, lineAt++)
+		// (where the teleporters of a map lead is gathered in a tic of its own, and then no more than four of their lines a tic)
+		if (!destSet) { GatherLeads(); return; }
+		int leads = 0;
+		for (int i = 0; i < TM_LINES && lineAt < level.Lines.Size() && leads < 4; i++, lineAt++)
 		{
 			Line l = level.Lines[lineAt];
 			if (l == null || l.special == 0) continue;
@@ -327,10 +330,18 @@ class RSQCO_TacMind play
 				Sector s = RSQCO_Lines.Works(l);
 				if (s != null && liftOf[s.Index()] == 0) liftOf[s.Index()] = lineAt + 1;
 			}
-			else if (fam == RSQCO_Lines.FAM_TELE && l.special == 70 && RSQCO_Lines.Repeats(l) && tele.Size() < 64) Lead(l);
+			else if (fam == RSQCO_Lines.FAM_TELE && l.special == 70 && RSQCO_Lines.Repeats(l) && tele.Size() < 64) { Lead(l); leads++; }
 		}
 	}
 	Array<Actor> dests; bool destSet;
+	// (once a map: going over all things of it for each line took 223 ms in one tic on Abandon MAP10, 9,013 monsters, if that was it)
+	private void GatherLeads()
+	{
+		destSet = true;
+		let it = ThinkerIterator.Create("TeleportDest");
+		Actor o;
+		while ((o = Actor(it.Next())) != null && dests.Size() < 512) dests.Push(o);
+	}
 	// where a teleporter leads, if to one place only
 	private void Lead(Line l)
 	{
@@ -343,14 +354,6 @@ class RSQCO_TacMind play
 		}
 		else
 		{
-			// (looked up once a map: going over all things for each line took 223 ms on Abandon MAP10, 9,013 monsters, if that was it)
-			if (!destSet)
-			{
-				destSet = true;
-				let it = ThinkerIterator.Create("TeleportDest");
-				Actor o;
-				while ((o = Actor(it.Next())) != null && dests.Size() < 512) dests.Push(o);
-			}
 			for (int i = 0; i < dests.Size() && n < 3; i++) if (dests[i] != null && dests[i].CurSector != null && dests[i].CurSector.GetTag(0) == l.args[1]) { to = dests[i]; n++; }
 		}
 		if (n != 1 || to == null) return;
