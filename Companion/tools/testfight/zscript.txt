@@ -1,8 +1,28 @@
 version "4.0"
 // TEST ONLY. How good is he? Nothing here asks for anything that only the new Companion has, so the numbers are measured in one way for both.
 // COVER is measured from the monsters: a second in which one is awake within 1,024 of him and none of the eight nearest has a line to his chest or his belly.
+// WHAT A TIC COSTS, the whole of it, measured in one way for both: from this handler, which is the first of all to be asked, to the last thinker of the tic
+class RSQTF_End : Thinker
+{
+	RSQTF_Fight by;
+	override void Tick() { if (by != null) by.Ended(); }
+}
 class RSQTF_Fight : EventHandler
 {
+	override void OnRegister() { SetOrder(-100000); }
+	RSQTF_End last; double tic0; Array<double> cost;
+	void Ended() { if (tic0 > 0 && !over) cost.Push(MSTimeF() - tic0); tic0 = 0; }
+	void Costs()
+	{
+		int n = cost.Size();
+		if (n < 10) return;
+		for (int gap = n / 2; gap > 0; gap /= 2)
+			for (int i = gap; i < n; i++) { double v = cost[i]; int j = i; while (j >= gap && cost[j - gap] > v) { cost[j] = cost[j - gap]; j -= gap; } cost[j] = v; }
+		double sum = 0, top = 0;
+		int t0 = n * 9 / 10;
+		for (int i = 0; i < n; i++) { sum += cost[i]; if (i >= t0) top += cost[i]; }
+		Console.Printf("FIGHT ms a tic, all of it: middle %.2f, mean %.2f, 90 of 100 under %.2f, the worst tenth %.2f on the mean, 99 of 100 under %.2f, worst %.2f; %d tics", cost[n / 2], sum / n, cost[t0], top / max(n - t0, 1), cost[n * 99 / 100], cost[n - 1], n);
+	}
 	const TF_AT = 385;              // (the new one has the map learned by then)
 	int TF_LONG;                    // three minutes; with 8 more in rsqtf one
 	int kHis, kYour, kAll, hurtHis, hurtYou, tFight, tCover, tDown, hisWas, k0, d0, s0;
@@ -54,6 +74,13 @@ class RSQTF_Fight : EventHandler
 		for (int i = 0; i < gName.Size(); i++) Console.Printf("FIGHT %s, %s: %d shots, %d damage, %.0f off in the middle", word, gName[i], gShots[i], gDealt[i], gFar[i] / max(gShots[i], 1));
 	}
 	override void WorldTick()
+	{
+		Fight1();
+		if (over || Ask1() == 0 || level.maptime <= TF_AT) return;
+		if (last == null) { last = RSQTF_End(new("RSQTF_End")); last.ChangeStatNum(Thinker.MAX_STATNUM); last.by = self; }
+		tic0 = MSTimeF();                                       // (after what this test itself does)
+	}
+	void Fight1()
 	{
 		if (over || Ask1() == 0) return;
 		let p = players[0].mo;
@@ -125,6 +152,6 @@ class RSQTF_Fight : EventHandler
 		}
 		int gone = t - TF_AT;
 		if (gone > 0 && gone % 2100 == 0) Said(String.Format("after %d min", gone / 2100), m);
-		if (gone >= TF_LONG) { over = true; Said("WHOLE", m); Console.Printf("FIGHT took %.0f s by the clock for %.0f s of play", (MSTimeF() - ms0) / 1000.0, TF_LONG / 35.0); Console.Printf("FIGHT END"); }
+		if (gone >= TF_LONG) { over = true; Said("WHOLE", m); Costs(); Console.Printf("FIGHT took %.0f s by the clock for %.0f s of play", (MSTimeF() - ms0) / 1000.0, TF_LONG / 35.0); Console.Printf("FIGHT END"); }
 	}
 }
