@@ -48,7 +48,7 @@ class RSQBL_TrueBullet : Actor
 	double flySpeed;
 	int life;
 	bool dakka, heavy;			// how it looks (dakka.zs): its trail, and whether that is the heavy one
-	double dotNext, dotRun, dotEnd;		// how far from here the next dot lies; how far along Dakka's 256 units; where the trail ends
+	double dotNext, dotRun, dotEnd;		// how far from here the next dot lies; how far into the trail that is; where the trail ends
 	double dotLead;						// the trail runs this far ahead of the round, as it began that far ahead
 
 	Default

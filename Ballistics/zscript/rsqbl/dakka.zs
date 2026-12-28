@@ -4,11 +4,11 @@
 // weapon sets' earlier port (shotfx.zs), which threw the floor's and the ceiling's sparks back at the shooter. The pictures are DakkaDoom's own,
 // DPUF A to E, renamed RBDK so that both can be loaded.
 //
-//   THE TRAIL   dots 12 units apart, 256 units a tic, added light. A dot starts at scale 0.5 and alpha 0.4 + a * 0.1, where a is how far along its
-//               tic's 256 units it lies, and loses 0.1 of both every tic until it is gone. (Its code says scale 0.4 + a * 0.1 too; filmed in
-//               the game on 2026-12-28 every fresh dot was 0.5, and the red ones 1.0, so that is what stands here.) The row is set in by half of what is left over when the
+//   THE TRAIL   dots 12 units apart, 256 units a tic, added light. A dot starts at scale and alpha 0.4 + a * 0.1, where a is how far along its
+//               tic's 256 units it lies, and loses 0.1 of both every tic until it is gone. The first 256 units start at scale 0.5 throughout: that
+//               is not in its code, but it is how it looks in the game (filmed 2026-12-28). The row is set in by half of what is left over when the
 //               flight is divided by 12, so it sits evenly between gun and hit.
-//   THE HEAVY   DakkaBigTracer, Dakka's pistols (24 damage a shot; its other guns do 6 to 14): the red picture, scale 1.0, losing 0.2.
+//   THE HEAVY   DakkaBigTracer, Dakka's pistols (24 damage a shot; its other guns do 6 to 14): the red picture, scale 0.8 + a * 0.2 (the first 256 units 1.0), losing 0.2.
 //               Here: any shot of HEAVY damage or more.
 //   THE HIT     DakkaPuff: within 8 of the floor, within 8 of the ceiling, or a wall. One DakkaBulletSpark and three DakkaBulletSpark2 each, thrown
 //               onward along the shot from a floor or a ceiling and back from a wall (Dakka turns them 180 degrees on the first two; a puff faces
@@ -50,7 +50,7 @@ class RSQBL_Dakka abstract play
 		return left > 0 ? lead + (left % GAP) * 0.5 : dist;
 	}
 
-	// the dots over this tic's stretch of flight. next: how far from `at` the next dot lies; run: how far along its 256 units it is
+	// the dots over this tic's stretch of flight. next: how far from `at` the next dot lies; run: how far into the trail that is
 	static double, double Lay(Vector3 at, Vector3 dir, double len, double next, double run, bool big)
 	{
 		FSpawnParticleParams p;
@@ -69,14 +69,13 @@ class RSQBL_Dakka abstract play
 		p.rollacc = 0;
 		while (next < len)
 		{
-			double a = run / SPEED;
+			double a = (run % SPEED) / SPEED;
 			p.pos = level.Vec3Offset(at, dir * next);
 			p.startalpha = 0.4 + a * 0.1;
-			p.size = (big ? 1.0 : 0.5) * FULL;
+			p.size = (big ? 2 : 1) * (run < SPEED ? 0.5 : p.startalpha) * FULL;
 			level.SpawnParticle(p);
 			next += GAP;
 			run += GAP;
-			if (run >= SPEED) run -= SPEED;
 		}
 		return next - len, run;
 	}
