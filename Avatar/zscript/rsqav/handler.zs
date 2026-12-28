@@ -678,6 +678,7 @@ class RSQAV_Handler : EventHandler
 		{
 			DropAll();
 			PawnInMirrors(pmo, false);
+			if (!multiplayer && pmo != null && pmo.player != null && EngineBody(pmo)) NoGlove(pmo);
 			return;
 		}
 		if (arm[0] == null)
@@ -738,7 +739,50 @@ class RSQAV_Handler : EventHandler
 	private bool Live(PlayerPawn pmo)
 	{
 		return pmo != null && playeringame[consoleplayer] && pmo == players[consoleplayer].mo && pmo.health > 0
-			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false));
+			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false)) && !EngineBody(pmo);
+	}
+
+	// ONE BODY (2026-12-28, the owner: "i only wanted to run with one Avatar"). RS Engine has a body of its own, on real bones, in its engine. While that body
+	// stands on this pawn, this one is not worn: no pieces, no arms, no hands, and whoever asks (Worn, RSQ_BodyWorn) hears no. With no body of the engine's on
+	// him (none installed, or Body set to Off there) this one is worn as ever, so there is always one and never two. The holsters stay: they hang from the head.
+	// QuestZDoom 17.3 has no class of that name, so there the question is asked once and the answer is always no.
+	transient int ebAsked;                   // 0 not asked yet, 1 this engine has none, 2 it has
+	transient class<Actor> ebClass;
+	transient Actor ebMine;                  // the body last found on him
+	transient int ebNext;                    // when to look again
+	bool EngineBody(PlayerPawn pmo)
+	{
+		if (ebAsked == 1 || pmo == null) return false;
+		if (ebAsked == 0)
+		{
+			String n = "RSA_AvatarBase";
+			ebClass = n;
+			ebAsked = 1;                         // (and with that engine but no body installed: never one to look for)
+			for (int i = 0; ebClass != null && ebAsked == 1 && i < AllActorClasses.Size(); i++)
+				if (AllActorClasses[i] is ebClass && AllActorClasses[i] != ebClass) ebAsked = 2;
+			if (ebAsked == 1) return false;
+		}
+		if (ebMine) { if (ebMine.target == pmo) return true; ebMine = null; ebNext = 0; }
+		if (level.maptime < ebNext && ebNext - level.maptime <= 7) return false;       // (a new level's clock starts again)
+		ebNext = level.maptime + (level.maptime < 35 ? 1 : 7);     // a body put on is seen within a fifth of a second, and at the start of a level, when the engine's comes, at once
+		let c = pmo.player ? CVar.GetCVar(/*keep*/"vr_avatar", pmo.player) : null;
+		if (c && c.GetString() ~== "none") return false;
+		let it = ThinkerIterator.Create(ebClass);
+		Actor a;
+		while ((a = Actor(it.Next())) != null) if (a.target == pmo) { ebMine = a; return true; }
+		return false;
+	}
+	// ANOTHER MOD'S BARE HAND beside the engine's body (own.zs OnlyAHand): a small glove on top of the body's own hand. Not drawn there either; what it does as a weapon stays.
+	private void NoGlove(PlayerPawn pmo)
+	{
+		let p = pmo.player;
+		for (int i = 0; p && i < 2; i++)
+		{
+			Weapon w = i ? p.OffhandWeapon : p.ReadyWeapon;
+			if (!RSQAV_Own.OnlyAHand(w)) continue;
+			let gs = p.FindPSprite(i ? PSP_OFFHANDWEAPON : PSP_WEAPON);
+			if (gs != null && gs.Caller == w) { gs.Sprite = Actor.GetSpriteIndex('RQAV'); gs.Frame = 0; }
+		}
 	}
 
 	// the same, for the holster code (rig.zs BodyDefaults)

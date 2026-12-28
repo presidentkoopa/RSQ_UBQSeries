@@ -72,7 +72,7 @@ extend class RSQAV_Handler
 	// the button: with whichever hand is free, the other one first
 	private void SgButton(PlayerPawn pmo)
 	{
-		if (level.maptime < sgNext) return;
+		if (level.maptime < sgNext || EngineBody(pmo)) return;      // (the hand on him is not this body's: it cannot make the sign)
 		int r = geBare[1] ? 1 : geBare[0] ? 0 : -1;
 		if (r >= 0) sgAsk[r] = level.maptime + 24;
 		Offend(pmo);
