@@ -21,14 +21,15 @@
 extend class RSQCO_Handler
 {
 	transient int tacTic; transient bool tacYes;
-	transient CVar cvKnows, cvCover;
+	transient CVar cvKnows, cvCover, cvTac;
 
 	// is the engine's map of the level wanted at all?
 	bool TacOn()
 	{
 		if (tacTic == level.maptime + 1) return tacYes;         // (asked many times a tic)
 		tacTic = level.maptime + 1;
-		tacYes = marine != null && marine.leader != null && squad != null && marine.BrainOn() && squad.Asked() && !RSQCO_Marine.InRoom() && (!marine.InHall() || marine.HallTactics());
+		if (cvTac == null) cvTac = CVar.FindCVar("rsqco_tac");
+		tacYes = (cvTac == null || cvTac.GetBool()) && marine != null && marine.leader != null && squad != null && marine.BrainOn() && squad.Asked() && !RSQCO_Marine.InRoom() && (!marine.InHall() || marine.HallTactics());
 		return tacYes;
 	}
 	// ...and is it there? (A second or two after a map begins)

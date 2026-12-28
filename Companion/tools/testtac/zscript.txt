@@ -1,7 +1,7 @@
 version "4.14"
 // TEST ONLY, never ships. THE SQUAD BY THE LEVEL (zscript/rsqco/tacsquad.zs, mapway.zs, cutoff.zs), ONE START ON STOCK DOOM II. NOT RUN.
 // "rsqtt 1" begins it (console.txt); from there it goes by itself, scene after scene, and changes the map itself. Each scene has a limit, and each line of it ends in
-// "NEXT PASS n what" or "NEXT FAIL n what". The last line is "NEXT DONE". Longest it can take: TT_MOST tics.
+// "NEXT PASS n what" or "NEXT FAIL n what". Then "NEXT DONE", the worst cases ("NEXT MS") and "NEXT END". Longest it can take: TT_MOST tics.
 //   1 MAP01  the engine's map is there; Rip is sent where nobody has been; with Knows The Level off he shakes his head
 //   2 MAP07  three of them fight from cover, step out and back, and leave a spot one has come to
 //   3 MAP07  what the engine is told: threat, hurt, claims, and that all of it is let go of; Squad Tactics off
@@ -170,6 +170,7 @@ class RSQTT_Tac : StaticEventHandler
 	{
 		scene = n; stage = 0; tries = 0; mark = 0; cntA = 0; cntB = 0; cntC = 0; was = 0; was2 = 0; tk = 0; keep = 0; keep2 = 0; who1 = null; ptI = 0; ptJ = 0;
 		t0 = -1;
+		if (n > TT_LAST) Set("rsqco_squad", 3);
 		if (n > TT_LAST) { Console.Printf("NEXT DONE: %d passed, %d failed, %d tics", passed, failed, began); return; }
 		if (!(level.MapName ~== MAPS[n])) level.ChangeLevel(MAPS[n], 0, CHANGELEVEL_NOINTERMISSION);
 	}
@@ -185,37 +186,7 @@ class RSQTT_Tac : StaticEventHandler
 			Next(1);
 			return;
 		}
-		if (scene > TT_LAST)
-		{
-			// AFTER THE SCENES (console.txt): THE WORST OF IT: every monster of a map awake at once. Read "TAC cost" and its WORST. Told here: how many are awake, how far off, how many move
-			p.player.cheats |= CF_GODMODE;
-			// everything awake and after you at once: the worst there is for them
-			if (level.maptime == 175)
-			{
-				let wi = ThinkerIterator.Create("Actor");
-				Actor w; int up = 0;
-				while ((w = Actor(wi.Next())) != null)
-				{
-					if (!w.bIsMonster || w.bFriendly || w.health <= 0 || w.bDormant || w.SeeState == null) continue;
-					w.target = p; w.LastHeard = p; w.SetState(w.SeeState); up++;
-				}
-				Console.Printf("NEXT WORST %s: %d awake at once", level.MapName, up);
-			}
-			if (level.maptime % 350 == 5)
-			{
-				let it = ThinkerIterator.Create("Actor");
-				Actor mo; int n = 0, go = 0; double far = 0, near = 100000.0;
-				while ((mo = Actor(it.Next())) != null)
-				{
-					if (!mo.bIsMonster || mo.bFriendly || mo.health <= 0 || mo.target == null) continue;
-					double d = mo.Distance2D(p);
-					n++; far += d; near = min(near, d);
-					if ((mo.pos.xy - mo.prev.xy).Length() > 0.5) go++;
-				}
-				Console.Printf("NEXT FOES %s tic %d: %d awake, %d moving, nearest %.0f, %.0f on average", level.MapName, level.maptime, n, go, n > 0 ? near : 0, n > 0 ? far / n : 0);
-			}
-			return;
-		}
+		if (scene > TT_LAST) { Worst(p); return; }
 		began++;
 		if (began > TT_MOST) { Told(false, "the whole of it has taken too long"); Next(TT_LAST + 1); return; }
 		if (!(level.MapName ~== MAPS[scene])) return;
@@ -718,4 +689,69 @@ class RSQTT_Tac : StaticEventHandler
 			Next(8);
 		}
 	}
+
+	// ==== AFTER THE SCENES, THE WORST OF IT: MAP15, then ABAND10, every monster awake and after you. On each three stretches of 15 s: the new thinking (rsqco_tac) OFF, ON, OFF.
+	// What else the machine is doing is in all three, so the difference is ours. "whole" is all the things of the map in a tic, from this handler to the last thinker.
+	static const String WMAPS[] = { "MAP15", "ABAND10" };
+	const WS_AT = 385; const WS_LONG = 525;
+	int wm; bool wmGo, wmEnd;
+	RSQTT_End last;
+	double wt0; Array<double> wAll;
+	void Stretch(String word)
+	{
+		let h = Hand();
+		int n = wAll.Size();
+		if (n == 0 || h == null) return;
+		// (sorted: a machine with something else to do makes single tics long, the middle one hardly)
+		for (int i = 1; i < n; i++) { double v = wAll[i]; int k = i - 1; while (k >= 0 && wAll[k] > v) { wAll[k + 1] = wAll[k]; k--; } wAll[k + 1] = v; }
+		double sum = 0;
+		for (int i = 0; i < n; i++) sum += wAll[i];
+		Console.Printf("NEXT MS %s %s: whole mean %.2f, middle %.2f, 95 of 100 under %.2f, worst %.2f; Companion's own mean %.3f, worst %.2f; %d tics", level.MapName, word, sum / n, wAll[n / 2], wAll[n * 95 / 100], wAll[n - 1], h.ownMs / n, h.ownMost, n);
+	}
+	void Fresh0() { wAll.Clear(); let h = Hand(); if (h != null) { h.ownMs = 0; h.ownMost = 0; h.ownNow = 0; } }
+	void Worst(PlayerPawn p)
+	{
+		if (wmEnd) return;
+		if (!wmGo) { wmGo = true; Set("rsqco_tac", 1); level.ChangeLevel(WMAPS[wm], 0, CHANGELEVEL_NOINTERMISSION); return; }
+		if (!(level.MapName ~== WMAPS[wm])) return;
+		p.player.cheats |= CF_GODMODE;
+		int t = level.maptime;
+		if (last == null) { last = RSQTT_End(new("RSQTT_End")); last.ChangeStatNum(Thinker.MAX_STATNUM); last.by = self; }
+		if (t == 175)
+		{
+			let wi = ThinkerIterator.Create("Actor");
+			Actor w; int up = 0;
+			while ((w = Actor(wi.Next())) != null)
+			{
+				if (!w.bIsMonster || w.bFriendly || w.health <= 0 || w.bDormant || w.SeeState == null) continue;
+				w.target = p; w.LastHeard = p; w.SetState(w.SeeState); up++;
+			}
+			Console.Printf("NEXT WORST %s: %d awake at once", level.MapName, up);
+		}
+		int k = t - WS_AT;
+		if (k == -35) Set("rsqco_tac", 0);
+		if (k == 0) Fresh0();
+		if (k == WS_LONG) { Stretch("OFF before"); Set("rsqco_tac", 1); }
+		if (k == WS_LONG + 35) Fresh0();
+		if (k == WS_LONG * 2 + 35) { Stretch("ON"); Set("rsqco_tac", 0); }
+		if (k == WS_LONG * 2 + 70) Fresh0();
+		if (k == WS_LONG * 3 + 70)
+		{
+			Stretch("OFF after");
+			Set("rsqco_tac", 1);
+			let h = Hand();
+			if (h != null) h.Totals("WORST");
+			wm++; wmGo = false;
+			if (wm >= 2) { wmEnd = true; Console.Printf("NEXT END"); }
+			return;
+		}
+		wt0 = MSTimeF();
+	}
+}
+
+// the last thing of a tic
+class RSQTT_End : Thinker
+{
+	RSQTT_Tac by;
+	override void Tick() { if (by != null && by.wt0 > 0) { by.wAll.Push(MSTimeF() - by.wt0); by.wt0 = 0; } }
 }

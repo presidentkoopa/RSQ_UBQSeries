@@ -275,7 +275,18 @@ class RSQCO_Handler : EventHandler
 		Console.Printf("RSQCO %s fight: shots %d held %d kills %d blank pellets %d orders %d down %d up %d health %d ledges %d jumps %d dodges %d", word, marine.nShots, marine.nHeld, marine.nKills, marine.nBlank, marine.nOrder, marine.nDown, marine.nUp, marine.health, marine.nMantle, marine.nHop, marine.nDash);
 	}
 
+	// HIS OWN TIME, for the log only: this handler's tic and that of each marine (marine.zs Tick), ms since somebody last set it to 0. His body's pieces, his shots and
+	// what the engine does for them are not in it
+	transient double ownMs, ownNow, ownMost;
 	override void WorldTick()
+	{
+		if (!Debug()) { WorldTick1(); return; }
+		ownMost = max(ownMost, ownNow);                                  // (the marines' of the last tic, and this handler's)
+		double t0 = MSTimeF();
+		WorldTick1();
+		ownNow = MSTimeF() - t0; ownMs += ownNow;
+	}
+	private void WorldTick1()
 	{
 		let pmo = Leader();
 		if (pmo == null) return;

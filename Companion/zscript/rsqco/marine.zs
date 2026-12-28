@@ -369,6 +369,15 @@ class RSQCO_Marine : Actor
 
 	override void Tick()
 	{
+		if (hand == null || !hand.Debug()) { Tick1(); return; }
+		let hd = hand;                                          // (his own time, for the log: handler.zs)
+		double t0 = MSTimeF();
+		Tick1();
+		double t = MSTimeF() - t0;
+		if (hd != null) { hd.ownMs += t; hd.ownNow += t; }
+	}
+	private void Tick1()
+	{
 		TuneTick();             // his numbers as the menu has them (tune.zs)
 		FitTick();              // what is on his gun's mounts: attach.zs
 		Laser();                // (first: it draws from where his muzzle was put last tic)

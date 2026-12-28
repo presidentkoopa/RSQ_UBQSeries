@@ -1,7 +1,5 @@
 // TEST ONLY. What the squad knows of the level and does with it, THE WHOLE LIST FROM ONE START: RS_Engine_SHARED_2, doom2.wad, RSQ Companion, this folder, aband10.wad
 // (Abandon's MAP10 under the name ABAND10, so that Doom II's own maps stay; made by hand, never in the repo). No weapon pack, no RSQ Controls.
-// Starts on MAP01 (+map MAP01). 15850 tics: 7 min 33 s, then it quits. The log is log-tac.txt beside the engine. What may stop the engine comes last.
-// 1 the scenes, which change the map themselves ("NEXT PASS", "NEXT FAIL", "NEXT DONE")   2 MAP15, all awake   3 ABAND10, some 9,000 awake. "TAC cost" every ten seconds all the way
-logfile tac; wi_autoadvance 1; wait 40; rsqtt 1; wait 13000;
-changemap MAP15; wait 1200;
-changemap ABAND10; wait 1600; quit
+// Starts on MAP01 (+map MAP01). The pack goes on by itself; "NEXT END" is the end of it, and the runner stops the game there. 17600 tics, 8 min 23 s, at the very most. The log is log-tac.txt beside the engine.
+// 1 the scenes ("NEXT PASS", "NEXT FAIL", "NEXT DONE")   2 MAP15, all awake   3 ABAND10, some 9,000 awake: on both the new thinking off, on, off ("NEXT MS"). "TAC cost" every ten seconds all the way
+logfile tac; wi_autoadvance 1; wait 40; rsqtt 1; wait 17600; quit

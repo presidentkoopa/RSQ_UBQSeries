@@ -2,14 +2,14 @@
 
 `tacmind.zs` answers what `tacsquad.zs`, `mapway.zs` and `cutoff.zs` ask; the engine version (`companion-tactics`, needs a build) is put away. Through the compilers of both engines (`-norun`): no error; with Hideous
 Destructor and its bridge on SHARED_2: no error. The bridge's seven names (HeAsk, ShareChoose, ShareTick, DamageMobj, GetUp, HitBy) are as they were. Nothing of tacmind is saved; it is felt out again after a load.
-**THE ONE START:** `tools/testtac`, console.txt: 7 min 33 s at the most, alone (it measures). Files: RSQ Companion, this test pack, `aband10.wad` (Abandon's MAP10 renamed, not in the repo).
+**THE ONE START:** `tools/testtac`, console.txt: 8 min 23 s at the most, as alone as can be (it measures); it ends itself at "NEXT END". Files: RSQ Companion, this test pack, `aband10.wad` (Abandon's MAP10 renamed, not in the repo).
 | What | Good is |
 |---|---|
 | 1 MAP01 | "is known": how long that took; he goes where nobody has been; Knows The Level off, a shake of the head |
 | 2, 3 MAP07 | fight from cover, step out and back, load behind it; claims let go of, danger told |
 | 4, 5 MAP11 | round by another gate, a nod, all open up; a lost one: guns on the ways out |
 | 6, 7 MAP15 | a door with one of three at another gate; Hunt Me by another gate |
-| MAP15 and ABAND10, every monster awake | "TAC cost": the mean and THE WORST TIC, no script error. Over 5 ms at the worst: cut the number the line names (felt, lines, rooms' stage) |
+| MAP15 and ABAND10, every monster awake: the new thinking off, on, off (`rsqco_tac`, his menu: Reads The Level), 15 s each | "NEXT MS": the whole tic and the Companion's own part. ON less the mean of the two OFFs is what it costs; other work on the PC is in all three. "TAC cost" names what the worst tic did. Over 5 ms at the worst: cut that number |
 NOT IN IT: falling back from cover to cover in a retreat, a saved game, two players, Hideous Destructor played (its lane has the test for the bridge), the headset, 17.3 played, how it feels.
 KNOWN TO BE LESS than the engine's: gaps under about 40 units wide may be missed; no jumps but those on his own chart; rooms far off are known late; at most 90,000 squares of floor.
 
