@@ -163,6 +163,7 @@ extend class RSQCO_Marine
 	// not his to shoot, strike, or point out to you
 	bool HallSpares(Actor mo)
 	{
+		if (MxVetoed(mo)) return true;                          // (another mod: leave it alone. sharpmind.zs)
 		if (!InHall() || mo == null) return false;
 		if (mo.health >= HA_HELD || HallLesson()) return true;
 		if (YouOwe(mo)) return false;                           // (what put you DOWN, once he is on his way to you: rescue.zs)

@@ -1,0 +1,1 @@
+logfile sharp; wi_autoadvance 1; wait 40; rsqts 1; wait 18250; quit

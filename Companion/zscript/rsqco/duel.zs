@@ -96,6 +96,7 @@ extend class RSQCO_Marine
 	{
 		if (!duelOn) return;
 		RvOver(why);                    // (who won, for his mood: rival.zs)
+		VxOver(why);                    // (he comes out of cover; beaten, his gun falls: sharprival.zs)
 		duelOn = false;
 		SvStop();                       // (beaten he is DOWN and Think comes no further than that: his saber would have stayed lit in his hand. saberduel.zs)
 		hunting = false;

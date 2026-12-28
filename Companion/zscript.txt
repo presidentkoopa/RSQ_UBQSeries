@@ -73,6 +73,10 @@ version "4.14"
 #include "zscript/rsqco/squad.zs"     // the squad brain: they go round, move by turns, load by turns, take a door, get a man up (after mates.zs)
 #include "zscript/rsqco/tacsquad.zs"  // ...by what they know of the level (tacmind.zs): cover, another gate, a room's other door, the ways out (extends RSQCO_Squad, RSQCO_Marine and RSQCO_Handler; after squad.zs)
 #include "zscript/rsqco/sharp.zs"     // how sharp he is: what shows of it, what is on him, leading, his feet, his mood, hearing, corners, barrels (extends RSQCO_Marine)
+#include "zscript/rsqco/sharpguns.zs" // ...his guns, sharper: rounds kept in each, ground given to load, bursts, berserk, guns no table has (extends RSQCO_Marine and RSQCO_Gun; after sharp.zs)
+#include "zscript/rsqco/sharpmind.zs" // ...and what he makes of it: where a lost one comes out, the corner checked, guard, noticing, shadows, other mods' say (extends RSQCO_Marine; after sharp.zs)
+#include "zscript/rsqco/sharpalive.zs" // ...looking alive, and a partner: weight in his aim, a nod, one signals at a time, he creeps when you do, cover beside you, a knee (extends RSQCO_Marine; after sharp.zs)
+#include "zscript/rsqco/sharprival.zs" // ...and against you: his aim by how you cross his view, cover, his step, a room by its ways in, the gun he drops (extends RSQCO_Marine; after sharp.zs)
 #include "zscript/rsqco/tacmind.zs"   // what the squad knows of the level: floor, rooms, ways, cover, danger (extends RSQCO_Handler; after squad.zs)
 #include "zscript/rsqco/mapway.zs"    // he learns the map and finds his own way about it (extends RSQCO_Marine and RSQCO_Handler; after squad.zs and cutoff.zs)
 #include "zscript/rsqco/wristcam.zs"  // RSQCO_WristCam: what he sees, on a screen on your wrist

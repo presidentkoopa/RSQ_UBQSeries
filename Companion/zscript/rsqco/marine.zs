@@ -391,6 +391,8 @@ class RSQCO_Marine : Actor
 		BnTick();               // (brain.zs)
 		SgTick();               // (signals.zs)
 		KxTick();               // (sharp.zs)
+		GxTick();               // (sharpguns.zs: after KxTick, which reads how sharp he is)
+		MxTick();               // (sharpmind.zs: after KxTick too, and before he thinks)
 		if (mate == 0) LrTick();        // (learn.zs)
 		if (mate == 0) DrTick();        // (director.zs)
 		if (mate == 0) RivalTick();            // (rival.zs: what he sees and hears of you in a hunt, his aim in a duel, what he remembers)
@@ -524,6 +526,7 @@ class RSQCO_Marine : Actor
 		body.aimPitch = aimPitch;
 		if (SqAims()) { body.aiming = true; body.aimYaw = sqFace; body.aimPitch = 0; }       // (his gun on a door: squad.zs)
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
+		LxWear();                                               // (a nod, his gun up when you creep, cover beside you, a knee: sharpalive.zs)
 		body.Pose(self, wantYaw, SgLook(foe != null ? foeAt + (0, 0, foe.height * 0.6) : KxWatches() ? kxAt : wantLook), SgDoing(wantGesture));      // (his head goes first: signals.zs)
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
 		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
@@ -749,6 +752,7 @@ class RSQCO_Marine : Actor
 	int UseOf(RSQCO_Gun g)
 	{
 		if (g.shot == RSQCO_Gun.S_MELEE) return 0;
+		if (g.gxMade) return g.gxUse;                           // (what its class says: sharpguns.zs)
 		if (g.shot == RSQCO_Gun.S_MISSILE) return g.missile ~== "BFGBall" ? 40 : 1;
 		return g.pellets >= 14 ? 2 : 1;
 	}
@@ -808,7 +812,7 @@ class RSQCO_Marine : Actor
 	// with Doom's guns told apart by their own numbers, not their names. THE SCORES ARE THIS LANE'S.
 	double Worth(RSQCO_Gun g, double far, int hp, bool boss)
 	{
-		if (g.shot == RSQCO_Gun.S_MELEE) return far < 72.0 ? 30.0 : 0.0;                 // the saw: only what is on him
+		if (g.shot == RSQCO_Gun.S_MELEE) return GxSaw(far);                 // the saw: only what is on him
 		if (g.shot == RSQCO_Gun.S_MISSILE)
 		{
 			if (Bursts(g))
@@ -842,7 +846,7 @@ class RSQCO_Marine : Actor
 			if (g == held) w += 8.0;                                                       // he does not swap for a hair's difference
 			if (w > top) { top = w; best = g; }
 		}
-		if (best == null) best = Sidearm();
+		best = GxLast(best);                                    // (his sidearm, or with none in the table his own shotgun: sharpguns.zs)
 		if (best != null && best != held)
 		{
 			if (held != null) { nSwap++; nextShot = max(nextShot, level.maptime + 18); }     // a swap takes half a second
@@ -883,6 +887,7 @@ class RSQCO_Marine : Actor
 			double sp = mi.vel.Length(), far = toMe.Length();
 			if (sp < 1.0 || far < 1.0 || far / sp > 18.0) continue;                   // not in the next half second
 			if ((mi.vel dot toMe) / (sp * far) < 0.94) continue;                       // not at him
+			if (!LxDives(mi, far / sp)) continue;                                      // too little warning (sharpalive.zs)
 			Vector2 side = (-mi.vel.y, mi.vel.x).Unit();
 			if ((now & 4) != 0) side = -side;
 			if (!Walkable(pos, (pos.xy + side * 40.0, pos.z)))
@@ -976,6 +981,7 @@ class RSQCO_Marine : Actor
 			double far = Distance3D(mo);
 			if (far > SIGHT) continue;
 			if (TandemHeld(mo)) continue;                       // in your headlock: he leaves it alone
+			if (!MxMayTake(mo)) continue;                       // (he has not made it out yet: sharpmind.zs)
 			if (BrainOn()) { cand.Push(mo); candScore.Push(-BnWorth(mo)); continue; }      // (brain.zs)
 			cand.Push(mo); candScore.Push(far - (YouOwe(mo) ? 1000.0 : 0.0) - (his ? 500.0 : 0.0) - (mo.target == leader ? 250.0 : 0.0) - TandemFirst(mo));    // what you threw up is first
 		}
@@ -1015,6 +1021,7 @@ class RSQCO_Marine : Actor
 		if (RvBlind()) return RvLook();                           // (hunting you, and he does not see you: rival.zs)
 		Vector3 you = leader.pos + (0, 0, leader.height * 0.9);
 		if (ackTics > 0) return you;                              // he was just spoken to: he looks at who spoke
+		if (MxOnGuard()) return mxGuardAt;                        // (a way in he watches: sharpmind.zs)
 		if (BrainOn()) return SgAbout(you);                       // (signals.zs)
 		if (now >= lookUntil)
 		{
@@ -1106,9 +1113,10 @@ class RSQCO_Marine : Actor
 		// HE AIMS FROM HIS EYE, AND THE SHOT LEAVES HIS MUZZLE. (Seen on the rig: aiming from the muzzle at an imp that stood
 		// inside its length, the aim swung round and never settled, and he never fired.) Nearer than the gun is long, the
 		// shot leaves his eye too.
-		Vector3 eye = pos + (0, 0, 38.0);
+		Vector3 eye = pos + (0, 0, LxEye());                     // (38, or lower on a knee: sharpalive.zs)
 		Vector3 to = (seesFoe ? foe.pos : foeAt) + (0, 0, foe.height * 0.55);       // unseen: where he last saw it
 		to = KxAim(to, eye, seesFoe);                            // (the part of it that shows, or ahead of it: sharp.zs)
+		to = MxAim(to, eye, seesFoe);                            // (lost: where it will come out; a spectre: a little off it. sharpmind.zs)
 		Vector3 d = to - eye;
 		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
 		if (duelOn) yaw += DuelMiss();                           // (duel.zs)
@@ -1120,8 +1128,7 @@ class RSQCO_Marine : Actor
 		// the turn each think is what is left times the bot's view factor, capped at its view max change, which the code keeps
 		// between 240 and 360 degrees a second (ai_main.c 760-800; chars.h 39-41). 10 degrees a tic is 350 a second. VIEW_PART
 		// IS THIS LANE'S (the factor is in the bots' files). It was a flat 20 degrees a tic: 700 a second, a machine's.
-		aimYaw += clamp(DeltaAngle(aimYaw, yaw) * VIEW_PART, -VIEW_MAX, VIEW_MAX);
-		aimPitch += clamp((pit - aimPitch) * VIEW_PART, -VIEW_MAX * 0.5, VIEW_MAX * 0.5);
+		LxSwing(yaw, pit);                                       // (...and with weight in it, how sharp he is not being 0: sharpalive.zs)
 		if (now < seeTic + RvReact()) return;                        // he has seen it; he has not yet decided to shoot
 
 		// A MONSTER ON TOP OF HIM GETS THE GUN IN ITS FACE (work order B5), whatever the gun's own clock says
@@ -1202,7 +1209,7 @@ class RSQCO_Marine : Actor
 		RSQCO_Gun g = Gun();
 		if (!duelOn) LevelClaim(g);              // with RSQ Gun Bonsai VR: what he deals is this gun's, for its own level (levels.zs)
 		int now = level.maptime;
-		if (roundsOf != g)                      // (a longer magazine: attach.zs)
+		if (!GxSwap(g, true) && roundsOf != g)                      // (each gun keeps what was left in it: sharpguns.zs. A longer magazine: attach.zs)
 		{
 			roundsOf = g; rounds = g.mag + (g.mag > 0 ? fitMore : 0); loadUntil = 0;
 			if (g == sqDry) { sqDry = null; if (g.mag > 0) rounds = 0; }      // (he left it empty: squad.zs)
@@ -1210,7 +1217,7 @@ class RSQCO_Marine : Actor
 		if (now < loadUntil) return;
 		if (g.mag > 0 && rounds <= 0)
 		{
-			if (!SqDraws(g)) LoadNow(g);                        // (squad.zs: another is loading, he draws his sidearm)
+			if (!SqDraws(g) && !GxOther(g)) LoadNow(g);                        // (squad.zs: another is loading, he draws his sidearm)
 			return;
 		}
 		Actor by = duelOn ? Actor(self) : HitBy();      // (in a duel his hits are his own: duel.zs)
@@ -1245,7 +1252,7 @@ class RSQCO_Marine : Actor
 			if (squad) hand.PassAll(self, true);                // (through the others of a squad: mates.zs)
 			for (int i = 0; i < g.pellets; i++)
 			{
-				double a = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.spread * FitBy(fitSpread) * KxSteady();      // (a sight, a grip: attach.zs)
+				double a = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.spread * FitBy(fitSpread) * GxTight(g) * KxSteady();      // (a sight, a grip: attach.zs)
 				double p = pit + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.high;
 				FLineTraceData tr;
 				if (!LineTrace(a, 2048.0, p, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) continue;
@@ -1289,7 +1296,7 @@ class RSQCO_Marine : Actor
 		// HE DOES NOT WIN A FIGHT YOU SIT OUT (seen on the rig: the player walked a corridor without firing and he killed all six
 		// zombiemen). While you have hurt nothing in the last five seconds he fires at well under half the rate (36 to 90, as it
 		// was for his shotgun: two and a half times as slow).
-		nextShot = now + LevelGap(int(g.rate * BnSlack()));      // (LevelGap: Rapid Fire on this gun, levels.zs)
+		nextShot = now + LevelGap(GxGap(g, int(g.rate * BnSlack())));      // (LevelGap: Rapid Fire on this gun, levels.zs)
 		nShots++;
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
 	}
@@ -1352,8 +1359,8 @@ class RSQCO_Marine : Actor
 		if (far < 1.0) return false;
 		Vector2 fwd = to / far;
 		Vector2 side = (-fwd.y, fwd.x);
-		if (fmSide == 0) { fmSide = random[RSQCO_Move](0, 1) == 0 ? 1 : -1; fmTic = now; }
-		if (now - fmTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { fmSide = -fmSide; fmTic = now; }
+		if (fmSide == 0) { fmSide = MxOffSide(random[RSQCO_Move](0, 1) == 0 ? 1 : -1); fmTic = now; }      // (the side it is not facing: sharpmind.zs)
+		if (now - fmTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { fmSide = MxOffSide(-fmSide); fmTic = now; }
 		if ((now & 3) == 0) fmBack = frandom[RSQCO_Move](0.0, 1.0) < BackOdds();
 		if (now < kxBackTic) fmBack = true;                             // (too near for the gun he had: sharp.zs)
 		if (KxRushes()) fmBack = false;
@@ -1365,7 +1372,7 @@ class RSQCO_Marine : Actor
 			if (g.shot == RSQCO_Gun.S_MELEE)
 			{
 				if (far <= radius + foe.radius + 8.0) return false;        // on it: he stands and cuts
-				way = fwd;                                                  // a saw goes straight in
+				way = MxSlant(fwd, side, far, k);                           // a saw goes straight in, or slantwise (sharpmind.zs)
 			}
 			else if (fmBack) way -= fwd;
 			else if (far > ideal + FM_RANGE) way += fwd;
@@ -1705,7 +1712,7 @@ class RSQCO_Marine : Actor
 			if (!going)
 			{
 				vel.xy = (0, 0);
-				if (CheckSight(leader)) wantYaw = AngleTo(leader);
+				if (!MxGuards() && CheckSight(leader)) wantYaw = AngleTo(leader);      // (he watches the ways in: sharpmind.zs)
 			}
 			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 			wantLook = LookNow();
@@ -1721,6 +1728,7 @@ class RSQCO_Marine : Actor
 		if (HkkDown()) { lastPos = pos; return; }                           // off the ledge his hook took him up to (hookkick.zs)
 		if (!heDown && !duelOn && SqMove()) { lastPos = pos; return; }      // his part of the squad's plan (squad.zs)
 		if (!heDown && !duelOn && TsMove()) { lastPos = pos; return; }      // the spot he fights from (tacsquad.zs)
+		if (!heDown && !duelOn && MxCornerMove()) { lastPos = pos; return; }      // he goes and looks round a corner (sharpmind.zs)
 		if (mate == 0)
 		{
 		if (SgRetreatMove(false)) { lastPos = pos; return; }          // a retreat: he covers you (signals.zs)
@@ -1729,6 +1737,7 @@ class RSQCO_Marine : Actor
 		if (MapMindTick()) { lastPos = pos; return; }                 // you are lost: he shows you a door not opened, or a wall (mapmind.zs)
 		}
 
+		if (VxMove()) { lastPos = pos; return; }                      // (against you: his cover, and in the air of a jump: sharprival.zs)
 		double gap = Distance2D(leader);
 		double dz = leader.pos.z - pos.z;
 		bool sees = RvSight();
@@ -1835,6 +1844,7 @@ class RSQCO_Marine : Actor
 			// full speed were "simply too overwhelming in VR" (notes/MOVEMENT_REPORT.md D, which says about 3 metres).
 			// 75 map units is 3 m at his size. THE 8 IS THIS LANE'S: a Doom marine's walk.
 			if (gap < NEAR_SLOW) top = min(top, 8.0);
+			top = LxGait(top, gap, sees);                                   // (you creep: so does he. sharpalive.zs)
 			want = min(top, dist);
 			if (heDown && gap < HE_BRAKE) want = min(want, max(dist * HE_EASE, 1.5));      // (he brakes, or his weight carries him past you)
 			if (mate > 0 && !heDown && MateAhead()) want *= 0.4;            // (one behind another, not one inside another: mates.zs)

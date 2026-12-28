@@ -1,0 +1,8 @@
+GameInfo { AddEventHandlers = "RSQTS_Sharp" }
+// Doom II's groups of maps without their story texts (tools/testtac: one of them waited for a button and cost a start)
+cluster 5 { }
+cluster 6 { }
+cluster 7 { }
+cluster 8 { }
+cluster 9 { }
+cluster 10 { }

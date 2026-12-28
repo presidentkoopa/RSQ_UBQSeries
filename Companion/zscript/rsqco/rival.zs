@@ -188,6 +188,7 @@ extend class RSQCO_Marine
 		}
 		RvEyes();
 		if (hunting) RvEars();
+		VxTick();                                               // (sharprival.zs)
 		RvAim();
 	}
 
@@ -246,7 +247,7 @@ extend class RSQCO_Marine
 		}
 		if (level.maptime < rvBangTic + 18) need *= 0.5;        // the flash of your gun
 		if (level.maptime < rvWarnTic + RV_WARY) need *= 0.6;
-		return max(need / RvKeen(), 2.0);
+		return max(need * VxHidden() / RvKeen(), 2.0);
 	}
 
 	// are you crouched: by the button, or by ducking your head under three quarters of how high it stands
@@ -402,6 +403,7 @@ extend class RSQCO_Marine
 		}
 		if (rvState == RVS_LOOK)
 		{
+			if (VxSearch()) return true;                       // (the room by its ways in: sharprival.zs)
 			// ahead, one side, the other, and behind him; on the way only the two sides
 			int step = (now - rvSince) / RV_STEP + (rvFull ? 0 : 1);
 			if (step < (rvFull ? 4 : 3))
@@ -681,7 +683,8 @@ extend class RSQCO_Marine
 			rvSettle = min(rvSettle + 1.0 / max(rvHold, 1), 1.0);
 		}
 		double w = DU_ERR * RV_BASE * (1.0 + max(Distance2D(leader) - 200.0, 0.0) / RV_ERR_FAR);
-		w *= 1.0 + RV_ERR_HIS * min(vel.xy.Length() / FM_SPEED, 1.0) + RV_ERR_YOU * min(rvPace / 16.0, 1.5);
+		w *= 1.0 + RV_ERR_HIS * min(vel.xy.Length() / FM_SPEED, 1.0) + RV_ERR_YOU * VxCross();      // (min(rvPace / 16.0, 1.5) with How Sharp He Is at 0: sharprival.zs)
+		w *= VxShaky();
 		w *= 1.0 - RV_ERR_SET * rvSettle;
 		if (rvRun <= -2) w *= 1.2;                              // (one F2)
 		rvWild = min(w, RV_ERR_MOST);

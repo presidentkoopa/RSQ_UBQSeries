@@ -69,7 +69,7 @@ extend class RSQCO_Marine
 			class<Actor> gc = hand.guns.guns[i].weapon;
 			if (gc != null && (gc == was || Actor.GetReplacee(gc) == wc)) return hand.guns.guns[i];
 		}
-		return null;
+		return GxMake(wc);                                      // (in no table: what can be read of it. sharpguns.zs)
 	}
 
 	void TakeGun()
@@ -128,7 +128,8 @@ extend class RSQCO_Marine
 		if (h != null && (!Owns(h) || !Loaded(h))) h = null;
 		// (Shoot would hold it for as long as the monster is beside you, and he would stand there with it: his main has that one)
 		if (h != null && foe != null && !duelOn && leader != null && Bursts(h) && foe.Distance3D(leader) < BlastYou(h)) h = null;
-		if (m != null && (!Owns(m) || !Loaded(m))) m = null;
+		if (m != null && (!Owns(m) || !Loaded(m) || GxNoSaw(m))) m = null;
+		m = GxMain(m);                                          // (sharpguns.zs)
 		double heavy = h != null ? Worth(h, far, hp, boss) : 0.0;
 		if (h != null && h == held && heavy > 0) heavy += 8.0;              // (as Choose: no swapping for a hair's difference)
 		if (h != null && foe != null && heavy >= LO_HEAVY) return h;

@@ -16,6 +16,7 @@
 //  11 CORNERS           walking with you he looks into an opening as he comes by it
 //  12 GRENADES          to where they will be, not where they were; after what has just gone behind something; and never up against a ceiling (nades.zs)
 //  13 A BARREL          with a crowd at it, and nobody of yours in reach of it or of the next: he shoots that
+// THE REST OF IT, by the same setting: his guns (sharpguns.zs), what he makes of it (sharpmind.zs), looking alive (sharpalive.zs), against you (sharprival.zs).
 // WHERE FROM (ideas and numbers; no line of any is here): YaPB (Unlicense), ReGameDLL_CS (MIT), TDBots (MIT), ZetaBot (MIT); file and line in notes/BOT_MINING.md.
 // WHAT IT COSTS: at most four lines looked along a tic by each man, most tics one. NUMBERS WITHOUT A NAME BESIDE THEM ARE THIS LANE'S OWN.
 

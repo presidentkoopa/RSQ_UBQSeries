@@ -95,7 +95,7 @@ extend class RSQCO_Marine
 			Sector s = level.PointInSector(q);
 			if (s == null) return false;
 			double zi = s.floorplane.ZatPoint(q);
-			if (abs(zi - z) > MaxStepHeight || s.ceilingplane.ZatPoint(q) - zi < height) return false;
+			if (abs(zi - z) > MaxStepHeight || s.ceilingplane.ZatPoint(q) - zi < WsTall()) return false;
 			if (!level.IsPointInLevel((q, zi + 1.0))) return false;
 			z = zi;
 		}
@@ -103,6 +103,8 @@ extend class RSQCO_Marine
 	}
 
 	// how far it is open that way, up to `most`, 8 units at a time
+	// (how tall he is when he walks, though he may be on a knee now: a place is chosen for standing in)
+	double WsTall() { return tsLow ? tsTall : height; }
 	double WsOpen(Vector2 a, double az, double yaw, double most)
 	{
 		Vector2 u = (cos(yaw), sin(yaw));
@@ -113,7 +115,7 @@ extend class RSQCO_Marine
 			Sector s = level.PointInSector(q);
 			if (s == null) return far - 8.0;
 			double zi = s.floorplane.ZatPoint(q);
-			if (abs(zi - z) > MaxStepHeight || s.ceilingplane.ZatPoint(q) - zi < height || !level.IsPointInLevel((q, zi + 1.0))) return far - 8.0;
+			if (abs(zi - z) > MaxStepHeight || s.ceilingplane.ZatPoint(q) - zi < WsTall() || !level.IsPointInLevel((q, zi + 1.0))) return far - 8.0;
 			z = zi;
 		}
 		return most;
@@ -179,7 +181,7 @@ extend class RSQCO_Marine
 		wsRays++;
 		FCheckPosition tm;
 		if (!CheckPosition(p, false, tm)) return false;
-		return tm.ceilingz - tm.floorz >= height && abs(tm.floorz - FloorAt(p)) <= MaxStepHeight;
+		return tm.ceilingz - tm.floorz >= WsTall() && abs(tm.floorz - FloorAt(p)) <= MaxStepHeight;
 	}
 
 	// ------------------------------------------------------------------------------------------------ your guns
@@ -533,8 +535,8 @@ extend class RSQCO_Marine
 	private void WsFlip()
 	{
 		int now = level.maptime;
-		if (wsSide == 0) { wsSide = random[RSQCO_Move](0, 1) == 0 ? 1 : -1; wsSideTic = now; }
-		if (now - wsSideTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { wsSide = -wsSide; wsSideTic = now; }      // (FightMove's own odds)
+		if (wsSide == 0) { wsSide = MxOffSide(random[RSQCO_Move](0, 1) == 0 ? 1 : -1); wsSideTic = now; }      // (the side it is not facing: sharpmind.zs)
+		if (now - wsSideTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { wsSide = MxOffSide(-wsSide); wsSideTic = now; }      // (FightMove's own odds)
 	}
 
 	// at his place: from side to side, across the line to his monster. Covering you, or with nothing to shoot at: he stands
@@ -862,6 +864,7 @@ extend class RSQCO_Marine
 			if (!WsTry()) wsStage = 3;
 		}
 		else if (wsStage == 3 && wsRays == 0) { wsStage = 0; WsChoose(); }
+		if (GxMove()) return true;                                      // (he gives ground while he loads, or goes in with his fists: sharpguns.zs)
 		if (!wsHas && wsNone) return false;                             // nowhere good: FightMove
 		if (!wsHas) return WsGo((0, 0), 0);                             // choosing: a third of a second
 		return WsWalk();

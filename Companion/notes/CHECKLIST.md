@@ -1,0 +1,111 @@
+# Rip: the big checklist
+
+Drafted 28 December 2026. **Test** is ticked when the hidden test has shown it in a real game. **You** is ticked when you have seen it in the headset and it felt right. Nothing here is ticked because it was written or because it compiles.
+
+To get all three marines: Squad Size 3 in his menu. How Sharp He Is stands beside His Character on the first page; Reads The Level is in Test and Debug.
+
+## 1. Bugs found on the way
+
+| Test | You | What | State |
+|---|---|---|---|
+| [ ] | [ ] | The squad no longer takes monster-only lines for walls | mended; a small build of your present Companion with only this is ready |
+| [ ] | [ ] | He learns small closed rooms too | mended |
+
+## 2. The squad reads the level (branch companion-tactics-script)
+
+| Test | You | You should see | Try it here |
+|---|---|---|---|
+| [ ] | [ ] | He goes where you point, round corners and through doors, also where nobody has been | MAP01, point across the courtyard |
+| [ ] | [ ] | Each man fights from his own cover, steps out to shoot, goes back to load | MAP07, MAP15 |
+| [ ] | [ ] | He leaves his cover when they come round it or get on him | MAP07 |
+| [ ] | [ ] | One or two go in by another door and hold their fire; a nod; all open up | MAP11 |
+| [ ] | [ ] | With three men, one goes to a second way in while you stack on a door | MAP15 |
+| [ ] | [ ] | A monster disappears: their guns go to the ways out of that room | MAP11 |
+| [ ] | [ ] | In Hunt Me he comes at you from a door you did not expect | MAP15 |
+| [ ] | [ ] | They keep away from ground where one of you was just hit | any |
+| not in the test | [ ] | Falling back, they go from cover to cover | lose a fight on purpose |
+| not in the test | [ ] | Save, load, and he is himself again within seconds | any |
+
+## 3. How he fights (branch companion-sharper)
+
+| Test | You | You should see | Try it here |
+|---|---|---|---|
+| [ ] | [ ] | Shoots the part that shows, not the sill in front of it | an imp on a ledge or behind a window |
+| [ ] | [ ] | Turns on the pinky biting him before the far one | |
+| [ ] | [ ] | Leads runners with rockets and plasma | give him a launcher |
+| [ ] | [ ] | Another gun at once when it is too near or too far | |
+| [ ] | [ ] | Whips round when something unseen hits him, and the others look too | |
+| [ ] | [ ] | Gun stays on the body a moment after the last kill | |
+| [ ] | [ ] | Plants his feet when the monster is after you and nothing is after him | |
+| [ ] | [ ] | Bolder after kills, careful after a beating, and it wears off | a whole map |
+| [ ] | [ ] | Hears something near that nobody sees, and looks about there, not exactly there | |
+| [ ] | [ ] | Looks into openings as he walks past | |
+| [ ] | [ ] | Grenades land where they will be; none off a low ceiling | with RSQ Grenade |
+| [ ] | [ ] | Shoots a barrel with a crowd at it, never with you or a mate near it or the next one | |
+
+## 4. Being written now (same branch)
+
+The row stays only if it survives the review.
+
+| Test | You | You should see |
+|---|---|---|
+| [ ] | [ ] | Gives ground and gets out of the line while he loads |
+| [ ] | [ ] | A gun he puts away half empty is still half empty when he takes it back |
+| [ ] | [ ] | Long bursts near, short ones far off |
+| [ ] | [ ] | With berserk he goes in with his fists; badly hurt he does not |
+| [ ] | [ ] | Uses guns from mods that have no table for him |
+| [ ] | [ ] | Aims where a lost monster will come out, then checks the corner and comes back |
+| [ ] | [ ] | Told to stay, he watches the ways in, turn by turn |
+| [ ] | [ ] | Is slower to notice what is far, still or in the dark |
+| [ ] | [ ] | Spectres spoil his aim |
+| [ ] | [ ] | Steps to the side a monster is not facing; weaves toward far ones |
+| [ ] | [ ] | His gun has weight when it swings, and is never perfectly still |
+| [ ] | [ ] | Nods at a good kill of yours, a beat late, seldom |
+| [ ] | [ ] | Only one marine signals at a time |
+| [ ] | [ ] | Creeps when you creep |
+| [ ] | [ ] | Takes cover beside you when you stop somewhere bad; a knee for a long shot |
+| [ ] | [ ] | With little warning he is sometimes hit instead of always diving clear |
+
+## 5. Against you: 1 v 1 and Hunt Me only
+
+| Test | You | You should see | State |
+|---|---|---|---|
+| [ ] | [ ] | Rushes you when he hears you load or click empty | written |
+| [ ] | [ ] | Misses more when you cross his view fast or show little of yourself | being written |
+| [ ] | [ ] | Takes cover to load, and comes out again | being written |
+| [ ] | [ ] | Searches a room by its doors | being written |
+| [ ] | [ ] | Changes his step when you have him in your sights | being written |
+
+## 6. He stays your partner
+
+| Test | You | Must hold with everything on |
+|---|---|---|
+| [ ] | [ ] | Nothing of his ever hurts you |
+| [ ] | [ ] | He never shoots through you |
+| [ ] | [ ] | He leaves you your kills, and the boss |
+| [ ] | [ ] | He does not get under your feet or fill your view |
+| [ ] | [ ] | How Sharp He Is at 0: the marine he was before |
+
+## 7. What it costs
+
+| Test | Must hold |
+|---|---|
+| [ ] | MAP15, every monster awake: a small part of a tic, no hitch |
+| [ ] | Abandon MAP10, every monster awake: the same |
+| [ ] | Hideous Destructor's MAP15, 160 monsters |
+| [ ] | No script error in any of them |
+
+## 8. Works with
+
+| Test | You | What |
+|---|---|---|
+| [ ] | [ ] | Hideous Destructor and its bridge, played with the new Companion |
+| [ ] | [ ] | QuestZDoom 17.3, played |
+| [ ] | [ ] | Two players |
+| [ ] | [ ] | Your whole series loaded together |
+
+## 9. Left for later
+
+- **His voice.** Needs sounds from you.
+- Alternate fire of modded guns: needs a word in each gun's table.
+- A jump in the middle of a gunfight against you.

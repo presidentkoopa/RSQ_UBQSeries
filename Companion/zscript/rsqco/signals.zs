@@ -197,6 +197,7 @@ extend class RSQCO_Marine
 			if (!all && i != bnAsk && i != (bnAsk + n - 1) % n) continue;       // (the two it has just asked about)
 			Actor mo = bnWho[i];
 			if (mo == null || bnSeeHim[i] == 0 || !Hostile(mo) || sgKnown.Find(mo) != sgKnown.Size()) continue;
+			if (!MxMayTake(mo)) continue;                                       // (he has not made it out yet: sharpmind.zs)
 			sgKnown.Push(mo);
 			double far = Distance2D(mo);
 			if (far < near) { near = far; best = mo; }
@@ -209,7 +210,7 @@ extend class RSQCO_Marine
 			if (bnHurtBy != null && (bnHurtBy != sgSee || now >= sgSeeNext))
 			{
 				if (BnSeesHim(bnHurtBy)) SgNotice(bnHurtBy, bnHurtBy.pos);
-				else if (sgSees && now >= sgSnapEnd + SG_SEE_EVERY) SgSnap(SG_GLANCE, 0.9);
+				else if (sgSees && now >= sgSnapEnd + SG_SEE_EVERY) { if (LxMay(LX_HURT)) SgSnap(SG_GLANCE, 0.9); }      // (one of them at a time: sharpalive.zs)
 			}
 		}
 	}
@@ -321,6 +322,7 @@ extend class RSQCO_Marine
 		bool back = sgStare >= SG_STARE && now >= sgBackNext;
 		if (!back && now < sgYouNext) return;
 		if (hot && (Distance2D(foe) < SH_BUSY || RetreatOn())) return;          // (something is on him)
+		if (!back && !LxMay(LX_LOOK)) { sgYouNext = now + 35 + mate * 9; return; }      // (another of them is looking at you: sharpalive.zs)
 		int tics = hot ? SG_GLANCE : (back && gap <= SG_FACE) ? random[rsqcolook](70, 105) : 35;
 		sgYouHot = hot; sgYouBack = back;
 		sgYouFrom = now;
@@ -444,7 +446,7 @@ extend class RSQCO_Marine
 		}
 		// one glance at your hands, and then the monsters
 		bool cover = YouReload() && BnCover();
-		if (cover && !sgRlWas && sgSees && now >= sgSnapEnd && Distance2D(leader) >= SG_NEAR && !RetreatOn()) SgSnap(7, 0.6);
+		if (cover && !sgRlWas && sgSees && now >= sgSnapEnd && Distance2D(leader) >= SG_NEAR && !RetreatOn() && LxMay(LX_LOAD)) SgSnap(7, 0.6);
 		sgRlWas = cover;
 	}
 	// (brain.zs YouReload)

@@ -1140,6 +1140,7 @@ extend class RSQCO_Marine
 	void LoadNow(RSQCO_Gun g)
 	{
 		int now = level.maptime;
+		GxLoads();                                              // (what is in it now: sharpguns.zs)
 		rounds = g.mag + fitMore;
 		loadUntil = now + g.reload;
 		nextShot = loadUntil;

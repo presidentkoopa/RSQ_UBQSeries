@@ -80,7 +80,7 @@ extend class RSQCO_Marine
 		// WITH A LONG GUN IN HIS HANDS THE JAB IS THE GUN'S BUTT (Butt, marine.zs: work order B5): at once, no move to wait for.
 		// The boot is still every third blow. (Decided at the merge of 2026-12-23; the owner may say otherwise.)
 		RSQCO_Gun g = Gun();
-		if (mlMove == ML_JAB && g.shot != RSQCO_Gun.S_MELEE && g.muzzle >= 25.0)
+		if (mlMove == ML_JAB && GxFist() == 1 && g.shot != RSQCO_Gun.S_MELEE && g.muzzle >= 25.0)      // (with berserk it is his fist: sharpguns.zs)
 		{
 			Butt(yaw);
 			mlMove = ML_NONE; mlAfter = false;
@@ -110,7 +110,7 @@ extend class RSQCO_Marine
 		double yaw = AngleTo(v);
 		LevelBare();                // (his bare hands have a level of their own: levels.zs)
 		Actor by = HitBy();         // (you or him: hall.zs)
-		int dmg = random[RSQCO_Shot](1, 10) * 2;                                            // Doom's punch
+		int dmg = random[RSQCO_Shot](1, 10) * 2 * GxBlow();                                            // Doom's punch
 		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		String what = v.GetClassName() .. "";
 		bool canShove = !v.bDontThrust;
