@@ -3,6 +3,13 @@
 // Until now he had your trail (400 crumbs of it) and the floor within 960 units (squad.zs RSQCO_Field). Now he keeps every place either of you has walked, all over the map.
 // Switch: Learns The Map (rsqco_chart, on). Off, nothing here is asked and he is as he was.
 //
+// SINCE RS ENGINE (12-28): THE ENGINE KNOWS THE LEVEL, whole, before anybody has walked it (TacMap: the engine's zscript/tacmap.zs). While it is there (tacsquad.zs
+// TacReady) MwAsk asks IT for the way and MwStep walks it, by the same code as ever: a walk, a drop, a ledge, a gap, a door, a lift, a teleporter. What is
+// below, the chart, stays for two things: WHERE THE SQUAD HAS BEEN, and the way he finds by himself while the engine has none for him.
+//   Knows The Level (rsqco_knows)   1 he knows every room from the start. 0 only where one of you has been: a way of the engine's that goes anywhere else
+//                                   is no way, and he looks on his own chart.
+// A way of the engine's that asks for a door or a lift he never works (one that works once: marine.zs UseLine) is no way either.
+//
 //   GO WHERE I POINT   no straight way there: he goes round by the ways he knows. None known: the shake of the head, as ever.
 //   BACK TO HIS POST   caught on something, or put off it by a fight: he looks for a way before he gives it up.
 //   COMING TO YOU      your trail is a long way round: he takes the short one. And before he would be put beside you (marine.zs CatchUp) he tries to walk it,
@@ -109,6 +116,15 @@ class RSQCO_Chart play
 		}
 		if (abs(tm.floorz - z) > a.MaxStepHeight || tm.ceilingz - max(tm.floorz, z) < a.height || !level.IsPointInLevel((p, tm.floorz + 1.0))) return CH_NO;
 		return tm.floorz;
+	}
+	// has either of you been about here?
+	const CH_KNOWN = 176.0;         // a hall's places are up to CH_LONG apart, and one may have walked down its other side
+	bool Known(Vector3 p)
+	{
+		int x = Sq(p.x), y = Sq(p.y);
+		for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++)
+			for (int m = box[Bucket(x + i, y + j)]; m >= 0; m = nNext[m]) if ((Flat(m) - p.xy).Length() < CH_KNOWN && abs(nz[m] - p.z) < 72.0) return true;
+		return false;
 	}
 	// can he walk straight from p to q?
 	bool Clear(RSQCO_Feeler a, Vector3 p, Vector3 q)
@@ -626,6 +642,8 @@ extend class RSQCO_Marine
 	const MW_HOME = 2;              // to you
 	const MW_ROUND = 3;             // round their side (squad.zs)
 	const MW_CUT = 4;               // to cut you off (cutoff.zs)
+	const MW_COVER = 5;             // to the spot he is going to fight from (tacsquad.zs)
+	const MW_CLIMB = 67.0;          // the highest ledge he takes: 1.2 of him (marine.zs TryMantle)
 	const MW_THINK = 1;             // MwStep's answers: still looking for a way
 	const MW_GOES = 2;
 	const MW_THERE = 3;
@@ -636,7 +654,11 @@ extend class RSQCO_Marine
 
 	int mwWhy, mwState;             // mwState: 0 none, 1 a search, 2 on his way
 	Vector3 mwTo;
-	Array<int> mwE, mwN, mwK, mwL;  // each way: its number, the place it leads to, its kind, its line
+	Array<int> mwE, mwN, mwK, mwL;  // each way: its number and the place it leads to on his chart (-1: the engine's), its kind, its line
+	Array<double> mwX, mwY, mwZ;    // ...and where that is
+	bool mwEng;                     // this way is the engine's
+	transient int mwTk;             // the engine's ticket for it and one more, 0 none. (A saved game keeps no tickets: he asks again)
+	double mwSeg;                   // how long the bit he is on is
 	int mwI, mwTic, mwClock, mwLast, mwStuck, mwAgain, mwHop, mwAim, mwTight, mwRest;
 	double mwLen;
 	bool mwMust, mwWas, mwWent;
@@ -645,12 +667,139 @@ extend class RSQCO_Marine
 	int nMwPost, nMwHome, nMwRound, nMwCut, nMwThere, nMwNone;
 
 	private RSQCO_Feeler MwFeel() { return hand != null && hand.squad != null && leader != null ? hand.squad.Feels(leader) : null; }
-	bool MwOn() { return hand != null && hand.chart != null && hand.ChartOn() && !InHall() && !InRoom(); }
+	bool MwChartOn() { return hand != null && hand.chart != null && hand.ChartOn() && !InHall() && !InRoom(); }
+	// is the engine to be asked, for this? (Where you send him and the way to you are Learns The Map's, and never in the hall; the rest is the squad's)
+	bool MwTac(int why) { return hand != null && leader != null && hand.TacReady() && (why >= MW_ROUND || (hand.ChartOn() && !InHall())); }
+	bool MwOn() { return MwChartOn() || MwTac(MW_HOME); }
 
 	// find me a way there. False: there is none, or somebody else is asking
 	bool MwAsk(Vector3 to, int why, bool now = false)
 	{
-		if (!MwOn()) return false;
+		if (MwTac(why) && (mwWhy != why || mwAgain < 2))          // (twice it has led him wrong: his own map)
+		{
+			int t = MwTacAsk(to, why);
+			if (t >= 0)
+			{
+				if (hand.chart != null) hand.chart.Drop1(self);
+				MwTicketOff();
+				if (mwWhy != why) { mwAgain = 0; mwWent = false; }
+				mwTk = t + 1; mwEng = true;
+				mwWhy = why; mwState = 1; mwTo = to; mwTic = level.maptime;
+				return true;
+			}
+		}
+		return MwChartAsk(to, why, now);
+	}
+	private void MwTicketOff() { if (mwTk > 0) TacMap.DropWay(mwTk - 1); mwTk = 0; }
+	// your keys are his (marine.zs UseLine runs a locked door in your name): the engine asks HIS pockets, so he carries the same ones
+	void MwKeys()
+	{
+		TsUp();                                                 // (and his whole height, if he was ducking: tacsquad.zs)
+		if (leader == null) return;
+		int n = 0;
+		for (Inventory i = leader.Inv; i != null && n < 400; i = i.Inv)
+		{
+			n++;
+			if (!(i is "Key") || FindInventory(i.GetClass()) != null) continue;
+			GiveInventory(i.GetClass(), 1);
+		}
+	}
+	private int MwTacAsk(Vector3 to, int why)
+	{
+		MwKeys();
+		if (why == MW_CUT) return TacMap.AskWay(self, to, TacMap.QUICK, 0, MW_CLIMB, RSQCO_Chart.CH_GAP);      // (he is against you: no friend's number)
+		int mood = TacMap.QUICK;
+		if (why == MW_ROUND || why == MW_COVER) mood = TacMap.APART | TacMap.SAFE;
+		if (why == MW_ROUND && hand.squad != null && hand.squad.foes.Size() > 0)
+		{
+			mood = mood | TacMap.UNSEEN;
+			for (int i = 0; i < hand.squad.foes.Size() && i < 8; i++) if (hand.squad.foes[i] != null) TacMap.WayEyes(hand.squad.foes[i]);
+		}
+		return TacMap.AskWay(self, to, mood, RSQCO_Squad.TS_TEAM, MW_CLIMB, RSQCO_Chart.CH_GAP);
+	}
+	private void MwClear()
+	{
+		mwE.Clear(); mwN.Clear(); mwK.Clear(); mwL.Clear();
+		mwX.Clear(); mwY.Clear(); mwZ.Clear();
+	}
+	Vector3 MwAt(int i) { return (mwX[i], mwY[i], mwZ[i]); }
+	// may he work this door, this lift? What works once is never his, nor what asks for a key you have not
+	private bool MwWorks(int ln, bool lift)
+	{
+		if (ln < 0) return true;                                // (nothing to work: it goes by itself, or it is open)
+		if (ln >= level.Lines.Size()) return false;
+		Line l = level.Lines[ln];
+		if (!lift && !RSQCO_Chart.Shut(l, Height)) return true;
+		int fam = RSQCO_Lines.Family(l), lock = RSQCO_Lines.Lock(l);
+		if (fam != (lift ? RSQCO_Lines.FAM_LIFT : RSQCO_Lines.FAM_DOOR) || !RSQCO_Lines.Repeats(l)) return false;
+		return lock <= 0 || leader.CheckKeys(lock, false, true);
+	}
+	// (Knows The Level off) has one of you been all along this way?
+	private bool MwBeen()
+	{
+		if (hand.chart == null) return false;
+		Vector3 was = pos;
+		for (int i = 0; i < mwX.Size(); i++)
+		{
+			Vector3 q = MwAt(i), d = q - was;
+			int n = mwK[i] == RSQCO_Chart.WALK ? min(int(d.xy.Length() / 128.0), 64) : 0;
+			for (int k = 1; k <= n; k++) if (!hand.chart.Known(was + d * (double(k) / (n + 1)))) return false;
+			if (!hand.chart.Known(q)) return false;
+			was = q;
+		}
+		return true;
+	}
+	// a way the engine has found is his now, ticket t (and the ticket is done with). False: it is none for him
+	bool MwTake(int t, int why, Vector3 to)
+	{
+		if (mwWhy != 0 && mwWhy != why) MwDrop();                // (what he was on: his cover)
+		int n = TacMap.WayState(t) == TacMap.FOUND ? TacMap.WaySteps(t) : 0;
+		double len = TacMap.WayLength(t);
+		bool ok = n > 0 && n <= 1024 && !TacMap.WayPartial(t);      // (one that only goes near it is what a shake of the head is for)
+		MwClear();
+		String no = n <= 0 ? "there is none" : "it does not go all the way";
+		for (int i = 0; i < n && ok; i++)
+		{
+			Vector3 q; int k, ln;
+			[q, k, ln] = TacMap.WayStep(t, i);
+			int kind = k == TacMap.DROP ? RSQCO_Chart.DROP : k == TacMap.CLIMB ? RSQCO_Chart.CLIMB : k == TacMap.JUMP ? RSQCO_Chart.JUMP : k == TacMap.LIFT ? RSQCO_Chart.LIFT : k == TacMap.TELE ? RSQCO_Chart.TELE : RSQCO_Chart.WALK;
+			bool works = k == TacMap.LIFT || k == TacMap.DOOR;
+			if (works && !MwWorks(ln, k == TacMap.LIFT)) { ok = false; no = "a door or a lift on it is not his to work"; }
+			mwE.Push(-1); mwN.Push(-1); mwK.Push(kind); mwL.Push(works && ln < level.Lines.Size() ? ln : -1);
+			mwX.Push(q.x); mwY.Push(q.y); mwZ.Push(q.z);
+		}
+		TacMap.DropWay(t);
+		if (ok && !hand.KnowsAll() && !MwBeen()) { ok = false; no = "neither of you has been there"; }
+		if (!ok) { Say(String.Format("MAP the engine's way for %d is not for him: %s", why, no)); MwClear(); return false; }
+		if (mwWhy != why) { mwAgain = 0; mwWent = false; }
+		mwWhy = why; mwEng = true; mwTo = to; mwLen = len;
+		MwSet();
+		return true;
+	}
+	private void MwSet()
+	{
+		mwState = 2; mwI = 0; mwStuck = 0; mwHop = -1; mwAim = 0; mwTight = 0; mwRest = 0;
+		mwLast = level.maptime;
+		MwLeg();
+		Say(String.Format("MAP a way for %d%s: %d places, %.0f long, found in %d tics", mwWhy, mwEng ? " by the engine" : "", mwX.Size(), mwLen, max(level.maptime - mwTic, 0)));
+	}
+	// the clock starts again for the next bit of it
+	private void MwLeg() { mwClock = level.maptime; mwSeg = mwI < mwX.Size() ? ((mwX[mwI], mwY[mwI]) - pos.xy).Length() : 0.0; }
+	// the line of the lift this place is on, -1 none
+	private int MwLift(int i)
+	{
+		if (!mwEng) return hand.chart != null ? hand.chart.nLift[mwN[i]] : -1;
+		if (mwK[i] == RSQCO_Chart.LIFT) return mwL[i];
+		return i + 1 < mwK.Size() && mwK[i + 1] == RSQCO_Chart.LIFT ? mwL[i + 1] : -1;
+	}
+	private double MwOver(int i) { return !mwEng && hand.chart != null ? hand.chart.nOver[mwN[i]] : 0.0; }
+
+	// the same on his own chart
+	bool MwChartAsk(Vector3 to, int why, bool now = false)
+	{
+		if (!MwChartOn()) return false;
+		MwTicketOff();
+		mwEng = false;
 		let a = MwFeel();
 		if (a == null || (hand.chart.Busy(self) && !now)) return false;
 		int from = hand.chart.Near(a, pos), goal = from >= 0 ? hand.chart.Near(a, to) : -1;
@@ -662,8 +811,9 @@ extend class RSQCO_Marine
 	void MwDrop()
 	{
 		if (hand != null && hand.chart != null) hand.chart.Drop1(self);
-		mwWhy = 0; mwState = 0; mwAgain = 0; mwWent = false; mwMust = false;
-		mwE.Clear(); mwN.Clear(); mwK.Clear(); mwL.Clear();
+		MwTicketOff();
+		mwWhy = 0; mwState = 0; mwAgain = 0; mwWent = false; mwMust = false; mwEng = false;
+		MwClear();
 	}
 
 	// is the search through? MW_THINK, MW_GOES (there is a way), MW_NONE
@@ -671,18 +821,29 @@ extend class RSQCO_Marine
 	{
 		if (mwState == 2) return MW_GOES;
 		let c = hand != null ? hand.chart : null;
-		if (mwState != 1 || c == null || c.sWho != self || !MwOn()) return MW_NONE;
+		if (mwState == 1 && mwEng)
+		{
+			if (mwTk == 0) return MwAsk(mwTo, mwWhy, mwWhy == MW_POST) ? MW_THINK : MW_NONE;      // (a game loaded: it kept no ticket)
+			int st = TacMap.WayState(mwTk - 1);
+			if (st == TacMap.WORKING && level.maptime < mwTic + 175) return MW_THINK;
+			int t = mwTk - 1;
+			mwTk = 0;
+			if (st == TacMap.FOUND && MwTake(t, mwWhy, mwTo)) return MW_GOES;
+			TacMap.DropWay(t);
+			// (the engine has none for him: is there one on his own map? He may have seen you do what it does not know of)
+			return MwChartAsk(mwTo, mwWhy, mwWhy == MW_POST) ? MW_THINK : MW_NONE;
+		}
+		if (mwState != 1 || c == null || c.sWho != self || !MwChartOn()) return MW_NONE;
 		if (c.sState == 1) return MW_THINK;
 		mwLen = c.sLen;
 		if (!c.Take(mwE)) { c.Drop1(self); return MW_NONE; }
-		mwN.Clear(); mwK.Clear(); mwL.Clear();
+		mwN.Clear(); mwK.Clear(); mwL.Clear(); mwX.Clear(); mwY.Clear(); mwZ.Clear();
 		// (first the place he starts from: a straight walk)
 		mwN.Push(c.sFrom); mwK.Push(RSQCO_Chart.WALK); mwL.Push(-1);
 		for (int i = 0; i < mwE.Size(); i++) { int e = mwE[i]; mwN.Push(c.wTo[e]); mwK.Push(c.wKind[e]); mwL.Push(c.wLine[e]); }
 		mwE.Insert(0, -1);
-		mwState = 2; mwI = 0; mwStuck = 0; mwHop = -1; mwAim = 0; mwTight = 0; mwRest = 0;
-		mwClock = level.maptime; mwLast = level.maptime;
-		Say(String.Format("MAP a way for %d: %d places, %.0f long, found in %d tics", mwWhy, mwN.Size(), mwLen, level.maptime - mwTic));
+		for (int i = 0; i < mwN.Size(); i++) { int p = mwN[i]; mwX.Push(c.nx[p]); mwY.Push(c.ny[p]); mwZ.Push(c.nz[p]); }
+		MwSet();
 		return MW_GOES;
 	}
 
@@ -690,11 +851,11 @@ extend class RSQCO_Marine
 	private int MwFail(String why, bool blame)
 	{
 		let c = hand.chart;
-		if (blame && mwI < mwN.Size()) c.Failed(mwE[mwI], mwN[mwI]);
+		if (blame && c != null && !mwEng && mwI < mwN.Size()) c.Failed(mwE[mwI], mwN[mwI]);
 		mwAgain++;
 		Say(String.Format("MAP way %d of %d fails, %s", mwI, mwN.Size(), why));
 		vel.xy = (0, 0);
-		if (mwAgain <= MW_TRIES && mwWhy < MW_ROUND && MwAsk(mwTo, mwWhy)) return MW_THINK;
+		if (mwAgain <= MW_TRIES && (mwWhy < MW_ROUND || (mwEng && !blame)) && MwAsk(mwTo, mwWhy)) return MW_THINK;
 		nMwNone++;
 		return MW_NONE;
 	}
@@ -718,7 +879,7 @@ extend class RSQCO_Marine
 			if (r != MW_GOES) return r;
 		}
 		let c = hand.chart;
-		if (c == null) return MW_NONE;
+		if (c == null && !mwEng) return MW_NONE;
 		int now = level.maptime;
 		if (now > mwLast + 1) mwClock += now - mwLast - 1;            // (something else had him meanwhile: not the way's fault)
 		mwLast = now;
@@ -728,12 +889,18 @@ extend class RSQCO_Marine
 		// ---- the places he has reached
 		for (int g = 0; g < 4 && mwI < n; g++)
 		{
-			Vector3 q = c.At(mwN[mwI]);
+			Vector3 q = MwAt(mwI);
 			int k = mwK[mwI], next = mwI + 1 < n ? mwK[mwI + 1] : RSQCO_Chart.WALK;
 			double near = next == RSQCO_Chart.WALK ? REACH : 14.0;            // (a jump, a drop, a lift or a teleporter next: right on it)
+			// (he has walked over the teleporter's line and is through it already)
+			if (next == RSQCO_Chart.TELE)
+			{
+				Vector3 o = MwAt(mwI + 1);
+				if ((o.xy - pos.xy).Length() < 48.0 && abs(o.z - pos.z) < 48.0 && (o.xy - q.xy).Length() > 96.0) { mwI += 2; MwLeg(); mwStuck = 0; mwAim = 0; mwRest = 0; continue; }
+			}
 			if ((q.xy - pos.xy).Length() > near || abs(q.z - pos.z) > MaxStepHeight || (k == RSQCO_Chart.JUMP && !OnFloor())) break;
-			c.Went(mwE[mwI], mwN[mwI]);
-			mwI++; mwClock = now; mwStuck = 0; mwAim = 0; mwRest = 0;
+			if (!mwEng) c.Went(mwE[mwI], mwN[mwI]);
+			mwI++; MwLeg(); mwStuck = 0; mwAim = 0; mwRest = 0;
 		}
 		if (mwI >= n)
 		{
@@ -741,20 +908,23 @@ extend class RSQCO_Marine
 			double left = (mwTo.xy - pos.xy).Length();
 			if (left < 16.0) { nMwThere++; vel.xy = (0, 0); Say("MAP he is there"); return MW_THERE; }
 			MwStick();
-			if (mwStuck > 24 || now > mwClock + 140) { nMwThere++; vel.xy = (0, 0); Say(String.Format("MAP he is there, but for %.0f", left)); return left < 64.0 ? MW_THERE : MW_NONE; }
+			if (mwStuck > 24 || now > mwClock + 140 + int(left * 2.0 / max(pace, 1.0))) { nMwThere++; vel.xy = (0, 0); Say(String.Format("MAP he is there, but for %.0f", left)); return left < 64.0 ? MW_THERE : MW_NONE; }
 			MwToward(mwTo.xy, pace);
 			return MW_GOES;
 		}
 
-		Vector3 q = c.At(mwN[mwI]);
+		Vector3 q = MwAt(mwI);
 		int kind = mwK[mwI];
 		Line l = null;
 		if (mwL[mwI] >= 0 && mwL[mwI] < level.Lines.Size()) l = level.Lines[mwL[mwI]];
 		double far = (q.xy - pos.xy).Length();
 
 		// ---- the clock: every way has its time
-		bool slow = kind == RSQCO_Chart.LIFT || l != null || c.nLift[mwN[mwI]] >= 0;
-		if (now > mwClock + (slow ? 700 : 140 + int(RSQCO_Chart.CH_LONG * 2.0 / max(pace, 1.0)))) return MwFail("too long about it", true);
+		bool slow = kind == RSQCO_Chart.LIFT || l != null || MwLift(mwI) >= 0;
+		if (now > mwClock + (slow ? 700 : 140) + int(max(RSQCO_Chart.CH_LONG, mwSeg) * 2.0 / max(pace, 1.0))) return MwFail("too long about it", true);
+		// has the ground changed since the engine found it: does this bit still go? (Asked once a second: TacMap has a count of such changes, but its name is a
+		// word the language keeps, so no script can ask for it)
+		if (mwEng && ((now + born) % 35) == 0 && kind == RSQCO_Chart.WALK && l == null && MwLift(mwI) < 0 && OnFloor() && !TacMap.Straight(self, pos, q)) return MwFail("the ground has changed", false);
 
 		// ---- a teleporter: as he follows you through one (marine.zs Think, a jump in your trail)
 		if (kind == RSQCO_Chart.TELE)
@@ -779,13 +949,13 @@ extend class RSQCO_Marine
 			mwStuck = 0;
 			bool works = CurSector != null && CurSector.PlaneMoving(Sector.floor);
 			if (works) mwRest = 0; else mwRest++;
-			if (mwRest == 18 && !UseLine(l, false)) return MwFail("the lift does not answer", true);
-			if (mwRest > 105) return MwFail("the lift does not come", true);
+			if (mwRest == 18 && l != null && !UseLine(l, false)) return MwFail("the lift does not answer", true);
+			if (mwRest > (l != null ? 105 : 350)) return MwFail("the lift does not come", true);
 			return MW_GOES;
 		}
 		// ...and one that is not where he needs it: he calls it, and waits off it
-		int li = c.nLift[mwN[mwI]];
-		if (li >= 0 && kind == RSQCO_Chart.WALK && abs(FloorAt(q.xy) + c.nOver[mwN[mwI]] - q.z) > MaxStepHeight && level.PointInSector(q.xy) != CurSector)
+		int li = MwLift(mwI);
+		if (li >= 0 && kind == RSQCO_Chart.WALK && abs(FloorAt(q.xy) + MwOver(mwI) - q.z) > MaxStepHeight && level.PointInSector(q.xy) != CurSector)
 		{
 			Sector s = level.PointInSector(q.xy);
 			mwStuck = 0;
@@ -838,12 +1008,12 @@ extend class RSQCO_Marine
 			for (int k = 1; k <= 3 && mwI + k < n; k++)
 			{
 				int e = mwI + k;
-				if (mwK[e] != RSQCO_Chart.WALK || mwL[e] >= 0 || mwL[mwI] >= 0 || c.nLift[mwN[e]] >= 0) break;
-				Vector3 t = c.At(mwN[e]);
-				if ((t.xy - pos.xy).Length() > 420.0 || !MwWide(t.xy)) break;
+				if (mwK[e] != RSQCO_Chart.WALK || mwL[e] >= 0 || mwL[mwI] >= 0 || MwLift(e) >= 0 || MwLift(mwI) >= 0) break;
+				Vector3 t = MwAt(e);
+				if ((t.xy - pos.xy).Length() > 420.0 || !(mwEng ? TacMap.Straight(self, pos, t) : MwWide(t.xy))) break;
 				mwAim = k;
 			}
-			if (mwAim > 0) { mwI += mwAim; mwAim = 0; mwClock = now; q = c.At(mwN[mwI]); }
+			if (mwAim > 0) { mwI += mwAim; mwAim = 0; MwLeg(); q = MwAt(mwI); }
 		}
 		MwToward(q.xy, pace);
 		return MW_GOES;
@@ -903,7 +1073,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		// (what he was at with it has been taken from him: he is here, so none of these has him any more)
-		if (mwWhy == MW_POST || (mwWhy == MW_ROUND && sqRole != SQ_GO) || (mwWhy == MW_CUT && cuStep < 6)) MwDrop();
+		if (mwWhy == MW_POST || (mwWhy == MW_ROUND && sqRole != SQ_GO && sqRole != SQ_GATE && sqRole != SQ_WATCH) || (mwWhy == MW_CUT && cuStep < 6) || (mwWhy == MW_COVER && !tsOn)) MwDrop();
 		if (mwWhy == MW_HOME)
 		{
 			if (hunting || duelOn || !MwOn()) { MwDrop(); return false; }
@@ -951,9 +1121,10 @@ extend class RSQCO_Marine
 	}
 
 	// ------------------------------------------------------------------------------------------------ round their side (squad.zs Work: nowhere near by to go to)
+	// (on his own chart. With the engine's map it is tacsquad.zs TsRoundFar)
 	bool MwRound(Vector2 mid, Vector2 you, int side, Actor on, Array<Actor> foes)
 	{
-		if (!MwOn() || on == null || mwWhy != 0 || hand.chart.sState == 1) return false;
+		if (!MwChartOn() || on == null || mwWhy != 0 || hand.chart.sState == 1) return false;
 		let c = hand.chart;
 		double hisYaw = atan2(you.y - mid.y, you.x - mid.x), ideal = clamp(IdealDist(Gun()), 176.0, 360.0);
 		Array<int> best; Array<double> bw;
@@ -983,7 +1154,7 @@ extend class RSQCO_Marine
 		{
 			Vector3 p = c.At(best[i]);
 			if (c.dear[best[i]] > 0 || !WsRay(p + (0, 0, 38.0), on.pos + (0, 0, on.height * 0.6), false)) continue;
-			return MwAsk(p, MW_ROUND);
+			return MwChartAsk(p, MW_ROUND);
 		}
 		c.TaxOff();
 		return false;
@@ -1006,7 +1177,7 @@ extend class RSQCO_Marine
 	// from the place he takes you to be at, and the way you were going there. Never from where you are. Your trail costs more, so it is another way if there is one
 	bool MwCutAsk(Vector3 at0, Vector2 head)
 	{
-		if (!MwOn() || mwWhy != 0 || hand.chart.sState == 1) return false;
+		if (!MwChartOn() || mwWhy != 0 || hand.chart.sState == 1) return false;
 		let c = hand.chart;
 		double yaw = atan2(head.y, head.x);
 		int best = -1; double top = -1000.0;
@@ -1025,18 +1196,17 @@ extend class RSQCO_Marine
 		// his way down your trail: every fourth crumb, and the places by it
 		int lo = hand.tbase, a = clamp(min(at, rvTo) - lo, 0, hand.tx.Size() - 1), b = clamp(max(at, rvTo) - lo, 0, hand.tx.Size() - 1);
 		for (int i = a; i <= b; i += 4) c.TaxBy((hand.tx[i], hand.ty[i], hand.tz[i]), 72.0, 300.0);
-		return MwAsk(c.At(best), MW_CUT);
+		return MwChartAsk(c.At(best), MW_CUT);
 	}
 	// how much of the way found is your trail after all, 0 to 1
 	double MwSame()
 	{
-		let c = hand.chart;
-		int n = mwN.Size(), same = 0;
-		if (n == 0 || c == null) return 1.0;
+		int n = mwX.Size(), same = 0;
+		if (n == 0) return 1.0;
 		int lo = hand.tbase, a = clamp(min(at, rvTo) - lo, 0, hand.tx.Size() - 1), b = clamp(max(at, rvTo) - lo, 0, hand.tx.Size() - 1);
 		for (int k = 0; k < n; k++)
 		{
-			Vector3 q = c.At(mwN[k]);
+			Vector3 q = MwAt(k);
 			for (int i = a; i <= b; i += 3) if (abs(hand.tx[i] - q.x) < 72.0 && abs(hand.ty[i] - q.y) < 72.0 && abs(hand.tz[i] - q.z) < 48.0) { same++; break; }
 		}
 		return double(same) / n;

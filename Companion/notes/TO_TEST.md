@@ -1,3 +1,21 @@
+# OWED: THE SQUAD KNOWS THE LEVEL (branch `companion-tactics` here, `feature/tacmap` in RS_Engine), 2026-12-28. RS ENGINE ONLY. NEVER RUN
+
+DONE WITHOUT A START. The engine's part alone, on every map of doom2.wad (`tools/tacmap` in the engine): every check passes on all 32 maps and on the drawn levels, among them that each way found can be walked
+by a slow body made from Doom's rules, and that the answers are the same on 1, 4 and 16 threads. These scripts and the test pack through the shared engine's own compiler (`-norun`), with stand-ins for the
+34 new calls: no error. The engine's C++ files one by one through the compiler. NOT DONE: the engine with it has never been built, linked or started; nobody has seen a marine use it.
+THE ONE START: `tools/testtac`, console.txt, 6 min 56 s, no turn of the head needed. Needs an engine with `feature/tacmap` in it.
+| Scene | Good is |
+|---|---|
+| The map against the engine's own collision, MAP01 and MAP15 | "tacmap_check": over 99 in 100 agree; the ten it names are looked at |
+| 1 MAP01 | he goes where nobody has been; with Knows The Level off he shakes his head |
+| 2, 3 MAP07 | three fight from cover, step out and back; what the engine is told, and that all of it is let go of |
+| 4, 5 MAP11 | round by another gate, no shot on the way, a nod, all open up; a lost one: guns on the ways out |
+| 6, 7 MAP15 | a door with one of three at another gate; Hunt Me by another gate |
+| MAP11, the monsters too (`sv_tacfoes 2`) | they come nearer than before it was on, no stop, no error |
+| Cost | "SQUAD cost" and tacmap_info's milliseconds; no tic over 28 |
+CANNOT BE SEEN THERE: how it feels, the headset, two players, the bots (`sv_tacbots 1`), a map as big as Abandon's inside the engine, Quest.
+`mapway.zs` on its own (branch `companion-map-memory`) also went through the compiler: no error. Its launch, below, is not wanted any more: this one covers it.
+
 # OWED: HE LEARNS THE MAP (`mapway.zs`, branch `companion-map-memory`, 2026-12-28). CODE ONLY: NOT COMPILED IN THE ENGINE, NOT RUN
 
 Read by `tools/zsyntax` (the engine's grammar: 71 files, none wrong). That does not check types, so the first launch may stop on one. No launch without his word.

@@ -151,6 +151,7 @@ class RSQCO_Marine : Actor
 	{
 		if (isDown || level.maptime < orderTic + 12) return;
 		orderTic = level.maptime;
+		TsDrop("an order");                                      // (his cover: tacsquad.zs)
 		if (against) { NoOrder(); return; }                      // (hunt.zs)
 		if (Lounging() && what != O_STAY) LgOver("you want him");      // (lounge.zs)
 		if (RestAsked(what)) return;                             // (couch.zs)
@@ -271,6 +272,7 @@ class RSQCO_Marine : Actor
 		hurtTic = level.maptime;
 		if (heOn || SqOnMan()) damage = max(1, (damage + 1) / 2);            // getting you up, or another of them, he takes half (rescue.zs, squad.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
+		TsHurt(damage);                                          // (the engine keeps where: tacsquad.zs)
 		if (damage >= health) { GoDown(source); return 0; }
 		health -= damage;
 		HitHard(AngleTo(inflictor != null ? inflictor : source), damage);      // a heavy one turns him and knocks him along (moves2.zs)
@@ -293,6 +295,7 @@ class RSQCO_Marine : Actor
 		foe = null; hadFoe = false;
 		sent = false;
 		MwDrop();                       // (mapway.zs)
+		TsDrop("he is down"); TsFree(); // (his spot is somebody else's now: tacsquad.zs)
 		vel = (0, 0, 0);
 		A_StartSound("*death", CHAN_VOICE);
 		Say(String.Format("DOWN by %s, %d s to save him", by != null ? by.GetClassName() : 'None', DownClock() / 35));
@@ -501,7 +504,7 @@ class RSQCO_Marine : Actor
 		body.outfit = MateFit(cvFit ? clamp(cvFit.GetInt(), 0, RSQCO_Fit.COUNT - 1) : 0);      // (mates.zs)
 		body.armed = (cvFight == null || cvFight.GetBool()) && !psOn && !svOn && !OnRest() && !Lounging() && !Saluting() && !HallNoGuns();      // (his gun is away in a duel of sabers, saberduel.zs; posing for a photo, both his arms are in it: no gun in his hands. pose.zs)
 		body.reach = SqOnMan() || ((isDown || heOn) && leader != null && Distance2D(leader) < REACH_OUT && CheckSight(leader));
-		body.helper = heOn || SqOnMan();                        // (squad.zs: a man who is DOWN)
+		body.helper = heOn || SqOnMan() || tsLowTic >= level.maptime - 1;      // (squad.zs: a man who is DOWN; tacsquad.zs: ducked, his head up)
 		body.crook = Crooked();                                 // (headlock.zs)
 		body.salute = Saluting();                               // (five.zs)
 		body.gun = Gun();
@@ -519,6 +522,7 @@ class RSQCO_Marine : Actor
 
 	override void OnDestroy()
 	{
+		TsFree();                                               // (tacsquad.zs)
 		LevelEnd();                                             // (his hidden weapon objects go with him: levels.zs)
 		HookEnd("he is gone");
 		if (body != null) body.Drop();
@@ -1608,6 +1612,7 @@ class RSQCO_Marine : Actor
 		if (at < hand.tbase) at = hand.tbase;
 		if (at > newest + 1) at = newest + 1;
 
+		TsRise();                                               // he ducked and does no more: his whole height again (tacsquad.zs)
 		HelpLook();                                             // are you DOWN? (rescue.zs)
 		if (Downed()) return;
 		LsTick();                                               // a room has asked for one of his moves (lessons.zs)
@@ -1696,6 +1701,7 @@ class RSQCO_Marine : Actor
 		if (HallTick()) { lastPos = pos; return; }                    // the training hall: he stands aside (hall.zs)
 		if (HkkDown()) { lastPos = pos; return; }                           // off the ledge his hook took him up to (hookkick.zs)
 		if (!heDown && !duelOn && SqMove()) { lastPos = pos; return; }      // his part of the squad's plan (squad.zs)
+		if (!heDown && !duelOn && TsMove()) { lastPos = pos; return; }      // the spot he fights from (tacsquad.zs)
 		if (mate == 0)
 		{
 		if (SgRetreatMove(false)) { lastPos = pos; return; }          // a retreat: he covers you (signals.zs)

@@ -17,6 +17,9 @@
 // WHERE IT IS FROM (notes/SELACO_SQUADS.md, notes/PARTNER_REPORT_2.md A2). That a way somebody else has taken costs the next man more: Selaco. Halves in a retreat, farthest back
 // first, one never flanked away from your own flank: Days Gone. No line of either is here. EVERY NUMBER HERE IS THIS LANE'S.
 //
+// SINCE RS ENGINE (12-28) the engine knows the level (TacMap), and tacsquad.zs asks it: they fight from cover, go round by another gate, send a man to a room's
+// other door, watch the ways out of a room something was lost in. What calls it from here is marked "tacsquad.zs". With no such map (not ready, or not asked for) all is as below.
+//
 // HOW HE FINDS A WAY. Doom's maps have none for him, so the floor about you is felt out (RSQCO_Field), 24 units a square, 960 each way, FD_ASK squares a tic, once
 // there is a fight, a door or a man down, by an unseen thing of his size. A way is then the cheapest over it: near a monster costs, in front of you costs, another man's way costs.
 // WHAT IT COSTS is counted in milliseconds and said in the log every ten seconds ("SQUAD cost"): 0.04 ms a tic in a fight of 14, 0.08 with three on MAP13, 1.7 at the most, on the rig's machine.
@@ -309,12 +312,13 @@ class RSQCO_Squad play
 		men.Clear();
 		if (h.marine != null) men.Push(h.marine);
 		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i] != null) men.Push(h.mates[i]);
-		for (int i = 0; i < men.Size(); i++) if (men[i].sqOf != self) { men[i].sqRole = 0; men[i].sqOf = self; men[i].sqWay.Clear(); men[i].sqOn = null; men[i].sqArm = 0; men[i].sqKneel = 0; }      // (a game loaded)
+		for (int i = 0; i < men.Size(); i++) if (men[i].sqOf != self) { men[i].sqRole = 0; men[i].sqOf = self; men[i].sqWay.Clear(); men[i].sqOn = null; men[i].sqArm = 0; men[i].sqKneel = 0; men[i].TsDrop("a game loaded"); }      // (a game loaded)
 		let r = men.Size() > 0 ? men[0] : null;
 		live = r != null && r.BrainOn() && Asked() && you.health > 0 && (!r.InHall() || r.HallTactics()) && !(level.MapName.Left(5) ~== "RSQAR") && !r.NotYours();
 		if (!live) { Off("nothing to plan"); return; }
 		for (int i = 0; i < men.Size(); i++) men[i].SqUpkeep();
 		Lies(r, you);
+		TsTell(r, you);                                         // (what the engine is told of it: tacsquad.zs)
 		FloorNow(you);
 		ManDown(r, you);
 		if (r.youDown || r.BnBand() >= 3 || r.RetreatOn())
@@ -325,7 +329,10 @@ class RSQCO_Squad play
 		Back(r, you);
 		Yours(r, you);
 		GoRound(r, you);
+		TsOpenUp();                                             // (all of them there: tacsquad.zs)
 		Door(r, you);
+		TsWatch(r, you);
+		TsCover(r, you);
 		if (now % 5 == 1) Loads(r, you);
 		if (now % 9 == 4) BigOne(r, you);
 		Work(r, you);
@@ -343,6 +350,7 @@ class RSQCO_Squad play
 		for (int i = 0; i < men.Size(); i++) if (men[i].sqRole != 0) men[i].SqLeave(why, false);
 		roundOn = false; holdOn = false; doorOn = false; job = 0; helper = null; runner = null; mover = null; waiting = null; big = null;
 		field = null; coming = null; nFoes = 0; foes.Clear();
+		TsOff(why);                                             // (tacsquad.zs)
 	}
 	void Gone() { if (feeler != null) feeler.Destroy(); }
 
@@ -418,6 +426,7 @@ class RSQCO_Squad play
 	private void Work(RSQCO_Marine r, PlayerPawn you)
 	{
 		if (job == 0) return;
+		if (job >= 4) { TsWork(r, you); return; }               // (another gate: tacsquad.zs)
 		if (jobMan == null || !jobMan.SqFree() || field == null) { job = 0; return; }
 		if (job == 1)
 		{
@@ -462,6 +471,7 @@ class RSQCO_Squad play
 	// nothing on the floor by you: by rooms you have both been through, if he knows a way (mapway.zs)
 	private bool RoundFar(PlayerPawn you)
 	{
+		if (h.TacReady()) return TsRoundFar(you);               // (by another gate of theirs, or the engine's own look for a place: tacsquad.zs)
 		Actor on = null;
 		double least = 100000.0;
 		for (int i = 0; i < foes.Size(); i++) if (foes[i] != null) { double f = (foes[i].pos.xy - mid).Length(); if (f < least) { least = f; on = foes[i]; } }
@@ -535,7 +545,8 @@ class RSQCO_Squad play
 			if (roundWant > 0 && job == 0 && lastOut != null)
 			{
 				RSQCO_Marine m = Spare(r, you);
-				if (m == null || !Send(m, RSQCO_Marine.SQ_GO, -sideOut)) roundWant = 0;
+				tsFlankTried = false;
+				if (m == null || !(tsByGate ? TsFlankAsk(m, you, true) : Send(m, RSQCO_Marine.SQ_GO, -sideOut))) roundWant = 0;
 			}
 			if (lastOut == null && job == 0) { roundOn = false; roundNext = now + 70; return; }      // (the one asked can not go after all)
 			if (gone == 0 && job == 0 && roundWant <= 0) { RoundOver("they are done"); return; }
@@ -560,6 +571,8 @@ class RSQCO_Squad play
 		roundOn = true; roundTic = now; lastOut = null; sideOut = 0;
 		roundYou = you.pos.xy; roundMid = mid;
 		roundWant = fit >= 3 && nFoes >= 4 && r.BnBand() <= 1 ? 2 : 1;
+		tsFlankTried = false; tsByGate = false; tsOpened = false; tsGate = -1;
+		if (TsRoom(you) && TsFlankAsk(m, you, true)) return;      // (they are in one room, and it has another gate: tacsquad.zs)
 		// his own side of the fight first
 		if (!Send(m, RSQCO_Marine.SQ_GO, 0)) { roundOn = false; roundNext = now + 70; }
 	}
@@ -646,6 +659,7 @@ class RSQCO_Squad play
 		}
 		if (m == null || whole - m.sqAlong < 64.0) return;
 		m.sqAlong = min(yours + 192.0, whole);
+		TsBackSpot(m, r);                                       // (from cover to cover: tacsquad.zs)
 		m.sqRole = RSQCO_Marine.SQ_RUN; m.sqTic = level.maptime; m.sqStuck = 0;
 		runner = m; nLeg++;
 		Say(String.Format("marine %d falls back to %.0f of %.0f; you are at %.0f", m.mate, m.sqAlong, whole, yours));
@@ -712,7 +726,7 @@ class RSQCO_Squad play
 			if ((you.pos.xy - doorYou).Length() > 72.0 && side > 56.0) { DoorOver("you went away from it"); return; }
 			if (now > doorTic + SQ_DOOR_FOR) { DoorOver("long enough"); return; }
 			int there = 0, all = 0;
-			for (int i = 0; i < men.Size(); i++) if (men[i].sqRole == RSQCO_Marine.SQ_DOOR) { all++; if (men[i].sqThere) there++; }
+			for (int i = 0; i < men.Size(); i++) if (men[i].sqRole == RSQCO_Marine.SQ_DOOR || men[i].sqRole == RSQCO_Marine.SQ_GATE) { all++; if (men[i].sqThere) there++; }
 			if (all == 0) { DoorOver("they have other things to see to"); return; }
 			if (!doorSaid && there == all)
 			{
@@ -725,6 +739,7 @@ class RSQCO_Squad play
 		doorStill = calm && pace < 1.0 ? doorStill + 1 : 0;
 		if (doorStill < 14 || (doorStill - 14) % 12 != 0 || now < doorTic + 70) return;
 		if (!DoorAhead(r, you)) return;
+		if (tsWatchOn) TsWatchOver("you want this door");
 		doorTic = now; doorSaid = false; doorYou = you.pos.xy;
 		// two sides, and the third man behind you
 		int put = 0;
@@ -751,6 +766,7 @@ class RSQCO_Squad play
 		}
 		doorOn = put > 0;
 		if (doorOn) Say(String.Format("a door, %.0f wide: %d of them take it", doorHalf * 2.0, put));
+		if (doorOn) TsDoorGate(you);                            // (three ways in or more: one of three to another. tacsquad.zs)
 	}
 	private bool DoorSpot(RSQCO_Marine m, PlayerPawn you, Vector2 q)
 	{
@@ -803,7 +819,8 @@ class RSQCO_Squad play
 	private void DoorOver(String why)
 	{
 		doorOn = false; doorStill = 0; doorTic = level.maptime;
-		for (int i = 0; i < men.Size(); i++) if (men[i].sqRole == RSQCO_Marine.SQ_DOOR) men[i].SqLeave(why, false);
+		if (job == 5) job = 0;
+		for (int i = 0; i < men.Size(); i++) if (men[i].sqRole == RSQCO_Marine.SQ_DOOR || men[i].sqRole == RSQCO_Marine.SQ_GATE) men[i].SqLeave(why, false);
 		Say("the door is done: " .. why);
 	}
 	// (place.zs WsDoorGo) they stood ready at it: no half a second's wait
@@ -926,6 +943,7 @@ class RSQCO_Squad play
 	{
 		Console.Printf("RSQCO SQUAD counts: round %d arrived %d over %d; steps %d held back %d legs %d; loads %d sidearm %d big %d; doors %d; helped %d; your flank %d",
 			nRound, nArrived, nCalledOff, nStep, nHeldBack, nLeg, nTopUp, nDrawn, nBig, nStack, nHelped, nYours);
+		TsCounts();
 	}
 }
 
@@ -939,6 +957,7 @@ extend class RSQCO_Handler
 		if (marine == null) { if (squad != null) { squad.Gone(); squad = null; } return; }
 		Elbow();                                                        // (mates.zs)
 		if (squad == null) { squad = new("RSQCO_Squad"); squad.h = self; squad.anchor = you.pos.xy; squad.moved = you.pos.xy; }
+		if (TacOn()) TacMap.Want();                                     // (tacsquad.zs: from here on the engine works the level out)
 		squad.Tick(you);
 	}
 }
@@ -955,6 +974,8 @@ extend class RSQCO_Marine
 	const SQ_GUARD = 7;             // over him
 	const SQ_RUN = 8;               // a retreat: past you
 	const SQ_REAR = 9;              // ...and there he stands and shoots
+	const SQ_GATE = 10;             // a door of yours: he is at another way into that room (tacsquad.zs)
+	const SQ_WATCH = 11;            // a monster was lost: his gun is on a way out of that room (tacsquad.zs)
 	const SQ_PACE = 9.0;
 	const SQ_ON = 44.0;             // this near a man who is down he has hold of him
 	const SQ_LIFT = 105;            // tics to get him up
@@ -982,7 +1003,7 @@ extend class RSQCO_Marine
 	bool SqFit()
 	{
 		return leader != null && !isDown && !staying && !sent && !heDown && !heOn && !NotYours() && !hunting && !holdFire && !shoOn && !psOn && !svOn && !Lounging() && !OnRest()
-			&& hookPhase == 0 && hkkPhase == 0 && (mwWhy == MW_ROUND || (mantleTics <= 0 && shoveTics <= 0)) && lsCue == "";      // (his way round may have a ledge in it: mapway.zs)
+			&& hookPhase == 0 && hkkPhase == 0 && (mwWhy == MW_ROUND || mwWhy == MW_COVER || (mantleTics <= 0 && shoveTics <= 0)) && lsCue == "";      // (his way round may have a ledge in it: mapway.zs)
 	}
 	bool SqFree() { return sqRole == 0 && OnFloor() && SqFit() && !(mate == 0 && sgRet != 0); }
 
@@ -1015,6 +1036,7 @@ extend class RSQCO_Marine
 
 	void SqTake(int what, RSQCO_Field f, Vector2 to, double face)
 	{
+		TsDrop("he has another part");
 		sqRole = what; sqTic = level.maptime;
 		sqOn = f; sqTo = to; sqFace = face;
 		sqI = 0; sqTo2 = 0; sqStuck = 0; sqTight = 0; sqKneel = 0; sqThere = false;
@@ -1026,6 +1048,8 @@ extend class RSQCO_Marine
 	{
 		int was = sqRole;
 		if (mwWhy == MW_ROUND) MwDrop();                        // (mapway.zs)
+		tsBackOn = false; tsSideOn = false; tsSideDone = false;
+		TsFree();                                               // (what he had claimed: tacsquad.zs)
 		if (sqOn != null) sqOn.Mark(sqWay, -1);
 		Say(String.Format("SQUAD his part %d is over: %s", was, why));
 		sqKneel = 0;
@@ -1065,12 +1089,16 @@ extend class RSQCO_Marine
 	// (marine.zs Fight) he holds his fire on the way: they are not to look round. Not when one is on him
 	bool SqQuiet()
 	{
-		if (sqRole != SQ_GO || foe == null) return false;
+		if (TsHides()) return true;                             // (behind his cover: tacsquad.zs)
+		if (sqRole == SQ_SIDE) { let p = SqPlan(); if (p == null || !p.TsHold()) return false; }      // (there, and waiting for the other one: they open up together)
+		else if (sqRole != SQ_GO) return false;
+		if (foe == null) return false;
 		return foe.target != self && Distance2D(foe) > 192.0;
 	}
 	bool SqGunDown() { return (sqRole == SQ_GO && SqQuiet()) || sqRole == SQ_RUN || (sqRole == SQ_HELP && sqKneel > 0); }
 	// (marine.zs Wear) his gun is up on a door with nothing behind it yet
-	bool SqAims() { return sqRole == SQ_DOOR && sqThere && foe == null; }
+	// (or on a way out of a room: that, and not the last place he saw it)
+	bool SqAims() { return sqThere && ((sqRole == SQ_DOOR && foe == null) || ((sqRole == SQ_GATE || sqRole == SQ_WATCH) && (foe == null || foeSeen < level.maptime - 9))); }
 	bool SqOnMan() { return sqRole == SQ_HELP && sqKneel > 0; }
 	// (brain.zs BnWorth) everybody's
 	bool SqBig(Actor mo)
@@ -1237,12 +1265,17 @@ extend class RSQCO_Marine
 			}
 			if (sqStuck > 40) { SqLeave("something is in his way", true); return sqRole != 0; }
 		}
-		else if (sqRole == SQ_SIDE) { SqRoam(40.0); sqFace = SqYawTo(p.mid); }
+		else if (sqRole == SQ_SIDE) { if (!TsSide()) SqRoam(40.0); sqFace = SqYawTo(p.mid); }
 		else if (sqRole == SQ_HOLD) { SqRoam(52.0); sqFace = SqYawTo(p.mid); }
 		else if (sqRole == SQ_HOME)
 		{
 			bool on = SqWalk(SQ_PACE);
 			if (!on || sqStuck > 40 || ((now + born) % 9 == 0 && Distance2D(leader) < DIRECT && CheckSight(leader) && WsWay(pos.xy, pos.z, leader.pos.xy))) { SqLeave("he is back", false); return false; }
+		}
+		else if (sqRole == SQ_GATE || sqRole == SQ_WATCH)
+		{
+			if (!TsPart()) return false;                            // (tacsquad.zs)
+			if (SqAims()) face = true;
 		}
 		else if (sqRole == SQ_DOOR)
 		{
@@ -1286,9 +1319,9 @@ extend class RSQCO_Marine
 		}
 		else if (sqRole == SQ_RUN)
 		{
-			if (!SqBackWalk(hand.marine) || sqStuck > 30 || now > sqTic + SG_TURN_MOST) { sqRole = SQ_REAR; sqTic = now; sqTo = pos.xy; }
+			if (!TsBackWalk(hand.marine) || sqStuck > 30 || now > sqTic + SG_TURN_MOST) { sqRole = SQ_REAR; sqTic = now; sqTo = pos.xy; }
 		}
-		else if (sqRole == SQ_REAR) { SqRoam(28.0); sqFace = SqYawTo(p.mid); }
+		else if (sqRole == SQ_REAR) { if (!TsRear()) SqRoam(28.0); sqFace = SqYawTo(p.mid); }
 		// ---- his feet, his face, his head
 		bool going = sqFast > 1.0;
 		vel.xy = (0, 0);
@@ -1297,8 +1330,8 @@ extend class RSQCO_Marine
 		bool runs = going && sqFast > FM_SPEED + 0.5;
 		wantYaw = runs ? atan2(sqDir.y, sqDir.x) : (foe != null && !face) ? aimYaw : sqFace;
 		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
-		wantLook = foe != null ? foeAt + (0, 0, 32.0) : pos + (cos(wantYaw) * 256.0, sin(wantYaw) * 256.0, 38.0);
-		wantGesture = going ? 1 : 0;
+		wantLook = foe != null && !SqAims() ? foeAt + (0, 0, 32.0) : pos + (cos(wantYaw) * 256.0, sin(wantYaw) * 256.0, 38.0);
+		wantGesture = going ? 1 : tsLowTic == now ? 5 : 0;
 		SqDone(going);
 		return true;
 	}
@@ -1317,7 +1350,9 @@ extend class RSQCO_Marine
 	// (marine.zs Laser) his laser on the floor of the way he is going to take
 	bool SqBeam()
 	{
-		if (sqRole != SQ_GO || level.maptime > sqTic + 30 || sqOn == null || sqWay.Size() < 2) return false;
+		if (sqRole != SQ_GO || level.maptime > sqTic + 30) return false;
+		if (mwWhy == MW_ROUND && mwState == 2 && mwX.Size() > 1) return SgBeamTo(MwAt(min(1, mwX.Size() - 1)));      // (a way by the engine's map)
+		if (sqOn == null || sqWay.Size() < 2) return false;
 		int k = min(sqI + 7, sqWay.Size() - 1);
 		Vector2 q = sqOn.At(sqWay[k]);
 		return SgBeamTo((q, sqOn.fz[sqWay[k]]));

@@ -1,0 +1,9 @@
+// TEST ONLY. The squad by the level, THE WHOLE LIST FROM ONE START: RS Engine, doom2.wad, RSQ Companion, this folder. No weapon pack, no RSQ Controls.
+// Starts on MAP01 (+map MAP01). 14550 tics: 6 min 56 s, then it quits. What may stop the engine comes last.
+// 1 the engine's map against the engine's own collision, two maps ("tacmap_check: n of n agree")   2 the scenes, which change the map themselves ("NEXT PASS", "NEXT FAIL", "NEXT DONE")
+// 3 the monsters use it too ("NEXT FOES"), without and with
+wait 40; tacmap_want; wait 210; tacmap_info; tacmap_check 4000;
+rsqtt 1; wait 11400;
+changemap MAP15; wait 20; tacmap_want; wait 400; tacmap_info; tacmap_check 8000;
+notarget; notarget; changemap MAP11; wait 700; sv_tacfoes 2; wait 1400; tacmap_info; tacmap_hash;
+wait 300; quit

@@ -5,6 +5,8 @@
 **ON A BRANCH, NOT ON `main`: `companion-map-memory` (12-28).** He learns the map (`mapway.zs`, its head says all of it; Learns The Map, `rsqco_chart`). Code only, never compiled in the engine, never run: the list is at the top of `notes/TO_TEST.md`.
 Next, when he says: danger memory on top of it. What six open source bots do that he does not, each with file and line: `notes/BOT_MINING.md`. He picks.
 
+**THE SQUAD KNOWS THE LEVEL (12-28, branch `companion-tactics`, needs RS_Engine `feature/tacmap`): `tacsquad.zs`, its head says what they do.** Coded, compiled, never run: top of `notes/TO_TEST.md`. Fights From Cover, Knows The Level in his menu. TacMap is the engine's; what it offers is in its `zscript/tacmap.zs`.
+
 **THE ENGINE IS RS ENGINE NOW (12-28): "we will replace QZD ... all engine work is STRONGLY encouraged".** Where this page says stock 17.3 or script only, that is over. The plan, waiting for his yes: `notes/ENGINE_PLAN.md`. Game starts: his yes AND a turn from Air Traffic Control (`D:\DOOMWORK\lanes\TEST_BOARD.md`).
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
