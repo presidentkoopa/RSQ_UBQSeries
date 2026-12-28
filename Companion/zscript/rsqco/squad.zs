@@ -27,7 +27,9 @@
 // ---- what feels the floor: his size, seen by nobody, in nobody's way
 class RSQCO_Feeler : Actor
 {
-	Default { Radius 16; Height 56; +SOLID +NOGRAVITY +NOBLOCKMAP +DONTSPLASH +NOTONAUTOMAP +DROPOFF }
+	// NOBLOCKMONST, as he has it himself: a line that stops monsters stops anything that is no player, and this is none. Without it the floor ended at every such line
+	// (the start of 2026-12-28 12:05: MAP01 was "all known" at 351 squares, one room and a bit. Reckoned from the map: 337 with it stopping there, 1375 without)
+	Default { Radius 16; Height 56; +SOLID +NOGRAVITY +NOBLOCKMAP +NOBLOCKMONST +DONTSPLASH +NOTONAUTOMAP +DROPOFF }
 	States { Spawn: TNT1 A -1; Stop; }
 }
 
