@@ -58,5 +58,11 @@ Touched, a line or a few each:
 ## Not known
 What it costs to build on a huge map (Abandon MAP10): to be measured in step 1, before anything else is put on it. How it runs on Quest. How any of it feels.
 
-## Needs from others
-Air Traffic Control: which checkout to branch from (asked, no answer yet). `src/p_setup.cpp`, `src/CMakeLists.txt` and `mobile/Android_src.mk` have another lane's uncommitted work in `D:\DOOMWORK\RS_Engine`: this needs a checkout of its own. `feature/survival-horror` also touches `p_tick.cpp` and has the network number at 108.
+## Where it is built
+Air Traffic Control's answer, 2026-12-28: a new worktree of its own off `shared-next-1228` (966c31de: `uzdoom5` and four waiting pieces of other lanes; local only, never compiled). If the owner turns that build down, the work moves onto `uzdoom5`. Not in `D:\DOOMWORK\RS_Engine` nor in `lanes\shared-next`.
+Nobody else is known to be on path finding, or on line and floor checks for scripts. To read first: `src/vr_surface.cpp`, `src/scripting/scripthooks.cpp`.
+Nothing here touches the network command. If that changes, the network number is 109.
+
+## Who else waits for it
+Bots, for Mega Man and Quake Champions maps (piece G of `PLAN - Mega Man and QCDE on RS Engine.md`; as Air Traffic Control tells it, that file was not found or read here). Stock bots steer by random turns (`src/playsim/bots/b_move.cpp`, Roam and NewChaseDir). So step 1 must also answer for a body of a player's size that JUMPS, and for the C++ side, not only scripts.
+Putting the bots on it is a step of its own, after 1: `b_move.cpp`, `b_think.cpp`. Off unless asked for.
