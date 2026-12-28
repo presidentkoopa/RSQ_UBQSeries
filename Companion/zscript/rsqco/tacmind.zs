@@ -50,7 +50,7 @@ class RSQCO_TacMind play
 	const TM_ROOM = 500;            // squares a tic for the rooms
 	const TM_NECK = 4;              // no more squares across than this is a passage (128 units, wall to wall)
 	const TM_SPECK = 10;
-	const TM_SPOTC = 420;           // squares looked at for a spot
+	const TM_SPOTC = 900;           // squares looked at for a spot
 	const TM_SPOTR = 44;            // lines looked along for one
 	const TM_HURT = 4200;
 	const TM_LONG = 480.0;
@@ -316,7 +316,10 @@ class RSQCO_TacMind play
 	// the map's doors, lifts and teleporters, some lines a tic
 	private void Lines()
 	{
-		for (int i = 0; i < TM_LINES && lineAt < level.Lines.Size(); i++, lineAt++)
+		// (where the teleporters of a map lead is gathered in a tic of its own, and then no more than four of their lines a tic)
+		if (!destSet) { GatherLeads(); return; }
+		int leads = 0;
+		for (int i = 0; i < TM_LINES && lineAt < level.Lines.Size() && leads < 4; i++, lineAt++)
 		{
 			Line l = level.Lines[lineAt];
 			if (l == null || l.special == 0) continue;
@@ -327,8 +330,17 @@ class RSQCO_TacMind play
 				Sector s = RSQCO_Lines.Works(l);
 				if (s != null && liftOf[s.Index()] == 0) liftOf[s.Index()] = lineAt + 1;
 			}
-			else if (fam == RSQCO_Lines.FAM_TELE && l.special == 70 && RSQCO_Lines.Repeats(l) && tele.Size() < 64) Lead(l);
+			else if (fam == RSQCO_Lines.FAM_TELE && l.special == 70 && RSQCO_Lines.Repeats(l) && tele.Size() < 64) { Lead(l); leads++; }
 		}
+	}
+	Array<Actor> dests; bool destSet;
+	// (once a map: going over all things of it for each line took 223 ms in one tic on Abandon MAP10, 9,013 monsters, if that was it)
+	private void GatherLeads()
+	{
+		destSet = true;
+		let it = ThinkerIterator.Create("TeleportDest");
+		Actor o;
+		while ((o = Actor(it.Next())) != null && dests.Size() < 512) dests.Push(o);
 	}
 	// where a teleporter leads, if to one place only
 	private void Lead(Line l)
@@ -342,9 +354,7 @@ class RSQCO_TacMind play
 		}
 		else
 		{
-			let it = ThinkerIterator.Create("TeleportDest");
-			Actor o; int g = 0;
-			while ((o = Actor(it.Next())) != null && g++ < 512 && n < 3) if (o.CurSector != null && o.CurSector.GetTag(0) == l.args[1]) { to = o; n++; }
+			for (int i = 0; i < dests.Size() && n < 3; i++) if (dests[i] != null && dests[i].CurSector != null && dests[i].CurSector.GetTag(0) == l.args[1]) { to = dests[i]; n++; }
 		}
 		if (n != 1 || to == null) return;
 		tele.Push(l.Index()); teleX.Push(to.pos.x); teleY.Push(to.pos.y); teleZ.Push(RSQCO_Marine.FloorAt(to.pos.xy));
@@ -885,6 +895,10 @@ class RSQCO_TacMind play
 			Vector3 at = who.pos;
 			if (fG[o] >= 0) at = GateAt(fG[o]);
 			double d = fD[o] + (p - at).Length() + (o == fr && o != me ? 800.0 : 0.0);
+			// (the start of 2026-12-28 12:23: he went in by the nearest other gate, saw none of them from it, and never fired)
+			if (j < 32 && !Ray(p + (0, 0, 41.0), target + (0, 0, 32.0))) d += 700.0;
+			if (abs(Actor.DeltaAngle(atan2(front.y - target.y, front.x - target.x), atan2(p.y - target.y, p.x - target.x))) < 35.0) d += 350.0;
+			if ((p - target).Length() > 900.0) d += 400.0;
 			if (d < least) { least = d; best = g; }
 		}
 		if (best < 0) return -1;
@@ -898,6 +912,51 @@ class RSQCO_TacMind play
 		f.id = ++ids; f.way = w; f.gate = best; f.at = Pos(c); f.seen = level.maptime;
 		flanks.Push(f);
 		nFlank++;
+		return f.id;
+	}
+	// (a hunt) no other gate, or both of you in one great room: a place some way on from where he takes you to be, out of its sight, and a way there that is not your trail
+	int Round(Actor who, Vector3 place, Vector2 head, double climb)
+	{
+		int start = CellAt(place);
+		if (start < 0 || flanks.Size() >= 8) return -1;
+		int was = dNo.Size();
+		if (was < cx.Size()) { dNo.Resize(cx.Size()); dG.Resize(cx.Size()); for (int i = was; i < dNo.Size(); i++) dNo[i] = 0; }
+		dN++;
+		dQ.Clear(); dQ.Push(start); dNo[start] = dN;
+		double yaw = atan2(head.y, head.x);
+		Array<int> best; Array<double> bw;
+		for (int i = 0; i < dQ.Size() && i < 1600; i++)
+		{
+			int c = dQ[i];
+			for (int k = 0; k < 4; k++)
+			{
+				int e = c * 4 + k, n = cTo[e];
+				if (cHow[e] < TL_WALK || cHow[e] > TL_DOOR || dNo[n] == dN) continue;
+				dNo[n] = dN; dQ.Push(n);
+			}
+			if ((i & 7) != 0) continue;
+			Vector2 g = Flat(c) - place.xy;
+			double far = g.Length(), off = abs(Actor.DeltaAngle(yaw, atan2(g.y, g.x)));
+			if (far < 200.0 || far > 700.0 || off > 100.0) continue;
+			double w = cos(off) * 2.0 - abs(far - 420.0) / 300.0;
+			int k = best.Size();
+			while (k > 0 && bw[k - 1] < w) k--;
+			if (k >= 12) continue;
+			best.Insert(k, c); bw.Insert(k, w);
+			if (best.Size() > 12) { best.Pop(); bw.Pop(); }
+		}
+		int to = -1;
+		for (int i = 0; i < best.Size() && to < 0; i++) if (!Ray(place + (0, 0, 41.0), Pos(best[i]) + (0, 0, 41.0))) to = best[i];
+		if (to < 0 && best.Size() > 0) to = best[0];
+		if (to < 0) return -1;
+		// your trail costs him three times as much
+		for (int i = max(h.tx.Size() - 200, 0); i < h.tx.Size(); i++) { int c = CellIn((h.tx[i], h.ty[i]), h.tz[i], 40.0); if (c >= 0) cUsed[c] = level.maptime + 350; }
+		eyX.Clear(); eyY.Clear(); eyZ.Clear();
+		int w = Ask(who, who.pos, Pos(to), RSQCO_Tac.APART, 0, climb, -1);
+		if (w < 0) return -1;
+		let f = new("RSQCO_TacFlank");
+		f.id = ++ids; f.way = w; f.gate = -1; f.at = Pos(to); f.seen = level.maptime;
+		flanks.Push(f);
 		return f.id;
 	}
 	RSQCO_TacFlank FlankOf(int id) { for (int i = 0; i < flanks.Size(); i++) if (flanks[i].id == id) { flanks[i].seen = level.maptime; return flanks[i]; } return null; }
@@ -939,74 +998,235 @@ class RSQCO_TacMind play
 		}
 		return false;
 	}
-	bool Spot(Actor who, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, double nearest)
+	// ---- the question, kept while it is worked on
+	Actor pWho; Vector3 pAbout, pAim; double pFar, pLo, pHi, pNear; int pWant; Vector2 pLine; double pLong; bool pHides;
+	Array<int> eV, eNo;             // by square: does it see `aim`, standing (1 yes), and in which question that was asked
+	int nWall, nEdge;               // which of the two ways found it
+
+	// may he stand there at all, for this question?
+	private bool Fit1(int c)
 	{
+		Vector2 p = Flat(c), g = p - pAim.xy;
+		double far = g.Length();
+		if (far < pLo || far > pHi || (p - pAbout.xy).Length() < pNear) return false;
+		int s = cSec[c];
+		if (s >= 0 && (((pWant & RSQCO_Tac.NOHURT) != 0 && level.Sectors[s].damageamount > 0) || liftOf[s] > 0)) return false;
+		if (angOn)
+		{
+			double t = Actor.DeltaAngle(angFrom, atan2(g.y, g.x));
+			if (abs(t) < angLo || abs(t) > angHi || (angSide != 0 && t * angSide < 0)) return false;
+		}
+		if (laneOn)
+		{
+			Vector2 r = p - lane.xy;
+			double along = r dot pLine;
+			if (along > 0 && along < pLong && abs(r.x * pLine.y - r.y * pLine.x) < laneWide) return false;
+		}
+		return (pWant & RSQCO_Tac.FREE) == 0 || Taken(Pos(c), 64.0, pWho) == null;
+	}
+	private double Like1(int c)
+	{
+		Vector2 p = Flat(c);
+		return 4.0 - (p - pWho.pos.xy).Length() / 90.0 - (p - pAbout.xy).Length() / 300.0 - ThreatAt(p.x, p.y) / 400.0;
+	}
+	// A SEARCH FOR COVER IS SPREAD OVER TICS: SpotBegin, then SpotGo tic by tic, some squares and some lines each. All of it at once made single tics of
+	// 8 to 23 ms in the start of 2026-12-28 12:40 (other lanes beside it). Spot() is the same thing gone through in one go, for the small questions.
+	// One search at a time: any other question (SpotFoe, SpotLane, SpotAngle, Spot) ends one that is under way, and its asker asks again.
+	const TM_SKC = 120;             // squares a tic
+	const TM_SKR = 10;              // lines looked along a tic (one place may take some more)
+	const TM_SKSMALL = 420;         // squares at the most, where no cover is asked for
+	int skOn;                       // 0 none under way, 1 the floor about, 2 those by a wall, 3 looks from every fourth square, 4 which of them differ, 5 between those
+	int skI, skRays, skLooked, skEnd;       // skEnd: 0 not ended, 1 found, -1 none
+	Array<int> skB, skAt, skPc, skPk; Array<double> skW, skPw;
+	void SpotStop() { if (skOn != 0) { skOn = 0; skEnd = -2; SpotDone(); } }
+	private int SpotOver(bool good)
+	{
+		skOn = 0; skEnd = good ? 1 : -1;
+		if (good) nGood++;
+		SpotDone();
+		return skEnd;
+	}
+	bool SpotBegin(Actor who, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, double nearest)
+	{
+		SpotStop();
 		int start = CellAt(about);
 		nSpot++;
-		if (start < 0) { SpotDone(); return false; }
-		bool hides = (want & (RSQCO_Tac.COVERED | RSQCO_Tac.HIDDEN)) != 0 && foX.Size() > 0;
-		int was = bfsNo.Size();
-		if (was < cx.Size()) { bfsNo.Resize(cx.Size()); for (int i = was; i < bfsNo.Size(); i++) bfsNo[i] = 0; }
+		skEnd = -1;
+		if (start < 0 || who == null) { SpotDone(); return false; }
+		pWho = who; pAbout = about; pAim = aim; pFar = furthest; pLo = lo; pHi = hi; pNear = nearest; pWant = want;
+		pHides = (want & (RSQCO_Tac.COVERED | RSQCO_Tac.HIDDEN)) != 0 && foX.Size() > 0;
+		pLine = aim.xy - lane.xy;
+		pLong = max(pLine.Length(), 1.0);
+		pLine /= pLong;
 		bNo++;
+		SpotRoom();
 		bfs.Clear(); bfs.Push(start); bfsNo[start] = bNo;
-		Array<int> best; Array<double> bw;
-		Vector2 lu = aim.xy - lane.xy;
-		double ll = max(lu.Length(), 1.0);
-		lu /= ll;
-		// every second square is one he may stand at: the squares are small. The whole of what is near is gone over
-		for (int i = 0; i < bfs.Size() && i < TM_SPOTC; i++)
+		skB.Clear(); skW.Clear(); skAt.Clear(); skPc.Clear(); skPk.Clear(); skPw.Clear();
+		skOn = 1; skI = 0; skRays = 0; skLooked = 0; skEnd = 0;
+		return true;
+	}
+	// (the floor known may have grown since the last tic)
+	private void SpotRoom()
+	{
+		int was = bfsNo.Size();
+		if (was >= cx.Size()) return;
+		bfsNo.Resize(cx.Size()); eV.Resize(cx.Size()); eNo.Resize(cx.Size());
+		for (int i = was; i < bfsNo.Size(); i++) { bfsNo[i] = 0; eV[i] = 0; eNo[i] = 0; }
+	}
+	bool Spot(Actor who, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, double nearest)
+	{
+		return SpotBegin(who, about, furthest, want, aim, lo, hi, nearest) && SpotGo(1 << 24, 1 << 24) == 1;
+	}
+	// 1 found, -1 none, -2 it was broken off, 0 not ended yet
+	int SpotGo(int cells, int rays)
+	{
+		double t0 = MSTimeF();
+		int n = SpotGo1(cells, rays);
+		spMost = max(spMost, MSTimeF() - t0);
+		return n;
+	}
+	private int SpotGo1(int cells, int rays)
+	{
+		if (skOn == 0) return skEnd != 0 ? skEnd : -2;             // (0: a game loaded in the middle of one)
+		if (pWho == null) { SpotStop(); return skEnd; }
+		SpotRoom();
+		int r0 = nRay, r1 = nRay + rays;
+		if (skOn == 1)
 		{
-			int c = bfs[i];
-			for (int k = 0; k < 4; k++)
-			{
-				int e = c * 4 + k, n = cTo[e];
-				if (cHow[e] != TL_WALK && cHow[e] != TL_DROP && cHow[e] != TL_CLIMB) continue;
-				if (bfsNo[n] == bNo || (Flat(n) - about.xy).Length() > furthest) continue;
-				bfsNo[n] = bNo; bfs.Push(n);
-			}
-			Vector2 p = Flat(c), g = p - aim.xy;
-			double far = g.Length(), off = (p - about.xy).Length();
-			if (far < lo || far > hi || off < nearest) continue;
-			if (hides && !Wall(c, foX[0], foY[0])) continue;
-			int s = cSec[c];
-			if (s >= 0 && ((want & RSQCO_Tac.NOHURT) != 0 && level.Sectors[s].damageamount > 0 || liftOf[s] > 0)) continue;
-			if (angOn)
-			{
-				double t = Actor.DeltaAngle(angFrom, atan2(g.y, g.x));
-				if (abs(t) < angLo || abs(t) > angHi || (angSide != 0 && t * angSide < 0)) continue;
-			}
-			if (laneOn)
-			{
-				Vector2 r = p - lane.xy;
-				double along = r dot lu;
-				if (along > 0 && along < ll && abs(r.x * lu.y - r.y * lu.x) < laneWide) continue;
-			}
-			if ((want & RSQCO_Tac.FREE) != 0 && Taken(Pos(c), 64.0, who) != null) continue;
-			double w = 4.0 - (p - who.pos.xy).Length() / 90.0 - off / 300.0 - ThreatAt(p.x, p.y) / 400.0;
-			int k = best.Size();
-			while (k > 0 && bw[k - 1] < w) k--;
-			if (k >= 16) continue;
-			best.Insert(k, c); bw.Insert(k, w);
-			if (best.Size() > 16) { best.Pop(); bw.Pop(); }
+			int most = pHides && (pWant & RSQCO_Tac.SEES) != 0 ? TM_SPOTC : TM_SKSMALL;
+			int till = min(most, skI + cells);
+			for (; skI < bfs.Size() && skI < till; skI++) SpotCell(bfs[skI]);
+			if (skI < bfs.Size() && skI < most) return 0;
+			skOn = 2; skI = 0;
+			if (cells < TM_SPOTC) return 0;
 		}
-		int rays = nRay + TM_SPOTR;
-		for (int i = 0; i < best.Size() && nRay < rays; i++) if (Suits(best[i], want, aim, hides)) { SpotDone(); nGood++; return true; }
-		SpotDone();
+		// those with a wall or a ledge beside them, on their side: the only ones he can duck behind
+		if (skOn == 2)
+		{
+			for (; skI < skB.Size() && skRays + nRay - r0 < TM_SPOTR; skI++)
+			{
+				if (nRay >= r1) { skRays += nRay - r0; return 0; }
+				if (Suits(skB[skI], pWant, pAim, pHides)) { nWall++; return SpotOver(true); }
+			}
+			if (!pHides || (pWant & RSQCO_Tac.SEES) == 0) return SpotOver(false);
+			skOn = 3; skI = 0; skRays = 0; r0 = nRay;
+		}
+		// at the edge of what the monster sees
+		if (skOn == 3)
+		{
+			for (; skI < bfs.Size() && skI < TM_SPOTC && skLooked < TM_EDGES; skI++)
+			{
+				if (nRay >= r1) { skRays += nRay - r0; return 0; }
+				int c = bfs[skI];
+				if (((int(floor((cx[c] - org.x) / TM_C)) | int(floor((cy[c] - org.y) / TM_C))) & 3) != 0) continue;
+				double far = (Flat(c) - pAim.xy).Length();
+				if (far < pLo - 48.0 || far > pHi + 48.0) continue;
+				skLooked++;
+				Sees1(c);
+				skAt.Push(c);
+			}
+			skOn = 4;
+		}
+		if (skOn == 4) { EdgePairs(); skOn = 5; skI = 0; }
+		for (; skI < skPc.Size() && skRays + nRay - r0 < TM_EDGER; skI++)
+		{
+			if (nRay >= r1) { skRays += nRay - r0; return 0; }
+			if (Edge1(skPc[skI], skPk[skI])) { nEdge++; return SpotOver(true); }
+		}
+		return SpotOver(false);
+	}
+	private void SpotCell(int c)
+	{
+		for (int k = 0; k < 4; k++)
+		{
+			int e = c * 4 + k, n = cTo[e];
+			if (cHow[e] != TL_WALK && cHow[e] != TL_DROP && cHow[e] != TL_CLIMB) continue;
+			if (bfsNo[n] == bNo || (Flat(n) - pAbout.xy).Length() > pFar) continue;
+			bfsNo[n] = bNo; bfs.Push(n);
+		}
+		if ((pHides && !Wall(c, foX[0], foY[0])) || !Fit1(c)) return;
+		double w = Like1(c);
+		int k = skB.Size();
+		while (k > 0 && skW[k - 1] < w) k--;
+		if (k >= 16) return;
+		skB.Insert(k, c); skW.Insert(k, w);
+		if (skB.Size() > 16) { skB.Pop(); skW.Pop(); }
+	}
+	private bool Sees1(int c)
+	{
+		if (eNo[c] == bNo) return eV[c] != 0;
+		eNo[c] = bNo;
+		eV[c] = Ray(Pos(c) + (0, 0, 41.0), pAim + (0, 0, 32.0)) ? 1 : 0;
+		return eV[c] != 0;
+	}
+	// WHERE COVER REALLY IS. Not "a square with a wall beside it" (the start of 2026-12-28 12:23: 26 searches, nothing found; at that very place 37 squares were good and
+	// the wall rule let one of them through): it is where a square that sees it lies beside one that does not. So: a look from every fourth square, TM_EDGES of them;
+	// between two that differ, the squares between; and the hidden one of the pair is his, the other is where he steps to.
+	// Tried outside the game on Doom II's own lines, 50 places a map against a crowd of four, the wall rule alone / with this: MAP01 32 / 40, MAP07 8 / 10, MAP11 20 / 34, MAP15 20 / 25
+	const TM_EDGES = 40;
+	const TM_EDGER = 72;            // lines looked along, at the most
+	private void EdgePairs()
+	{
+		for (int i = 0; i < skAt.Size(); i++)
+			for (int k = 0; k < 4; k += 2)
+			{
+				int c = skAt[i], q = c, j = 0;
+				while (j < 4 && cHow[q * 4 + k] == TL_WALK) { q = cTo[q * 4 + k]; j++; }
+				if (j < 4 || eNo[q] != bNo || eV[q] == eV[c]) continue;
+				double w = Like1(c);
+				int p = skPc.Size();
+				while (p > 0 && skPw[p - 1] < w) p--;
+				if (p >= 12) continue;
+				skPc.Insert(p, c); skPk.Insert(p, k); skPw.Insert(p, w);
+				if (skPc.Size() > 12) { skPc.Pop(); skPk.Pop(); skPw.Pop(); }
+			}
+	}
+	private bool Edge1(int c, int k)
+	{
+		int on[5];
+		on[0] = c;
+		for (int j = 1; j < 5; j++)
+		{
+			if (cHow[on[j - 1] * 4 + k] != TL_WALK) return false;           // (a door may have shut since)
+			on[j] = cTo[on[j - 1] * 4 + k];
+		}
+		for (int j = 0; j < 5; j++) Sees1(on[j]);
+		for (int j = 0; j < 4; j++)
+		{
+			if (eV[on[j]] == eV[on[j + 1]]) continue;
+			int by = eV[on[j + 1]] != 0 ? -1 : 1, from = by < 0 ? j : j + 1, seer = by < 0 ? on[j + 1] : on[j];
+			// that one, or one further in
+			for (int g = 0; g < 2; g++)
+			{
+				int t = from + by * g;
+				if (t < 0 || t > 4 || eV[on[t]] != 0) break;
+				if (!Fit1(on[t])) continue;
+				int kind = Hides1(on[t], pWant);
+				if (kind < 0) continue;
+				spAt = Pos(on[t]); spPeek = Pos(seer); spKind = kind | RSQCO_Tac.CORNER;
+				return true;
+			}
+		}
 		return false;
+	}
+	// covered from every one of them? How; -1 no
+	private int Hides1(int c, int want)
+	{
+		Vector3 p = Pos(c);
+		int kind = 0;
+		for (int i = 0; i < foX.Size() && i < 8; i++)
+		{
+			int k = Cover(p, (foX[i], foY[i], foZ[i] + foE[i]));
+			if (k == RSQCO_Tac.OPEN || (k == RSQCO_Tac.LOW && (want & RSQCO_Tac.HIDDEN) != 0)) return -1;
+			if (k == RSQCO_Tac.LOW) kind = RSQCO_Tac.LOW; else if (kind == 0) kind = RSQCO_Tac.FULL;
+		}
+		return kind;
 	}
 	private bool Suits(int c, int want, Vector3 aim, bool hides)
 	{
 		Vector3 p = Pos(c);
 		int kind = 0;
-		if (hides)
-		{
-			for (int i = 0; i < foX.Size() && i < 8; i++)
-			{
-				int k = Cover(p, (foX[i], foY[i], foZ[i] + foE[i]));
-				if (k == RSQCO_Tac.OPEN || (k == RSQCO_Tac.LOW && (want & RSQCO_Tac.HIDDEN) != 0)) return false;
-				if (k == RSQCO_Tac.LOW) kind = RSQCO_Tac.LOW; else if (kind == 0) kind = RSQCO_Tac.FULL;
-			}
-		}
+		if (hides) { kind = Hides1(c, want); if (kind < 0) return false; }
 		spAt = p; spPeek = p; spKind = kind;
 		if ((want & RSQCO_Tac.SEES) == 0) return true;
 		Vector3 to = aim + (0, 0, 32.0);
@@ -1056,6 +1276,14 @@ class RSQCO_TacMind play
 	int nFelt, nRay, nWays, nFound, nFlank, nSpot, nGood, slow, said, tics, did0, did1;
 	double ms, msMost; int mostFelt, mostRay, mostStage;
 	bool Ready() { return lineAt >= level.Lines.Size() && (cx.Size() >= 600 || Done()) && nRooms > 0; }
+	double ptMost[11], spMost;      // the longest, in ms: the lines, floor asked again, floor felt, the six steps of the rooms, dangers, ways; and one go at a search for a spot
+	private double Part(int i, double since) { double t = MSTimeF(); ptMost[i] = max(ptMost[i], t - since); return t; }
+	void PartsSaid()
+	{
+		Console.Printf("RSQCO TAC longest: lines %.2f, again %.2f, felt %.2f, rooms %.2f %.2f %.2f %.2f %.2f %.2f, dangers %.2f, ways %.2f; a spot %.2f", ptMost[0], ptMost[1], ptMost[2], ptMost[3], ptMost[4], ptMost[5], ptMost[6], ptMost[7], ptMost[8], ptMost[9], ptMost[10], spMost);
+		for (int i = 0; i < 11; i++) ptMost[i] = 0;
+		spMost = 0;
+	}
 	void Tick(PlayerPawn you)
 	{
 		if (pw == 0 || h.squad == null) return;
@@ -1064,21 +1292,25 @@ class RSQCO_TacMind play
 		double t0 = MSTimeF();
 		int f0 = nFelt, r0 = nRay;
 		if (agReady == 0) { agReady = 1; agSec = -1; }
-		if (lineAt < level.Lines.Size()) Lines();
+		// (which part of it a long tic was: the 32 ms and the 223 ms of 2026-12-28 could not be told)
+		double p1 = t0;
+		if (lineAt < level.Lines.Size()) { Lines(); Part(0, p1); }
 		else
 		{
-			Again();
-			Grow(you, h.squad.Fighting());
-			Rooms();
-			Dangers();
-			Ways1();
+			Again(); p1 = Part(1, p1);
+			Grow(you, h.squad.Fighting()); p1 = Part(2, p1);
+			int st = aStage;
+			Rooms(); p1 = Part(3 + st, p1);
+			Dangers(); p1 = Part(9, p1);
+			Ways1(); Part(10, p1);
 		}
 		double t = MSTimeF() - t0;
 		ms += t; tics++;
 		if (t > msMost) { msMost = t; mostFelt = nFelt - f0; mostRay = nRay - r0; mostStage = aStage; }
 		if (level.maptime > said + 350)
 		{
-			if (h.Debug()) Console.Printf("RSQCO TAC cost %.3f ms a tic, WORST %.2f (felt %d, lines %d, rooms' stage %d); floor %d squares%s%s, rooms %d gates %d, ways %d found %d slowest %d tics, spots %d of %d, flanks %d, in the squad's tic most %.2f", ms / max(tics, 1), msMost, mostFelt, mostRay, mostStage, cx.Size(), Done() ? ", all of it" : "", full ? ", FULL" : "", nAreas, gA.Size(), nWays, nFound, slow, nGood, nSpot, nFlank, h.squad.msMost);
+			if (h.Debug()) Console.Printf("RSQCO TAC cost %.3f ms a tic, WORST %.2f (felt %d, lines %d, rooms' stage %d); floor %d squares%s%s, rooms %d gates %d, ways %d found %d slowest %d tics, spots %d of %d (%d by a wall, %d at an edge), flanks %d, in the squad's tic most %.2f", ms / max(tics, 1), msMost, mostFelt, mostRay, mostStage, cx.Size(), Done() ? ", all of it" : "", full ? ", FULL" : "", nAreas, gA.Size(), nWays, nFound, slow, nGood, nSpot, nWall, nEdge, nFlank, h.squad.msMost);
+			if (h.Debug()) PartsSaid();
 			ms = 0; tics = 0; msMost = 0; said = level.maptime;
 		}
 	}
@@ -1167,20 +1399,38 @@ class RSQCO_Tac play
 	static void SpotFoe(Actor f)
 	{
 		let m = Mind();
-		if (m == null || f == null || m.foX.Size() >= 8) return;
+		if (m == null) return;
+		m.SpotStop();
+		if (f == null || m.foX.Size() >= 8) return;
 		m.foX.Push(f.pos.x); m.foY.Push(f.pos.y); m.foZ.Push(f.pos.z); m.foE.Push(f.height * 0.75);
 	}
-	static void SpotLane(Vector3 p, double wide) { let m = Mind(); if (m != null) { m.laneOn = true; m.lane = p; m.laneWide = wide; } }
-	static void SpotAngle(double from, double lo, double hi, int side) { let m = Mind(); if (m != null) { m.angOn = true; m.angFrom = from; m.angLo = lo; m.angHi = hi; m.angSide = side; } }
+	static void SpotLane(Vector3 p, double wide) { let m = Mind(); if (m != null) { m.SpotStop(); m.laneOn = true; m.lane = p; m.laneWide = wide; } }
+	static void SpotAngle(double from, double lo, double hi, int side) { let m = Mind(); if (m != null) { m.SpotStop(); m.angOn = true; m.angFrom = from; m.angLo = lo; m.angHi = hi; m.angSide = side; } }
 	static bool, Vector3, int, Vector3 FindSpot(Actor who, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, int team, double nearest)
 	{
 		let m = Mind();
 		if (m == null || who == null || !m.Spot(who, about, furthest, want, aim, lo, hi, nearest)) return false, (0, 0, 0), OPEN, (0, 0, 0);
 		return true, m.spAt, m.spKind, m.spPeek;
 	}
+	// the same, spread over tics: BeginSpot (after SpotFoe and the others), then StepSpot every tic: 0 not ended yet, 1 found, -1 none, -2 broken off by another question
+	// (the number of the question, 0 if it can not be asked: with it only his own answer is taken, never that of one who asked in between)
+	static int BeginSpot(Actor who, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, double nearest)
+	{
+		let m = Mind();
+		return m != null && m.SpotBegin(who, about, furthest, want, aim, lo, hi, nearest) ? m.bNo : 0;
+	}
+	static int, Vector3, int, Vector3 StepSpot(int id)
+	{
+		let m = Mind();
+		if (m == null || m.bNo != id) return -2, (0, 0, 0), OPEN, (0, 0, 0);
+		int n = m.SpotGo(RSQCO_TacMind.TM_SKC, RSQCO_TacMind.TM_SKR);
+		return n, m.spAt, m.spKind, m.spPeek;
+	}
+	static void StopSpot() { let m = Mind(); if (m != null) m.SpotStop(); }
 	static int CoverAt(Vector3 p, Vector3 from) { let m = Mind(); return m != null ? m.Cover(p, from + (0, 0, 42.0)) : OPEN; }
 
 	static int AskFlank(Actor who, Vector3 target, Vector3 front, int team, double climb, double gap) { let m = Mind(); return m != null && who != null ? m.Flank(who, target, front, team, climb) : -1; }
+	static int AskRound(Actor who, Vector3 place, Vector2 head, double climb) { let m = Mind(); return m != null && who != null ? m.Round(who, place, head, climb) : -1; }
 	static int FlankState(int t) { let m = Mind(); if (m == null) return NOTICKET; let f = m.FlankOf(t); return f != null ? WayState(f.way) : NOTICKET; }
 	static int, int, Vector3 FlankInfo(int t)
 	{

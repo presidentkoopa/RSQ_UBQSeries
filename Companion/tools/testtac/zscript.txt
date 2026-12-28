@@ -123,6 +123,9 @@ class RSQTT_Tac : StaticEventHandler
 				if (o >= 0 && areas.Find(o) == areas.Size()) areas.Push(o);
 			}
 		}
+		// and places all over the floor he knows: middles and gates alone were 23 on MAP01 and 7 on MAP07, and three scenes found nothing to play on
+		let hd = Hand();
+		if (hd != null && hd.tac != null) for (int i = 0; i < hd.tac.cx.Size(); i += max(hd.tac.cx.Size() / 150, 1)) AddPoint(p, hd.tac.Pos(i));
 		ptN = ptX.Size();
 		Console.Printf("NEXT %d %s: %d areas, %d places to stand", scene, level.MapName, areas.Size(), ptN);
 	}
@@ -135,6 +138,8 @@ class RSQTT_Tac : StaticEventHandler
 	}
 	Vector3 Pt(int i) { return (ptX[i], ptY[i], ptZ[i]); }
 	// the next two of them that see one another over floor, this far apart. False: no more. ptI, ptJ go on from where they were
+	int pLook, pFar, pBlind;        // pairs of places looked at in this scene, those at the wrong distance, those that do not see one another
+	String Looked() { return String.Format("%d places on %s, %d pairs looked at: %d too near or far, %d without a line of sight%s", ptN, level.MapName, pLook, pFar, pBlind, ptI >= ptN ? "; that is all of them" : "; NOT ALL, time was up"); }
 	bool NextPair(double lo, double hi, bool apart)
 	{
 		for (int n = 0; n < 4000; n++)
@@ -145,8 +150,9 @@ class RSQTT_Tac : StaticEventHandler
 			if (ptI == ptJ || (apart && ptA[ptI] == ptA[ptJ])) continue;
 			Vector3 a = Pt(ptI), b = Pt(ptJ);
 			double far = (a.xy - b.xy).Length();
-			if (far < lo || far > hi || abs(a.z - b.z) > 72.0) continue;
-			if (!RSQCO_Tac.Clear(a + (0, 0, 41.0), b + (0, 0, 41.0))) continue;
+			pLook++;
+			if (far < lo || far > hi || abs(a.z - b.z) > 72.0) { pFar++; continue; }
+			if (!RSQCO_Tac.Clear(a + (0, 0, 41.0), b + (0, 0, 41.0))) { pBlind++; continue; }
 			youAt = a; foeAt = b;
 			return true;
 		}
@@ -165,10 +171,10 @@ class RSQTT_Tac : StaticEventHandler
 	}
 
 	// ==== the round of them
-	static const String MAPS[] = { "", "MAP01", "MAP07", "MAP07", "MAP11", "MAP11", "MAP15", "MAP15" };
+	static const String MAPS[] = { "", "MAP11", "MAP07", "MAP07", "MAP11", "MAP11", "MAP15", "MAP15" };
 	void Next(int n)
 	{
-		scene = n; stage = 0; tries = 0; mark = 0; cntA = 0; cntB = 0; cntC = 0; was = 0; was2 = 0; tk = 0; keep = 0; keep2 = 0; who1 = null; ptI = 0; ptJ = 0;
+		scene = n; stage = 0; tries = 0; mark = 0; cntA = 0; cntB = 0; cntC = 0; was = 0; was2 = 0; tk = 0; keep = 0; keep2 = 0; who1 = null; ptI = 0; ptJ = 0; pLook = 0; pFar = 0; pBlind = 0;
 		t0 = -1;
 		if (n > TT_LAST) Set("rsqco_squad", 3);
 		if (n > TT_LAST) { Console.Printf("NEXT DONE: %d passed, %d failed, %d tics", passed, failed, began); return; }
@@ -245,6 +251,18 @@ class RSQTT_Tac : StaticEventHandler
 	}
 
 	// ---- 1: where nobody has been
+	// of all the places, how many fall out for which reason
+	String Why(RSQCO_Handler h, RSQCO_Marine m)
+	{
+		int been = 0, plain = 0, none = 0, near1 = 0;
+		for (int i = 0; i < ptN; i++)
+		{
+			if (h.chart == null || h.chart.Known(Pt(i))) been++;
+			else if (m.CanWalkTo(Pt(i))) plain++;
+			else { int d = RSQCO_Tac.FarBy(m.pos, Pt(i)); if (d < 0) none++; else if (d < 500) near1++; }
+		}
+		return String.Format("%d places: %d somebody has been at, %d he walks straight to, %d no way by the gates, %d under 500 off", ptN, been, plain, none, near1);
+	}
 	int FarPoint(RSQCO_Handler h, RSQCO_Marine m, double most)
 	{
 		int best = -1; double top = 0;
@@ -263,7 +281,7 @@ class RSQTT_Tac : StaticEventHandler
 		if (stage == 0)
 		{
 			int i = FarPoint(h, m, tries == 0 ? 3000.0 : keep - 1.0);
-			if (i < 0 || tries >= 4) { Told(false, String.Format("no place he could be sent to that nobody has been at, %d tried", tries)); stage = 2; mark = k; return; }
+			if (i < 0 || tries >= 4) { Told(false, String.Format("no place he could be sent to that nobody has been at, %d tried; %s", tries, Why(h, m))); stage = 2; mark = k; return; }
 			tries++;
 			foeAt = Pt(i); keep = RSQCO_Tac.FarBy(m.pos, foeAt);
 			m.orderTic = 0; was = m.nMwThere;
@@ -289,7 +307,7 @@ class RSQTT_Tac : StaticEventHandler
 			m.orderTic = 0;
 			if (m.staying) { m.Order(RSQCO_Marine.O_COME, m.pos); return; }
 			int i = FarPoint(h, m, 5000.0);
-			if (i < 0) { Told(false, "no place left that nobody has been at"); stage = 4; return; }
+			if (i < 0) { Told(false, String.Format("no place left that nobody has been at; %s", Why(h, m))); stage = 4; return; }
 			foeAt = Pt(i);
 			m.orderTic = 0;
 			m.Order(RSQCO_Marine.O_GO, foeAt);
@@ -326,7 +344,7 @@ class RSQTT_Tac : StaticEventHandler
 		if (stage == 0)
 		{
 			mark = 0;
-			if (!CoverPair(h, p) || k > 350) { Told(false, String.Format("no two places on %s with cover between, %d tics", level.MapName, k)); Next(3); return; }
+			if (!CoverPair(h, p) || k > 900) { Told(false, String.Format("no two places with cover between, %d tics, %s; searches for cover %d", k, Looked(), h.tac.nSpot)); Next(3); return; }
 			if (mark == 0) return;
 			Fresh(p, youAt, YawOf(youAt, foeAt));
 			Crowd("DoomImp", 4, p);
@@ -383,7 +401,7 @@ class RSQTT_Tac : StaticEventHandler
 		if (stage == 0)
 		{
 			mark = 0;
-			if (!CoverPair(h, p) || k > 350) { Told(false, "no place for it"); Next(4); return; }
+			if (!CoverPair(h, p) || k > 900) { Told(false, String.Format("no place for it; %s", Looked())); Next(4); return; }
 			if (mark == 0) return;
 			Fresh(p, youAt, YawOf(youAt, foeAt));
 			Crowd("DoomImp", 3, p);
@@ -444,7 +462,7 @@ class RSQTT_Tac : StaticEventHandler
 				was = RSQCO_Tac.ThreatAt(m.pos);
 				let a = Make("DoomImp", foeAt, p);
 				if (a != null) { a.target = null; m.DamageMobj(a, a, 15, 'None'); a.Destroy(); }
-				cntC = 1; youAt = m.pos; mark = k - 60 + 5;
+				cntC = 1; youAt = m.pos; mark = k - 60 + 20;         // (dangers are reckoned every ninth tic: 5 was too soon)
 				return;
 			}
 			int now1 = RSQCO_Tac.ThreatAt(youAt);
@@ -469,7 +487,7 @@ class RSQTT_Tac : StaticEventHandler
 					[c, gates] = RSQCO_Tac.AreaInfo(ptA[ptJ]);
 					got = gates >= 2;
 				}
-				if (ptI >= ptN || k > 700) { Told(false, String.Format("no room on %s that is seen from outside and has another gate, %d asked", level.MapName, tries)); Next(5); return; }
+				if (ptI >= ptN || k > 700) { Told(false, String.Format("no room that is seen from outside and has another gate, %d asked; %s", tries, Looked())); Next(5); return; }
 				if (!got) return;
 				Put(p, youAt, YawOf(youAt, foeAt)); Put(h.marine, youAt, 0);
 				tk = RSQCO_Tac.AskFlank(h.marine, foeAt, youAt, 0, 67.0, 160.0) + 1;
@@ -519,7 +537,7 @@ class RSQTT_Tac : StaticEventHandler
 		{
 			for (int n = 0; n < 20; n++)
 			{
-				if (!NextPair(240.0, 800.0, false) || k > 350) { Told(false, "no room with two ways out"); Next(6); return; }
+				if (!NextPair(240.0, 800.0, false) || k > 900) { Told(false, String.Format("no room with two ways out; %s", Looked())); Next(6); return; }
 				Vector3 c; int gates;
 				[c, gates] = RSQCO_Tac.AreaInfo(ptA[ptJ]);
 				if (gates < 2) continue;
@@ -562,7 +580,11 @@ class RSQTT_Tac : StaticEventHandler
 			on++;
 			Vector3 q; double yaw, wide; int kind, a, b;
 			[q, yaw, wide, kind, a, b] = RSQCO_Tac.GateInfo(m.tsLookGate);
-			if (a != tk && b != tk) wrong++;
+			// (by the place, not the numbers: the rooms may have been worked out anew since, and are numbered anew then)
+			int room = RSQCO_Tac.AreaAt(foeAt), n1; Vector3 c1; bool his = false;
+			[c1, n1] = RSQCO_Tac.AreaInfo(room);
+			for (int j = 0; j < n1 && !his; j++) { Vector3 q1; double y1, w1; int k1, a1, b1; [q1, y1, w1, k1, a1, b1] = RSQCO_Tac.GateInfo(RSQCO_Tac.AreaGate(room, j)); his = (q1.xy - m.tsLook.xy).Length() < 96.0; }
+			if (!his) wrong++;
 			for (int j = i + 1; j < men.Size(); j++) if (men[j].sqRole == RSQCO_Marine.SQ_WATCH && men[j].tsLookGate == m.tsLookGate) same++;
 			if (m.sqThere && abs(m.DeltaAngle(m.angle, YawOf(m.pos, m.tsLook))) < 25.0) look++;
 		}
@@ -579,7 +601,7 @@ class RSQTT_Tac : StaticEventHandler
 			// the next gate that leads into a room with three ways in or more, with room before it for you
 			for (int n = 0; n < 60; n++)
 			{
-				if (ptI >= areas.Size() || tries >= 10 || k > 1700) { Told(false, String.Format("at %d gates nobody went to another one; %d of them were taken as doors", tries, cntA)); Next(7); return; }
+				if (ptI >= areas.Size() || tries >= 10 || k > 2400) { Told(false, String.Format("at %d gates nobody went to another one; %d of them were taken as doors; %d more left out, no room before them", tries, cntA, cntC)); Next(7); return; }
 				Vector3 c; int gates;
 				[c, gates] = RSQCO_Tac.AreaInfo(areas[ptI]);
 				if (gates < 3 || ptJ >= gates) { ptI++; ptJ = 0; continue; }
@@ -591,6 +613,8 @@ class RSQTT_Tac : StaticEventHandler
 				if (b != areas[ptI]) yaw += 180.0;              // (into the room)
 				Vector3 at1 = q - (cos(yaw) * 88.0, sin(yaw) * 88.0, 0);
 				if (!Fits(p, at1) || RSQCO_Tac.AreaAt(at1) == areas[ptI]) continue;
+				// (an opening counts as a door only from a place wider than it, squad.zs DoorAhead: ten times he stood in a passage, and nothing could come of it)
+				if (kind == RSQCO_Tac.WALK && h.marine != null && h.marine.WsOpen(at1.xy, at1.z, yaw + 90.0, 128.0) + h.marine.WsOpen(at1.xy, at1.z, yaw - 90.0, 128.0) < 176.0) { cntC++; continue; }
 				tries++;
 				Fresh(p, at1, yaw);
 				was = s.nTsGate; was2 = s.nStack;
@@ -604,7 +628,7 @@ class RSQTT_Tac : StaticEventHandler
 		{
 			if (s.doorOn && cntB != tries) { cntB = tries; cntA++; }
 			if (s.nTsGate > was) { stage = 2; mark = k; return; }
-			if (k > mark + (s.doorOn ? 200 : 60)) stage = 0;
+			if (k > mark + 220) stage = 0;                     // (the floor about a new place takes some 130 tics to feel out: squad.zs FD_ASK. 60 was too short for any door)
 			return;
 		}
 		Array<RSQCO_Marine> men;
@@ -734,6 +758,7 @@ class RSQTT_Tac : StaticEventHandler
 	void Worst(PlayerPawn p)
 	{
 		if (wmEnd) return;
+		if (Ask1() == 2) { wmEnd = true; Console.Printf("NEXT END (the scenes only, no timing)"); return; }
 		if (!wmGo) { wmGo = true; Set("rsqco_tac", 1); level.ChangeLevel(WMAPS[wm], 0, CHANGELEVEL_NOINTERMISSION); return; }
 		if (!(level.MapName ~== WMAPS[wm])) return;
 		p.player.cheats |= CF_GODMODE;

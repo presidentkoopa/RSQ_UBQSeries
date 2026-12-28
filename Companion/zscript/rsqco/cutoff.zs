@@ -83,6 +83,7 @@ extend class RSQCO_Marine
 		MwKeys();
 		CuTicketOff();
 		int t = RSQCO_Tac.AskFlank(self, cuAt, front, 0, MW_CLIMB, RSQCO_Chart.CH_GAP);
+		if (t < 0) t = RSQCO_Tac.AskRound(self, cuAt, cuHead, MW_CLIMB);      // (no other gate, or it is all one great room: tacmind.zs)
 		if (t < 0) return false;
 		cuTk = t + 1;
 		return true;

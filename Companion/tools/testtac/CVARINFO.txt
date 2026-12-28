@@ -1,2 +1,2 @@
 // TEST ONLY
-server int rsqtt = 0;        // 1: the scenes begin, and go on by themselves
+server int rsqtt = 0;        // 1: the scenes begin, and go on by themselves, then the timing on two maps; 2: the scenes only
