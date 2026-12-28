@@ -8,6 +8,9 @@
 //                If more than CU_SAME of the way is your trail after all, there is no other way round: he comes as he always did.
 // FROM FURTHER OFF THAN CU_FAR he asks his own map of the level for a way to such a spot (mapway.zs MwCutAsk): steps 6, thinking, and 7, going. Then 4 and 5 as below.
 //   3 GOES ROUND  4 WAITS there, 2 to 6 seconds, looking the way you should come  5 COMES IN to the place from there, and on down your trail as before.
+// SINCE RS ENGINE (12-28) the engine knows the level, and is asked first (step 8): is there another gate into the room that place is in than the one your trail
+// came in by? IT IS GIVEN THE PLACE AND THE HEADING HE HAS BEEN GIVEN, NEVER WHERE YOU ARE. If there is: 9 round to it, 10 waiting there, 11 in to the place. If
+// there is none, or it is not to be asked (tacsquad.zs TacOn): the floor and his own map, as below.
 // Seeing you at any time ends it (the fight). A noise near the place does not: he keeps to it, and looks that way. One further off does.
 // The knock in your controller when he is near and unseen (hunt.zs) is as it was. Shut doors are walls to him here: he goes round where it is open.
 // ALL NUMBERS ARE THIS LANE'S OWN, none tried.
@@ -28,6 +31,9 @@ extend class RSQCO_Marine
 
 	int CU_ODDS;                    // (a setting: tune.zs)
 	transient RSQCO_Field cuOn;
+	const CU_CAME = 14;             // crumbs back from the place, 24 units each: the side you came to it from
+	transient int cuTk;             // the engine's ticket and one more, 0 none
+	int nCutGate;
 	int cuStep;                     // 0 nothing; 1 the floor; 2 the search; 3 going round; 4 waiting there; 5 coming in
 	int cuTic, cuNext, cuUntil;
 	Vector3 cuAt; Vector2 cuHead;   // the place, and the way you were going there
@@ -41,7 +47,8 @@ extend class RSQCO_Marine
 		if (cuStep >= 3) return;
 		int i = rvTo - hand.tbase;
 		if (CU_ODDS <= 0 || HallHolds() || svOn || i < 0 || i >= hand.tx.Size() || hand.tk[i] != RSQCO_Handler.CR_WALK || (rvToP.xy - pos.xy).Length() < CU_NEAR) { cuStep = 0; return; }
-		if (cuStep > 0 && cuOn != null && (rvToP.xy - cuAt.xy).Length() < 192.0 && abs(rvToP.z - cuAt.z) < 24.0) return;      // (much the same place: he goes on with it)
+		if (cuStep > 0 && (cuOn != null || cuStep == 8) && (rvToP.xy - cuAt.xy).Length() < 192.0 && abs(rvToP.z - cuAt.z) < 24.0) return;      // (much the same place: he goes on with it)
+		CuTicketOff();
 		cuStep = 0;
 		if (now < cuNext) return;
 		cuNext = now + CU_EVERY;
@@ -53,9 +60,107 @@ extend class RSQCO_Marine
 		if (h.Length() < 24.0 || h.Length() > 400.0) return;
 		cuHead = h.Unit();
 		cuAt = rvToP;
+		if (CuGateAsk(i)) { cuOn = null; cuStep = 8; cuTic = now; return; }
+		CuFloor();
+	}
+	// nothing of the engine's: the floor about the place, or his own map from far off
+	private void CuFloor()
+	{
 		cuOn = RSQCO_Field.Begin(cuAt.xy, cuAt.z);
-		cuStep = 1; cuTic = now;
+		cuStep = 1; cuTic = level.maptime;
 		if ((cuAt.xy - pos.xy).Length() > CU_FAR && MwCutAsk(cuAt, cuHead)) cuStep = 6;
+	}
+
+	// ---- 8: by another gate of the room that place is in. i: the crumb of your trail it is
+	private void CuTicketOff() { if (cuTk > 0) RSQCO_Tac.DropFlank(cuTk - 1); cuTk = 0; }
+	private bool CuGateAsk(int i)
+	{
+		if (!MwTac(MW_CUT) || mwWhy != 0) return false;
+		// the side you came to it from: that one he does not want. By your trail as it was there, or against the way you were going
+		int k = max(i - CU_CAME, 0);
+		Vector3 front = (hand.tx[k], hand.ty[k], hand.tz[k]);
+		if ((front.xy - cuAt.xy).Length() < 96.0 || abs(front.z - cuAt.z) > 128.0) front = (cuAt.xy - cuHead * 256.0, cuAt.z);
+		MwKeys();
+		CuTicketOff();
+		int t = RSQCO_Tac.AskFlank(self, cuAt, front, 0, MW_CLIMB, RSQCO_Chart.CH_GAP);
+		if (t < 0) return false;
+		cuTk = t + 1;
+		return true;
+	}
+	// He goes on as before meanwhile
+	private void CuGatePlan()
+	{
+		int now = level.maptime;
+		int st = cuTk > 0 ? RSQCO_Tac.FlankState(cuTk - 1) : RSQCO_Tac.NOTICKET;      // (a game loaded: it kept none)
+		if (st == RSQCO_Tac.WORKING && now < cuTic + 175) return;
+		int way = -1, gate = -1; Vector3 p;
+		if (st == RSQCO_Tac.FOUND) [way, gate, p] = RSQCO_Tac.FlankInfo(cuTk - 1);
+		bool ok = way >= 0 && mwWhy == 0 && RSQCO_Tac.WayLength(way) <= CU_MOST && MwTake(way, MW_CUT, p);
+		CuTicketOff();
+		double same = ok ? MwSame() : 1.0;
+		if (!ok || same > CU_SAME)
+		{
+			if (ok) MwDrop();
+			nCutNone++;
+			Say(String.Format("HUNT no other gate for him, %.0f%% of it your trail: he looks on the floor", same * 100.0));
+			CuFloor();
+			return;
+		}
+		cuStep = 9; cuTic = now;
+		RvBe(RVS_CUT);
+		nCut++; nCutGate++; nMwCut++;
+		Vector2 d = p.xy - cuAt.xy;
+		Say(String.Format("HUNT he cuts you off by another gate, %d: %.0f long, %.0f from the place and %.0f degrees off your way", gate, mwLen, d.Length(), abs(DeltaAngle(atan2(cuHead.y, cuHead.x), atan2(d.y, d.x)))));
+	}
+	// ---- 9 round to it, 10 there, 11 in from there. True always
+	private bool CuGateGo()
+	{
+		int now = level.maptime;
+		if (cuStep == 10)
+		{
+			// (the way in is asked for as he gets there, so that he has it when he wants it)
+			int w = MwPoll();
+			if (mwWhy != MW_CUT || w == MW_NONE) { CuBack("no way in"); return true; }
+			if (now < cuUntil || w == MW_THINK)
+			{
+				if (now > cuUntil + 210) { CuBack("no way in"); return true; }
+				double to = now < rvWarnTic + RV_WARY && rvWarnTic > cuTic ? AngleTo2(rvNoise) : AngleTo2(cuAt);
+				int turn = ((now - cuTic) / (RV_STEP * 2)) % 4;
+				return RvStandOr(to, to + (turn == 1 ? 40.0 : turn == 3 ? -40.0 : 0.0));
+			}
+			cuStep = 11; cuTic = now;
+			Say("HUNT he comes in from there");
+		}
+		Dodge();
+		if (dashTic == now || GetClear()) return true;
+		int r = MwStep((cuAt.xy - pos.xy).Length() > RV_NEAR ? 11.0 : HU_PACE);
+		if (r == MW_THERE)
+		{
+			if (cuStep == 9)
+			{
+				nCutThere++;
+				MwDrop();
+				if (!MwAsk(cuAt, MW_CUT)) { CuBack("no way in"); return true; }
+				cuStep = 10; cuTic = now; cuUntil = now + random[RSQCO_Move](70, 210);
+				Say(String.Format("HUNT he is there, %.0f from the place, and waits %d tics", (cuAt.xy - pos.xy).Length(), cuUntil - now));
+				double to = AngleTo2(cuAt);
+				return RvStandOr(to, to);
+			}
+			// at the place itself, and nothing: on along your trail
+			CuClear();
+			at = RvCrumb(cuAt);
+			RvLookAbout(RvOnward(), true);
+			vel.xy = (0, 0);
+			return true;
+		}
+		if (r == MW_NONE || now > cuTic + 1400) { CuBack("something is in his way"); return true; }
+		if (r == MW_THINK) vel.xy = (0, 0);
+		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+		wantLook = RvLook();
+		wantGesture = vel.xy.Length() > 1.0 ? 1 : 0;
+		if (ackTics > 0) ackTics--;
+		SqDone(vel.xy.Length() > 1.0);
+		return true;
 	}
 
 	// ---- 6: is there a way by his map that is not your trail? He goes on as before meanwhile
@@ -122,6 +227,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (cuStep == 6) { CuFarPlan(); return false; }
+		if (cuStep == 8) { CuGatePlan(); return false; }
 		if (cuStep != 1 && cuStep != 2) return false;
 		if (cuOn == null || hand.squad == null || now > cuTic + 700) { cuStep = 0; cuOn = null; return false; }
 		double gap = (cuAt.xy - pos.xy).Length();
@@ -210,6 +316,7 @@ extend class RSQCO_Marine
 	private bool CuGo()
 	{
 		int now = level.maptime;
+		if (cuStep >= 9) return CuGateGo();
 		if (cuStep == 7 && cuOn != null) return CuFarGo();
 		if (cuOn == null || sqOn == null || cuStep < 3) { CuBack("the way is gone"); return true; }      // (a game loaded)
 		if (cuStep == 4)
@@ -256,7 +363,7 @@ extend class RSQCO_Marine
 		return true;
 	}
 
-	private void CuClear() { if (mwWhy == MW_CUT) MwDrop(); cuStep = 0; cuOn = null; sqOn = null; sqWay.Clear(); }
+	private void CuClear() { CuTicketOff(); if (mwWhy == MW_CUT) MwDrop(); cuStep = 0; cuOn = null; sqOn = null; sqWay.Clear(); }
 
 	// he gives it up and comes the old way
 	private void CuBack(String why)
@@ -273,7 +380,7 @@ extend class RSQCO_Marine
 	void CuDrop()
 	{
 		if (cuStep < 3) return;
-		if (cuStep == 6) { CuClear(); return; }                 // (he was only thinking: he has not left your trail)
+		if (cuStep == 6 || cuStep == 8) { CuClear(); return; }                 // (he was only thinking: he has not left your trail)
 		CuClear();
 		if (hand == null || hand.tx.Size() == 0) return;
 		int best = -1, asked = 0;

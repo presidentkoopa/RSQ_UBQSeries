@@ -5,7 +5,9 @@
 **ON A BRANCH, NOT ON `main`: `companion-map-memory` (12-28).** He learns the map (`mapway.zs`, its head says all of it; Learns The Map, `rsqco_chart`). Code only, never compiled in the engine, never run: the list is at the top of `notes/TO_TEST.md`.
 Next, when he says: danger memory on top of it. What six open source bots do that he does not, each with file and line: `notes/BOT_MINING.md`. He picks.
 
-**THE ENGINE IS RS ENGINE NOW (12-28): "we will replace QZD ... all engine work is STRONGLY encouraged".** Where this page says stock 17.3 or script only, that is over. The plan, waiting for his yes: `notes/ENGINE_PLAN.md`. Game starts: his yes AND a turn from Air Traffic Control (`D:\DOOMWORK\lanes\TEST_BOARD.md`).
+**THE SQUAD KNOWS THE LEVEL (12-28, branch `companion-tactics-script`, script only, SHARED_2 and 17.3).** `tacmind.zs` (what they know) and `tacsquad.zs` (what they do with it); each file's head says it. Compiled on both, never run: top of `notes/TO_TEST.md`.
+**NO ENGINE BUILDS** (his word, 12-28 11:27: "stop building the fuickin engine just pick on and stay with it"). The engine version is put away: `companion-tactics` here, `feature/tacmap` in RS_Engine, local; `notes/ENGINE_PLAN.md` is its plan and is not to be brought up. Do not ask him about engines or launches: Air Traffic Control does (`D:\DOOMWORK\lanes\TEST_BOARD.md`). Nothing to `main` without its word.
+What six open source bots do that he does not: `notes/BOT_MINING.md`.
 
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).

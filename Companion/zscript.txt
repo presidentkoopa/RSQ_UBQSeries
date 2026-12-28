@@ -1,5 +1,5 @@
 version "4.14"
-// RSQ_Companion -- a second marine for stock QuestZDoom 17.3 (ZScript 4.14). No engine changes, no other mod needed. A mod of the RSQ series (owner 2026-12-23 06:06).
+// RSQ_Companion -- a second marine for RS Engine and stock QuestZDoom 17.3 (ZScript 4.14). No engine changes, no other mod needed. A mod of the RSQ series (owner 2026-12-23 06:06).
 // He follows, takes orders, fights, goes DOWN, climbs and dodges, in RSQ Avatar's body (HANDOFF.md).
 // The research and the build brief: RSQ_EngineSurvey QZD_17.3/apply/11_COMPANION.md, notes/BUILD_BRIEF.md.
 
@@ -71,6 +71,8 @@ version "4.14"
 #include "zscript/rsqco/handler.zs"   // RSQCO_Handler: the player's trail, exactly one marine, the line guard, the log
 #include "zscript/rsqco/mates.zs"     // a squad: one or two marines more (extends RSQCO_Marine and RSQCO_Handler)
 #include "zscript/rsqco/squad.zs"     // the squad brain: they go round, move by turns, load by turns, take a door, get a man up (after mates.zs)
+#include "zscript/rsqco/tacsquad.zs"  // ...by what they know of the level (tacmind.zs): cover, another gate, a room's other door, the ways out (extends RSQCO_Squad, RSQCO_Marine and RSQCO_Handler; after squad.zs)
+#include "zscript/rsqco/tacmind.zs"   // what the squad knows of the level: floor, rooms, ways, cover, danger (extends RSQCO_Handler; after squad.zs)
 #include "zscript/rsqco/mapway.zs"    // he learns the map and finds his own way about it (extends RSQCO_Marine and RSQCO_Handler; after squad.zs and cutoff.zs)
 #include "zscript/rsqco/wristcam.zs"  // RSQCO_WristCam: what he sees, on a screen on your wrist
 #include "zscript/rsqco/help.zs"      // RSQCO_HelpMenu: how to use him, from his options page and from F1 when RSQ Controls is not loaded

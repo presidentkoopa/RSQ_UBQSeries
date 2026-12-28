@@ -1,4 +1,4 @@
-# THE ENGINE TEACHES THE SQUAD THE LEVEL. A plan, 2026-12-28. NOTHING OF IT IS BUILT; the engine is untouched
+# THE ENGINE TEACHES THE SQUAD THE LEVEL. A plan, 2026-12-28. CODED THE SAME DAY, all five steps, on `feature/tacmap`; NOT YET BUILT OR RUN
 
 The owner, 2026-12-28: "we are target RS Engine now, we will replace QZD, so we completely own the engine and all engine work is STRONGLY encouraged"; "we have a squad and if we find a way to teach them a given level they can reall work together in the FEAR and Selaco style"; "HELL YES".
 
@@ -54,6 +54,11 @@ Touched, a line or a few each:
 3. **Flank, Gates, Threat, and the squad brain moved onto it.** The F.E.A.R. part.
 4. **Monsters** may use it, off until he turns it on; then a squad against you.
 5. **Danger memory.**
+
+## As coded, where it differs from this plan
+A fourth new file, `p_tacbridge.cpp`: the other three know no engine, so `tools/tacmap` runs them on real maps without a game. `p_enemy.cpp` and the bots have step 4. No change to the save format; the network number is 109 (two shared settings).
+Off as it comes: `sv_tacfoes 0` (1: monsters find their way, 2: and fight together), `sv_tacbots 0`. Nobody asks: nothing is built.
+**Measured, outside the engine, on his PC with other work running:** 32 Doom II maps, one core: ready in 41 to 223 tics (1 to 6 s), usually 2 to 11 ms at worst in a tic. The build is measured in work, not in chunks, so one slow core is not held up.
 
 ## Not known
 What it costs to build on a huge map (Abandon MAP10): to be measured in step 1, before anything else is put on it. How it runs on Quest. How any of it feels.
