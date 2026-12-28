@@ -22,6 +22,7 @@ We think he is the best Doom companion ever made. Here is why.
 - **He never dies. He goes DOWN,** and you go and get him.
 - **He remembers how you treat him.** Leave him lying and he trusts you less. Use his trust up and he turns on you.
 - **He learns how you play:** how far off you fight, which way you step, what hurts you most.
+- **He learns the map.** Every room either of you walks through, he can find his way back to: around, through doors, up lifts. He takes short cuts to you and round your enemies.
 - **He knows when you are lost,** and goes to look at the door you missed, or the wall of a secret.
 - **Five characters, 30 outfits.** Himself, rookie, veteran, maniac or guardian.
 
@@ -131,7 +132,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 |---|---|
 | **Use on him** | He stays, a hand up. Use again and he nods and comes along. When he is down, Use picks him up |
 | **Use on him twice**, quickly | His guns and levels, with RSQ Gun Bonsai VR |
-| **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there, if he can see a way; if not he shakes his head |
+| **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there, straight or round by rooms you have both been through; if he knows no way he shakes his head |
 | **A hand on his shoulder**, shut | He waits as long as you hold it |
 | **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he carries the gun you hold from then on), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
 | **RSQ Wheel** | His own wheel: ten tall cards, him acting out each order. Point at the sheet in the middle and pull the main hand's trigger to go from the weapons to it; the off hand's trigger goes back a wheel. RSQ Wheel > Button Opens can make it the first |

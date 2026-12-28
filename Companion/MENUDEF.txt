@@ -238,6 +238,8 @@ OptionMenu "RSQCO_Test"
 	Option "Squad Tactics", "rsqco_tactics", "OnOff", "rsqco_brain"
 	// tip: He waves, looks about, sits down, holds up a hand for a high five, and salutes when the map is clear.
 	Option "Between Fights", "rsqco_idle", "OnOff"
+	// tip: He learns the way round every room you walk through. He can go where you point without a straight way, and take short cuts.
+	Option "Learns The Map", "rsqco_chart", "OnOff"
 	// tip: When you are lost he goes to a door you have not opened and looks at it, then at you.
 	Option "Remembers The Map", "rsqco_mapmind", "OnOff"
 	// tip: He may look at the wall of a secret nobody has found.

@@ -1,3 +1,25 @@
+# OWED: HE LEARNS THE MAP (`mapway.zs`, branch `companion-map-memory`, 2026-12-28). CODE ONLY: NOT COMPILED IN THE ENGINE, NOT RUN
+
+Read by `tools/zsyntax` (the engine's grammar: 71 files, none wrong). That does not check types, so the first launch may stop on one. No launch without his word.
+Log: `rsqco_debug 1`, lines "MAP" (one man's way), "CHART cost" (every ten seconds), "HUNT ... by the map", "by the map" (going round).
+| To see | How | Good is |
+|---|---|---|
+| It starts, no script error | any map | "CHART cost" with places counted |
+| What it costs | MAP13 and a big map walked for five minutes, three marines | under 0.1 ms a tic on the whole; the worst tic under 2 (ONE TIC TO WATCH: the one he is given an order in, and the one he picks a way round in) |
+| The places | walk a loop, a stair, a door, a corner | one at a corner, few in a hall; the loop closed |
+| Go Where I Point, no straight way | point over a ledge or a rail at a room you came through | a nod, he goes round, through a shut door; "POST reached, by his own way" |
+| ...and where nobody has been | point through a window | a shake of the head, and he is what he was before |
+| A lift, up and down; a teleporter; a ledge; a gap you jumped | ride or do it once, leave him, order him over it | he does the same |
+| A lift you walked about on while it rode | | he does not stop where you got on |
+| Come, from far, your trail a long loop | Stay, walk a long loop back to the next room, Come | the short way |
+| Left far behind in the calm; and in a bad fight | | he walks to you; in the bad fight he is put beside you, as before |
+| Going round where the floor by you gives nothing | monsters in a room with a second door | "looks for a way round ... by the map" |
+| Hunt Me, you 1000 and more away | | "he cuts you off by the map"; never told where you are |
+| A way that is shut for good | shut a one-time door behind you, order him through | he fails once, tries another, then shakes his head |
+| A game saved and loaded in the middle of his way | | he goes on, or begins again |
+| Switched off | Learns The Map off | the marine he was, but that you may point at 4096 units, not 1600 |
+NOT DONE: danger memory (he said later). F1's RIP tab in RSQ Controls still has the old words for SEND HIM SOMEWHERE: `tools/f1_rows.py`, another mod, his yes first.
+
 # PLAY1 TO PLAY7, 2026-12-25 13:06 TO 14:02: EVERY LINE PASSED. On `main`
 
 | What | |

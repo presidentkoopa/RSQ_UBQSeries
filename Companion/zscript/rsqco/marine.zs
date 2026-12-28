@@ -143,8 +143,8 @@ class RSQCO_Marine : Actor
 	// along; an arm out, go there. One order every third of a second at most. Only his own player gives them.
 	// Told to stay, he stays: no ladder, no catch-up, however far you go. Told to come, he walks your trail from where he
 	// stood, as far back as it is kept, and takes the catch-up only when that is gone.
-	// GO THERE is honest about what he can do today: a place he can see and walk straight to. Anywhere else he shakes his
-	// head and stays as he was (the way round is the line graph, which is not built).
+	// GO THERE is honest about what he can do: a place he can see and walk straight to, or one he knows a way to (mapway.zs).
+	// Anywhere else he shakes his head and stays as he was.
 	enum EOrder { O_COME, O_STAY, O_GO }
 
 	void Order(int what, Vector3 where)
@@ -157,6 +157,8 @@ class RSQCO_Marine : Actor
 		MateOrder(what);                                         // (mates.zs)
 		ackTics = 30;
 		refused = false;
+		bool stood = staying; Vector3 stoodAt = post;
+		MwDrop();                                                // (mapway.zs: whatever way he was on)
 		if (what == O_STAY)
 		{
 			staying = true; sent = false;
@@ -172,6 +174,15 @@ class RSQCO_Marine : Actor
 				post = (where.xy, FloorAt(where.xy));
 				sentTic = level.maptime; sentFrom = pos;
 				Say("ORDER go there");
+			}
+			else if (MwSend(where, stood, stoodAt))
+			{
+				// no straight way: he thinks whether he knows another. He nods when he has one (mapway.zs MwPostStep)
+				staying = true; sent = true;
+				post = (where.xy, FloorAt(where.xy));
+				sentTic = level.maptime; sentFrom = pos;
+				ackTics = 0;
+				Say("ORDER go there: not straight, he looks for a way");
 			}
 			else
 			{
@@ -281,6 +292,7 @@ class RSQCO_Marine : Actor
 		bShootable = false;
 		foe = null; hadFoe = false;
 		sent = false;
+		MwDrop();                       // (mapway.zs)
 		vel = (0, 0, 0);
 		A_StartSound("*death", CHAN_VOICE);
 		Say(String.Format("DOWN by %s, %d s to save him", by != null ? by.GetClassName() : 'None', DownClock() / 35));
@@ -1539,6 +1551,7 @@ class RSQCO_Marine : Actor
 	void CatchUp(String why)
 	{
 		if (leader == null || HuntLost(why)) return;
+		if (mwWhy == MW_HOME) MwDrop();                         // (mapway.zs)
 		Vector3 old = pos;
 		bool sawGo = InHisView(old) && CheckSight(leader);
 		PlaceNear(leader.pos, leader.angle);
@@ -1645,7 +1658,8 @@ class RSQCO_Marine : Actor
 			Vector2 back = post.xy - pos.xy;
 			double off = back.Length();
 			bool going = false;
-			if (sent)
+			if (sent && mwWhy == MW_POST) going = MwPostStep();      // (by a way he knows: mapway.zs)
+			else if (sent)
 			{
 				if (off < 16.0) { sent = false; Say("POST reached"); }
 				else
@@ -1656,7 +1670,9 @@ class RSQCO_Marine : Actor
 					if (level.maptime >= sentTic + 35)
 					{
 						// no nearer in a second: this is as far as he gets, and here he stays
-						if ((pos - sentFrom).Length() < 24.0) { post = pos; sent = false; going = false; Say("POST not reached: he stays here"); }
+						// (but first: does he know a way round? mapway.zs)
+						if ((pos - sentFrom).Length() < 24.0 && MwSend(post, true, pos)) Say("POST caught on something: he looks for a way round");
+						else if ((pos - sentFrom).Length() < 24.0) { post = pos; sent = false; going = false; Say("POST not reached: he stays here"); }
 						sentTic = level.maptime; sentFrom = pos;
 					}
 				}
@@ -1697,8 +1713,9 @@ class RSQCO_Marine : Actor
 		// ---- somewhere it cannot be, or too far to matter
 		if (!level.IsPointInLevel(pos)) { CatchUp("out of the map"); return; }
 		if (!TestMobjLocation()) { if (++badTics > 17) { CatchUp("no room here"); return; } } else badTics = 0;
-		if (!hunting && gap > 1700.0) { CatchUp("too far"); return; }
-		if (!hunting && gap > 900.0 && !sees) { if (++farTics > 105) { CatchUp("left behind"); return; } } else farTics = 0;
+		if (MwHome(gap, sees)) { lastPos = pos; return; }              // by a way of his own, your trail being long (mapway.zs)
+		if (!hunting && gap > 1700.0 && !MwInstead()) { CatchUp("too far"); return; }
+		if (!hunting && gap > 900.0 && !sees) { if (++farTics > 105) { if (MwInstead()) farTics = 0; else { CatchUp("left behind"); return; } } } else farTics = 0;
 
 		// ---- a straight walk to him, asked every 6 tics
 		if (forceTrail > 0) forceTrail--;
@@ -1871,6 +1888,7 @@ class RSQCO_Marine : Actor
 			if (!onTrail && at <= newest && forceTrail <= 0) { forceTrail = 175; directOk = false; nTrail++; Say("RUNG 4 back to his trail"); }
 			return;
 		}
+		if (MwInstead()) { stalls = 0; return; }                                                // (he knows another way: mapway.zs)
 		CatchUp("no way through");                                                              // rung 5
 	}
 }

@@ -2,6 +2,9 @@
 
 **THE NEW LANE (12-25 15:36): squad tactics and the training room. Read `notes/HANDOFF_SQUAD_AND_TRAINING_ROOM.md` after this page. The one note that is written to be worked from.**
 
+**ON A BRANCH, NOT ON `main`: `companion-map-memory` (12-28).** He learns the map (`mapway.zs`, its head says all of it; Learns The Map, `rsqco_chart`). Code only, never compiled in the engine, never run: the list is at the top of `notes/TO_TEST.md`.
+Next, when he says: danger memory on top of it. What six open source bots do that he does not, each with file and line: `notes/BOT_MINING.md`. He picks.
+
 ## What this is. His words: "Indidpently operating VR co op Doom companion". "no one has ever done this befor.e"
 A second marine who goes through Doom with him in VR, in RSQ Avatar's body, on stock QuestZDoom 17.3 (script only).
 

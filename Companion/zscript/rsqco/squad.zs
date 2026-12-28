@@ -434,6 +434,7 @@ class RSQCO_Squad play
 		// the best of them that sees the middle one: one looked at a tic
 		if (bestC.Size() == 0)
 		{
+			if (RoundFar(you)) return;
 			Say(String.Format("nowhere to go round to%s", jobSide != 0 ? " on that side" : ""));
 			job = 0; roundWant = 0;
 			if (lastOut == null) { roundOn = false; roundNext = level.maptime + 175; }
@@ -457,6 +458,23 @@ class RSQCO_Squad play
 		lastOut = jobMan;
 		Sign(jobMan, Yaw(field.At(jobMan.sqWay[min(8, jobMan.sqWay.Size() - 1)]) - jobMan.pos.xy));
 		job = 0; roundWant--;
+	}
+	// nothing on the floor by you: by rooms you have both been through, if he knows a way (mapway.zs)
+	private bool RoundFar(PlayerPawn you)
+	{
+		Actor on = null;
+		double least = 100000.0;
+		for (int i = 0; i < foes.Size(); i++) if (foes[i] != null) { double f = (foes[i].pos.xy - mid).Length(); if (f < least) { least = f; on = foes[i]; } }
+		if (on == null || !jobMan.MwRound(mid, you.pos.xy, jobSide, on, foes)) return false;
+		Vector2 p = jobMan.mwTo.xy;
+		jobMan.SqTake(RSQCO_Marine.SQ_GO, null, p, Yaw(mid - p));
+		sideOut = Actor.DeltaAngle(Yaw(you.pos.xy - mid), Yaw(p - mid)) > 0 ? 1 : -1;
+		nRound++;
+		Say(String.Format("marine %d looks for a way round to the %s by the map, %.0f degrees round", jobMan.mate, sideOut < 0 ? "left" : "right", Apart(p, you.pos.xy)));
+		lastOut = jobMan;
+		Sign(jobMan, Yaw(p - jobMan.pos.xy));
+		job = 0; roundWant--;
+		return true;
 	}
 	// what each square is worth to a man going round. A third of them a tic
 	private bool Weigh(PlayerPawn you)
@@ -964,7 +982,7 @@ extend class RSQCO_Marine
 	bool SqFit()
 	{
 		return leader != null && !isDown && !staying && !sent && !heDown && !heOn && !NotYours() && !hunting && !holdFire && !shoOn && !psOn && !svOn && !Lounging() && !OnRest()
-			&& hookPhase == 0 && hkkPhase == 0 && mantleTics <= 0 && shoveTics <= 0 && lsCue == "";
+			&& hookPhase == 0 && hkkPhase == 0 && (mwWhy == MW_ROUND || (mantleTics <= 0 && shoveTics <= 0)) && lsCue == "";      // (his way round may have a ledge in it: mapway.zs)
 	}
 	bool SqFree() { return sqRole == 0 && OnFloor() && SqFit() && !(mate == 0 && sgRet != 0); }
 
@@ -1007,6 +1025,7 @@ extend class RSQCO_Marine
 	void SqLeave(String why, bool home)
 	{
 		int was = sqRole;
+		if (mwWhy == MW_ROUND) MwDrop();                        // (mapway.zs)
 		if (sqOn != null) sqOn.Mark(sqWay, -1);
 		Say(String.Format("SQUAD his part %d is over: %s", was, why));
 		sqKneel = 0;
@@ -1204,7 +1223,17 @@ extend class RSQCO_Marine
 			// he shows you the way first (SqBeam)
 			if (now >= sqTic + 22)
 			{
-				if (!SqWalk(SQ_PACE)) { sqRole = SQ_SIDE; sqTic = now; sqThere = true; p.nArrived++; Say("SQUAD he is round their side"); if (body != null && foe != null) SgNotice(foe, foe.pos + (0, 0, 32)); }
+				bool on = true;
+				if (mwWhy == MW_ROUND)
+				{
+					int by = MwRoundStep(SQ_PACE);                      // (mapway.zs)
+					if (by == 2) { SqLeave("he knows no way round", false); return false; }
+					sqFast = vel.xy.Length();
+					if (sqFast > 0.1) sqDir = vel.xy / sqFast;
+					if (by == 1) { sqFast = 0; sqTo = pos.xy; MwDrop(); on = false; }
+				}
+				else on = SqWalk(SQ_PACE);
+				if (!on) { sqRole = SQ_SIDE; sqTic = now; sqThere = true; p.nArrived++; Say("SQUAD he is round their side"); if (body != null && foe != null) SgNotice(foe, foe.pos + (0, 0, 32)); }
 			}
 			if (sqStuck > 40) { SqLeave("something is in his way", true); return sqRole != 0; }
 		}

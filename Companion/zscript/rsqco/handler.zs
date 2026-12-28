@@ -200,6 +200,7 @@ class RSQCO_Handler : EventHandler
 		{
 			pendingLine = e.ActivatedLine.Index();
 			pendingSet = true;
+			ChartLine(e.ActivatedLine);                             // (mapway.zs)
 		}
 	}
 
@@ -310,6 +311,7 @@ class RSQCO_Handler : EventHandler
 		if ((level.maptime % 35) == 3) Pockets(pmo);
 		if ((level.maptime % 35) == 7) Muster(pmo);                      // (mates.zs)
 		SquadTick(pmo);                                                  // (squad.zs)
+		ChartTick(pmo);                                                  // (mapway.zs, after squad.zs: it feels the floor with the same feeler)
 
 		if (Debug() && level.maptime > 0 && (level.maptime % 350) == 0) Totals("STAT");
 	}

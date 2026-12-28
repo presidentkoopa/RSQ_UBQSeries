@@ -6,6 +6,7 @@
 //   1 THINKS     the floor about that place is felt out (squad.zs RSQCO_Field, two helpings a tic). He goes on down your trail meanwhile; near it he stands and listens.
 //   2 CHOOSES    a spot CU_LO to CU_HI from it, ahead or to a side, out of its sight if there is one. The way he would have come costs more, straight at it too.
 //                If more than CU_SAME of the way is your trail after all, there is no other way round: he comes as he always did.
+// FROM FURTHER OFF THAN CU_FAR he asks his own map of the level for a way to such a spot (mapway.zs MwCutAsk): steps 6, thinking, and 7, going. Then 4 and 5 as below.
 //   3 GOES ROUND  4 WAITS there, 2 to 6 seconds, looking the way you should come  5 COMES IN to the place from there, and on down your trail as before.
 // Seeing you at any time ends it (the fight). A noise near the place does not: he keeps to it, and looks that way. One further off does.
 // The knock in your controller when he is near and unseen (hunt.zs) is as it was. Shut doors are walls to him here: he goes round where it is open.
@@ -23,6 +24,7 @@ extend class RSQCO_Marine
 	const CU_SAME = 0.6;
 	const CU_EVERY = 350;           // tics from one throw of the dice to the next
 	const CU_NOISE = 480.0;
+	const CU_MOST = 5000.0;         // by his map, no longer than this
 
 	int CU_ODDS;                    // (a setting: tune.zs)
 	transient RSQCO_Field cuOn;
@@ -53,12 +55,73 @@ extend class RSQCO_Marine
 		cuAt = rvToP;
 		cuOn = RSQCO_Field.Begin(cuAt.xy, cuAt.z);
 		cuStep = 1; cuTic = now;
+		if ((cuAt.xy - pos.xy).Length() > CU_FAR && MwCutAsk(cuAt, cuHead)) cuStep = 6;
+	}
+
+	// ---- 6: is there a way by his map that is not your trail? He goes on as before meanwhile
+	private void CuFarPlan()
+	{
+		int now = level.maptime;
+		if (cuOn == null || hand.squad == null || now > cuTic + 350) { CuClear(); return; }
+		let f = hand.squad.Feels(leader);
+		if (f != null && !cuOn.done) cuOn.Feel(f);
+		int r = MwPoll();
+		if (r == MW_THINK) return;
+		double same = r == MW_GOES ? MwSame() : 1.0;
+		if (r != MW_GOES || same > CU_SAME || mwLen > CU_MOST)
+		{
+			nCutNone++;
+			Say(String.Format("HUNT no other way by the map: %.0f long, %.0f%% of it your trail", mwLen, same * 100.0));
+			MwDrop();
+			cuStep = 1; cuTic = now;                            // (nearer to, he may still look on the floor)
+			return;
+		}
+		cuStep = 7; cuTic = now;
+		RvBe(RVS_CUT);
+		nCut++; nMwCut++;
+		Say(String.Format("HUNT he cuts you off by the map: %.0f long, %.0f%% of it your trail, to %.0f from the place", mwLen, same * 100.0, (mwTo.xy - cuAt.xy).Length()));
+	}
+	// ---- 7: he goes it. True always
+	private bool CuFarGo()
+	{
+		int now = level.maptime;
+		let f = hand.squad != null ? hand.squad.Feels(leader) : null;
+		if (f != null && !cuOn.done) cuOn.Feel(f);
+		Dodge();
+		if (dashTic == now || GetClear()) return true;
+		int r = MwStep((cuAt.xy - pos.xy).Length() > RV_NEAR ? 11.0 : HU_PACE);
+		if (r == MW_THERE)
+		{
+			double to = AngleTo2(cuAt);
+			if (cuOn.done) CuWait();
+			return cuStep == 4 ? RvStandOr(to, to) : cuStep == 7 ? RvStandOr(to, to) : true;
+		}
+		if (r != MW_GOES || now > cuTic + 1400) { CuBack("his map was wrong"); return true; }
+		angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
+		wantLook = RvLook();
+		wantGesture = 1;
+		if (ackTics > 0) ackTics--;
+		SqDone(vel.xy.Length() > 1.0);
+		return true;
+	}
+	// he is there: he looks for the way in, and waits
+	private void CuWait()
+	{
+		nCutThere++;
+		Array<Actor> nobody;
+		cuReady = false;
+		if (!cuOn.Ask(pos.xy, cuAt.xy, cuAt.xy, false, nobody)) { CuBack("no way in"); return; }
+		if (mwWhy == MW_CUT) MwDrop();
+		sqOn = cuOn;
+		cuStep = 4; cuTic = level.maptime; cuUntil = level.maptime + random[RSQCO_Move](70, 210);
+		Say(String.Format("HUNT he is there, %.0f from the place, and waits %d tics", (cuAt.xy - pos.xy).Length(), cuUntil - level.maptime));
 	}
 
 	// ---- 1 and 2, while he goes on as before. True: he stands and listens this tic
 	private bool CuPlan()
 	{
 		int now = level.maptime;
+		if (cuStep == 6) { CuFarPlan(); return false; }
 		if (cuStep != 1 && cuStep != 2) return false;
 		if (cuOn == null || hand.squad == null || now > cuTic + 700) { cuStep = 0; cuOn = null; return false; }
 		double gap = (cuAt.xy - pos.xy).Length();
@@ -147,6 +210,7 @@ extend class RSQCO_Marine
 	private bool CuGo()
 	{
 		int now = level.maptime;
+		if (cuStep == 7 && cuOn != null) return CuFarGo();
 		if (cuOn == null || sqOn == null || cuStep < 3) { CuBack("the way is gone"); return true; }      // (a game loaded)
 		if (cuStep == 4)
 		{
@@ -170,12 +234,8 @@ extend class RSQCO_Marine
 		{
 			if (cuStep == 3)
 			{
-				nCutThere++;
-				Array<Actor> nobody;
-				cuReady = false;
-				if (!cuOn.Ask(pos.xy, cuAt.xy, cuAt.xy, false, nobody)) { CuBack("no way in"); return true; }
-				cuStep = 4; cuTic = now; cuUntil = now + random[RSQCO_Move](70, 210);
-				Say(String.Format("HUNT he is there, %.0f from the place, and waits %d tics", (cuAt.xy - pos.xy).Length(), cuUntil - now));
+				CuWait();
+				if (cuStep != 4) return true;
 				double to = AngleTo2(cuAt);
 				return RvStandOr(to, to);
 			}
@@ -196,7 +256,7 @@ extend class RSQCO_Marine
 		return true;
 	}
 
-	private void CuClear() { cuStep = 0; cuOn = null; sqOn = null; sqWay.Clear(); }
+	private void CuClear() { if (mwWhy == MW_CUT) MwDrop(); cuStep = 0; cuOn = null; sqOn = null; sqWay.Clear(); }
 
 	// he gives it up and comes the old way
 	private void CuBack(String why)
@@ -213,6 +273,7 @@ extend class RSQCO_Marine
 	void CuDrop()
 	{
 		if (cuStep < 3) return;
+		if (cuStep == 6) { CuClear(); return; }                 // (he was only thinking: he has not left your trail)
 		CuClear();
 		if (hand == null || hand.tx.Size() == 0) return;
 		int best = -1, asked = 0;
