@@ -1,0 +1,113 @@
+version "4.14"
+// TEST ONLY. Console events that point the player at a wedge and say what the wheel thinks. Without a headset the hand is the
+// view (wr_Rig.handPos / handAim), so turning the player points it.
+// Run it with +rsqav_enable 0 +rsqav_hands 0: without a headset the avatar's arm stands before the eye (the launch of 2026-12-28).
+//   netevent dt_give          every gun in the slots, every gadget, ammo, ten stand-ins for RSQ Companion's orders
+//   netevent dt_aim <card>    point at that wedge from now on; -1 the middle
+//   netevent dt_say <n>       one line: DT <n> ...
+//   netevent dt_took <n>      DT PASS or FAIL: the gun of the wedge last pointed at is in the hand
+class DT_Order : Inventory
+{
+	Default { +INVENTORY.INVBAR; Inventory.MaxAmount 1; Inventory.Amount 1; }
+	override bool Use(bool pickup) { return false; }
+}
+class RSQCO_CmdCome : DT_Order { Default { Tag "Rip: Come Along"; Inventory.Icon "RQCICM"; } }
+class RSQCO_CmdStay : DT_Order { Default { Tag "Rip: Stay Here"; Inventory.Icon "RQCIST"; } }
+class RSQCO_CmdGo : DT_Order { Default { Tag "Rip: Go Where I Point"; Inventory.Icon "RQCIGO"; } }
+class RSQCO_CmdThat : DT_Order { Default { Tag "Rip: That One"; Inventory.Icon "RQCITG"; } }
+class RSQCO_CmdFrag : DT_Order { Default { Tag "Rip: Frag Out"; Inventory.Icon "RQCIFG"; } }
+class RSQCO_CmdFire : DT_Order { Default { Tag "Rip: Hold Fire"; Inventory.Icon "RQCIFR"; } }
+class RSQCO_CmdGun : DT_Order { Default { Tag "Rip: Use This"; Inventory.Icon "RQCIGN"; } }
+class RSQCO_CmdDuel : DT_Order { Default { Tag "Rip: 1 v 1"; Inventory.Icon "RQCIVS"; } }
+class RSQCO_CmdHunt : DT_Order { Default { Tag "Rip: Hunt Me"; Inventory.Icon "RQCIHU"; } }
+class RSQCO_CmdAgainst : DT_Order { Default { Tag "Rip: Against Me"; Inventory.Icon "RQCIAG"; } }
+class RSQCO_Service : Service
+{
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		if (request == "here") return 1;
+		if (request == "health") return 90;
+		if (request == "down" || request == "fighting" || request == "staying") return 0;
+		return -1;
+	}
+	override String GetString(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
+	{
+		return request == "gun.class" && intArg == 0 ? "PlasmaRifle" : "";
+	}
+}
+class DT_Test : EventHandler
+{
+	int want; bool on;
+	Class<Inventory> took;
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let p = players[consoleplayer];
+		if (!p.mo) return;
+		if (e.Name ~== "dt_give") { Give(p); return; }
+		if (e.Name ~== "dt_aim") { want = e.Args[0]; on = true; return; }
+		if (e.Name ~== "dt_free") { on = false; return; }
+		if (e.Name ~== "dt_say") { Say(e.Args[0]); return; }
+		if (e.Name ~== "dt_took")
+		{
+			let w = p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon ? p.PendingWeapon : p.ReadyWeapon;
+			bool ok = w && took && w.GetClass() == took;
+			Console.Printf("DT %s %d: wanted %s, in the hand %s", ok ? "PASS" : "FAIL", e.Args[0], took ? "" .. took.GetClassName() : "-", w ? "" .. w.GetClassName() : "-");
+		}
+	}
+	void Give(PlayerInfo p)
+	{
+		int guns = 0, tools = 0;
+		for (int s = 0; s < 10; ++s)
+			for (int k = 0; k < p.weapons.SlotSize(s); ++k)
+			{
+				Class<Weapon> c = p.weapons.GetWeapon(s, k);
+				string own = c ? "" .. c.GetClassName() : "";
+				static const string PLAIN[] = { "Chainsaw", "Pistol", "Shotgun", "SuperShotgun", "Chaingun", "RocketLauncher", "PlasmaRifle", "BFG9000", "RSQGA_Tool", "RSQGA_SentryTool", "RSQGA_MineTool", "RSQGA_Head" };
+				bool stock = false;
+				for (int q = 0; q < 12; ++q) if (own ~== PLAIN[q]) stock = true;       // the set has its own of these
+				if (c && !stock) { p.mo.GiveInventory(c, 1); ++guns; }
+			}
+		for (int i = 0; i < AllActorClasses.Size(); ++i)
+		{
+			Class<Inventory> c = (Class<Inventory>)(AllActorClasses[i]);
+			if (!c || c.IsAbstract()) continue;
+			string n = c.GetClassName();
+			if (n.Left(9) ~== "RSQCO_Cmd") p.mo.GiveInventory(c, 1);
+			else if (n.Left(6) ~== "RSQGA_" && !(n ~== "RSQGA_Tool") && !(n ~== "RSQGA_SentryTool") && !(n ~== "RSQGA_MineTool") && !(n ~== "RSQGA_Head") && c is 'Weapon' && Weapon(GetDefaultByType(c)).Icon.IsValid()) { p.mo.GiveInventory(c, 1); ++tools; }
+		}
+		for (let it = p.mo.Inv; it; it = it.Inv) if (it is 'Ammo') it.Amount = max(it.Amount, it.MaxAmount * 2 / 3);
+		Console.Printf("DT gave %d guns, %d gadgets", guns, tools);
+	}
+	void Say(int n)
+	{
+		let r = wr_Rig.Get();
+		if (!r) { Console.Printf("DT FAIL %d: no wheel in this load order", n); return; }
+		int hov = -1;
+		for (int i = 0; i < r.mIds.Size(); ++i) if (r.mIds[i] == r.mHovered) hov = i;
+		if (r.mHovered != 0 && r.mHovered == r.mSheetHit) hov = -1;
+		else if (r.mHovered == 0) hov = -9;
+		string t = r.mDTitle ? r.mDTitle.s : "(no card)", g = r.mDSub ? r.mDSub.s : "";
+		Console.Printf("DT %s %d: open %d, %d wedges, wanted %d, hand on %d, page %d, card \"%s\" / \"%s\", %d rows, %d bits", (hov == want && r.IsOpen()) ? "PASS" : "FAIL", n,
+			r.IsOpen(), r.mTypes.Size(), want, hov, r.mDPage, t, g, r.mDRowN, r.mDBits.Size());
+		string all = "";
+		for (int i = 0; i < r.mTypes.Size(); ++i) all = all .. i .. "=" .. r.mTypes[i].GetClassName() .. (r.mDPic.Size() > i && r.mDPic[i] < 0 ? "(NO PICTURE) " : " ");
+		Console.Printf("DT list %d: %s", n, all);
+	}
+	override void WorldTick()
+	{
+		let r = wr_Rig.Get();
+		let p = players[consoleplayer];
+		if (!on || !r || !p.mo || !r.IsOpen()) return;
+		Vector3 at = r.Anchor() + (0, 0, 2);
+		if (want >= 0)
+		{
+			if (want >= r.mCardX.Size()) return;
+			at = (r.mCardX[want], r.mCardY[want], r.mCardZ[want]);
+			took = (Class<Inventory>)(r.mTypes[want]);
+		}
+		Vector3 d = at - wr_Rig.handPos(p.mo, 0);
+		double yaw = atan2(d.y, d.x), up = atan2(d.z, d.xy.Length());
+		p.mo.angle += Actor.deltaangle(p.mo.angle, yaw) * 0.6;
+		p.mo.pitch += (-up - p.mo.pitch) * 0.6;
+	}
+}

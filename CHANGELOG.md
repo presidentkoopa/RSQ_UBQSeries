@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-28 RSQ Wheel: a real wheel (runs on QuestZDoom 17.3 with Vanilla Doom VR 0.4 and Gadgets; not seen in a headset yet)
+
+- **A solid wheel of wedges, the data card in its middle.** The one you point at slides out and lights up. The card has two pages: alt fire on it turns the page (holster, shots fired, head shots, Gun Bonsai's list).
+- **Rip's wheel and the gadget wheel are the same wheel** in green and blue. All your gadgets at once, sorted by kind, as pictures of their real models; inventory items stand there too. No MORE card.
+- **It goes inside a weapon set:** `Wheel/tools/wheel_into_set.py`, with pictures from the set's own guns and the set's own colors. Do not load RSQ_Wheel.pk3 beside such a set.
+- RSQ Wheel > Wheel Look: Cards is the old ring.
+
 ## 2026-12-25 RIP's wing: SQUAD TACTICS, a room whose floor builds itself (run on the rig, not worn)
 
 - **You walk in on an empty floor, and it rises into what the lesson needs.** 285 platforms: walls, crates, pillars, a dais, a chamber with a doorway.

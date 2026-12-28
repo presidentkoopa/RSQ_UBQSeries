@@ -46,6 +46,9 @@
 //==========================================================================
 class wr_BBRec play
 {
+	string  mesh;           // RSQ DISC: BB_MESH: its shape
+	bool    bright;         // RSQ DISC: drawn at full light
+	double  secR0, secR1, secAt, secSpan;   // RSQ DISC: secR1 > 0: a hand finds only this part of it: from r0 to r1 (of half its width), secSpan degrees round secAt (clockwise from the top)
 	int     id;
 	Vector3 pos;
 	double  w, h, yaw, tilt, roll;
@@ -125,6 +128,8 @@ class wr_BBQuad : Actor
 	States { Spawn: WRBQ A -1; Stop; }
 }
 class wr_BBStrip : wr_BBQuad {}
+class wr_BBShape : wr_BBQuad {}                              // RSQ DISC: a shape of the wheel (MODELDEF says why it has a class)
+class wr_BBShapeGlow : wr_BBQuad { Default { +BRIGHT } }
 // RSQ GL: a glow quad (BBFL_SHADED), lit the same in a dark room as in a bright one.
 class wr_BBGlow : wr_BBQuad { Default { +BRIGHT } }
 
@@ -141,7 +146,8 @@ class wr_BB : EventHandler
 		BB_PANEL = 0, BB_TEXTURE = 1, BB_DIGITS = 2, BB_GLYPH = 3, BB_RING = 4, BB_BAR = 5,
 		BB_TEXT = 6, BB_SEGMENT = 7, BB_SEGLCD = 8, BB_SEAM = 9, BB_WG13 = 10,
 		BB_SDFPANEL = 11, BB_SDFHEX = 12, BB_SDFSTAR = 13, BB_NEON = 14,
-		BB_SKIN = 15             // RSQ GL: one quad skinned with the texture named in text, coloured like a plate
+		BB_SKIN = 15,             // RSQ GL: one quad skinned with the texture named in text, coloured like a plate
+		BB_MESH = 16            // RSQ DISC: a shape out of models/wrd (SetBillboardMesh) wearing the texture the text names
 	}
 	enum EFacing { BBF_FIXED = 0, BBF_CAMERAYAW = 1, BBF_CAMERA = 2 }
 	enum EFlags
@@ -238,6 +244,27 @@ class wr_BB : EventHandler
 	{
 		let b = Get(); if (!b) return; let r = b.rec(id); if (!r) return;
 		if (r.grade != on) { r.grade = on; r.lookDirty = true; }
+	}
+	static void SetBillboardMesh(int id, string shape)
+	{
+		let b = Get(); if (!b) return; let r = b.rec(id); if (r && r.mesh != shape) { r.mesh = shape; r.lookDirty = true; }
+	}
+	static void SetBillboardBright(int id)
+	{
+		let b = Get(); if (!b) return; let r = b.rec(id); if (r) { r.bright = true; r.lookDirty = true; }
+	}
+	static void SetBillboardSector(int id, double r0, double r1, double at, double span)
+	{
+		let b = Get(); if (!b) return; let r = b.rec(id); if (r) { r.secR0 = r0; r.secR1 = r1; r.secAt = at; r.secSpan = span; }
+	}
+	// ac right and dn up of its middle: inside the part of it a hand can find
+	private static bool inSector(wr_BBRec r, double ac, double dn, double hw)
+	{
+		if (r.secR1 <= 0) return true;
+		dn *= wr_Rig.dStretch();     // (as it is drawn: wr_q_disc.zs dPoint)
+		double d = sqrt(ac * ac + dn * dn) / max(hw, 0.0001);
+		if (d < r.secR0 || d > r.secR1) return false;
+		return r.secSpan >= 360 || abs(Actor.deltaangle(r.secAt, atan2(ac, dn))) <= r.secSpan * 0.5;
 	}
 	static void SetBillboardFont(int id, int slot) {}
 
@@ -376,7 +403,7 @@ class wr_BB : EventHandler
 			if (t <= 0 || t >= bestT) continue;
 			Vector3 rel = (start + dir * t) - c;
 			double ac = rel dot vR, dn = rel dot vU;
-			if (abs(ac) > hw || abs(dn) > hh) continue;
+			if (abs(ac) > hw || abs(dn) > hh) continue; if (!inSector(r, ac, dn, hw)) continue;
 			bestT = t; best = r.id;
 			bestUV = ((ac + hw) / (hw * 2), (hh - dn) / (hh * 2));
 		}
@@ -400,7 +427,7 @@ class wr_BB : EventHandler
 			double d = abs(rel dot vN);
 			if (d > bestD) continue;
 			double ac = rel dot vR, dn = rel dot vU;
-			if (abs(ac) > hw || abs(dn) > hh) continue;
+			if (abs(ac) > hw || abs(dn) > hh) continue; if (!inSector(r, ac, dn, hw)) continue;
 			bestD = d; best = r.id;
 			bestUV = ((ac + hw) / (hw * 2), (hh - dn) / (hh * 2));
 		}
@@ -540,6 +567,7 @@ class wr_BB : EventHandler
 		let a = Actor.Spawn(cls, r.pos);
 		if (!a) return null;
 		r.parts.Push(a); r.pOX.Push(ox); r.pOY.Push(oy); r.pSX.Push(sx); r.pSY.Push(sy); r.pKind.Push(kind); r.pLab.Push(0);
+		if (r.bright) a.bBright = true;   // RSQ DISC
 		return a;
 	}
 
@@ -1042,6 +1070,16 @@ class wr_BB : EventHandler
 			if (a && r.text != "") setSkin(a, r.text);
 			break;
 		}
+		case BB_MESH:   // RSQ DISC
+		{
+			let a = newPart(r, (r.flags & BBFL_SHADED) ? "wr_BBShapeGlow" : "wr_BBShape", 0, 0, 1, 1, 0);
+			if (a && r.mesh != "")
+			{
+				a.A_ChangeModel("", 0, "models/wrd", r.mesh .. ".obj", 0, "", "", 0);
+				if (r.text != "") setSkin(a, r.text);
+			}
+			break;
+		}
 		case BB_BAR:
 		{
 			let tr = newPart(r, "wr_BBQuad", 0, 0, 1, 1, 0);           // track
@@ -1115,7 +1153,7 @@ class wr_BB : EventHandler
 		bool hide = (s <= 0) || (r.alpha <= 0.001) || (hw <= 0.0005) || (hh <= 0.0005);
 		// later-made quads sit a hair nearer the viewer, so the label always wins over its plate
 		Vector3 lift = mN * (LAYER_STEP * (r.layer >= 0 ? r.layer : r.order % 64));
-		bool recolour = (r.payload != BB_TEXTURE);   // a weapon sprite keeps its own colours
+		bool recolour = (r.payload != BB_TEXTURE && r.payload != BB_MESH);   // a weapon sprite keeps its own colours
 		bool shaded = (r.flags & BBFL_SHADED) != 0;  // RSQ GL: a glow
 		for (int p = 0; p < r.parts.Size(); p++)
 		{

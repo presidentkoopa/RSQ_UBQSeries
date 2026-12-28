@@ -1,0 +1,2 @@
+// TEST ONLY (never ships): the Wheel look, photographed (tools/rig/disc/zscript.txt)
+GameInfo { AddEventHandlers = "DT_Test" }

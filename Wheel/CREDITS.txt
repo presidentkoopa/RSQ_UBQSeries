@@ -54,3 +54,8 @@ The ring's text from 11-09 (font sets Score and Combo; graphics/WRVS*.png and WR
 unpacked from Score/RSSCFON.fon2 and Score/RSSCFN2.fon2 by tools/gen_score_font.py. RSQ Score carries them from ijon's
 Dakka, whose credits give the score-line BIGFONT (RSSCFON) to Blue Shadow and the breakdown font (RSSCFN2) to Jimmy
 (Score/CREDITS.md), with that credit.
+
+The Wheel look (2026-12-28)
+  Type: Saira Condensed SemiBold, Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name
+  "Saira". SIL Open Font License 1.1 (sources/disc/OFL.txt). Drawn into graphics/WRBG*.png by tools/gen_disc.py.
+  Pictures of the gadgets, the flashlight, the flare gun and the ShieldSaw (graphics/WRP*.png): the series' own models, rendered.

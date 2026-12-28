@@ -1,0 +1,24 @@
+// RSQ Wheel: pictures for the Wheel look (zscript/wheel/wr_q_disc.zs, wr_DiscBook, has the format). Any pack may carry a WRSETS of its own;
+// a later pack stands over an earlier one. The pictures are the forged models themselves (sources/disc/pics, tools/gen_disc.py).
+pic RSQGA_SentryGun WRPSEN
+pic RSQGA_SentryHeavy WRPSHV
+pic RSQGA_SentryLight WRPSLT
+pic RSQGA_HeadGun WRPHGU
+pic RSQGA_HeadMissile WRPHMI
+pic RSQGA_HeadFlame WRPHFL
+pic RSQGA_HeadShock WRPHSH
+pic RSQGA_Mine WRPMIN
+pic RSQGA_MineArms WRPMAR
+pic RSQGA_MineTrip WRPMTR
+pic RSQGA_MineBall WRPMBA
+pic RSQGA_Car WRPCAR
+pic RSQGA_Shield WRPSHI
+pic RSQGA_Burner WRPBUR
+pic RSQGA_Swarmers WRPSWA
+pic RSQGA_Teleporter WRPTEL
+pic RSQGA_Decoy WRPDEC
+pic RSQGA_Scanner WRPSCA
+pic RSQGA_Emergency WRPEME
+pic RSQWR_ToolTorch WRPTORCH
+pic RSQWR_ToolFlare WRPFLARE
+pic RSQWR_ToolSaw WRPSSAW

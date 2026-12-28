@@ -169,7 +169,7 @@ extend class wr_Rig
 			Class<Inventory> c = (class<Inventory>)(it.GetClass());
 			bool rip = isCompanionOrder(c), tool = it is 'RSQWR_Tool';
 			// with three wheels each has its own; with one, ITEMS has everything
-			bool here = !threeWheels() ? only == ONLY_ALL : only == ONLY_COMPANION ? rip : only == ONLY_GADGETS ? (tool || isGadget(c)) : !(rip || tool || isGadget(c));
+			bool here = !threeWheels() ? only == ONLY_ALL : only == ONLY_COMPANION ? rip : only == ONLY_GADGETS ? (tool || isGadget(c) || (discOn() && !rip)) : (!discOn() && !(rip || tool || isGadget(c)));
 			if (!here) continue;
 			if (it is 'Weapon')
 			{
@@ -179,6 +179,7 @@ extend class wr_Rig
 		}
 		if (only == ONLY_COMPANION) ripOrder(bag);
 		for (int i = 0; i < bag.Size(); ++i) into.Push(bag[i]);
+		if (discOn() && only == ONLY_GADGETS) dSort(into);   // RSQ DISC: by kind; the bar's own items stand on this wheel too, after the gadgets
 	}
 
 	// His orders always stand in the same places, whatever order they came to your pockets in
@@ -316,7 +317,7 @@ extend class wr_Rig
 		if (n == 0) return false;
 		mFansEnabled = false;
 		// one over is no reason for a MORE card: it would stand where that one item can
-		int per = n <= ITEM_CARDS + 1 ? n : ITEM_CARDS;
+		int per = n <= (mDisc ? D_MOST : ITEM_CARDS + 1) ? n : (mDisc ? D_MOST - 1 : ITEM_CARDS);
 		if (mItemPage < 0 || mItemPage * per >= n) mItemPage = 0;
 		int whl = wheelNow();
 		if (whl == 0) pushItemCard((class<Inventory>)('wr_BackCard'), ROLE_BACK, "BACK", COLOR_BACK, -1);      // (a wheel of its own has no way back but the data sheet's)

@@ -32,6 +32,29 @@ Model wr_BBGlow
 	FrameIndex WRBQ A 0 0
 }
 
+// RSQ DISC: the Wheel look's shapes (models/wrd; A_ChangeModel names each). CorrectPixelStretch: the engine takes Doom's 1.2 out of
+// a model BEFORE it is turned, so a wedge on its side came out short and the wheel an egg (2026-12-28); with this it is taken out after.
+Model wr_BBShape
+{
+	Path "models/wrd"
+	Model 0 "hub.obj"
+	Skin 0 "WROWHT"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex WRBQ A 0 0
+}
+Model wr_BBShapeGlow
+{
+	Path "models/wrd"
+	Model 0 "hub.obj"
+	Skin 0 "WROWHT"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex WRBQ A 0 0
+}
+
 // One quad per character, 24 to a strip; each surface is skinned with a DoomFont cell.
 Model wr_BBStrip
 {

@@ -55,6 +55,12 @@ OptionValue "wr_RingArt"
 	1, "Stone"
 }
 
+OptionValue "wr_Looks"
+{
+	1, "Wheel"
+	0, "Cards"
+}
+
 OptionValue "wr_Opens"
 {
 	0, "Weapon Wheel"
@@ -149,6 +155,8 @@ OptionMenu wr_Options
 	Option "Time While Open",           "wr_time",         "wr_TimeOpen"
 	StaticText " "
 	StaticText "Look", 1
+	// tip: Wheel: a solid wheel with the data card in its middle. Cards: the old ring of cards.
+	Option "Wheel Look",                "wr_disc",         "wr_Looks"
 	// tip: The wheel's colors.
 	Option "Palette",                   "wr_palette",      "wr_Palettes"
 	// tip: By Gun: each card in its gun's color. Classic: the old ring.

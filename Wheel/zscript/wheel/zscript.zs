@@ -629,7 +629,7 @@ class wr_Rig : EventHandler
 	}
 
 	// RSQ GROUP BY SLOT helpers
-	int ringLayout() const { return clamp(int(cv("wr_ring_layout", LAYOUT_GROUP)), LAYOUT_OWN, LAYOUT_GROUP); }
+	int ringLayout() const { if (mDisc) return mDMany ? LAYOUT_GROUP : LAYOUT_OWN; return clamp(int(cv("wr_ring_layout", LAYOUT_GROUP)), LAYOUT_OWN, LAYOUT_GROUP); }
 	bool groupBySlots() const { return mPage == PAGE_WEAPONS && ringLayout() == LAYOUT_GROUP; }
 	int roleOf(int i) const { return (i >= 0 && i < mCardRole.Size()) ? mCardRole[i] : ROLE_GUN; }
 	int roleOfId(int id) const { return id == 0 ? ROLE_GUN : roleOf(cardIndexOf(id)); }

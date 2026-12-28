@@ -31,6 +31,7 @@ extend class wr_Rig
 	// the wall fit can know how big the ring will be before its cards exist.
 	private double ringRadiusFor(int n, double sc) const
 	{
+		if (mDisc) return discR(sc);   // RSQ DISC
 		double radius = cv("wr_radius", 5.0); if (radius < 0.5) radius = 5.0;
 		double panelW = cardW();
 		radius *= sc; panelW *= sc;
@@ -368,6 +369,7 @@ extend class wr_Rig
 		// already tuned, and "make it bigger" is one thought, not four.
 		double sc = ringSc();
 		if (sc < 0.05) sc = 1.0;
+		if (mDisc) { discLayout(pmo, wrist, sc); return; }   // RSQ DISC
 
 		double radius = cv("wr_radius",   5.0);
 		double rise   = cv("wr_rise",     2.0);

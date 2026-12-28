@@ -43,6 +43,8 @@ extend class wr_Rig
 	// mod is gone and the owner dropped the Wheel's support for the mods he has no sets for.)
 	private void gatherWeapons(PlayerPawn pmo)
 	{
+		mDisc = discOn();                                        // RSQ DISC
+		mDMany = mDisc && countAdmissible(pmo) > D_MOST;
 		gatherWeaponCards(pmo);
 	}
 
@@ -1078,6 +1080,7 @@ extend class wr_Rig
 	private void tintCard(int id, bool lit)
 	{
 		if (id == 0) return;
+		if (mDisc && cardIndexOf(id) >= 0) { discTint(cardIndexOf(id), lit); return; }   // RSQ DISC
 
 		int card = cardIndexOf(id);
 		if (card >= 0 && card < mPlates.Size())
@@ -1597,6 +1600,10 @@ extend class wr_Rig
 		bool mirror;
 		Vector2 scale;
 		[tex, mirror, scale] = st.GetSpriteTexture(0);
+		// RSQ DISC (2026-12-28): a gun whose picture is a model (Forge2's sets) has a clear dot of a sprite: that is no picture
+		int tw, th;
+		if (tex.IsValid()) [tw, th] = TexMan.GetSize(tex);
+		if (tw <= 2 && th <= 2) return none;
 		return tex;
 	}
 
@@ -2653,6 +2660,7 @@ extend class wr_Rig
 		mIconH.Clear();
 		mLabelH.Clear();
 		mAmmoW.Clear();
+		if (mDisc) { discSpawn(); return; }   // RSQ DISC
 
 		double panelW = cardW() * ringSc();
 		double panelH = cardH() * ringSc();

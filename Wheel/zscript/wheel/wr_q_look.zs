@@ -93,7 +93,7 @@ class wr_LookState play
 		// THE WHEEL'S OWN FONT, ALWAYS (owner 2026-11-18 07:02: "force the wheel to use it's own fucking font all the god
 		// damn time"): RSQ Score's font, drawn from the Wheel's own PNGs (WRVS), never a WAD's STCFN/STTNUM. wr_fontset is
 		// no longer read; the other font sets stay in WRFONTS but nothing picks them.
-		string fn = "Score";
+		string fn = wr_Rig.discOn() ? "Disc" : "Score";   // RSQ DISC: the Wheel look has a type of its own
 		if (mBuilt && pn ~== mPalName && fn ~== mFontName) return;
 		mPalName = pn; mFontName = fn; mBuilt = true;
 		mFrom.Clear(); mTo.Clear();

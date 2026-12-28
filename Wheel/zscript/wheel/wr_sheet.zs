@@ -25,6 +25,7 @@ extend class wr_Rig
 	// weapon. Called every tic; returns immediately in the common case.
 	private void refreshSheet(PlayerPawn pmo)
 	{
+		if (mDisc) { discSheet(pmo); return; }   // RSQ DISC
 		if (mSheetPlate == 0) return;
 		if (itemSheetUp(pmo)) return;   // RSQ ITEMS: an item's card has rows of its own (wr_q_items.zs)
 
@@ -688,6 +689,7 @@ extend class wr_Rig
 	{
 		clearSheet();
 		if (cv("wr_sheet", 1.0) <= 0.0) return;
+		if (mDisc) { discBuildSheet(); return; }   // RSQ DISC
 
 		// The plate, and a hit-free border. plateKind()/plateShape() are the
 		// same solved-rectangle payload the cards use, so the sheet is made of
@@ -1050,6 +1052,7 @@ extend class wr_Rig
 	// destroyPanels: see rebuildPage.
 	private void clearPanels()
 	{
+		dClear();     // RSQ DISC
 		glClear();   // RSQ GL
 		webClose(); webDecorClear(false); webDecorClear(true);   // RSQ HOLSTER WEB
 		clearSheet();

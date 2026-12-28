@@ -123,6 +123,7 @@ extend class wr_Rig
 		// next / prev by the shared rotation. wr_web.zs.
 		if (webNetwork(e)) return;
 
+		if (e.Name ~== "wr_page") { discPage(); return; }   // RSQ DISC: alt fire on the data card
 		if (e.Name ~== "wr_turn")       // THE THREE WHEELS (wr_q_items.zs turnWheel)
 		{
 			let pmo = players[consoleplayer].mo;
@@ -272,6 +273,7 @@ extend class wr_Rig
 			// THE THREE WHEELS (owner 2026-12-24 18:55; wr_q_items.zs turnWheel): the main hand's trigger on the sheet goes on
 			// to the next wheel, the off hand's back to the one before. Alt fire: taken, as ever.
 			if (fire) EventHandler.SendNetworkEvent("wr_turn", wr_Keybind.isKeyFor(e.KeyScan, "+oh_attack") ? -1 : 1);
+			if (alt && !fire && mDisc) EventHandler.SendNetworkEvent("wr_page");   // RSQ DISC
 			if (fire || alt) return true;
 			return world;
 		}
@@ -503,6 +505,7 @@ extend class wr_Rig
 		mPage       = PAGE_WEAPONS;
 		mSlotOpen   = 0;      // RSQ GROUP BY SLOT: every opening starts on the slots
 		mItemOnly   = ONLY_ALL;
+		mDPage      = 0;     // RSQ DISC
 		int opens = clamp(int(cv("wr_opens", 0.0)), 0, WHEELS - 1);      // THE KEY OPENS (owner 2026-12-24 18:55): which of the three wheels; an empty one, the weapons
 		if (opens > 0 && threeWheels() && wheelHas(pmo, opens)) setWheel(opens);
 		mStickLatch = false;
@@ -806,6 +809,7 @@ extend class wr_Rig
 
 	private void closeRig(bool quiet = false)
 	{
+		dDropProp();   // RSQ DISC
 		mDragging = false;   // RSQ WH7
 		{ let hp = players[consoleplayer].mo; if (hp) holdStill(hp, false); }   // RSQ HOLD STILL: the body is handed back
 

@@ -93,7 +93,7 @@ echo "built pk3/RSQ_Whip.pk3"
 # Wheel: REMA's weapon wheel; its explicit include list (tools/ and the work queue stay out).
 cd "$HUB/Wheel"
 rm -f "$OUT/RSQ_Wheel.pk3"
-zip -q -r -X "$OUT/RSQ_Wheel.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF MENUDEF.txt SNDINFO.txt MODELDEF.txt TEXTURES.txt WRPALS.txt WRFONTS.txt CREDITS.txt README.md zscript sounds models sprites graphics
+zip -q -r -X "$OUT/RSQ_Wheel.pk3" zscript.txt MAPINFO.txt CVARINFO.txt KEYCONF MENUDEF.txt SNDINFO.txt MODELDEF.txt TEXTURES.txt WRPALS.txt WRFONTS.txt WRSETS.txt CREDITS.txt README.md language.rstips zscript sounds models sprites graphics
 echo "built pk3/RSQ_Wheel.pk3"
 
 # Gadgets: the tools you hold, throw and put down; its explicit include list (tools/ stays out).

@@ -2,7 +2,7 @@
 
 # RSQ Wheel
 
-Press one button and your guns open in the air as a ring of cards. Time stops while you choose. Point at a card with either hand, pull that hand's trigger, and the gun is in that hand. A sheet in the middle tells you about the one you are pointing at.
+Press one button and your guns open in the air as a wheel, with what you need to know about them in the middle. Time stops while you choose. Point at one with either hand, pull that hand's trigger, and the gun is in that hand. The card in the middle tells you about the one you are pointing at.
 
 Your items and gadgets have cards too. With RSQ Companion loaded, he gets a wheel of his own for his orders.
 
@@ -39,6 +39,7 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 | Pull a trigger on the FLARE GUN card | The ring closes and RSQ FnF's flare gun comes into your off hand (a loose flare with its Flare Pocket set to Hand Flares), as a grip at the pocket does. Take the card again and it goes back. The card's number is the flares you carry. With a lit flare in the hand the card does nothing | Tools With Gadgets: On (default); RSQ FnF loaded, and a flare to take |
 | Pull a trigger on the SHIELDSAW card | The ring closes and the ShieldSaw comes into your off hand, as its own button does. Take the card again and it goes away; while it flies, it is called home | Tools With Gadgets: On (default); RSQ ShieldSaw loaded and the saw carried |
 | Pull a trigger on a gadget's card | The gadget goes into the pointing hand and the ring closes, as with a gun. The off hand's alt fire puts it in the off hand and the ring stays up | RSQ Gadgets |
+| Press alt fire on the data card in the middle | Its other page: holster, shots fired, head shots, LegenDoom's effect and Gun Bonsai's list. It stays on the gun you pointed at last | Wheel Look: Wheel (default) |
 | Press alt fire on an item's card | A dull tick in that hand, nothing else | |
 | Pull the main hand's trigger on the data sheet in the middle | On to the next wheel: weapons, your companion, gadgets, and round again. One with nothing in it is passed over | Three Wheels: On (default); RSQ Companion, RSQ Gadgets |
 | Pull the off hand's trigger on the data sheet in the middle | Back to the wheel before | Three Wheels: On (default) |
@@ -76,6 +77,10 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
 <p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
 
+**The Wheel look and the old cards.** With Wheel Look on Wheel (the default) every gun has a wedge of its own; more than 12 make two rings, guns by slot and gadgets by kind, and your inventory items stand on the gadget wheel. Ring Layout, Own Cards Up To, the Items Card and the rows about cards belong to Wheel Look: Cards, the ring as it was.
+
+**In a weapon set.** `python tools/wheel_into_set.py <set.pk3> <out.pk3>` puts the wheel into a set, with pictures made from the set's own models. Do not load RSQ_Wheel.pk3 beside such a pack: the game will not start with the wheel in it twice. Any pack can bring pictures and colors in a `WRSETS` lump (`zscript/wheel/wr_q_disc.zs`, wr_DiscBook).
+
 <a name="keys"></a><img src="../design/readme_art/heads/wheel/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
@@ -110,6 +115,7 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | **Time** | | |
 | Time While Open | Frozen | While the wheel is open, time runs, slows or stops. |
 | **Look** | | |
+| Wheel Look | Wheel | Wheel: a solid wheel with the data card in its middle. Cards: the old ring of cards. |
 | Palette | Hell | The wheel's colors. |
 | Card Look | By Gun | By Gun: each card in its gun's color. Classic: the old ring. |
 | **Feel** | | |

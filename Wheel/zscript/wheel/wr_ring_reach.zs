@@ -55,6 +55,7 @@ extend class wr_Rig
 		// past mOpen -- that function does a full per-card pass for a
 		// ring that is otherwise finished, for the sake of one already-
 		// identified card. Same easing curve layout() itself uses.
+		if (mDisc) mFlipTics = 0;   // RSQ DISC: a wedge does not spin
 		if (mFlipTics > 0)
 		{
 			--mFlipTics;
@@ -315,7 +316,7 @@ extend class wr_Rig
 		// stick must come back in before it can do it again.
 		if (tickStickPush(pmo, stickHit)) return;
 		if (mDragging) tickDrag(pmo);   // RSQ WH7
-		tickTwoHand(pmo);   // RSQ: a card under each hand -> the two side by side
+		if (!mDisc) tickTwoHand(pmo);   // RSQ: a card under each hand -> the two side by side
 		if (!mOpen) return;
 		// (owner 2026-11-27: pulling a card out of the ring and throwing a gun back into it are removed: "Remove both",
 		// "Remove it". tickPhysical stays below, uncalled.)
@@ -1095,6 +1096,7 @@ extend class wr_Rig
 		if (mPage != PAGE_WEAPONS) return;
 
 		clearCardModels();
+		if (mDisc) return;   // RSQ DISC: pictures, and one model in the lit wedge (dTickProp)
 
 		if (!cvBool("wr_models", true)) return;
 

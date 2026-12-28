@@ -3,7 +3,6 @@
 [enu default]
 
 RSTIP_wr_Options__ACCENT = "FF6A3A";
-RSTIP_wr_Options__ICON = "graphics/rstip/wr_Options.png";
 RSTIP_wr_Options_EitherHand = "Either hand can take a gun from the wheel. Off: only the hand that opened it.";
 RSTIP_wr_Options_EitherHand_D = "On";
 RSTIP_wr_Options_EitherHand_V = "1";
@@ -28,6 +27,9 @@ RSTIP_wr_Options_WheelSize_V = "1";
 RSTIP_wr_Options_TimeWhileOpen = "While the wheel is open, time runs, slows or stops.";
 RSTIP_wr_Options_TimeWhileOpen_D = "Frozen";
 RSTIP_wr_Options_TimeWhileOpen_V = "2";
+RSTIP_wr_Options_WheelLook = "Wheel: a solid wheel with the data card in its middle. Cards: the old ring of cards.";
+RSTIP_wr_Options_WheelLook_D = "Wheel";
+RSTIP_wr_Options_WheelLook_V = "1";
 RSTIP_wr_Options_Palette = "The wheel's colors.";
 RSTIP_wr_Options_CardLook = "By Gun: each card in its gun's color. Classic: the old ring.";
 RSTIP_wr_Options_CardLook_D = "By Gun";
@@ -39,7 +41,6 @@ RSTIP_wr_Options_TestandDebug = "Rarer switches, raw numbers and the debug log."
 RSTIP_wr_Options_ResetAll = "Puts every RSQ Wheel setting back to its default. Asks first.";
 
 RSTIP_wr_Test__ACCENT = "FF6A3A";
-RSTIP_wr_Test__ICON = "graphics/rstip/wr_Options.png";
 RSTIP_wr_Test_WeaponWheel = "Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card.";
 RSTIP_wr_Test_WeaponWheel_D = "On";
 RSTIP_wr_Test_WeaponWheel_V = "1";
@@ -280,5 +281,4 @@ RSTIP_wr_Test_DebugLog_V = "0";
 RSTIP_RSQ_RSOptions__ACCENT = "E84848";
 RSTIP_RSQ_RSOptions_RSQWheel = "A ring of weapon cards in the air. Point a hand at a card and that gun is in that hand.";
 RSTIP_RSQ_RSOptions_RSQWheel_A = "FF6A3A";
-RSTIP_RSQ_RSOptions_RSQWheel_I = "graphics/rstip/wr_Options.png";
 RSTIP_RSQ_RSOptions_ResetAllRSQModstoDefault = "Puts every RSQ mod back to its default settings. Asks first.";
