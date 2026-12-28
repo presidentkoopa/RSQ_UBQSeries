@@ -282,7 +282,7 @@ class SSQ_Handler : EventHandler
 	static void Migrate()
 	{
 		let ver = SSQ_CvKeep.Find('ssq_cfgver');
-		if (!ver || ver.GetInt() >= 6) return;
+		if (!ver || ver.GetInt() >= 7) return;
 		if (ver.GetInt() < 5)
 		{
 			MigrateTo4(ver);
@@ -294,7 +294,11 @@ class SSQ_Handler : EventHandler
 		// 6 (2026-11-22, owner: "all the throwing isn't smooth ... it takes too much effort"): the series' one throw feel
 		// (pose.zs SSQ_Fling, gone: ONE STANDARD THROW): Throw Hand Speed 2.5 -> 1.5 m/s, only off the old default (a value chosen is kept)
 		// (its row went with ONE STANDARD THROW, 2026-12-07: the line is SSQ_Throw.MIN_MPS)
-		ver.SetInt(6);
+		// 7 [RS_ENGINE] (2026-12-28, owner: "it could be fly a little faster"): Disc Top Speed 34 -> 44 and Return Speed
+		// 22 -> 29, only off the old defaults (a value chosen is kept)
+		let tp = SSQ_CvKeep.Find('ssq_cruise_max'); if (tp && tp.GetFloat() == 34.0) tp.SetFloat(44.0);
+		let rt = SSQ_CvKeep.Find('ssq_return_speed'); if (rt && rt.GetFloat() == 22.0) rt.SetFloat(29.0);
+		ver.SetInt(7);
 	}
 	static void MigrateTo4(CVar ver)
 	{

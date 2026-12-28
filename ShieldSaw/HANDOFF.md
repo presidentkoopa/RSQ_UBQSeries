@@ -9,6 +9,10 @@
 > | The disc flew at 1.0 whatever the shield's size | As big as the shield | `state.zs` Throw |
 > | After 12 seconds out it was gone | It comes home | `disc.zs` Tick |
 >
+> **Faster** (2026-12-28): the disc flies 1.3 times the series' throw (`disc.zs` FASTER); Disc Top Speed 44, Return Speed 29.
+>
+> **No sound?** The engine needs `soft_oal.dll` and `sndfile.dll` beside `qzdoom.exe`; its own build does not put them there. Both are in the QuestZDoom 17.3 folder.
+>
 > `tools/forge` makes the models (`F2=<RS_Forge2>`; `shield/weapon.py` shapes, `look.py` paint, `togame.py` into the game), `tools/enginetest` plays it all with pretend hands. **Never in a real headset yet.** About 40,000 triangles in the hand: too heavy for a Quest alone.
 
 # RSQ ShieldSaw — handoff

@@ -27,6 +27,7 @@ class SSQ_Disc : Actor
 	Actor embedIn;
 	Vector3 embedOfs;
 	double cruise;		// units/tic
+	const FASTER = 1.3;	// [RS_ENGINE] see Launch
 	Vector3 preVel;		// the velocity going into this tic's move: a wall bounce's normal is the change
 	double revFrac;		// the throw's bonus, 0..1. Since 2026-11-27 how hard the arm swung (Launch); it was the rev
 	int age;
@@ -201,8 +202,9 @@ class SSQ_Disc : Actor
 		// line between
 		revFrac = clamp((handMps - SSQ_Throw.RELEASE_MPS) / (2 * SSQ_Throw.MIN_MPS - SSQ_Throw.RELEASE_MPS), 0, 1);
 		Vector3 line = SSQ_Throw.Line(mo, 1, hv);
-		Vector3 lv = SSQ_Throw.LaunchVel(mo, line, SSQ_Throw.LeaveMps(handMps, DISC_KG), false);
-		double sp = max(lv.Length(), SSQ_Throw.DISC_MIN);
+		// [RS_ENGINE] the disc flies FASTER (1.3) times the series' throw (owner 2026-12-28: "it could be fly a little faster")
+		Vector3 lv = SSQ_Throw.LaunchVel(mo, line, SSQ_Throw.LeaveMps(handMps, DISC_KG) * FASTER, false);
+		double sp = max(lv.Length(), SSQ_Throw.DISC_MIN * FASTER);
 		Vector3 dir = lv.Length() > 0.001 ? lv.Unit() : pose.F;
 		SSQ_Throw.Log(mo, 1, "thrown", handMps, sp * TICRATE / SSQ_Throw.Vu());
 		Vector3 aim = dir;	// the lock cone opens along the throw, not along the controller

@@ -32,9 +32,9 @@ nosave float ssq_lock_keep      = 60.0;   // a lock is KEPT out to here, far wid
 nosave int   ssq_lock_grace     = 105;     // tics a lock may stay out of that cone or out of sight before it drops
 nosave int   ssq_paint_every    = 3;      // tics between targets going on: they paint one at a time as you sweep
 nosave int   ssq_keep_marks     = 175;     // tics your rings stay after main hand fire is let go (2026-11-27; it was a release that was not a throw)
-nosave float ssq_return_speed   = 22.0;   // units/tic on the way home
+nosave float ssq_return_speed   = 29.0;   // units/tic on the way home
 nosave float ssq_cruise_gain    = 0.05;   // how fast a flying disc winds up while it has a target, per tic
-nosave float ssq_cruise_max     = 34.0;   // units/tic it will wind up to
+nosave float ssq_cruise_max     = 44.0;   // units/tic it will wind up to
 nosave int   ssq_home_patience  = 105;    // tics of returning before it ignores geometry and flies straight home
 nosave float ssq_catch_radius   = 24.0;   // hand within this of the returning disc = caught
 nosave bool  ssq_catch          = true;   // Return to Hand (owner 2026-12-14: always comes back to the hand; no catching needed)
