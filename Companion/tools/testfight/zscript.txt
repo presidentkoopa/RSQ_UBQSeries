@@ -4,7 +4,7 @@ version "4.0"
 class RSQTF_Fight : EventHandler
 {
 	const TF_AT = 385;              // (the new one has the map learned by then)
-	const TF_LONG = 6300;
+	int TF_LONG;                    // three minutes; with 8 more in rsqtf one
 	int kHis, kYour, kAll, hurtHis, hurtYou, tFight, tCover, tDown, hisWas, k0, d0, s0;
 	bool over;
 	// WHY: which gun, how far off, how much of it hits, and how long he has one before him and does not shoot
@@ -59,6 +59,7 @@ class RSQTF_Fight : EventHandler
 		let p = players[0].mo;
 		let m = Him();
 		int t = level.maptime;
+		TF_LONG = (Ask1() & 8) != 0 ? 2100 : 6300;
 		if (p == null) return;
 		if (t < TF_AT && (Ask1() & 2) != 0) Set("rsqco_sharp", 0);
 		if (t < TF_AT && (Ask1() & 4) != 0) Set("rsqco_tac", 0);
