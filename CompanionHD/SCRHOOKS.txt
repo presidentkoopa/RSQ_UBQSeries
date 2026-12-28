@@ -1,0 +1,2 @@
+// Read by RS Engine (src/scripting/scripthooks.cpp). Of several "instead" the last loaded is asked first; RS_HideousCompanion stands around the same function.
+instead HDBulletTracer.TraceCallback	RSQCH_Handler.NotYou

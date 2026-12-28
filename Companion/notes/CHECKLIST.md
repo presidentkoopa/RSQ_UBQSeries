@@ -16,6 +16,15 @@ To get all three marines: Squad Size 3 in his menu. How Sharp He Is stands besid
 
 In kills he led in four fights and trailed in four. One map, one gun, he alone. RULE: nothing new goes in that does not hold or better the present one here (`tools/testfight`, `tools/testrange`).
 
+## 0b. The right guns (branch companion-right-guns)
+
+| Test | You | You should see | Try it here |
+|---|---|---|---|
+| [ ] | [ ] | In plain Doom he holds the gun that fits the monster, of all you carry, and it looks like that gun | carry a chaingun and a super shotgun |
+| [ ] | [ ] | With a mod that never heard of him he uses its guns, shown as the nearest of Doom's | any weapon mod |
+| [ ] | [ ] | Hideous Destructor: its pistol and Hunter from the start, any other of nine once you carry it, and its own bullets | the start by hand, with the Companion |
+| [ ] | [ ] | None of those bullets hurts you, straight or off a wall | |
+
 ## 1. Bugs found on the way
 
 | Test | You | What | State |

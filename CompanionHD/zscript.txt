@@ -1,0 +1,65 @@
+version "4.14"
+// RSQ COMPANION IN HIDEOUS DESTRUCTOR: ITS GUNS IN HIS HANDS (the owner, 2026-12-28: "He should always use relevant wrapons").
+// RS Engine only. Load order: Hideous Destructor, RSQ_Companion, RS_HideousCompanion, then this. Neither is changed.
+//
+// RSQCOGUN.txt says which guns and how they look. He has the ones you carry; the pistol and the Hunter are his from the start. He never runs dry and he loads, as ever.
+// NOT HERE: launcher, Thunder Buster, BFG, grenades: what bursts or burns near you waits till these have been seen in play.
+
+class RSQCH_Guns : Service
+{
+	// one bullet of theirs from his muzzle the way he aims (marine.zs GfFire). FireBullet turns by the shooter's own angle and pitch: what is asked for is the difference
+	static play HDBulletActor One(RSQCO_Marine him, class<HDBulletActor> kind, double fast = 1.0, double wide = 0, String far = "")
+	{
+		let b = HDBulletActor.FireBullet(him, kind, zofs: him.gfFrom.z - him.pos.z, spread: wide, aimoffx: Actor.DeltaAngle(him.angle, him.gfYaw), aimoffy: him.gfPit - him.pitch,
+			speedfactor: fast, distantsound: far);
+		if (b != null) b.SetOrigin(him.gfFrom, false);
+		return b;
+	}
+	// a shell: the wad and ten of 00, as Hunter.Fire and Slayer.Fire
+	static play int Shell(RSQCO_Marine him)
+	{
+		One(him, "HDB_wad");
+		for (int i = 0; i < 10; i++) One(him, "HDB_00", 1.0, 6.0);
+		return 10;
+	}
+	override int GetInt(String request, String gun, int which, double d, Object o, Name n)
+	{
+		let him = RSQCO_Marine(o);
+		if (request != "fire" || him == null) return 0;
+		if (gun ~== "Hunter") { DistantNoise.Make(him, "world/shotgunfar"); return Shell(him); }
+		if (gun ~== "Slayer") { DistantNoise.Make(him, "world/shotgunfar"); return Shell(him) + Shell(him); }
+		HDBulletActor b = null;
+		if (gun ~== "HDPistol") b = One(him, "HDB_9", frandom[rsqch](0.97, 1.03));
+		else if (gun ~== "HDRevolver") b = One(him, "HDB_355", frandom[rsqch](0.99, 1.01));
+		else if (gun ~== "HDSMG") b = One(him, "HDB_9", 1.1);
+		else if (gun ~== "ZM66AssaultRifle") b = One(him, "HDB_426");
+		else if (gun ~== "Vulcanette") b = One(him, "HDB_426", 1.0, 0, "world/vulcfar");
+		else if (gun ~== "LiberatorRifle") b = One(him, "HDB_776");
+		else if (gun ~== "BossRifle") b = One(him, "HDB_776", 1.07);
+		return b != null ? 1 : 0;
+	}
+}
+
+class RSQCH_Handler : EventHandler
+{
+	static RSQCO_Marine Him()
+	{
+		let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		return h ? h.marine : null;
+	}
+	// NOTHING OF HIS HURTS YOU. Their bullets go through things and spring off walls, so it is not enough that he holds his fire with you in his line: they pass through
+	// you, and through another of the squad. (Only reading here: a tracer is not the game's own side.)
+	static clearscope ETraceStatus NotYou(HDBulletTracer t)
+	{
+		if (t.Results.HitType == TRACE_HitActor && t.Results.HitActor && t.bullet && RSQCO_Marine(t.bullet.target)
+			&& (t.Results.HitActor.player || t.Results.HitActor is "RSQCO_Marine")) return TRACE_Skip;
+		return t.TraceCallback();
+	}
+	// he counts his kills, so that he leaves you yours (brain.zs): those of a bullet that flies he does not see himself
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!e.Thing || !e.Thing.bIsMonster || !HDBulletActor(e.Inflictor)) return;
+		let him = RSQCO_Marine(e.Inflictor.target);
+		if (him && !him.duelOn) him.nKills++;
+	}
+}

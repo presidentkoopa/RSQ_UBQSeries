@@ -729,8 +729,26 @@ class RSQCO_Marine : Actor
 		return cvGuns == null || cvGuns.GetInt() != 1;
 	}
 
+	transient RSQCO_Guns gfTable; Array<String> gfAsked;
+	// A PACK THAT SENDS HIS SHOTS ITSELF (the word `fires` in its table, and a Service of that name): bullets that fly, wounds, whatever its own guns do. Asked "fire",
+	// stringArg the gun's class, objectArg him; where from and where to it reads here. It answers how many it sent; less than one, and he shoots as Doom does
+	Vector3 gfFrom; double gfYaw, gfPit; int gfSent;
+	private bool GfFire(RSQCO_Gun g, Vector3 from, double yaw, double pit)
+	{
+		if (g.fires == "" || duelOn) return false;
+		let it = ServiceIterator.Find(g.fires);
+		Service sv = it.Next();
+		if (sv == null) return false;
+		double wide = g.pellets < 2 ? g.spread * FitBy(fitSpread) * GxTight(g) * KxSteady() : 0.0;      // (of many pellets the pack knows the spread)
+		gfFrom = from;
+		gfYaw = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * wide;
+		gfPit = pit + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * wide;
+		gfSent = sv.GetInt("fire", g.weapon, mate, 0, self);
+		return gfSent > 0;
+	}
 	bool Owns(RSQCO_Gun g)
 	{
+		if (g.always) return true;
 		for (int i = 0; i < owned.Size(); i++) if (owned[i] ~== g.weapon) return true;
 		return false;
 	}
@@ -758,16 +776,28 @@ class RSQCO_Marine : Actor
 	}
 	bool Loaded(RSQCO_Gun g)
 	{
-		if (g == own || g == Sidearm()) return true;
+		if (g == own || g.always || g == Sidearm()) return true;
 		int use = UseOf(g);
 		if (use == 0) return true;
 		class<Ammo> at = AmmoOf(g);
-		return at != null && CountInv(at) >= use;
+		if (at == null) return g.fires != "" || g.mag > 0;      // (a pack whose guns know no Ammo: what he fires is his, he only loads)
+		return CountInv(at) >= use;
 	}
 
 	// what you carry, he has one of; what you pick up, he is given as much
 	void Kit()
 	{
+		// what you carry and no table has: he makes it out by himself, each once (not fists and blades: he has his own)
+		if (gfTable != hand.guns) { gfTable = hand.guns; gfAsked.Clear(); }
+		if (mate == 0) for (Inventory it = leader.Inv; it != null; it = it.Inv)
+		{
+			let w = Weapon(it);
+			if (w == null || w.bMeleeWeapon || gfAsked.Size() >= 64) continue;
+			String n = w.GetClassName();
+			if (gfAsked.Find(n) < gfAsked.Size()) continue;
+			gfAsked.Push(n);
+			TableGun(w);
+		}
 		for (int i = 0; i < hand.guns.guns.Size(); i++)
 		{
 			let g = hand.guns.guns[i];
@@ -825,6 +855,7 @@ class RSQCO_Marine : Actor
 		}
 		if (g.pellets >= 14) return far < 256.0 ? (hp >= 60 ? 80.0 : 50.0) : far < 512.0 ? 40.0 : 10.0;       // the double: close
 		if (g.pellets >= 2) return far < 400.0 ? 60.0 : far < 800.0 ? 45.0 : 20.0;         // a shotgun
+		if (g.dmgHi >= 60) return far > 400.0 ? 70.0 : 45.0;                               // one heavy round at a time: a rifle, best far off
 		if (g.rate <= 6) return far > 500.0 ? 65.0 : 52.0;                                 // a fast single: the chaingun, good far off
 		return 15.0;                                                                        // a pistol
 	}
@@ -1246,6 +1277,7 @@ class RSQCO_Marine : Actor
 			if (!foe.bNoBlood) foe.SpawnBlood(foe.pos + (0, 0, foe.height * 0.5), yaw, max(dmg, 1));
 			if (dmg > 0) { foe.DamageMobj(self, by, dmg, 'Melee', 0, yaw); hits++; total += dmg; if (foe.health <= 0) nKills++; }
 		}
+		else if (GfFire(g, from, yaw, pit)) hits = gfSent;              // (they fly: who is hit, nobody knows yet)
 		else
 		{
 			int step = max(1, g.dmgStep);

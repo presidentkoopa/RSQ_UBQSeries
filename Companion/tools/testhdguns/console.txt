@@ -1,0 +1,3 @@
+// TEST ONLY. HIDEOUS DESTRUCTOR'S GUNS IN HIS HANDS: doom2.wad, -warp 15 -skill 4, Hideous Destructor, RSQ Companion, RS_HideousCompanion, RSQ_Companion_HDGuns, this folder.
+// "HDGUNS END" is the end of it, about a minute and a half. The log is log-hdguns.txt beside the engine.
+logfile hdguns; wait 40; rsqhg 1; wait 5000; quit

@@ -1,0 +1,2 @@
+// TEST ONLY
+server int rsqhg = 0;        // 1: it begins

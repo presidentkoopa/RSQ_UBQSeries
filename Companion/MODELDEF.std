@@ -1,0 +1,255 @@
+// MADE BY tools/take_guns.py FROM Vanilla_Doom_VR_0.99.27.pk3. DO NOT EDIT BY HAND: run the tool again.
+
+Model RSQCO_StdPistolBody
+{
+	Model 0 "models/rsqco/std/pistolbody.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdPistolSlide
+{
+	Model 0 "models/rsqco/std/pistolslide.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdPistolMag
+{
+	Model 0 "models/rsqco/std/pistolmag.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdPistolFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_StdSuperBody
+{
+	Model 0 "models/rsqco/std/superbody.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/super.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdSuperSlide
+{
+	Model 0 "models/rsqco/std/superslide.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/super.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdSuperFlash
+{
+	Model 0 "models/rsqco/std/superflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/super_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_StdChaingunBody
+{
+	Model 0 "models/rsqco/std/chaingunbody.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdChaingunSpin
+{
+	Model 0 "models/rsqco/std/chaingunspin.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdChaingunMag
+{
+	Model 0 "models/rsqco/std/chaingunmag.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdChaingunFlash
+{
+	Model 0 "models/rsqco/std/chaingunflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_StdRocketBody
+{
+	Model 0 "models/rsqco/std/rocketbody.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/rocket.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdRocketFlash
+{
+	Model 0 "models/rsqco/std/rocketflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/rocket_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_StdPlasmaBody
+{
+	Model 0 "models/rsqco/std/plasmabody.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/plasma.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdPlasmaSpin
+{
+	Model 0 "models/rsqco/std/plasmaspin.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/plasma.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdPlasmaMag
+{
+	Model 0 "models/rsqco/std/plasmamag.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/plasma.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdPlasmaFlash
+{
+	Model 0 "models/rsqco/std/plasmaflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/plasma_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_StdBfgBody
+{
+	Model 0 "models/rsqco/std/bfgbody.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/bfg.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdBfgSpin
+{
+	Model 0 "models/rsqco/std/bfgspin.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/bfg.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdBfgFlash
+{
+	Model 0 "models/rsqco/std/bfgflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/bfg_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_StdSawBody
+{
+	Model 0 "models/rsqco/std/sawbody.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/saw.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_StdSawSlide
+{
+	Model 0 "models/rsqco/std/sawslide.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/saw.jpg"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}

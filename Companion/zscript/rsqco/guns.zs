@@ -46,6 +46,8 @@ class RSQCO_Gun
 	int burst;                                                         // how far it bursts, units; 0 it does not; -1 the table does not say
 	double reach;                                                      // melee, cm
 	int rate, mag, reload;
+	bool always;                                                       // his from the start, and never dry (a word of the table)
+	String fires;                                                      // a Service of the pack's own that sends its shots (marine.zs GfFire); "" he does it as Doom does
 	String sndFire, sndCycle, sndReload, sndIdle;
 
 	int Piece(String c)
@@ -177,6 +179,8 @@ class RSQCO_Guns
 				else if (p[1] == "missile" && n >= 5) { g.shot = RSQCO_Gun.S_MISSILE; g.missile = p[2]; g.missiles = max(1, p[3].ToInt()); g.spread = p[4].ToDouble(); if (n >= 7 && p[5] == "burst") g.burst = max(0, p[6].ToInt()); }
 				else if (p[1] == "melee" && n >= 5) { g.shot = RSQCO_Gun.S_MELEE; g.reach = p[2].ToDouble(); g.dmgLo = p[3].ToInt(); g.dmgHi = p[4].ToInt(); }
 			}
+			else if (w == "always") g.always = true;
+			else if (w == "fires") g.fires = p[1];
 			else if (w == "rate") g.rate = max(1, p[1].ToInt());
 			else if (w == "mag")
 			{
@@ -219,19 +223,27 @@ class RSQCO_Guns
 		let o = new("RSQCO_Guns");
 		int l = -1;
 		while ((l = Wads.FindLump("RSQCOGUN", l + 1)) >= 0) { o.ReadLump(Wads.ReadLump(l)); o.lumps++; }
+		Weed(o, say);
+		// HE ALWAYS HAS GUNS THAT FIT THE GAME (the owner, 2026-12-28: "He should always use relevant wrapons"). No pack has a table for him: Doom's own, and what
+		// else you carry he makes out by himself and shows as the nearest of these (sharpguns.zs GxMake)
+		if (o.guns.Size() == 0 && (l = Wads.FindLump("RSQCOSTD", 0)) >= 0) { o.ReadLump(Wads.ReadLump(l)); o.std = true; Weed(o, say); }
+		if (say)
+		{
+			String list = "";
+			for (int i = 0; i < o.guns.Size(); i++) list = list .. (i ? ", " : "") .. o.guns[i].title;
+			Console.Printf("RSQCO GUNS %d lumps, %d guns%s, %d attachments: %s", o.lumps, o.guns.Size(), o.std ? " (Doom's own)" : "", o.fits.Size(), list == "" ? "none (he carries his own shotgun)" : list);
+		}
+		return o;
+	}
+	bool std;                       // Doom's own guns, for want of a table
+	private static void Weed(RSQCO_Guns o, bool say)
+	{
 		for (int i = o.guns.Size() - 1; i >= 0; i--)
 		{
 			if (o.Whole(o.guns[i])) continue;
 			if (say) Console.Printf("RSQCO GUNS %s left out: a piece of it is not loaded", o.guns[i].weapon);
 			o.guns.Delete(i);
 		}
-		if (say)
-		{
-			String list = "";
-			for (int i = 0; i < o.guns.Size(); i++) list = list .. (i ? ", " : "") .. o.guns[i].title;
-			Console.Printf("RSQCO GUNS %d lumps, %d guns, %d attachments: %s", o.lumps, o.guns.Size(), o.fits.Size(), list == "" ? "none (he carries his own shotgun)" : list);
-		}
-		return o;
 	}
 
 	RSQCO_Gun Find(String weapon)

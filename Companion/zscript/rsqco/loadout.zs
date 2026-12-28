@@ -9,7 +9,7 @@
 //   main. The pistol given is a main gun too: then he fires nothing else. His heavy given again: he puts it away and has none.
 //   Yours stays yours: he has his own copy, and keeps it from map to map (RSQCO_LoadoutKept, a thing in your pockets that
 //   is on no bar), whether or not you still carry one. A gun the pack's table does not have: a shake of the head.
-// UNTIL YOU GIVE HIM ONE his main is the first shotgun of the table that you carry, and he has no heavy.
+// UNTIL YOU GIVE HIM ONE his main is whichever of the guns you carry fits the monster before him, and he has no heavy.
 // His grenades and his shield are apart from this. "Every One You Carry" in His Guns is how it was: Choose, marine.zs.
 // THE SCORES are Worth's (marine.zs): his heavy comes out when it is worth LO_HEAVY or more against what he is fighting. This lane's.
 
@@ -112,12 +112,18 @@ extend class RSQCO_Marine
 	{
 		LoadoutRead();
 		if (loMain != "") { let g = hand.guns.Find(loMain); if (g != null) return g; }      // (another pack this time: his own choice again)
+		// THE ONE THAT FITS, of all you carry, by how far off his monster is and how tough (the owner, 2026-12-28: "He should always use relevant wrapons"; it was the
+		// first shotgun of the table). Never one that bursts: that is his heavy, and you give it to him
+		RSQCO_Gun best = null; double top = 0;
+		double far = foe != null ? Distance3D(foe) : 300.0;
 		for (int i = 0; i < hand.guns.guns.Size(); i++)
 		{
 			let g = hand.guns.guns[i];
-			if (g.shot == RSQCO_Gun.S_HITSCAN && g.pellets >= 2 && g.pellets < 14 && Owns(g)) return g;
+			if (g.shot == RSQCO_Gun.S_MELEE || (g.shot == RSQCO_Gun.S_MISSILE && Bursts(g)) || !Owns(g) || !Loaded(g)) continue;
+			double w = Worth(g, far, foe != null ? foe.health : 60, foe != null && foe.bBoss) + (g == held ? 12.0 : 0.0);
+			if (w > top) { top = w; best = g; }
 		}
-		return Sidearm();
+		return best != null ? best : Sidearm();
 	}
 
 	// which of the three (marine.zs Choose)

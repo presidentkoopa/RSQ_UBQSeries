@@ -24,6 +24,8 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
       Doom II's shotgun as the project owner's Vanilla Doom VR set builds it from the game's own drawings
       (RSQ_VanillaDoomGuns guns/shotgun.py, with Forge 2, MIT: github.com/presidentkoopa/Forge2). Taken out of that set's
       pack by tools/take_gun.py. The shotgun is id Software's.
+  His pistol, super shotgun, chaingun, rocket launcher, plasma rifle, BFG and chainsaw (models/rsqco/std/*)
+      From the same set of the project owner's, Vanilla Doom VR 0.99.27, taken out by tools/take_guns.py. The guns are id Software's.
   The finger poses (frames of the hand models)
       The FBX hand's, as pose data only: hand_final.fbx out of RS_Avatar (from the archived DXR repo; its own
       author and licence were never recorded), through Forge2.

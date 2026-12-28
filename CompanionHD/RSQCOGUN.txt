@@ -1,0 +1,142 @@
+// Hideous Destructor's guns for Rip Van Tear. The words: Companion/zscript/rsqco/guns.zs and RSQCOSTD.txt. Damage here is only what he reckons with when he
+// chooses; what flies is Hideous Destructor's own bullet (zscript.txt, RSQCH_Guns). They look like the nearest of his standard guns till there are models of theirs.
+
+gun    HDPistol
+name   "9mm Pistol"
+piece  RSQCO_StdPistolBody
+piece  RSQCO_StdPistolSlide slide 4.40
+piece  RSQCO_StdPistolMag mag -0.11 0.00 -0.99
+piece  RSQCO_StdPistolFlash flash
+main   -13.50 -2.94 -5.71
+off    -4.49 6.47 -7.48
+butt   0.0
+muzzle 12.9
+shot   hitscan 1 1.6 10 25
+rate   9
+mag    15   reload 70
+sound  fire weapons/pistol  reload weapons/pismagclick
+fires  RSQCH_Guns
+always yes
+
+gun    Hunter
+name   "Hunter"
+piece  RSQCO_GunBody
+piece  RSQCO_GunPump slide 8.0
+piece  RSQCO_GunFlash flash
+main   -8.39 -6.12 -0.64
+off    30.0 -2.35 -8.39 on RSQCO_GunPump
+butt   24.5
+muzzle 72.0
+shot   hitscan 10 6.0 5 15
+rate   34
+mag    7    reload 120
+sound  fire weapons/hunter  cycle weapons/huntrackfwd  reload weapons/huntreload
+fires  RSQCH_Guns
+always yes
+
+gun    HDRevolver
+name   "Revolver"
+piece  RSQCO_StdPistolBody
+piece  RSQCO_StdPistolSlide slide 4.40
+piece  RSQCO_StdPistolMag mag -0.11 0.00 -0.99
+piece  RSQCO_StdPistolFlash flash
+main   -13.50 -2.94 -5.71
+off    -4.49 6.47 -7.48
+butt   0.0
+muzzle 12.9
+shot   hitscan 1 1.4 25 45
+rate   16
+mag    6    reload 110
+sound  fire weapons/deinoblast1  reload weapons/deinoload
+fires  RSQCH_Guns
+
+gun    HDSMG
+name   "SMG"
+piece  RSQCO_StdPlasmaBody
+piece  RSQCO_StdPlasmaMag mag 0.00 0.00 -1.00
+piece  RSQCO_StdPlasmaFlash flash
+main   -12.30 -2.78 -13.39
+off    34.42 -3.91 -14.77
+butt   0.0
+muzzle 68.1
+shot   hitscan 1 2.4 10 25
+rate   4
+mag    30   reload 80
+sound  fire weapons/smg  reload weapons/smgmagclick
+fires  RSQCH_Guns
+
+gun    ZM66AssaultRifle
+name   "ZM66"
+piece  RSQCO_StdPlasmaBody
+piece  RSQCO_StdPlasmaMag mag 0.00 0.00 -1.00
+piece  RSQCO_StdPlasmaFlash flash
+main   -12.30 -2.78 -13.39
+off    34.42 -3.91 -14.77
+butt   0.0
+muzzle 68.1
+shot   hitscan 1 1.6 20 50
+rate   4
+mag    50   reload 90
+sound  fire weapons/rifle  reload weapons/rifleload
+fires  RSQCH_Guns
+
+gun    Slayer
+name   "Slayer"
+piece  RSQCO_StdSuperBody
+piece  RSQCO_StdSuperSlide hinge 44 13.28 -5.20
+piece  RSQCO_StdSuperFlash flash
+main   -12.96 -4.79 -2.79
+off    27.41 -2.31 -11.45 on RSQCO_StdSuperSlide
+butt   36.2
+muzzle 50.1
+shot   hitscan 20 7.0 5 15 high 4
+rate   46
+mag    1    reload 60
+sound  fire weapons/slayersingle  cycle weapons/sshotc  reload weapons/sshotl
+fires  RSQCH_Guns
+
+gun    LiberatorRifle
+name   "Liberator"
+piece  RSQCO_StdPlasmaBody
+piece  RSQCO_StdPlasmaMag mag 0.00 0.00 -1.00
+piece  RSQCO_StdPlasmaFlash flash
+main   -12.30 -2.78 -13.39
+off    34.42 -3.91 -14.77
+butt   0.0
+muzzle 68.1
+shot   hitscan 1 0.9 50 100
+rate   12
+mag    30   reload 100
+sound  fire weapons/bigrifle  reload weapons/libclick2
+fires  RSQCH_Guns
+
+gun    BossRifle
+name   "Boss Rifle"
+piece  RSQCO_GunBody
+piece  RSQCO_GunPump slide 8.0
+piece  RSQCO_GunFlash flash
+main   -8.39 -6.12 -0.64
+off    30.0 -2.35 -8.39 on RSQCO_GunPump
+butt   24.5
+muzzle 72.0
+shot   hitscan 1 0.4 60 120
+rate   55
+mag    10   reload 130
+sound  fire weapons/bigrifle2  cycle weapons/boltfwd  reload weapons/bossload
+fires  RSQCH_Guns
+
+gun    Vulcanette
+name   "Vulcanette"
+piece  RSQCO_StdChaingunBody
+piece  RSQCO_StdChaingunSpin spin 34 -5.43
+piece  RSQCO_StdChaingunMag mag 0.00 0.00 -1.00
+piece  RSQCO_StdChaingunFlash flash
+main   -13.92 -0.70 -16.15
+off    24.43 1.32 -25.93
+butt   0.0
+muzzle 67.9
+shot   hitscan 1 2.6 20 50
+rate   3
+mag    200  reload 160
+sound  fire weapons/vulcanette  reload weapons/vulcmag
+fires  RSQCH_Guns
