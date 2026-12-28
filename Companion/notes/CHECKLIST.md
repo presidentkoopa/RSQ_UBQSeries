@@ -20,10 +20,12 @@ In kills he led in four fights and trailed in four. One map, one gun, he alone. 
 
 | Test | You | You should see | Try it here |
 |---|---|---|---|
-| [ ] | [ ] | In plain Doom he holds the gun that fits the monster, of all you carry, and it looks like that gun | carry a chaingun and a super shotgun |
+| [x] | [ ] | In plain Doom he holds the gun that fits the monster, of all you carry, and it looks like that gun | carry a chaingun and a super shotgun |
 | [ ] | [ ] | With a mod that never heard of him he uses its guns, shown as the nearest of Doom's | any weapon mod |
-| [ ] | [ ] | Hideous Destructor: its pistol and Hunter from the start, any other of nine once you carry it, and its own bullets | the start by hand, with the Companion |
-| [ ] | [ ] | None of those bullets hurts you, straight or off a wall | |
+| [x] | [ ] | Hideous Destructor: its pistol and Hunter from the start, any other of nine once you carry it, and its own bullets | the start by hand, with the Companion |
+| [x] | [ ] | None of those bullets hurts you, straight or off a wall | 148 fired straight at you: 0 damage |
+
+Three fights of a minute with a chaingun and both shotguns in your pockets, before / now: kills 14 / 20, down 1 / 0, damage he took 244 / 52, you 3,963 / 4,209.
 
 ## 1. Bugs found on the way
 

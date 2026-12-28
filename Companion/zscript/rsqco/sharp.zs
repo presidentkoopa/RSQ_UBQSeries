@@ -183,8 +183,15 @@ extend class RSQCO_Marine
 	}
 
 	// ------------------------------------------------------------------------------------------------ 2: what is on him (brain.zs BnWorth, BnSwap)
+	// WHAT HE CAN NOT HURT: a monster you do not see and that is not after you. His shots do nothing to it (marine.zs Shoot, rule 4), and he had never asked: in three
+	// fights of a minute (2026-12-28 16:33) up to 323 of his pellets went into such, while others stood in the open. (Bullets that fly, a pack's own, hurt whom they hit)
+	bool KxInVain(Actor mo)
+	{
+		return KxOn() && !duelOn && !against && leader != null && mo != null && mo.target != leader && (held == null || held.fires == "") && !BnSeesYou(mo);
+	}
 	double KxWorth(Actor mo)
 	{
+		if (KxInVain(mo)) return -60.0;
 		if (!KxOn() || mo.target != self || BnCover() || abs(mo.pos.z - pos.z) > 96.0) return 0;
 		double far = Distance2D(mo);
 		if (far > KX_ON_HIM) return 0;
@@ -292,7 +299,7 @@ extend class RSQCO_Marine
 	{
 		if (!KxOn() || duelOn || foe == null || foe != kxHitOf || best == null || best == foe || level.maptime > kxHitTic + 105 || !Hostile(foe)) return false;
 		if (best is "Archvile" || best.Distance2D(self) < 160.0 || (leader != null && best.Distance2D(leader) < 160.0) || TandemFirst(best) > 0 || YouOwe(best)) return false;
-		if (!CheckSight(foe)) return false;
+		if (!CheckSight(foe) || KxInVain(foe)) return false;
 		nKxKept++;
 		return true;
 	}

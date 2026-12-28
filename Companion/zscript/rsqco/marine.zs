@@ -855,8 +855,10 @@ class RSQCO_Marine : Actor
 		}
 		if (g.pellets >= 14) return far < 256.0 ? (hp >= 60 ? 80.0 : 50.0) : far < 512.0 ? 40.0 : 10.0;       // the double: close
 		if (g.pellets >= 2) return far < 400.0 ? 60.0 : far < 800.0 ? 45.0 : 20.0;         // a shotgun
+		if (g.dmgHi >= 40 && g.rate <= 12) return 72.0;                                    // a rifle that fires fast and hits hard (Hideous Destructor's: a knight lay in under 3 s, a shell took 72 of its 500)
 		if (g.dmgHi >= 60) return far > 400.0 ? 70.0 : 45.0;                               // one heavy round at a time: a rifle, best far off
-		if (g.rate <= 6) return far > 500.0 ? 65.0 : 52.0;                                 // a fast single: the chaingun, good far off
+		// (nearer than 600 a shotgun does more in a crowd: MAP11, 2026-12-28, 2.5 damage a round of the chaingun, 26 a shell, nine rounds in the time of one)
+		if (g.rate <= 6) return far > 600.0 ? 65.0 : 40.0;                                 // a fast single: the chaingun, good far off
 		return 15.0;                                                                        // a pistol
 	}
 

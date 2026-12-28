@@ -20,7 +20,7 @@ class RSQTR_Dummy : DoomImp
 }
 class RSQTR_Range : EventHandler
 {
-	const TR_KINDS = 5; const TR_TIMES = 4; const TR_LONG = 900; const TR_REST = 110; const TR_AT = 420;
+	const TR_KINDS = 5; int TR_TIMES; const TR_LONG = 900; const TR_REST = 110; const TR_AT = 420;
 	static const String WHAT[] = { "ten near, standing", "ten far, standing", "ten near, walking", "ten far, walking", "one alone, far, standing" };
 	int turn, k, shots0, hits, first, down, shotsNow;
 	bool over, on;
@@ -70,6 +70,10 @@ class RSQTR_Range : EventHandler
 		let m = Him();
 		int t = level.maptime;
 		if (p == null) return;
+		TR_TIMES = (Ask1() & 32) != 0 ? 2 : 4;
+		// (16 more in rsqtr: you carry a chaingun and both shotguns; 32 more: each kind twice)
+		if (t == 60 && (Ask1() & 16) != 0) { p.GiveInventory("Shotgun", 1); p.GiveInventory("SuperShotgun", 1); p.GiveInventory("Chaingun", 1); }
+		if (t == 120 && (Ask1() & 16) != 0) { p.GiveInventory("Clip", 200); p.GiveInventory("Shell", 50); }
 		if (t < TR_AT && (Ask1() & 2) != 0) Set("rsqco_sharp", 0);
 		if (t < TR_AT && (Ask1() & 4) != 0) Set("rsqco_tac", 0);
 		p.player.cheats |= CF_GODMODE;
@@ -113,7 +117,7 @@ class RSQTR_Range : EventHandler
 		if (first < 0 && m.nShots > shots0) first = k;
 		if (up > 0 && k < TR_LONG) return;
 		int n = made.Size() - up, sh = m.nShots - shots0;
-		Console.Printf("RANGE turn %d %s: first shot %d, %s %d, %d of %d down, %d shots, %d hits", turn, WHAT[kind], first, up == 0 ? "all down" : "TIME UP", k, n, made.Size(), sh, hits);
+		Console.Printf("RANGE turn %d %s, %s: first shot %d, %s %d, %d of %d down, %d shots, %d hits", turn, WHAT[kind], m.Gun().title, first, up == 0 ? "all down" : "TIME UP", k, n, made.Size(), sh, hits);
 		sumFirst[kind] += first < 0 ? TR_LONG : first; sumAll[kind] += k; sumShots[kind] += sh; sumHits[kind] += hits; sumDown[kind] += n;
 		if (lo[kind] == 0 || k < lo[kind]) lo[kind] = k;
 		hi[kind] = max(hi[kind], k);
