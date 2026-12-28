@@ -176,6 +176,7 @@ class RSQTT_Tac : StaticEventHandler
 	}
 	override void WorldTick()
 	{
+		played++;
 		if (Ask1() == 0) return;
 		let p = players[0].mo;
 		if (p == null) return;
@@ -694,6 +695,16 @@ class RSQTT_Tac : StaticEventHandler
 	// What else the machine is doing is in all three, so the difference is ours. "whole" is all the things of the map in a tic, from this handler to the last thinker.
 	static const String WMAPS[] = { "MAP15", "ABAND10" };
 	const WS_AT = 385; const WS_LONG = 525;
+	// NO TIC OF PLAY FOR TEN SECONDS (a story text that waits for a button, 2026-12-28 12:05): it is said, and the runner ends the game
+	ui double uiSince; ui int uiSeen; ui bool uiSaid;
+	int played;
+	override void UiTick()
+	{
+		if (rsqtt == 0) return;
+		double t = MSTimeF();
+		if (played != uiSeen || uiSince == 0) { uiSeen = played; uiSince = t; return; }
+		if (!uiSaid && t > uiSince + 10000.0) { uiSaid = true; Console.Printf("NEXT STUCK: no tic of play for 10 s, scene %d, %s", scene, level.MapName); }
+	}
 	int wm; bool wmGo, wmEnd;
 	RSQTT_End last;
 	double wt0; Array<double> wAll;
