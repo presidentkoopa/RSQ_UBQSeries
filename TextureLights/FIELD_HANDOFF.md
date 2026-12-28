@@ -1330,4 +1330,7 @@ does not offer them, the old way is used.
   engine leaves its flash out. Where there is no such service, nothing happens. Script check clean; not run with a service yet.
 - Checked flat and hidden on the owner's PC: MAP01 and a test map; two players 1,482 tics in sync; both eyes.
   NOT checked: a headset, the card's time, the pack with the neon step on any other engine.
-- Bolder than before, and new on corners and ledges. The profiles were made for the old neon: tuning them is for later (owner: low priority).
+- **Strength** (EngineNeonTick, "SOFTER"): the engine's neon gave about twice the light of the old one in all 35 profiles, by about the same amount in each, so the
+  handover is turned down (lines, their light, floors 0.7; corners, ledges 0.75) and no profile was changed. Now about half again as bright as the old, most of it
+  the new corners, steps and floors. Neon Brightness at 2 is above what it was. Pictured old beside new in two rooms of MAP01; not seen in a headset.
+- Variety is Experimental as it comes: it turns the profiles' colors on purpose (Inferno comes out yellow). Off shows them as written.
