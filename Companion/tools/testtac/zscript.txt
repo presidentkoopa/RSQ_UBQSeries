@@ -193,6 +193,17 @@ class RSQTT_Tac : StaticEventHandler
 		if (!(level.MapName ~== MAPS[scene])) return;
 		p.player.cheats |= CF_GODMODE;
 		if (level.maptime == 2) ClearAll();
+		// MAP07 begins behind a wall that goes down when its line is used (special 23, tag 1): you use it, as a player does, or nobody ever gets out
+		if (level.maptime == 70 && level.MapName ~== "MAP07")
+		{
+			for (int i = 0; i < level.Lines.Size(); i++)
+			{
+				Line l = level.Lines[i];
+				if (l.special == 0 || (l.v1.p - p.pos.xy).Length() > 160.0) continue;
+				Console.Printf("NEXT %d you use line %d, special %d: %d", scene, i, l.special, l.Activate(p, 0, SPAC_Use));
+				break;
+			}
+		}
 		let h = Hand();
 		if (t0 < 0)
 		{
@@ -201,7 +212,7 @@ class RSQTT_Tac : StaticEventHandler
 			if (scene == 7) Set("rsqco_squad", 1);
 			mark++;
 			// (and all of the floor felt, or 40 s of it: what is near is known after a second or two, but the scenes look all over the map)
-			if (level.maptime > 90 && all && h.TacReady() && (h.tac.Done() || level.maptime > 1400))
+			if (level.maptime > 90 && all && h.TacReady() && ((h.tac.Done() && h.tac.cx.Size() > 400) || level.maptime > 1400))
 			{
 				if (scene == 1) Told(true, String.Format("%s is known, tic %d: %d squares%s, %d rooms, %d gates", level.MapName, level.maptime, h.tac.cx.Size(), h.tac.Done() ? ", all of it" : "", h.tac.nAreas, h.tac.gA.Size()));
 				t0 = level.maptime; mark = 0;

@@ -433,7 +433,7 @@ class RSQCO_TacMind play
 		if (aStage == 0)
 		{
 			int n = cx.Size();
-			if (n < 300 || lineAt < level.Lines.Size() || now < aTic + 140) return;
+			if (n < 4 || (n < 300 && !Done()) || lineAt < level.Lines.Size() || now < aTic + 140) return;      // (a small place that is shut is a room too: MAP07 begins in one)
 			if (n == aWas || (n < aWas * 5 / 4 && !Done())) return;
 			aN = n; aI = 0; aStage = 1;
 			aNeck.Resize(n); aMine.Resize(n);
