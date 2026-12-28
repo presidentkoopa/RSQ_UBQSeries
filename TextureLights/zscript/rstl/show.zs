@@ -166,6 +166,7 @@ extend class RSTL_Handler
 			if (wasOn)
 			{
 				wasOn = false;
+				EngineOff();
 				for (int k = 0; k < lights.Size(); k++) if (lights[k]) lights[k].Destroy();
 				lights.Clear(); lightRec.Clear(); lightsOn = false;
 			}
@@ -173,6 +174,7 @@ extend class RSTL_Handler
 		}
 		wasOn = true;
 		if (!built) { BuildSlice(); return; }
+		EngineLamps();      // enginelight.zs
 		int sk = rstl_skip;      // TEST: pieces of the tic left out (a sum of 1 2 4 8 16 32, or 64 for all of them)
 		if (sk & 64) return;
 		// windows (windows.zs): found after the lamps, given their sheets, and watched for the sky and their doors

@@ -149,7 +149,8 @@ extend class RSTL_Handler
 	}
 
 	// What lamp i throws on a floor at height fz. False: nothing.
-	bool FloorTerms(int i, double fz)
+	bool FloorTerms(int i, double fz) { return !EngineLight() && LampTerms(i, fz); }      // (the engine's grid has the lamps: enginelight.zs)
+	bool LampTerms(int i, double fz)
 	{
 		int fl = rFlags[i];
 		double h = rZ[i] - fz, st = rStr[i], reach = rReach[i];

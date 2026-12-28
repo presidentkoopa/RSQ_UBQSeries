@@ -8,6 +8,7 @@ version "4.14"
 #include "zscript/rstl/rslook.zs"   // the RSQ Looks row (tools/rsmenu/gen_rslook.py)
 #include "zscript/rstl/core.zs"     // the table (RSTLDEFS) and the build
 #include "zscript/rstl/sheets.zs"   // the light a lamp throws, worked out a sheet at a time
+#include "zscript/rstl/enginelight.zs"  // the lamps handed to RS_Engine's own light grid, where there is one
 #include "zscript/rstl/windows.zs"  // light through windows: the sky's spill and the sun, from RSQ Environment's weather (experimental)
 #include "zscript/rstl/field.zs"    // FIELD (experimental): the light read by the surfaces themselves, no sheets
 #include "zscript/rstl/rooms.zs"    // FIELD: soft room light, a bright sector's light with a soft edge and its lamps' colour
