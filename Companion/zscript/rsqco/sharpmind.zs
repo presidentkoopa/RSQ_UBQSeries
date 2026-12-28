@@ -408,8 +408,12 @@ extend class RSQCO_Marine
 		return (mo.MissileState != null && mo.InStateSequence(mo.CurState, mo.MissileState)) || (mo.MeleeState != null && mo.InStateSequence(mo.CurState, mo.MeleeState));
 	}
 	// (marine.zs Pick, signals.zs SgSeen) has he noticed this one? No line looked along, no dice
+	const MX_SLOW = 0;
 	bool MxMayTake(Actor mo)
 	{
+		// (OUT SINCE 2026-12-28 13:50. On the range his first shot at one far off came after 19 to 31 tics, the present Companion's after 10 to 18, and in the plain fight he
+		// killed less. NOTHING NEW MAY MAKE HIM SLOWER TO THE FIRST SHOT. The reckoning stays below for a hunt or a hard game; MX_SLOW 1 brings it back)
+		if (MX_SLOW == 0) return true;
 		if (!KxOn() || duelOn || mo == null || leader == null || mo == foe || mo == thatFoe || mo == bnHurtBy || mo == rvOwn || mo.bBoss) return true;
 		if (Distance3D(mo) < MX_NOTICE_IN || HisLately(mo)) return true;
 		if (mo.target == leader && mo.Distance2D(leader) < 512.0) return true;      // (he is never slow for you)

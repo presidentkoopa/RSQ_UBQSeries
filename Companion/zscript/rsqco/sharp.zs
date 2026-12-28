@@ -285,6 +285,17 @@ extend class RSQCO_Marine
 	}
 
 	// ------------------------------------------------------------------------------------------------ 7: his feet (place.zs WsRoam, marine.zs FightMove)
+	// HE FINISHES WHAT HE BEGAN: the one his last shot hit keeps his eyes till it lies, for three seconds, unless another is on him or on you (marine.zs Pick)
+	Actor kxHitOf; int kxHitTic, nKxKept;
+	void KxHitIt(Actor mo, int n) { if (n > 0) { kxHitOf = mo; kxHitTic = level.maptime; } }
+	bool KxKeeps(Actor best)
+	{
+		if (!KxOn() || duelOn || foe == null || foe != kxHitOf || best == null || best == foe || level.maptime > kxHitTic + 105 || !Hostile(foe)) return false;
+		if (best is "Archvile" || best.Distance2D(self) < 160.0 || (leader != null && best.Distance2D(leader) < 160.0) || TandemFirst(best) > 0 || YouOwe(best)) return false;
+		if (!CheckSight(foe)) return false;
+		nKxKept++;
+		return true;
+	}
 	bool KxPlants()
 	{
 		if (!KxOn() || duelOn || foe == null || foe.target != leader || tsOn) return false;

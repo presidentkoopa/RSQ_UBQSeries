@@ -75,10 +75,12 @@ extend class RSQCO_Marine
 
 	// ------------------------------------------------------------------------------------------------ 1: his gun has weight (marine.zs Fight)
 	// yaw, pit: where it should point. A spring with a speed of its own each way
+	const LX_HEAVY = 0;
 	void LxSwing(double yaw, double pit)
 	{
 		double dy = DeltaAngle(aimYaw, yaw), dp = pit - aimPitch;
-		if (!KxOn() || duelOn)
+		// (NO WEIGHT IN A FIGHT SINCE 2026-12-28 13:50: a quarter turn took 17 tics with it and 12 without, and nothing new may make him slower to the first shot)
+		if (!KxOn() || duelOn || LX_HEAVY == 0)
 		{
 			// (as marine.zs had it)
 			aimYaw += clamp(dy * VIEW_PART, -VIEW_MAX, VIEW_MAX);

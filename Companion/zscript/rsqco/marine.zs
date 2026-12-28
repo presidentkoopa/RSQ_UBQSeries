@@ -994,6 +994,7 @@ class RSQCO_Marine : Actor
 			else { cand.Delete(k); candScore.Delete(k); }
 		}
 		if (best != null && best != foe && BrainOn() && !BnSwap(best, BnWorth(best)) && CheckSight(foe)) best = foe;      // (he does not flit)
+		if (KxKeeps(best)) best = foe;                           // (he finishes what he began: sharp.zs)
 		// He keeps a monster he can no longer see for FORGET tics, facing where he last saw it, and then lets it go. That is
 		// Valve's number for a companion who is following (Source SDK 2013, ai_behavior_follow.cpp: enemies unseen for 5.0 s
 		// are forgotten). He still never hurts what he cannot see: Fight() checks his sight before every shot.
@@ -1298,6 +1299,7 @@ class RSQCO_Marine : Actor
 		// was for his shotgun: two and a half times as slow).
 		nextShot = now + LevelGap(GxGap(g, int(g.rate * BnSlack())));      // (LevelGap: Rapid Fire on this gun, levels.zs)
 		nShots++;
+		KxHitIt(foe, hits);                                     // (sharp.zs)
 		Say(String.Format("SHOT %s at %s hits %d damage %d left %d", g.title, foe != null ? foe.GetClassName() : 'None', hits, total, rounds));
 	}
 

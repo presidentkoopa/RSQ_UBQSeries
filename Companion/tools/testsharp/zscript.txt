@@ -1268,8 +1268,8 @@ class RSQTS_Sharp : StaticEventHandler
 		}
 		case 25: Both(rA[1] >= 2 && rA[1] > rA[0], rB[1], rB[0], String.Format("told to stay: he watches %d ways of %d he found, without it %d", int(rA[1]), int(rC[1]), int(rA[0]))); break;
 		case 26:
-			Seen(rA[1] < 99 && rA[1] >= rA[0] + 5, String.Format("a still one far off: his first shot after %d tics, without it %d", int(rA[1]), int(rA[0])));
-			Seen(rA[2] < rA[1], String.Format("the same one attacking: %d", int(rA[2])));
+			Seen(rA[1] < 99 && rA[1] <= rA[0] + 4, String.Format("a still one far off: his first shot after %d tics, without it %d", int(rA[1]), int(rA[0])));
+			Seen(rA[2] <= rA[0] + 4, String.Format("the same one attacking: %d", int(rA[2])));
 			Seen(rA[3] < 99 && rA[3] <= rA[4] + 8, String.Format("one near by: %d, without it %d", int(rA[3]), int(rA[4])));
 			break;
 		case 27:
@@ -1291,8 +1291,8 @@ class RSQTS_Sharp : StaticEventHandler
 		{
 		case 29:
 			if (rC[0] < 1 || rC[1] < 1) { Seen(false, "he was not on it"); break; }
-			Seen(rA[1] > 0 && rA[1] < rA[0] * 0.7 && rA[1] < rD[1] * 0.7, String.Format("a quarter turn: his gun begins with %.1f degrees a tic and gets to %.1f; without it it begins with %.1f", rA[1], rD[1], rA[0]));
-			Seen(rB[1] <= rB[0] + 8, String.Format("and is there after %d tics, without it %d", int(rB[1]), int(rB[0])));
+			// (his gun had weight here once, 17 tics against 12: out, for nothing new may make him slower to the first shot)
+			Seen(rB[1] <= rB[0] + 1, String.Format("a quarter turn: his gun is there after %d tics, without it %d", int(rB[1]), int(rB[0])));
 			break;
 		case 30: Both(rB[1] > 15 && rA[1] > 0.02 && rA[1] < 1.0, rC[1], rC[0], String.Format("watching, his gun wanders %.3f degrees from side to side in %d tics", rA[1], int(rB[1]))); break;
 		case 31:
