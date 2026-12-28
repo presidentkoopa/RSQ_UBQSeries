@@ -123,6 +123,9 @@ class RSQTT_Tac : StaticEventHandler
 				if (o >= 0 && areas.Find(o) == areas.Size()) areas.Push(o);
 			}
 		}
+		// and places all over the floor he knows: middles and gates alone were 23 on MAP01 and 7 on MAP07, and three scenes found nothing to play on
+		let hd = Hand();
+		if (hd != null && hd.tac != null) for (int i = 0; i < hd.tac.cx.Size(); i += max(hd.tac.cx.Size() / 150, 1)) AddPoint(p, hd.tac.Pos(i));
 		ptN = ptX.Size();
 		Console.Printf("NEXT %d %s: %d areas, %d places to stand", scene, level.MapName, areas.Size(), ptN);
 	}
@@ -579,7 +582,7 @@ class RSQTT_Tac : StaticEventHandler
 			// the next gate that leads into a room with three ways in or more, with room before it for you
 			for (int n = 0; n < 60; n++)
 			{
-				if (ptI >= areas.Size() || tries >= 10 || k > 1700) { Told(false, String.Format("at %d gates nobody went to another one; %d of them were taken as doors", tries, cntA)); Next(7); return; }
+				if (ptI >= areas.Size() || tries >= 10 || k > 2400) { Told(false, String.Format("at %d gates nobody went to another one; %d of them were taken as doors", tries, cntA)); Next(7); return; }
 				Vector3 c; int gates;
 				[c, gates] = RSQCO_Tac.AreaInfo(areas[ptI]);
 				if (gates < 3 || ptJ >= gates) { ptI++; ptJ = 0; continue; }
@@ -604,7 +607,7 @@ class RSQTT_Tac : StaticEventHandler
 		{
 			if (s.doorOn && cntB != tries) { cntB = tries; cntA++; }
 			if (s.nTsGate > was) { stage = 2; mark = k; return; }
-			if (k > mark + (s.doorOn ? 200 : 60)) stage = 0;
+			if (k > mark + 220) stage = 0;                     // (the floor about a new place takes some 130 tics to feel out: squad.zs FD_ASK. 60 was too short for any door)
 			return;
 		}
 		Array<RSQCO_Marine> men;
