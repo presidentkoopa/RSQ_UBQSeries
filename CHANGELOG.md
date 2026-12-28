@@ -3,6 +3,11 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-28 RSQ Ballistics: bullets from a moving car (run on RS_Engine's vehicle branch with a pretend headset; not run again on QuestZDoom 17.3)
+
+- **A True Bullet carries the car's speed along the way you shoot.** Ahead it leaves the car as fast as from a man who stands. It still goes where the gun points, and a shot to the side or behind is as it was.
+- Only in a vehicle of RS_Engine. On foot, and on an engine without vehicles, nothing is different.
+
 ## 2026-12-28 RSQ Wheel: a real wheel (runs on QuestZDoom 17.3 with Vanilla Doom VR 0.4 and Gadgets; not seen in a headset yet)
 
 - **A solid wheel of wedges, the data card in its middle.** The one you point at slides out and lights up. The card has two pages: alt fire on it turns the page (holster, shots fired, head shots, Gun Bonsai's list).

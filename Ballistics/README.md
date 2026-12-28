@@ -48,7 +48,7 @@ Options > Radiant Silvergun Options > RSQ Ballistics
 | Incoming Fire | On | A monster's shot that lands near your head throws dust and grit at you, and your hands tick. |
 | Slow Motion Beat | On | A kill by a ricochet or through cover, or three quick kills, gives a beat of slow motion. Needs RSQ SlowMo. |
 | Effects Amount | High | How much rubble, dust and sparks there may be at once: Low, Normal, High, Lobby Fight. Lower it if a big fight drops frames. |
-| True Bullets | True | Your shots, and your sentry's, companion's and gadgets', fly as real rounds. True: each round checks its path as it flies. Simple: looks the same for less work, but what it hits is decided when it is fired. Off: instant hits. A weapon set with its own True Bullets on keeps doing your guns itself. |
+| True Bullets | True | Your shots, and your sentry's, companion's and gadgets', fly as real rounds. True: each round checks its path as it flies. Simple: looks the same for less work, but what it hits is decided when it is fired. Off: instant hits. From a moving car (RS_Engine) a shot ahead carries the car's speed. A weapon set with its own True Bullets on keeps doing your guns itself. |
 | Monster Bullets Fly | On | A monster's instant-hit shot flies as a visible round you can step out of. |
 | Wall Impacts | RSQ Ballistics | Who makes a bullet's hit on a wall: RSQ Ballistics for every gun, or a loaded RSQ weapon set with its own pack. |
 | Test and Debug | (page) | Cover Thickness (40), Monster Holes (On), Debug Log (Off). |

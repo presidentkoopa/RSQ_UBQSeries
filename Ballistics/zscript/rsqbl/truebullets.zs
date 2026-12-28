@@ -67,6 +67,8 @@ class RSQBL_TrueBullet : Actor
 	// who the traces and the delivery are fired as: the thing that shot (a sentry must not stop its own round in its own box), else the owner
 	Actor Shooter() { if (master) return master; return target; }
 
+	static Vector3 Heading(double ang, double pit) { double cp = cos(pit); return (cp * cos(ang), cp * sin(ang), -sin(pit)); }
+
 	void Setup(Actor owner, Actor shooter, double ang, double pit, double dist, int damage, Name dtype, class<Actor> puff, int flags, double spd, bool lite)
 	{
 		target = owner;
@@ -74,8 +76,7 @@ class RSQBL_TrueBullet : Actor
 		if (owner) Species = owner.GetSpecies();	// a puff that spares its own species asks the CALLER's: the round fires the delivery
 		shotAngle = ang; shotPitch = pit;
 		angle = ang; pitch = pit;
-		double cp = cos(pit);
-		dir = (cp * cos(ang), cp * sin(ang), -sin(pit));
+		dir = Heading(ang, pit);
 		rangeLeft = dist;
 		dmg = damage; dmgType = dtype; puffType = puff;
 		laf = flags & ~(LAF_ABSPOSITION | LAF_ABSOFFSET | LAF_ISOFFHAND | LAF_OVERRIDEZ | LAF_TARGETISSOURCE);
@@ -168,11 +169,24 @@ class RSQBL_TrueBullets : EventHandler
 		return false;
 	}
 
+	// FROM A CAR (owner 2026-12-28, asked if bullets should carry the car's speed: "i think so yea"). On RS_Engine a player can sit in a vehicle
+	// (RSVehicleService says so; his vel is then the vehicle's). His round is as much faster as the car goes THE WAY HE SHOOTS: ahead it leaves the
+	// car as fast as from a man who stands. The line stays the one the gun points along, and a shot to the side or behind is never slower.
+	// On an engine without vehicles nobody answers, and this is 0.
+	static double CarSpeed(Actor owner, Vector3 way)
+	{
+		if (!owner || owner.vel == (0, 0, 0)) return 0;
+		let it = ServiceIterator.Find("RSVehicleService");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSVehicleService') return s.GetInt("driving", objectArg: owner) ? max(0, owner.vel dot way) : 0;
+		return 0;
+	}
+
 	static RSQBL_TrueBullet Fly(Actor owner, Actor shooter, Vector3 at, double ang, double pit, double dist, int damage, Name dtype, class<Actor> puff, int flags, int way)
 	{
 		let r = RSQBL_TrueBullet(Actor.Spawn('RSQBL_TrueBullet', at));
 		if (!r) return null;
-		r.Setup(owner, shooter, ang, pit, dist, damage, dtype, puff, flags, ROUND_SPEED, way == 1);
+		r.Setup(owner, shooter, ang, pit, dist, damage, dtype, puff, flags, ROUND_SPEED + CarSpeed(owner, r.Heading(ang, pit)), way == 1);
 		return r;
 	}
 
