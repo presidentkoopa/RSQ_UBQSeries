@@ -48,7 +48,8 @@ class RSQBL_TrueBullet : Actor
 	double flySpeed;
 	int life;
 	bool dakka, heavy;			// how it looks (dakka.zs): its trail, and whether that is the heavy one
-	double dotNext, dotRun;
+	double dotNext, dotRun, dotEnd;		// how far from here the next dot lies; how far along Dakka's 256 units; where the trail ends
+	double dotLead;						// the trail runs this far ahead of the round, as it began that far ahead
 
 	Default
 	{
@@ -106,7 +107,7 @@ class RSQBL_TrueBullet : Actor
 	void Trail(double lead)
 	{
 		if (!dakka) return;
-		double far = goLeft;
+		double far = max(0, goLeft - 4);
 		if (!simple)
 		{
 			far = rangeLeft;
@@ -114,8 +115,10 @@ class RSQBL_TrueBullet : Actor
 			let src = Shooter();
 			if (src) src.LineTrace(shotAngle, far, shotPitch, TRF_ABSPOSITION, pos.z, pos.x, pos.y, t);
 			else LineTrace(shotAngle, far, shotPitch, TRF_ABSPOSITION, pos.z, pos.x, pos.y, t);
-			if (t.HitType != TRACE_HitNone) far = t.Distance;
+			if (t.HitType != TRACE_HitNone) far = t.Distance - (t.HitType == TRACE_HitActor ? 10 : 4);	// to the puff
 		}
+		dotEnd = far;
+		dotLead = lead;
 		dotNext = RSQBL_Dakka.First(far, lead);
 		dotRun = dotNext - min(lead, dotNext);
 	}
@@ -139,7 +142,13 @@ class RSQBL_TrueBullet : Actor
 			if (t.HitType != TRACE_HitNone) { Arrive(t.Distance); return; }
 		}
 		rangeLeft -= step;
-		if (dakka) [dotNext, dotRun] = RSQBL_Dakka.Lay(pos, dir, step, dotNext, dotRun, heavy);
+		if (dakka)
+		{
+			double ahead = max(step, min(step + dotLead, dotEnd));
+			[dotNext, dotRun] = RSQBL_Dakka.Lay(pos, dir, ahead, dotNext, dotRun, heavy);
+			dotNext += ahead - step;
+			dotEnd -= step;
+		}
 		SetOrigin(pos + dir * step, true);
 	}
 
@@ -165,7 +174,8 @@ class RSQBL_TrueBullet : Actor
 			{
 				// Dakka's puff stands where the shot's own does: the engine puts that 4 units short of a wall and 10 short of a monster
 				RSQBL_Dakka.Hit(puff ? puff.pos : end - dir * (lt.linetarget ? 10 : 4), shotAngle);
-				if (puff && puff.GetClassName() == 'BulletPuff') puff.A_SetRenderStyle(0, STYLE_None);	// Doom's plain puff makes way; a mod's own stays
+				// One hit, one puff: the shot's own is not drawn, Doom's or a mod's. It lives on, so its sounds, its smoke and all it does stay
+				if (puff) puff.A_SetRenderStyle(puff.alpha, STYLE_None);
 			}
 			if (own) own.bShootable = ownWas;
 			if (by && by != own)
@@ -247,6 +257,7 @@ class RSQBL_TrueBullets : EventHandler
 		if (e.AttackLineFlags & (LAF_NOINTERACT | LAF_ISMELEEATTACK)) return false;
 		if (e.AttackDistance < MISSILERANGE || !e.AttackPuffType || e.Damage <= 0) return false;
 		if (SetDoesIt()) return false;
+		if (RSQBL_Dakka.On() && RSQBL_Dakka.Theirs(e.AttackPuffType)) return false;		// DakkaDoom's own guns bring the look themselves
 		bool off = (e.AttackLineFlags & LAF_ISOFFHAND) != 0;
 		Vector3 at;
 		if (e.AttackLineFlags & LAF_ABSPOSITION) at = (e.AttackOffsetForward, e.AttackOffsetSide, e.AttackZ);

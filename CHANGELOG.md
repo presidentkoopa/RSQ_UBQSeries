@@ -5,7 +5,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 ## 2026-12-28 RSQ Ballistics: True Bullets look like DakkaDoom's (scripts checked; not seen in a headset yet)
 
-- **A trail of glowing gold dots** races out behind every True Bullet, yours, your sentry's and your companion's. Shots of 24 damage or more get DakkaDoom's red one, twice the size.
+- **A trail of glowing gold dots** races out behind every True Bullet, yours, your sentry's and your companion's. Shots of 20 damage or more get DakkaDoom's red one, twice the size.
 - **Sparks that bounce and a puff on every hit**, a different spray for floors, ceilings and walls. All of it with DakkaDoom's own pictures and numbers.
 - **True Bullets fly 256 units a tic**, DakkaDoom's speed; it was 80. They arrive sooner.
 - RSQ Ballistics > Bullet Look: Tracer is the streak they had before.

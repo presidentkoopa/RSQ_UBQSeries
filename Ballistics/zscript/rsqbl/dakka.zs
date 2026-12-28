@@ -4,11 +4,12 @@
 // weapon sets' earlier port (shotfx.zs), which threw the floor's and the ceiling's sparks back at the shooter. The pictures are DakkaDoom's own,
 // DPUF A to E, renamed RBDK so that both can be loaded.
 //
-//   THE TRAIL   dots 12 units apart, 256 units a tic, added light. A dot starts at scale and alpha 0.4 + a * 0.1, where a is how far along its
-//               tic's 256 units it lies, and loses 0.1 of both every tic until it is gone. The row is set in by half of what is left over when the
+//   THE TRAIL   dots 12 units apart, 256 units a tic, added light. A dot starts at scale 0.5 and alpha 0.4 + a * 0.1, where a is how far along its
+//               tic's 256 units it lies, and loses 0.1 of both every tic until it is gone. (Its code says scale 0.4 + a * 0.1 too; filmed in
+//               the game on 2026-12-28 every fresh dot was 0.5, and the red ones 1.0, so that is what stands here.) The row is set in by half of what is left over when the
 //               flight is divided by 12, so it sits evenly between gun and hit.
-//   THE HEAVY   DakkaBigTracer, Dakka's pistols (24 damage a shot; its other guns do 6 to 14): the red picture, scale 0.8 + a * 0.2, losing 0.2.
-//               Here: any shot of 24 or more.
+//   THE HEAVY   DakkaBigTracer, Dakka's pistols (24 damage a shot; its other guns do 6 to 14): the red picture, scale 1.0, losing 0.2.
+//               Here: any shot of HEAVY damage or more.
 //   THE HIT     DakkaPuff: within 8 of the floor, within 8 of the ceiling, or a wall. One DakkaBulletSpark and three DakkaBulletSpark2 each, thrown
 //               onward along the shot from a floor or a ceiling and back from a wall (Dakka turns them 180 degrees on the first two; a puff faces
 //               the shooter). Then the puff's own four pictures. Also on a monster, as Dakka's (+PUFFONACTORS), beside its blood.
@@ -17,6 +18,7 @@
 //   * where the trail starts: Dakka's is 12 units in front of the eye and 6 under it. Here it is 12 in front of where the shot starts (on a flat
 //     screen one unit higher than Dakka's; in VR your hand), or, when a weapon set, a sentry or a companion says where its muzzle is, exactly there;
 //   * the trail grows behind a round that really flies, where Dakka's shot has already hit;
+//   * the puff: the shot's own is hidden, so that there is one, not two. DakkaDoom's guns, if it is loaded, are left alone;
 //   * what it costs: a dot is an engine particle, not an actor. No script runs for it after it is made. The sparks stay real, for their bounce.
 //
 // NETPLAY. The sparks and the puff are actors, made from the round's own delivery on every machine alike, with a stream of dice of their own.
@@ -26,12 +28,20 @@ class RSQBL_Dakka abstract play
 	const SPEED = 256.0;		// dakka_cl_tracerspeed's default
 	const GAP = 12.0;			// dakka_cl_tracerdensity 0
 	const LEAD = 12.0;			// pointX: the trail starts this far in front
-	const HEAVY = 24;			// the damage of Dakka's pistols
+	const HEAVY = 20;			// a shot of this damage or more is a heavy one. Dakka's own guns leave it open: its pistols do 24, all others 14 or less.
+								// At 20 Brutal Doom's rifles, minigun, revolver, MG42 and sniper are heavy; its pistols, SMGs and shotguns are not
 	// A textured particle is drawn 2 * size * 2.5 / 7 / sqrt(1.2) units wide (hw_sprites.cpp ProcessParticle, the same on 17.3 and RS_Engine); the
-	// picture is 5 wide. So this size is the sprite at scale 1.
-	const FULL = 7.6681;
+	// picture is 5 wide, but the engine puts an empty border of one round a sprite's picture and draws all 7. So this size is the sprite at scale 1.
+	const FULL = 10.7353;
 
 	static bool On() { return rsqbl_bullet_look == 0; }
+
+	// a puff of DakkaDoom itself
+	static bool Theirs(class<Actor> puff)
+	{
+		for (class<Object> c = puff; c; c = c.GetParentClass()) if (c.GetClassName() == 'DakkaPuff') return true;
+		return false;
+	}
 
 	// how far in the first dot lies
 	static double First(double dist, double lead)
@@ -62,7 +72,7 @@ class RSQBL_Dakka abstract play
 			double a = run / SPEED;
 			p.pos = level.Vec3Offset(at, dir * next);
 			p.startalpha = 0.4 + a * 0.1;
-			p.size = (big ? 0.8 + a * 0.2 : p.startalpha) * FULL;
+			p.size = (big ? 1.0 : 0.5) * FULL;
 			level.SpawnParticle(p);
 			next += GAP;
 			run += GAP;
