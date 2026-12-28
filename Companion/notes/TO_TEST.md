@@ -1,4 +1,11 @@
-# READY: WHAT THE SQUAD KNOWS OF THE LEVEL, IN SCRIPT (branch `companion-tactics-script`, 2026-12-28). ONE PACK FOR `RS_Engine_SHARED_2` AND 17.3. NEVER RUN
+# THE SHARPER RIP, 2026-12-28 (branch `companion-sharper`). RUN: passed against the present one. PACK HANDED TO AIR TRAFFIC CONTROL
+
+Eight plain fights of one minute, MAP11, present / new: kills 57 / 70, down 9 / 3, damage he took 813 / 676. The whole tic, quiet PC: 0.35 / 0.43 ms in the middle, worst 2.43 / 2.20.
+**NOT TIMED SINCE THE MEND: two or three men.** With three there were single tics of 8 to 23 ms at 12:40, in the search for cover; it has been spread over tics since, and nobody has measured that. If it gets jerky, that is the first place to look (`tools/testtac`, "rsqtt 1"; it prints the longest of each part). Nor timed: the first seconds of a map, while he learns it.
+NOT DONE: Hideous Destructor played (script check only), 17.3 played, two players, a saved game, the headset.
+KNOWN WEAK: hardly any cover in a big crowd (a place must hide him from all of the eight nearest, and be within 240 of you); he moves more, not less, when he should plant his feet; he does not go to look round the corner.
+
+# READY: WHAT THE SQUAD KNOWS OF THE LEVEL, IN SCRIPT (branch `companion-tactics-script`, 2026-12-28). ONE PACK FOR `RS_Engine_SHARED_2` AND 17.3. Run at 12:23 and 12:40 with its scenes
 
 `tacmind.zs` answers what `tacsquad.zs`, `mapway.zs` and `cutoff.zs` ask; the engine version (`companion-tactics`, needs a build) is put away. Through the compilers of both engines (`-norun`): no error; with Hideous
 Destructor and its bridge on SHARED_2: no error. The bridge's seven names (HeAsk, ShareChoose, ShareTick, DamageMobj, GetUp, HitBy) are as they were. Nothing of tacmind is saved; it is felt out again after a load.
