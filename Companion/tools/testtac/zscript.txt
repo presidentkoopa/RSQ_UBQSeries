@@ -171,7 +171,7 @@ class RSQTT_Tac : StaticEventHandler
 	}
 
 	// ==== the round of them
-	static const String MAPS[] = { "", "MAP01", "MAP07", "MAP07", "MAP11", "MAP11", "MAP15", "MAP15" };
+	static const String MAPS[] = { "", "MAP11", "MAP07", "MAP07", "MAP11", "MAP11", "MAP15", "MAP15" };
 	void Next(int n)
 	{
 		scene = n; stage = 0; tries = 0; mark = 0; cntA = 0; cntB = 0; cntC = 0; was = 0; was2 = 0; tk = 0; keep = 0; keep2 = 0; who1 = null; ptI = 0; ptJ = 0; pLook = 0; pFar = 0; pBlind = 0;
@@ -462,7 +462,7 @@ class RSQTT_Tac : StaticEventHandler
 				was = RSQCO_Tac.ThreatAt(m.pos);
 				let a = Make("DoomImp", foeAt, p);
 				if (a != null) { a.target = null; m.DamageMobj(a, a, 15, 'None'); a.Destroy(); }
-				cntC = 1; youAt = m.pos; mark = k - 60 + 5;
+				cntC = 1; youAt = m.pos; mark = k - 60 + 20;         // (dangers are reckoned every ninth tic: 5 was too soon)
 				return;
 			}
 			int now1 = RSQCO_Tac.ThreatAt(youAt);
@@ -580,7 +580,11 @@ class RSQTT_Tac : StaticEventHandler
 			on++;
 			Vector3 q; double yaw, wide; int kind, a, b;
 			[q, yaw, wide, kind, a, b] = RSQCO_Tac.GateInfo(m.tsLookGate);
-			if (a != tk && b != tk) wrong++;
+			// (by the place, not the numbers: the rooms may have been worked out anew since, and are numbered anew then)
+			int room = RSQCO_Tac.AreaAt(foeAt), n1; Vector3 c1; bool his = false;
+			[c1, n1] = RSQCO_Tac.AreaInfo(room);
+			for (int j = 0; j < n1 && !his; j++) { Vector3 q1; double y1, w1; int k1, a1, b1; [q1, y1, w1, k1, a1, b1] = RSQCO_Tac.GateInfo(RSQCO_Tac.AreaGate(room, j)); his = (q1.xy - m.tsLook.xy).Length() < 96.0; }
+			if (!his) wrong++;
 			for (int j = i + 1; j < men.Size(); j++) if (men[j].sqRole == RSQCO_Marine.SQ_WATCH && men[j].tsLookGate == m.tsLookGate) same++;
 			if (m.sqThere && abs(m.DeltaAngle(m.angle, YawOf(m.pos, m.tsLook))) < 25.0) look++;
 		}
@@ -597,7 +601,7 @@ class RSQTT_Tac : StaticEventHandler
 			// the next gate that leads into a room with three ways in or more, with room before it for you
 			for (int n = 0; n < 60; n++)
 			{
-				if (ptI >= areas.Size() || tries >= 10 || k > 2400) { Told(false, String.Format("at %d gates nobody went to another one; %d of them were taken as doors", tries, cntA)); Next(7); return; }
+				if (ptI >= areas.Size() || tries >= 10 || k > 2400) { Told(false, String.Format("at %d gates nobody went to another one; %d of them were taken as doors; %d more left out, no room before them", tries, cntA, cntC)); Next(7); return; }
 				Vector3 c; int gates;
 				[c, gates] = RSQCO_Tac.AreaInfo(areas[ptI]);
 				if (gates < 3 || ptJ >= gates) { ptI++; ptJ = 0; continue; }
@@ -609,6 +613,8 @@ class RSQTT_Tac : StaticEventHandler
 				if (b != areas[ptI]) yaw += 180.0;              // (into the room)
 				Vector3 at1 = q - (cos(yaw) * 88.0, sin(yaw) * 88.0, 0);
 				if (!Fits(p, at1) || RSQCO_Tac.AreaAt(at1) == areas[ptI]) continue;
+				// (an opening counts as a door only from a place wider than it, squad.zs DoorAhead: ten times he stood in a passage, and nothing could come of it)
+				if (kind == RSQCO_Tac.WALK && h.marine != null && h.marine.WsOpen(at1.xy, at1.z, yaw + 90.0, 128.0) + h.marine.WsOpen(at1.xy, at1.z, yaw - 90.0, 128.0) < 176.0) { cntC++; continue; }
 				tries++;
 				Fresh(p, at1, yaw);
 				was = s.nTsGate; was2 = s.nStack;

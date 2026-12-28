@@ -1080,6 +1080,13 @@ class RSQCO_TacMind play
 	// 1 found, -1 none, -2 it was broken off, 0 not ended yet
 	int SpotGo(int cells, int rays)
 	{
+		double t0 = MSTimeF();
+		int n = SpotGo1(cells, rays);
+		spMost = max(spMost, MSTimeF() - t0);
+		return n;
+	}
+	private int SpotGo1(int cells, int rays)
+	{
 		if (skOn == 0) return skEnd != 0 ? skEnd : -2;             // (0: a game loaded in the middle of one)
 		if (pWho == null) { SpotStop(); return skEnd; }
 		SpotRoom();
@@ -1269,6 +1276,14 @@ class RSQCO_TacMind play
 	int nFelt, nRay, nWays, nFound, nFlank, nSpot, nGood, slow, said, tics, did0, did1;
 	double ms, msMost; int mostFelt, mostRay, mostStage;
 	bool Ready() { return lineAt >= level.Lines.Size() && (cx.Size() >= 600 || Done()) && nRooms > 0; }
+	double ptMost[11], spMost;      // the longest, in ms: the lines, floor asked again, floor felt, the six steps of the rooms, dangers, ways; and one go at a search for a spot
+	private double Part(int i, double since) { double t = MSTimeF(); ptMost[i] = max(ptMost[i], t - since); return t; }
+	void PartsSaid()
+	{
+		Console.Printf("RSQCO TAC longest: lines %.2f, again %.2f, felt %.2f, rooms %.2f %.2f %.2f %.2f %.2f %.2f, dangers %.2f, ways %.2f; a spot %.2f", ptMost[0], ptMost[1], ptMost[2], ptMost[3], ptMost[4], ptMost[5], ptMost[6], ptMost[7], ptMost[8], ptMost[9], ptMost[10], spMost);
+		for (int i = 0; i < 11; i++) ptMost[i] = 0;
+		spMost = 0;
+	}
 	void Tick(PlayerPawn you)
 	{
 		if (pw == 0 || h.squad == null) return;
@@ -1277,14 +1292,17 @@ class RSQCO_TacMind play
 		double t0 = MSTimeF();
 		int f0 = nFelt, r0 = nRay;
 		if (agReady == 0) { agReady = 1; agSec = -1; }
-		if (lineAt < level.Lines.Size()) Lines();
+		// (which part of it a long tic was: the 32 ms and the 223 ms of 2026-12-28 could not be told)
+		double p1 = t0;
+		if (lineAt < level.Lines.Size()) { Lines(); Part(0, p1); }
 		else
 		{
-			Again();
-			Grow(you, h.squad.Fighting());
-			Rooms();
-			Dangers();
-			Ways1();
+			Again(); p1 = Part(1, p1);
+			Grow(you, h.squad.Fighting()); p1 = Part(2, p1);
+			int st = aStage;
+			Rooms(); p1 = Part(3 + st, p1);
+			Dangers(); p1 = Part(9, p1);
+			Ways1(); Part(10, p1);
 		}
 		double t = MSTimeF() - t0;
 		ms += t; tics++;
@@ -1292,6 +1310,7 @@ class RSQCO_TacMind play
 		if (level.maptime > said + 350)
 		{
 			if (h.Debug()) Console.Printf("RSQCO TAC cost %.3f ms a tic, WORST %.2f (felt %d, lines %d, rooms' stage %d); floor %d squares%s%s, rooms %d gates %d, ways %d found %d slowest %d tics, spots %d of %d (%d by a wall, %d at an edge), flanks %d, in the squad's tic most %.2f", ms / max(tics, 1), msMost, mostFelt, mostRay, mostStage, cx.Size(), Done() ? ", all of it" : "", full ? ", FULL" : "", nAreas, gA.Size(), nWays, nFound, slow, nGood, nSpot, nWall, nEdge, nFlank, h.squad.msMost);
+			if (h.Debug()) PartsSaid();
 			ms = 0; tics = 0; msMost = 0; said = level.maptime;
 		}
 	}

@@ -1,0 +1,97 @@
+version "4.0"
+// TEST ONLY. How good is he? Nothing here asks for anything that only the new Companion has, so the numbers are measured in one way for both.
+// COVER is measured from the monsters: a second in which one is awake within 1,024 of him and none of the eight nearest has a line to his chest or his belly.
+class RSQTF_Fight : EventHandler
+{
+	const TF_AT = 385;              // (the new one has the map learned by then)
+	const TF_LONG = 6300;
+	int kHis, kYour, kAll, hurtHis, hurtYou, tFight, tCover, tDown, hisWas, k0, d0, s0;
+	bool over;
+	RSQCO_Marine Him() { let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); return h != null ? h.marine : null; }
+	int Ask1() { let c = CVar.FindCVar("rsqtf"); return c ? c.GetInt() : 0; }
+	bool Foe(Actor a) { return a != null && a.bIsMonster && !a.bFriendly && a.health > 0 && !a.bDormant && !(a is "RSQCO_Marine"); }
+	bool Clear1(Actor from, double up, Vector3 q)
+	{
+		Vector3 p = from.pos + (0, 0, from.height * 0.75), d = q + (0, 0, up) - p;
+		double len = d.Length();
+		if (len < 8.0) return true;
+		FLineTraceData tr;
+		return !(from.LineTrace(atan2(d.y, d.x), len, -atan2(d.z, d.xy.Length()), TRF_ABSPOSITION | TRF_THRUACTORS, p.z, p.x, p.y, tr) && tr.HitType != TRACE_HitNone && tr.Distance < len - 4.0);
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (over || level.maptime < TF_AT || e.Thing == null || !e.Thing.bIsMonster || e.Thing is "RSQCO_Marine") return;
+		kAll++;
+		if (e.Thing.target != null && e.Thing.target.player != null) kYour++;
+	}
+	void Said(String word, RSQCO_Marine m)
+	{
+		Console.Printf("FIGHT %s: kills his %d, yours %d, all %d; he was down %d times, %.0f s; damage he took %d, you %d; a fight for %.0f s, he in cover %.0f s of them; his shots %d", word, m.nKills - k0, kYour, kAll, m.nDown - d0, tDown / 35.0, hurtHis, hurtYou, tFight / 35.0, tCover / 35.0, m.nShots - s0);
+	}
+	override void WorldTick()
+	{
+		if (over || Ask1() == 0) return;
+		let p = players[0].mo;
+		let m = Him();
+		int t = level.maptime;
+		if (p == null) return;
+		if (m == null) { if (t > 700) { over = true; Console.Printf("FIGHT nobody came. FIGHT END"); } return; }
+		p.player.cheats |= CF_BUDDHA;
+		if (t < TF_AT) { hisWas = m.health; return; }
+		if (t == TF_AT)
+		{
+			k0 = m.nKills; d0 = m.nDown; s0 = m.nShots;
+			let wi = ThinkerIterator.Create("Actor");
+			Actor w; int up = 0;
+			while ((w = Actor(wi.Next())) != null) { if (!Foe(w) || w.SeeState == null) continue; w.target = p; w.LastHeard = p; w.SetState(w.SeeState); up++; }
+			Console.Printf("FIGHT begins on %s: %d awake, he has %d health", level.MapName, up, m.health);
+		}
+		// (you are made whole each tic: how long you live is not asked here)
+		if (p.health < 100) hurtYou += 100 - p.health;
+		p.health = 100; p.player.health = 100;
+		if (m.health < hisWas) hurtHis += hisWas - m.health;
+		hisWas = m.health;
+		if (m.isDown) tDown++;
+		if (t % 7 == 0)
+		{
+			Array<Actor> near; Array<double> far;
+			let wi = ThinkerIterator.Create("Actor");
+			Actor w;
+			while ((w = Actor(wi.Next())) != null)
+			{
+				if (!Foe(w) || w.target == null) continue;
+				double f = w.Distance2D(m);
+				if (f > 1024.0) continue;
+				int k = near.Size();
+				while (k > 0 && far[k - 1] > f) k--;
+				if (k >= 8) continue;
+				near.Insert(k, w); far.Insert(k, f);
+				if (near.Size() > 8) { near.Pop(); far.Pop(); }
+			}
+			if (near.Size() > 0 && !m.isDown)
+			{
+				tFight += 7;
+				bool seen = false;
+				for (int i = 0; i < near.Size() && !seen; i++) seen = Clear1(near[i], 24.0, m.pos) || Clear1(near[i], 45.0, m.pos);
+				if (!seen) tCover += 7;
+			}
+		}
+		// you stand, and shoot a little: one bullet a second at the nearest you see
+		if (t % 35 == 0)
+		{
+			Actor on = null; double least = 1024.0;
+			let wi = ThinkerIterator.Create("Actor");
+			Actor w;
+			while ((w = Actor(wi.Next())) != null) if (Foe(w) && w.Distance2D(p) < least && p.CheckSight(w)) { least = w.Distance2D(p); on = w; }
+			if (on != null)
+			{
+				Vector3 d = on.pos + (0, 0, on.height * 0.5) - (p.pos + (0, 0, p.height * 0.5 + 8.0));
+				p.angle = atan2(d.y, d.x);
+				p.LineAttack(p.angle, 1200.0, -atan2(d.z, d.xy.Length()), 10, 'Hitscan', "BulletPuff");
+			}
+		}
+		int gone = t - TF_AT;
+		if (gone > 0 && gone % 2100 == 0) Said(String.Format("after %d min", gone / 2100), m);
+		if (gone >= TF_LONG) { over = true; Said("WHOLE", m); Console.Printf("FIGHT END"); }
+	}
+}

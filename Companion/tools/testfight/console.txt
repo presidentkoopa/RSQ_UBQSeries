@@ -1,0 +1,3 @@
+// TEST ONLY. ONE PLAIN FIGHT, three minutes: he and a player who stands and shoots a little. The same pack beside the present Companion and beside the new one, one start each:
+// doom2.wad, -warp 11 -skill 4, RSQ Companion, this folder. "FIGHT END" is the end of it. 6720 tics, 3 min 12 s. The log is log-fight.txt beside the engine.
+logfile fight; wait 40; rsqtf 1; wait 7000; quit
