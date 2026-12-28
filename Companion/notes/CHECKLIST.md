@@ -8,7 +8,7 @@ To get all three marines: Squad Size 3 in his menu. How Sharp He Is stands besid
 
 | Test | You | What | State |
 |---|---|---|---|
-| [ ] | [ ] | The squad no longer takes monster-only lines for walls | mended; a small build of your present Companion with only this is ready |
+| [x] | [ ] | The squad no longer takes monster-only lines for walls | mended, shown on MAP01 and MAP11; a small build of your present Companion with only this is ready |
 | [ ] | [ ] | He learns small closed rooms too | mended |
 
 ## 2. The squad reads the level (branch companion-tactics-script)
@@ -16,12 +16,12 @@ To get all three marines: Squad Size 3 in his menu. How Sharp He Is stands besid
 | Test | You | You should see | Try it here |
 |---|---|---|---|
 | [ ] | [ ] | He goes where you point, round corners and through doors, also where nobody has been | MAP01, point across the courtyard |
-| [ ] | [ ] | Each man fights from his own cover, steps out to shoot, goes back to load | MAP07, MAP15 |
-| [ ] | [ ] | He leaves his cover when they come round it or get on him | MAP07 |
-| [ ] | [ ] | One or two go in by another door and hold their fire; a nod; all open up | MAP11 |
+| [x] | [ ] | Each man fights from his own cover, steps out to shoot, goes back to load | MAP07, MAP15 |
+| [x] | [ ] | He leaves his cover when they come round it or get on him | MAP07 |
+| [x] once, thin: 1 shot on the way, 1 from there | [ ] | One or two go in by another door and hold their fire; a nod; all open up | MAP11 |
 | [ ] | [ ] | With three men, one goes to a second way in while you stack on a door | MAP15 |
-| [ ] | [ ] | A monster disappears: their guns go to the ways out of that room | MAP11 |
-| [ ] | [ ] | In Hunt Me he comes at you from a door you did not expect | MAP15 |
+| [x] in one start; in the next one man watched another door | [ ] | A monster disappears: their guns go to the ways out of that room | MAP11 |
+| [x] once | [ ] | In Hunt Me he comes at you from a door you did not expect | MAP15 |
 | [ ] | [ ] | They keep away from ground where one of you was just hit | any |
 | not in the test | [ ] | Falling back, they go from cover to cover | lose a fight on purpose |
 | not in the test | [ ] | Save, load, and he is himself again within seconds | any |
@@ -43,9 +43,9 @@ To get all three marines: Squad Size 3 in his menu. How Sharp He Is stands besid
 | [ ] | [ ] | Grenades land where they will be; none off a low ceiling | with RSQ Grenade |
 | [ ] | [ ] | Shoots a barrel with a crowd at it, never with you or a mate near it or the next one | |
 
-## 4. Being written now (same branch)
+## 4. The second batch (same branch)
 
-The row stays only if it survives the review.
+Written, reviewed, seven faults mended. Compiled on both engines, not run yet.
 
 | Test | You | You should see |
 |---|---|---|
@@ -71,10 +71,10 @@ The row stays only if it survives the review.
 | Test | You | You should see | State |
 |---|---|---|---|
 | [ ] | [ ] | Rushes you when he hears you load or click empty | written |
-| [ ] | [ ] | Misses more when you cross his view fast or show little of yourself | being written |
-| [ ] | [ ] | Takes cover to load, and comes out again | being written |
-| [ ] | [ ] | Searches a room by its doors | being written |
-| [ ] | [ ] | Changes his step when you have him in your sights | being written |
+| [ ] | [ ] | Misses more when you cross his view fast or show little of yourself | written |
+| [ ] | [ ] | Takes cover to load, and comes out again | written |
+| [ ] | [ ] | Searches a room by its doors | written |
+| [ ] | [ ] | Changes his step when you have him in your sights | written |
 
 ## 6. He stays your partner
 
