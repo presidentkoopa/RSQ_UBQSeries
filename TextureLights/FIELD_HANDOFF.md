@@ -1316,3 +1316,16 @@ the same pixel; `DIFF=1` compares every pixel. Six million pixels on four maps: 
 
 `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3` carries `lab/fx_lab/experimental/gitd_field/README.md` as its README.md. `merge_packs.py` and
 `refresh_pack.py` leave README files alone, so after a build from the base pack put this one in: `cd lab/fx_lab/experimental/gitd_field && zip -X <pack> README.md`.
+
+## RS_Engine draws the moving lights and the neon (2026-12-28)
+
+RS_Engine (`uzdoom5`) has both now, for any mod: `docs/ENGINE_LIGHT_PLAN.md` there. One pack is meant to serve every engine: where the engine
+does not offer them, the old way is used.
+- **Moving lights** (`enginelight.zs` EngineMoveTick, EngFlash): rockets, blasts, shots, flares and flashlights go to the engine: 64 of them, the
+  strongest 8 with shadows. The field's shaders ask for the sum (`HAS_LIGHTFIELD`), so relief and wet floors know them all.
+- **Neon** (EngineNeonTick): Neon's sliders go to the engine, which draws lines, glow bands and line light on every texture. The shaders leave
+  their own out and only colour the engine's: flashes, heartbeat, DOWN, tiers, power out (`RF_EngineNeon`). `tools/field/engine_neon.py` does it
+  to `world.fp` and `liquid.fp`: the last step after `merge_programs.py`. The four unmerged `shaders/rsqne/*.fp` do not have it.
+- Checked flat and hidden on the owner's PC: MAP01 and a test map; two players 1,482 tics in sync; both eyes.
+  NOT checked: a headset, the card's time, the pack with the neon step on any other engine.
+- Bolder than before, and new on corners and ledges. The profiles were made for the old neon: tuning them is for later (owner: low priority).

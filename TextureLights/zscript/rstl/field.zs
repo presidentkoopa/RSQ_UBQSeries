@@ -21,7 +21,7 @@ extend class RSTL_Handler
 {
 	const FCELLS = 8;               // the canvas is 8 x 8 sheets
 	const DYN_MAX = 4;
-	const DYN_TRACK = 48;
+	const DYN_TRACK = 96;           // (the engine shows 64: enginelight.zs)
 
 	int fldSerial;                  // goes up whenever a sheet's picture changes
 
@@ -237,7 +237,7 @@ extend class RSTL_Handler
 	ui transient int fFills, fCellN;
 	ui transient int fNear;                         // 1 asked, 2 RSQ Ballistics writes "a mark is near" round its marks (RF_Marks)
 
-	ui static int DynColor(Actor a)
+	clearscope static int DynColor(Actor a)
 	{
 		String n = a.GetClassName();
 		n = n.MakeLower();
@@ -398,6 +398,7 @@ extend class RSTL_Handler
 			double beat = mh ? mh.Now() : -1;
 			if (beat >= 0) mus = clamp(int((1.0 - clamp(rstl_musicamt, 0.0, 1.0) * 0.6 * (1.0 - beat)) * 200.0 + 0.5), 1, 200);
 		}
+		EngineNeonTick(mus ? mus / 200.0 : 1.0);      // enginelight.zs
 		int sk18 = (clamp(int(rstl_lineglow * 127.5), 0, 255) << 16) | (clamp(int(rstl_blend * 255), 0, 255) << 8) | mus;
 		if (sk18 != fSk18Last) { fSk18Last = sk18; Fill(fCh, 18, 0, 19, 1, 0xFF000000 | sk18); }
 		// TEST (rstl_markstest 1): this mod paints a few marks itself where player 1 looks, in RSQ Ballistics' own code

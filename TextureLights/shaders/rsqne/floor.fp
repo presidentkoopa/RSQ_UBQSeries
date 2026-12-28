@@ -2304,7 +2304,15 @@ vec3 RF_Power(vec3 l)
 // wall, a floor or a ceiling, the PIXEL RELIEF those lights show.
 void RF_Dyn(vec3 n)
 {
+#ifdef HAS_LIGHTFIELD
+	// RS_Engine has the lights that move, 64 of them and with shadows (enginelight.zs): their sum is there already, and it adds
+	// nothing itself. RF_Moving, RF_Torch and RF_Shadow are not even built then: they are most of the time this program takes to build.
+	RF_dyn = MovingLightSum;
+	RF_ldir += MovingLightToward;
+	MovingLightTaken = true;
+#else
 	RF_dyn = RF_Moving(n) * 1.8 + RF_Torch(n);
+#endif
 #ifdef RF_WORLD
 #if RF_LIQ == 0
 	RF_dyn = RF_Relief(n, RF_dyn);      // (not on a liquid: RF_LIQ is 0 on walls, floors and ceilings)

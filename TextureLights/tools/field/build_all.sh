@@ -18,6 +18,7 @@ python3 "$here/build_things.py" --skip $skip "$out/RSQ_GlowInTheDark_FIELD_EXPER
 # (then merge_tiers.py, then split_tiers.py: ONE LIST A TIER SET since 2026-12-22. RSQ_TierLights_BDXM_FIELD_EXPERIMENTAL.pk3 is the BDXM tiers' list and
 #  RSQ_TierLights_Babel_FIELD_EXPERIMENTAL.pk3 the Babel tiers'; a player loads the one that goes with his tier packs)
 # (after merge_packs.py, the merged pack unpacked: merge_programs.py <folder>, ten world programs -> four; FIELD_HANDOFF.md, "The exact test")
+# (LAST, on the same folder: engine_neon.py <folder>. RS_Engine draws the neon itself; without this step it would show both)
 python3 "$here/build_world.py" "$out/RSQ_GlowInTheDark_FIELD_EXPERIMENTAL.pk3" "$list" $WORLD_EXTRA      # WORLD_EXTRA: maps (wads) and packs not in the list
 (cd "$tl" && sh build.sh && mv RSQ_TextureLights.pk3 "$out/RSQ_TextureLights_FIELD_EXPERIMENTAL.pk3")
 ls -la "$out"/RSQ_*FIELD*.pk3

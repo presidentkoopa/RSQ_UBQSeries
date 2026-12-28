@@ -205,7 +205,7 @@ extend class RSTL_Handler
 		if (++lightsAt >= 12) { lightsAt = 0; GiveLights(); }
 		}
 		if (!(sk & 4)) GiveField();
-		if (!(sk & 8)) { DynTick(); RoomTick(); PlaneGlowTick(); TorchTick(); }      // rooms.zs, glow.zs, torch.zs
+		if (!(sk & 8)) { DynTick(); RoomTick(); PlaneGlowTick(); TorchTick(); EngineMoveTick(); }      // rooms.zs, glow.zs, torch.zs
 		if (!(sk & 16)) { if (!(sk & 128)) DarkTick(); if (!(sk & 256)) FramesTick(); }      // dark.zs, frames.zs
 		if (!(sk & 32))
 		{

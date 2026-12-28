@@ -47,8 +47,16 @@ extend class RSTL_Handler
 	Array<int> mzExtra, mzAmmo, mzAt;       // per player; per player * 2 + hand: ammo last tic, the tic of its last flash
 	Array<Weapon> mzWeap;
 
+	transient int engFlashAt;
 	void AddGlow(int kind, Vector3 at, double reach, int col, int life)
 	{
+		// (enginelight.zs) a blast is white-hot for its first moment
+		if (kind == GV_FLASH && rstl_dyn > 0 && EngineMoving())
+		{
+			engFlashAt = (engFlashAt + 2) & 63;
+			EngFlash(400 + engFlashAt, at, reach, col, life >= 10 ? 2.9 : 1.8, life);
+			if (life >= 10) EngFlash(401 + engFlashAt, at, reach * 0.8, 0xFFEBD7, 1.5, 3);
+		}
 		if (gvX.Size() >= GV_MAX) { gvX.Delete(0); gvY.Delete(0); gvZ.Delete(0); gvR.Delete(0); gvCol.Delete(0); gvT0.Delete(0); gvLife.Delete(0); gvKind.Delete(0); }
 		gvX.Push(at.x); gvY.Push(at.y); gvZ.Push(at.z); gvR.Push(reach); gvCol.Push(col); gvT0.Push(level.maptime); gvLife.Push(life); gvKind.Push(kind);
 	}
