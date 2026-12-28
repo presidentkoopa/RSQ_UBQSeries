@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-28 RSQ Ballistics: True Bullets look like DakkaDoom's (scripts checked; not seen in a headset yet)
+
+- **A trail of glowing gold dots** races out behind every True Bullet, yours, your sentry's and your companion's. Shots of 24 damage or more get DakkaDoom's red one, twice the size.
+- **Sparks that bounce and a puff on every hit**, a different spray for floors, ceilings and walls. All of it with DakkaDoom's own pictures and numbers.
+- **True Bullets fly 256 units a tic**, DakkaDoom's speed; it was 80. They arrive sooner.
+- RSQ Ballistics > Bullet Look: Tracer is the streak they had before.
+
 ## 2026-12-28 RSQ Ballistics: bullets from a moving car (run on RS_Engine's vehicle branch with a pretend headset; not run again on QuestZDoom 17.3)
 
 - **A True Bullet carries the car's speed along the way you shoot.** Ahead it leaves the car as fast as from a man who stands. It still goes where the gun points, and a shot to the side or behind is as it was.
