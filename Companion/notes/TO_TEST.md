@@ -3,7 +3,7 @@
 DONE WITHOUT A START. The engine's part alone, on every map of doom2.wad (`tools/tacmap` in the engine): every check passes on all 32 maps and on the drawn levels, among them that each way found can be walked
 by a slow body made from Doom's rules, and that the answers are the same on 1, 4 and 16 threads. These scripts and the test pack through the shared engine's own compiler (`-norun`), with stand-ins for the
 34 new calls: no error. The engine's C++ files one by one through the compiler. NOT DONE: the engine with it has never been built, linked or started; nobody has seen a marine use it.
-THE ONE START: `tools/testtac`, console.txt, 6 min 56 s, no turn of the head needed. Needs an engine with `feature/tacmap` in it.
+THE ONE START: `tools/testtac`, console.txt, 6 min 56 s, no turn of the head needed. Needs an engine with `feature/tacmap` in it. WAITS FOR THE OWNER: since 11:27 no lane builds an engine and all test on `RS_Engine_SHARED_2`, which has none of it, and there this branch does not load.
 | Scene | Good is |
 |---|---|
 | The map against the engine's own collision, MAP01 and MAP15 | "tacmap_check": over 99 in 100 agree; the ten it names are looked at |
