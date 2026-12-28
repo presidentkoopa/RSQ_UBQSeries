@@ -192,6 +192,7 @@ user bool  rsqav_fingers    = true;    // a bare hand points, pinches, makes a f
 user bool  rsqav_touch      = true;    // it stops at walls and at your own body
 user bool  rsqav_quickdraw  = true;    // fingers spread over a full holster
 user bool  rsqav_tuck       = true;    // the elbow comes in under a shouldered gun
+user bool  rsqav_gear       = true;    // gear on the body, where a set or a pack brings it
 user bool  rsqav_elbows     = true;    // the elbows stay out of the ribs
 user bool  rsqav_nod        = true;    // nod: your Companion comes; shake: he stays
 user bool  rsqav_listen     = true;    // a hand at the ear

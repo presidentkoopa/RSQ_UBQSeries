@@ -260,6 +260,7 @@ class RSQAV_Handler : EventHandler
 			if (armNow[h] != null) armNow[h].has = false;
 		}
 		for (int i = 0; i < P_COUNT; i++) Drop(i);
+		GearOff();
 		hasBodyYaw = false;
 		hasLastPawn = false;
 		hasPrevRel[0] = false;
@@ -1455,6 +1456,7 @@ class RSQAV_Handler : EventHandler
 			Place(pFoot, leg[sd].end, fyaw, -58.0 * kick, 0, s, ps);
 		}
 		Holsters(p, pmo, neck, by, s, ps, wantTorso, wantLegs);
+		WearGear(p, pmo, neck, by, s, ps, wantTorso, wantArms, rightMain);
 
 		if (B(cvDebug, false) && (Level.maptime % 35) == 0)
 		{

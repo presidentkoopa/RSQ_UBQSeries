@@ -135,6 +135,8 @@ OptionMenu "RSQTR_Options"
 	Option "Holstered Guns", "rsqtr_guns_full", "RSQTR_GunDetail", "rsqtr_on"
 	// tip: A pocket of cigarettes on your left chest; smoking one can slow time.
 	Option "Cigarettes", "rsqtr_cig", "OnOff"
+	// tip: Cannons, blades, tanks and the like, where a set or a pack brings them.
+	Option "Gear on Body", "rsqav_gear", "OnOff"
 	StaticText " "
 	StaticText "Setup", "gold"
 	// tip: Playing sitting down? The rig hangs from your seated eye height.
