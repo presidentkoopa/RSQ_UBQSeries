@@ -389,6 +389,7 @@ class RSQTS_Sharp : StaticEventHandler
 			if (++kt > 700) { Told(false, "no marine after 20 s"); Next(h, TS_LAST + 1); return; }
 			if (h == null || h.marine == null || h.marine.body == null || h.squad == null || h.guns == null || level.maptime < 90) return;
 			if (!(level.MapName ~== "MAP15")) { Told(false, "this is not MAP15: every place in here is of that map"); Next(h, TS_LAST + 1); return; }
+			if (Ask1() == 2) { scene = TS_LAST + 1; Console.Printf("NEXT the timing only: no scene was played"); return; }
 			p.player.cheats &= ~CF_GODMODE;
 			Next(h, 1);
 		}

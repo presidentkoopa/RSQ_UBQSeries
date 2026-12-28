@@ -4,6 +4,18 @@ Drafted 28 December 2026. **Test** is ticked when the hidden test has shown it i
 
 To get all three marines: Squad Size 3 in his menu. How Sharp He Is stands beside His Character on the first page; Reads The Level is in Test and Debug.
 
+## 0. Is he better than the one you play now?
+
+| Test | You | What | Present | New |
+|---|---|---|---|---|
+| [x] | [ ] | Eight fights of one minute, MAP11, all awake: his kills | 57 | 70 |
+| [x] | [ ] | ...times down, and seconds on the ground | 9, 224 s | 3, 65 s |
+| [x] | [ ] | ...damage he took | 813 | 676 |
+| [x] | [ ] | ...how much you were hurt | 10,099 | 9,312 |
+| [ ] | [ ] | ...in cover: hardly at all, both. Still to be made better | 22 s of 256 | 26 s of 415 |
+
+In kills he led in four fights and trailed in four. One map, one gun, he alone. RULE: nothing new goes in that does not hold or better the present one here (`tools/testfight`, `tools/testrange`).
+
 ## 1. Bugs found on the way
 
 | Test | You | What | State |
@@ -30,18 +42,19 @@ To get all three marines: Squad Size 3 in his menu. How Sharp He Is stands besid
 
 | Test | You | You should see | Try it here |
 |---|---|---|---|
-| [ ] | [ ] | Shoots the part that shows, not the sill in front of it | an imp on a ledge or behind a window |
+| [x] | [ ] | Shoots the part that shows, not the sill in front of it | an imp on a ledge or behind a window |
 | [ ] | [ ] | Turns on the pinky biting him before the far one | |
-| [ ] | [ ] | Leads runners with rockets and plasma | give him a launcher |
-| [ ] | [ ] | Another gun at once when it is too near or too far | |
-| [ ] | [ ] | Whips round when something unseen hits him, and the others look too | |
-| [ ] | [ ] | Gun stays on the body a moment after the last kill | |
+| [x] | [ ] | Leads runners with rockets and plasma | give him a launcher |
+| [x] | [ ] | Another gun at once when it is too near or too far | |
+| [x] | [ ] | Whips round when something unseen hits him, and the others look too | |
+| [x] | [ ] | Gun stays on the body a moment after the last kill | |
 | [ ] | [ ] | Plants his feet when the monster is after you and nothing is after him | |
-| [ ] | [ ] | Bolder after kills, careful after a beating, and it wears off | a whole map |
-| [ ] | [ ] | Hears something near that nobody sees, and looks about there, not exactly there | |
-| [ ] | [ ] | Looks into openings as he walks past | |
+|  |  | ^ FAILED in the test: he moves more, not less |  |
+| [x] | [ ] | Bolder after kills, careful after a beating, and it wears off | a whole map |
+| [x] | [ ] | Hears something near that nobody sees, and looks about there, not exactly there | |
+| [x] | [ ] | Looks into openings as he walks past | |
 | [ ] | [ ] | Grenades land where they will be; none off a low ceiling | with RSQ Grenade |
-| [ ] | [ ] | Shoots a barrel with a crowd at it, never with you or a mate near it or the next one | |
+| [x] | [ ] | Shoots a barrel with a crowd at it, never with you or a mate near it or the next one | |
 
 ## 4. The second batch (same branch)
 
@@ -49,40 +62,40 @@ Written, reviewed, seven faults mended. Compiled on both engines, not run yet.
 
 | Test | You | You should see |
 |---|---|---|
-| [ ] | [ ] | Gives ground and gets out of the line while he loads |
-| [ ] | [ ] | A gun he puts away half empty is still half empty when he takes it back |
-| [ ] | [ ] | Long bursts near, short ones far off |
-| [ ] | [ ] | With berserk he goes in with his fists; badly hurt he does not |
-| [ ] | [ ] | Uses guns from mods that have no table for him |
+| [x] | [ ] | Gives ground and gets out of the line while he loads |
+| [x] | [ ] | A gun he puts away half empty is still half empty when he takes it back |
+| [x] | [ ] | Long bursts near, short ones far off |
+| [x] | [ ] | With berserk he goes in with his fists; badly hurt he does not |
+| [x] | [ ] | Uses guns from mods that have no table for him |
 | [ ] | [ ] | Aims where a lost monster will come out, then checks the corner and comes back |
-| [ ] | [ ] | Told to stay, he watches the ways in, turn by turn |
-| [ ] | [ ] | Is slower to notice what is far, still or in the dark |
-| [ ] | [ ] | Spectres spoil his aim |
+| [x] | [ ] | Told to stay, he watches the ways in, turn by turn |
+| out | out | Is slower to notice what is far: taken out, it made his first shot late |
+| [x] | [ ] | Spectres spoil his aim |
 | [ ] | [ ] | Steps to the side a monster is not facing; weaves toward far ones |
-| [ ] | [ ] | His gun has weight when it swings, and is never perfectly still |
-| [ ] | [ ] | Nods at a good kill of yours, a beat late, seldom |
-| [ ] | [ ] | Only one marine signals at a time |
-| [ ] | [ ] | Creeps when you creep |
+| part | [ ] | His gun is never perfectly still. (Its weight in a fight is taken out: it made him slower) |
+| [x] | [ ] | Nods at a good kill of yours, a beat late, seldom |
+| [x] | [ ] | Only one marine signals at a time |
+| [x] | [ ] | Creeps when you creep |
 | [ ] | [ ] | Takes cover beside you when you stop somewhere bad; a knee for a long shot |
-| [ ] | [ ] | With little warning he is sometimes hit instead of always diving clear |
+| [x] | [ ] | With little warning he is sometimes hit instead of always diving clear |
 
 ## 5. Against you: 1 v 1 and Hunt Me only
 
 | Test | You | You should see | State |
 |---|---|---|---|
-| [ ] | [ ] | Rushes you when he hears you load or click empty | written |
-| [ ] | [ ] | Misses more when you cross his view fast or show little of yourself | written |
+| [x] | [ ] | Rushes you when he hears you load or click empty | written |
+| [x] | [ ] | Misses more when you cross his view fast or show little of yourself | written |
 | [ ] | [ ] | Takes cover to load, and comes out again | written |
 | [ ] | [ ] | Searches a room by its doors | written |
-| [ ] | [ ] | Changes his step when you have him in your sights | written |
+| [x] | [ ] | Changes his step when you have him in your sights | written |
 
 ## 6. He stays your partner
 
 | Test | You | Must hold with everything on |
 |---|---|---|
-| [ ] | [ ] | Nothing of his ever hurts you |
-| [ ] | [ ] | He never shoots through you |
-| [ ] | [ ] | He leaves you your kills, and the boss |
+| [x] | [ ] | Nothing of his ever hurts you |
+| [x] | [ ] | He never shoots through you |
+| [x] | [ ] | He leaves you your kills, and the boss |
 | [ ] | [ ] | He does not get under your feet or fill your view |
 | [ ] | [ ] | How Sharp He Is at 0: the marine he was before |
 
