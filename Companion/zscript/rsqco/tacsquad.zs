@@ -128,7 +128,7 @@ extend class RSQCO_Squad
 
 	// ------------------------------------------------------------------------------------------------ a spot
 	// the engine's best for him, into tsFAt, tsFKind and tsFStep (where he steps to, to shoot)
-	bool TsSpot(RSQCO_Marine m, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, double nearest)
+	bool TsSpot(RSQCO_Marine m, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, double nearest, bool slow = false)
 	{
 		m.TsUp();
 		if ((want & (RSQCO_Tac.COVERED | RSQCO_Tac.HIDDEN)) != 0)
@@ -145,6 +145,7 @@ extend class RSQCO_Squad
 			}
 		}
 		if (m.leader != null) RSQCO_Tac.SpotLane(m.leader.pos, 56.0);
+		if (slow) { nTsAsk++; tsSkId = RSQCO_Tac.BeginSpot(m, about, furthest, want, aim, lo, hi, nearest); return tsSkId > 0; }       // (true: it is under way, TsSeekOn)
 		bool ok; Vector3 spot; int kind; Vector3 stepTo;
 		[ok, spot, kind, stepTo] = RSQCO_Tac.FindSpot(m, about, furthest, want, aim, lo, hi, TS_TEAM, nearest);
 		nTsAsk++;
@@ -173,7 +174,7 @@ extend class RSQCO_Squad
 	{
 		int now = level.maptime;
 		bool on = h.TacReady() && h.CoverOn() && !r.youDown && !r.RetreatOn() && lately < 330.0 && !tsWatchOn;
-		bool asked = false;
+		bool asked = TsSeekOn(r, you, on);                      // (one search at a time)
 		for (int i = 0; i < men.Size(); i++)
 		{
 			let m = men[(i + now) % men.Size()];                // (whose turn it is to ask first goes round)
@@ -226,8 +227,30 @@ extend class RSQCO_Squad
 			// (badly hurt he only wants to be out of their sight, till he is better)
 			bool hurt = m.health < 35 && men.Size() > 1 && !r.BnCover();
 			int want = RSQCO_Tac.COVERED | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT | (hurt ? RSQCO_Tac.HIDDEN : RSQCO_Tac.SEES);
-			ok = TsSpot(m, you.pos, TsReach(r, m), want, on.pos, m.Bursts(g) ? 224.0 : min(ideal * 0.6, 160.0), clamp(ideal * 2.5, 500.0, 1024.0), 48.0);
+			ok = TsSpot(m, you.pos, TsReach(r, m), want, on.pos, m.Bursts(g) ? 224.0 : min(ideal * 0.6, 160.0), clamp(ideal * 2.5, 500.0, 1024.0), 48.0, true);
 		}
+		if (ok) { tsSkBy = m; tsSkWhy = why; }
+		else if (m.tsOn) m.TsDrop(why);
+	}
+	// the search for one of them, spread over tics (tacmind.zs SpotGo). True while there is one under way
+	RSQCO_Marine tsSkBy; String tsSkWhy; int tsSkId;
+	private bool TsSeekOn(RSQCO_Marine r, PlayerPawn you, bool on)
+	{
+		let m = tsSkBy;
+		if (m == null) return false;
+		if (!on || !m.TsFit()) { tsSkBy = null; RSQCO_Tac.StopSpot(); return false; }
+		int n; Vector3 spot; int kind; Vector3 stepTo;
+		[n, spot, kind, stepTo] = RSQCO_Tac.StepSpot(tsSkId);
+		if (n == 0) return true;
+		tsSkBy = null;
+		if (n == -2) { m.tsNext = min(m.tsNext, level.maptime + 5); return false; }        // (another question came between: he asks again)
+		if (n == 1) { tsFAt = spot; tsFKind = kind; tsFStep = stepTo; }
+		TsSeekEnd(m, tsSkWhy, n == 1);
+		return true;
+	}
+	private void TsSeekEnd(RSQCO_Marine m, String why, bool ok)
+	{
+		int now = level.maptime;
 		if (ok)
 		{
 			int walk = RSQCO_Tac.Distance(m, m.pos, tsFAt);
