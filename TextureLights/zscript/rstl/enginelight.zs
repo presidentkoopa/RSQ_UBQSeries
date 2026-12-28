@@ -30,10 +30,12 @@ extend class RSTL_Handler
 			for (int i = 0; i < 12; i++) engP[i] = -1;
 		}
 		if (!engNeon) return;
+		// SOFTER (2026-12-28): the engine draws a line on every texture, both sides of every step and up every corner, so the same slider
+		// gave some twice the light of the old neon in all 35 looks. These bring it back; Neon Brightness at 2 is still above what it was.
 		double v[12];
-		v[0] = rsqne_neon ? clamp(rstl_neon, 0.0, 2.0) : 0; v[1] = clamp(rstl_lineglow, 0.0, 2.0) * clamp(rstl_gdband, 0.0, 1.0);
-		v[2] = rstl_gdcorner; v[3] = rstl_gdledge; v[4] = rstl_gdflat; v[5] = rstl_gdband;
-		v[6] = rstl_gdfloor ? rstl_gdplanes * clamp(rstl_gdband, 0.0, 1.0) : 0; v[7] = rstl_blend; v[8] = rstl_neonpulse; v[9] = rstl_neonstatic; v[10] = beat;
+		v[0] = rsqne_neon ? clamp(rstl_neon, 0.0, 2.0) * 0.7 : 0; v[1] = clamp(rstl_lineglow, 0.0, 2.0) * clamp(rstl_gdband, 0.0, 1.0) * 0.7;
+		v[2] = rstl_gdcorner * 0.75; v[3] = rstl_gdledge * 0.75; v[4] = rstl_gdflat; v[5] = rstl_gdband;
+		v[6] = rstl_gdfloor ? rstl_gdplanes * clamp(rstl_gdband, 0.0, 1.0) * 0.7 : 0; v[7] = rstl_blend; v[8] = rstl_neonpulse; v[9] = rstl_neonstatic; v[10] = beat;
 		v[11] = rstl_on && FieldMode() ? 1 : 0;
 		for (int i = 0; i < 11; i++) if (v[i] != engP[i]) { engP[i] = v[i]; engNeon.GetIntUI("param", "", i, v[i]); }
 		if (v[11] != engP[11]) { engP[11] = v[11]; engNeon.GetIntUI("set", "", int(v[11])); }
