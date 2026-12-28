@@ -67,6 +67,25 @@ extend class RSTL_Handler
 		return engMoves == 1;
 	}
 
+	// WHOSE BLASTS. RS_Engine lights every mod's explosions itself. While these here are lit by us (events.zs Boom: white-hot, a ring, smoke),
+	// it is told so and leaves its flash out; its bent air and rumble stay. It forgets at a map's end, and so does this.
+	transient Service engBlast;
+	transient int engBlastAsked, engBlastSaid;      // said: 1 yes, 2 no
+	void EngineBlastTick()
+	{
+		if (!engBlastAsked)
+		{
+			engBlastAsked = 1;
+			let it = ServiceIterator.Find("BlastService");
+			engBlast = it.Next();
+		}
+		if (!engBlast) return;
+		int say = rstl_on && built && rstl_dyn > 0 && rstl_dynblast && FieldMode() && EngineMoving() ? 1 : 2;
+		if (say == engBlastSaid) return;
+		engBlastSaid = say;
+		engBlast.GetInt("lit", "", say == 1 ? 1 : 0, 0, null, 'RSTL');
+	}
+
 	static int EngCol(int col, double strength) { return (col & 0xFFFFFF) | (clamp(int(strength * 32 + 0.5), 0, 255) << 24); }
 
 	void EngFlash(int id, Vector3 p, double reach, int col, double strength, int tics)

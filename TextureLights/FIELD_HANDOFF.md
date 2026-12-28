@@ -1326,6 +1326,8 @@ does not offer them, the old way is used.
 - **Neon** (EngineNeonTick): Neon's sliders go to the engine, which draws lines, glow bands and line light on every texture. The shaders leave
   their own out and only colour the engine's: flashes, heartbeat, DOWN, tiers, power out (`RF_EngineNeon`). `tools/field/engine_neon.py` does it
   to `world.fp` and `liquid.fp`: the last step after `merge_programs.py`. The four unmerged `shaders/rsqne/*.fp` do not have it.
+- **Whose blasts** (EngineBlastTick): a later RS_Engine lights every mod's explosions itself. While GITD lights them it says so (`BlastService`, "lit"), and the
+  engine leaves its flash out. Where there is no such service, nothing happens. Script check clean; not run with a service yet.
 - Checked flat and hidden on the owner's PC: MAP01 and a test map; two players 1,482 tics in sync; both eyes.
   NOT checked: a headset, the card's time, the pack with the neon step on any other engine.
 - Bolder than before, and new on corners and ledges. The profiles were made for the old neon: tuning them is for later (owner: low priority).
