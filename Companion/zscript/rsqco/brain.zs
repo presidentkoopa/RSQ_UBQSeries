@@ -304,7 +304,7 @@ extend class RSQCO_Marine
 		if (BnOff(mo) > 60.0) s += 15.0;
 		s += 15.0 * clamp((1024.0 - far) / 768.0, 0.0, 1.0);
 		if (mo == bnHurtBy && now <= bnHurtTic + BN_AVENGE) s += 30.0;
-		s += PeWorth(mo) + LrWorth(mo) + DrWorth(mo) + MateWorth(mo);                                  // (who he is: people.zs; what hurts you most: learn.zs)
+		s += PeWorth(mo) + LrWorth(mo) + DrWorth(mo) + MateWorth(mo) + KxWorth(mo);                                  // (who he is: people.zs; what hurts you most: learn.zs)
 		// yours: he keeps off it, less so as it gets worse. A tough one you are on he helps with (his own share of it: Spares)
 		double keepOff = band == 0 ? 60.0 : band == 1 ? 40.0 : band == 2 ? 10.0 : 0.0;
 		if (mo.SpawnHealth() >= 300 && band >= 1) keepOff *= 0.4;
@@ -318,7 +318,7 @@ extend class RSQCO_Marine
 	bool BnSwap(Actor to, double good)
 	{
 		if (foe == null || to == foe || !Hostile(foe) || foeSeen < level.maptime - 35) return true;
-		if (to is "Archvile" || good >= 200.0 || to == bnHurtBy) return true;
+		if (to is "Archvile" || good >= 200.0 || to == bnHurtBy || KxFirst(to)) return true;
 		if (level.maptime < bnTookTic + 18) return false;
 		return good > BnWorth(foe) || Distance3D(to) < Distance3D(foe) * 0.7;
 	}

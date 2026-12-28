@@ -270,6 +270,7 @@ class RSQCO_Marine : Actor
 		if (damage <= 0) return 0;
 		damage = LevelGuard(source, damage);                    // (Gun Bonsai's Shield on his fists: levels.zs)
 		hurtTic = level.maptime;
+		KxHit(source);                                          // (where did that come from? sharp.zs)
 		if (heOn || SqOnMan()) damage = max(1, (damage + 1) / 2);            // getting you up, or another of them, he takes half (rescue.zs, squad.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : source), damage);       // he is knocked from it
 		TsHurt(damage);                                          // (the engine keeps where: tacsquad.zs)
@@ -389,6 +390,7 @@ class RSQCO_Marine : Actor
 		}
 		BnTick();               // (brain.zs)
 		SgTick();               // (signals.zs)
+		KxTick();               // (sharp.zs)
 		if (mate == 0) LrTick();        // (learn.zs)
 		if (mate == 0) DrTick();        // (director.zs)
 		if (mate == 0) RivalTick();            // (rival.zs: what he sees and hears of you in a hunt, his aim in a duel, what he remembers)
@@ -517,12 +519,12 @@ class RSQCO_Marine : Actor
 		body.crook = Crooked();                                 // (headlock.zs)
 		body.salute = Saluting();                               // (five.zs)
 		body.gun = Gun();
-		body.aiming = foe != null && !SgGunDown();              // (signals.zs)
+		body.aiming = (foe != null || KxWatches()) && !SgGunDown();              // (signals.zs)
 		body.aimYaw = aimYaw;
 		body.aimPitch = aimPitch;
 		if (SqAims()) { body.aiming = true; body.aimYaw = sqFace; body.aimPitch = 0; }       // (his gun on a door: squad.zs)
 		if (testAim) { body.aiming = true; body.aimYaw = testAimYaw; body.aimPitch = 0; }     // (the test stage only)
-		body.Pose(self, wantYaw, SgLook(foe != null ? foeAt + (0, 0, foe.height * 0.6) : wantLook), SgDoing(wantGesture));      // (his head goes first: signals.zs)
+		body.Pose(self, wantYaw, SgLook(foe != null ? foeAt + (0, 0, foe.height * 0.6) : KxWatches() ? kxAt : wantLook), SgDoing(wantGesture));      // (his head goes first: signals.zs)
 		ShieldTick();           // his shield, with RSQ ShieldSaw loaded (shield.zs): after the pose, so it sits on this tic's hand
 		BladePose();                                            // the saber in his left hand, or put out (blade.zs)
 		if (mate == 0) RoundsPose();                                           // what is left in his gun, on it (rounds.zs)
@@ -835,6 +837,7 @@ class RSQCO_Marine : Actor
 			let g = hand.guns.guns[i];
 			if (!Owns(g) || !Loaded(g)) continue;
 			double w = Worth(g, far, hp, foe != null && foe.bBoss);
+			if (KxNoUse(g)) w = 0;                                                         // (it would burst by you: sharp.zs)
 			w += MateGun(g);
 			if (g == held) w += 8.0;                                                       // he does not swap for a hair's difference
 			if (w > top) { top = w; best = g; }
@@ -1082,12 +1085,14 @@ class RSQCO_Marine : Actor
 		// gun and fires at nothing.
 		if (level.MapName.Left(5) ~== "RSQAR" || HallNoGuns()) { foe = null; hadFoe = false; return; }
 		int now = level.maptime;
-		if (foe != null && !Hostile(foe)) foe = null;
+		if (foe != null && !Hostile(foe)) { KxDown(foe); foe = null; }       // (sharp.zs)
 		if (((now + born) & 7) == 0) Pick();
 		// THAT ONE (commands.zs RSQCO_CmdThat): the monster you pointed at comes before whatever Pick chose, for as long as it
 		// lives or THAT_FOR tics
 		if (thatFoe != null) { if (!Hostile(thatFoe) || now > thatUntil) thatFoe = null; else foe = thatFoe; }
-		if (foe == null) { hadFoe = false; return; }
+		if (foe == null) { hadFoe = false; KxTurn(); return; }           // (sharp.zs: his gun on a body, or on where a shot came from)
+		KxGunFits();
+		KxBarrelOff();
 		// HE HAS TO NOTICE IT (work order B2). Quake III Arena's bots do not aim at an enemy until it has been in sight for half
 		// their reaction time, nor fire until all of it (code/game/ai_dmq3.c 3304-3305, 3584-3585); and an enemy taken up while
 		// already fighting counts as seen two seconds ago, so there is no wait (3039). Here: with nothing to shoot for two
@@ -1103,6 +1108,7 @@ class RSQCO_Marine : Actor
 		// shot leaves his eye too.
 		Vector3 eye = pos + (0, 0, 38.0);
 		Vector3 to = (seesFoe ? foe.pos : foeAt) + (0, 0, foe.height * 0.55);       // unseen: where he last saw it
+		to = KxAim(to, eye, seesFoe);                            // (the part of it that shows, or ahead of it: sharp.zs)
 		Vector3 d = to - eye;
 		double yaw = atan2(d.y, d.x), pit = -atan2(d.z, d.xy.Length());
 		if (duelOn) yaw += DuelMiss();                           // (duel.zs)
@@ -1131,7 +1137,7 @@ class RSQCO_Marine : Actor
 		if (SqQuiet()) return;                                  // (on his way round their side: squad.zs)
 		if (abs(DeltaAngle(aimYaw, yaw)) > 4.0 || abs(pit - aimPitch) > 4.0) return;       // not on it yet
 		if (body != null && body.armed && body.gunUp < 0.85) return;                         // the gun is not at his shoulder yet
-		if (!seesFoe) return;
+		if (!seesFoe || KxNothing()) return;                    // (sharp.zs: no part of it shows from here)
 		if (!duelOn && !(isDown && heDown) && ThroughHim(from, to))      // (both DOWN: he fires over you, rescue.zs)
 		{
 			// rule 2: he holds his fire, and steps aside until the line is clear
@@ -1212,11 +1218,12 @@ class RSQCO_Marine : Actor
 		if (g.shot == RSQCO_Gun.S_MISSILE)
 		{
 			if (foe == null) return;
-			if (Bursts(g) && ((!duelOn && foe.Distance3D(leader) < BlastYou(g)) || Distance3D(foe) < BlastHim(g))) { nHeld++; nextShot = now + 10; return; }
+			if (Bursts(g) && ((!duelOn && foe.Distance3D(leader) < BlastYou(g)) || Distance3D(foe) < BlastHim(g) || KxTooNear(BlastYou(g)))) { nHeld++; nextShot = now + (KxOn() ? 4 : 10); KxHeld(Distance3D(foe) < BlastHim(g)); return; }      // (another gun, at once: sharp.zs)
 			class<Actor> mc = g.missile;
 			for (int i = 0; i < g.missiles; i++)
 			{
 				Actor mi = SpawnMissileXYZ(from, foe, mc, true, by);
+				KxSend(mi, from);                                                        // (ahead of it: sharp.zs)
 				if (!duelOn) LevelShot(mi, g);                                           // (...and this missile's: levels.zs)
 				else if (mi != null && BrainOn()) { mi.angle = yaw; mi.VelFromAngle(mi.vel.xy.Length(), yaw); }      // (his error in a duel goes for a rocket too: rival.zs)
 				if (mi != null) hits++;
@@ -1238,7 +1245,7 @@ class RSQCO_Marine : Actor
 			if (squad) hand.PassAll(self, true);                // (through the others of a squad: mates.zs)
 			for (int i = 0; i < g.pellets; i++)
 			{
-				double a = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.spread * FitBy(fitSpread);      // (a sight, a grip: attach.zs)
+				double a = yaw + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.spread * FitBy(fitSpread) * KxSteady();      // (a sight, a grip: attach.zs)
 				double p = pit + (frandom[RSQCO_Shot](-0.5, 0.5) + frandom[RSQCO_Shot](-0.5, 0.5)) * g.high;
 				FLineTraceData tr;
 				if (!LineTrace(a, 2048.0, p, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) continue;
@@ -1348,7 +1355,10 @@ class RSQCO_Marine : Actor
 		if (fmSide == 0) { fmSide = random[RSQCO_Move](0, 1) == 0 ? 1 : -1; fmTic = now; }
 		if (now - fmTic > FM_MIN && frandom[RSQCO_Move](0.0, 1.0) < FM_FLIP) { fmSide = -fmSide; fmTic = now; }
 		if ((now & 3) == 0) fmBack = frandom[RSQCO_Move](0.0, 1.0) < BackOdds();
+		if (now < kxBackTic) fmBack = true;                             // (too near for the gun he had: sharp.zs)
+		if (KxRushes()) fmBack = false;
 		double ideal = IdealDist(g) * Nearer() * RvNearer();
+		if (KxPlants() && far < ideal + 200.0 && !InYourFire(pos.xy)) { vel.xy = (0, 0); return true; }      // (nothing is after him: sharp.zs)
 		for (int k = 0; k < 2; k++)
 		{
 			Vector2 way = side * fmSide;
@@ -1366,7 +1376,7 @@ class RSQCO_Marine : Actor
 			double fromYou = (p - leader.pos.xy).Length();
 			if (fromYou < tether && fromYou > SPACE && (duelOn || !InYourFire(p)) && Walkable(pos, (p, pos.z)))
 			{
-				vel.xy = way * FM_SPEED;
+				vel.xy = way * FM_SPEED * (KxRushes() ? 1.8 : 1.0);
 				nFightMove++;
 				return true;
 			}

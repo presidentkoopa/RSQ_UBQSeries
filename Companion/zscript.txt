@@ -72,6 +72,7 @@ version "4.14"
 #include "zscript/rsqco/mates.zs"     // a squad: one or two marines more (extends RSQCO_Marine and RSQCO_Handler)
 #include "zscript/rsqco/squad.zs"     // the squad brain: they go round, move by turns, load by turns, take a door, get a man up (after mates.zs)
 #include "zscript/rsqco/tacsquad.zs"  // ...by what they know of the level (tacmind.zs): cover, another gate, a room's other door, the ways out (extends RSQCO_Squad, RSQCO_Marine and RSQCO_Handler; after squad.zs)
+#include "zscript/rsqco/sharp.zs"     // how sharp he is: what shows of it, what is on him, leading, his feet, his mood, hearing, corners, barrels (extends RSQCO_Marine)
 #include "zscript/rsqco/tacmind.zs"   // what the squad knows of the level: floor, rooms, ways, cover, danger (extends RSQCO_Handler; after squad.zs)
 #include "zscript/rsqco/mapway.zs"    // he learns the map and finds his own way about it (extends RSQCO_Marine and RSQCO_Handler; after squad.zs and cutoff.zs)
 #include "zscript/rsqco/wristcam.zs"  // RSQCO_WristCam: what he sees, on a screen on your wrist

@@ -143,7 +143,9 @@ extend class RSQCO_Marine
 		{
 			if (sgRet != 0) SgLeave(0, "he has other things to see to");
 			sgSeeEnd = 0; sgSnapEnd = 0; sgYouEnd = 0; sgOverBy = 0; sgOverEnd = 0; sgNodEnd = 0; sgBigTic = 0; sgPeak = 0;
-			sgRestOn = null; sgRlWas = false; sgRlEnd[0] = 0; sgRlEnd[1] = 0;
+			sgRestOn = null; sgRlWas = false;
+			if (duelOn && BrainOn() && leader != null && leader.player != null && leader.health > 0) SgReloads();      // (against you he hears it: sharp.zs)
+			else { sgRlEnd[0] = 0; sgRlEnd[1] = 0; }
 			return;
 		}
 		int now = level.maptime;

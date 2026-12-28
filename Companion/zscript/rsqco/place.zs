@@ -542,7 +542,7 @@ extend class RSQCO_Marine
 	{
 		Vector2 back = wsSpot - pos.xy;
 		double off = back.Length();
-		if (foe == null || foeSeen != level.maptime || wsCovered)
+		if (foe == null || foeSeen != level.maptime || wsCovered || KxPlants())      // (nothing is after him: he sets his feet. sharp.zs)
 		{
 			if (off > 20.0 && WsStep(back / off, min(off, 40.0))) return WsGo(back / off, min(FM_SPEED, off));
 			return WsGo((0, 0), 0);

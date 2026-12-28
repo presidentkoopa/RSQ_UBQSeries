@@ -182,7 +182,13 @@ class RSQCO_Handler : EventHandler
 	}
 
 	// something loud, and a boss's end (signals.zs)
-	override void WorldThingDied(WorldEvent e) { if (marine != null) marine.SgDied(e.Thing); }
+	override void WorldThingDied(WorldEvent e) 
+	{
+		if (marine == null) return;
+		marine.SgDied(e.Thing);
+		marine.KxDied(e.Thing);                                         // (his mood: sharp.zs)
+		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].KxDied(e.Thing);
+	}
 
 	// what the player hurts is his: the marine goes for it first and never takes the kill (marine.zs Fight)
 	override void WorldThingDamaged(WorldEvent e)
@@ -268,6 +274,7 @@ class RSQCO_Handler : EventHandler
 	void Totals(String word)
 	{
 		if (squad != null) squad.Counts();
+		if (marine != null) marine.KxCounts();
 		if (marine == null) { Console.Printf("RSQCO %s %s secs %d no marine", word, level.MapName, level.maptime / 35); return; }
 		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f avggap %.0f far %d%%",
 			word, level.MapName, level.maptime / 35, marine.nUse, marine.nTrail, marine.nJump, marine.nCatch, marine.maxGap,

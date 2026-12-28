@@ -47,6 +47,8 @@ OptionMenu "RSQCO_Options"
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: How he fights. Rookie: slow and careful. Veteran: quick and steady. Maniac: goes right in. Guardian: stays by you.
 	Option "His Character", "rsqco_person", "RSQCO_Person"
+	// tip: Aim, reactions, footwork, hearing, barrels. Lower is a weaker partner and an easier rival. 0 is the marine he was before.
+	Slider "How Sharp He Is", "rsqco_sharp", 0, 100, 10, 0
 	// tip: How many marines go with you, Rip among them. Each fights as part of the team.
 	Option "Squad Size", "rsqco_squad", "RSQCO_Squad"
 	StaticText " "

@@ -105,7 +105,7 @@ extend class RSQCO_Marine
 		if (!trRead || (cvTrust != null && !cvTrust.GetBool())) return 0;
 		return clamp((trust - TR_START) / 50.0, -1.0, 1.0);
 	}
-	double Leash() { return FM_LEASH * (1.0 + TR_LEASH * Bold()) * PeLeash(); }
-	double BackOdds() { return FM_BACK * (1.0 - TR_BACK * Bold()) * PeBack(); }
-	double Nearer() { return (1.0 - TR_NEAR * Bold()) * PeNear() * LrNear(); }      // (people.zs, learn.zs)
+	double Leash() { return FM_LEASH * (1.0 + TR_LEASH * Bold()) * PeLeash() * KxLeash(); }
+	double BackOdds() { return FM_BACK * (1.0 - TR_BACK * Bold()) * PeBack() * KxBacks(); }
+	double Nearer() { return (1.0 - TR_NEAR * Bold()) * PeNear() * LrNear() * KxNearer(); }      // (people.zs, learn.zs; his mood: sharp.zs)
 }

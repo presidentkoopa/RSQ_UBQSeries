@@ -213,7 +213,16 @@ extend class RSQCO_Marine
 		// by himself: what he is fighting stands in a crowd, far enough from you and from him
 		if (foe != null && now >= nadeNext && foeSeen == now && !holdFire && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn)
 		{
-			if (BnMay(BNA_NADE, foe) && NadeGood(foe.pos) && NadeCrowd(foe) >= NADE_CROWD && !NadeShut(foe.pos)) NadeBegin(foe.pos, "a crowd");
+			if (BnMay(BNA_NADE, foe) && NadeCrowd(foe) >= NADE_CROWD)
+			{
+				Vector3 q = KxNade(foe.pos);                    // (where they will be: sharp.zs)
+				if (NadeGood(q) && !NadeShut(q) && KxLob(q)) NadeBegin(q, "a crowd");
+			}
+		}
+		// ...and after what has just gone behind something (sharp.zs)
+		else if (foe != null && now >= nadeNext && foeSeen != now && !holdFire && !NotYours() && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn && BnMay(BNA_NADE, foe) && KxNadeAfter())
+		{
+			if (NadeGood(kxSpot) && !NadeShut(kxSpot) && KxLob(foeAt)) NadeBegin(kxSpot, "after what hid");
 		}
 	}
 }
