@@ -7,6 +7,27 @@ class RSQTF_Fight : EventHandler
 	const TF_LONG = 6300;
 	int kHis, kYour, kAll, hurtHis, hurtYou, tFight, tCover, tDown, hisWas, k0, d0, s0;
 	bool over;
+	// WHY: which gun, how far off, how much of it hits, and how long he has one before him and does not shoot
+	Array<String> gName; Array<int> gShots, gDealt; Array<double> gFar;
+	int nHits; double ms0;
+	int dealt, tFoe, tSees, shotsWas, tAlone;
+	int GunNo(RSQCO_Marine m)
+	{
+		let g = m.Gun();
+		String n = g != null ? g.weapon : "nothing";
+		int i = gName.Find(n);
+		if (i == gName.Size()) { gName.Push(n); gShots.Push(0); gDealt.Push(0); gFar.Push(0); }
+		return i;
+	}
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		let m = Him();
+		if (over || m == null || level.maptime < TF_AT || e.Thing == null || !e.Thing.bIsMonster || e.Thing is "RSQCO_Marine" || (e.Inflictor != m && e.DamageSource != m)) return;      // (his hits are put down to you, marine.zs HitBy: who fired is what counts)
+		if (e.Inflictor == m || e.DamageSource == m) nHits++;
+		int i = GunNo(m);                                       // (first: it may make the lists longer)
+		dealt += e.Damage; gDealt[i] += e.Damage;
+	}
+	void Set(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
 	RSQCO_Marine Him() { let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); return h != null ? h.marine : null; }
 	int Ask1() { let c = CVar.FindCVar("rsqtf"); return c ? c.GetInt() : 0; }
 	bool Foe(Actor a) { return a != null && a.bIsMonster && !a.bFriendly && a.health > 0 && !a.bDormant && !(a is "RSQCO_Marine"); }
@@ -22,11 +43,15 @@ class RSQTF_Fight : EventHandler
 	{
 		if (over || level.maptime < TF_AT || e.Thing == null || !e.Thing.bIsMonster || e.Thing is "RSQCO_Marine") return;
 		kAll++;
+		let m = Him();
+		if (e.Inflictor != null && e.Inflictor == m) return;
 		if (e.Thing.target != null && e.Thing.target.player != null) kYour++;
 	}
 	void Said(String word, RSQCO_Marine m)
 	{
 		Console.Printf("FIGHT %s: kills his %d, yours %d, all %d; he was down %d times, %.0f s; damage he took %d, you %d; a fight for %.0f s, he in cover %.0f s of them; his shots %d", word, m.nKills - k0, kYour, kAll, m.nDown - d0, tDown / 35.0, hurtHis, hurtYou, tFight / 35.0, tCover / 35.0, m.nShots - s0);
+		Console.Printf("FIGHT %s, why: he did %d damage in %d hits (a pellet each); a foe for %.0f s, saw it %.0f s; %.1f s of it more than 700 from you", word, dealt, nHits, tFoe / 35.0, tSees / 35.0, tAlone / 35.0);
+		for (int i = 0; i < gName.Size(); i++) Console.Printf("FIGHT %s, %s: %d shots, %d damage, %.0f off in the middle", word, gName[i], gShots[i], gDealt[i], gFar[i] / max(gShots[i], 1));
 	}
 	override void WorldTick()
 	{
@@ -35,16 +60,20 @@ class RSQTF_Fight : EventHandler
 		let m = Him();
 		int t = level.maptime;
 		if (p == null) return;
+		if (t < TF_AT && (Ask1() & 2) != 0) Set("rsqco_sharp", 0);
+		if (t < TF_AT && (Ask1() & 4) != 0) Set("rsqco_tac", 0);
 		if (m == null) { if (t > 700) { over = true; Console.Printf("FIGHT nobody came. FIGHT END"); } return; }
 		p.player.cheats |= CF_BUDDHA;
 		if (t < TF_AT) { hisWas = m.health; return; }
+		// (rsqtf: 1 as it is; 2 more, How Sharp He Is 0; 4 more, Reads The Level off. The present Companion has neither)
 		if (t == TF_AT)
 		{
-			k0 = m.nKills; d0 = m.nDown; s0 = m.nShots;
+			m.health = 100; hisWas = 100;
+			k0 = m.nKills; d0 = m.nDown; s0 = m.nShots; shotsWas = s0;
 			let wi = ThinkerIterator.Create("Actor");
 			Actor w; int up = 0;
 			while ((w = Actor(wi.Next())) != null) { if (!Foe(w) || w.SeeState == null) continue; w.target = p; w.LastHeard = p; w.SetState(w.SeeState); up++; }
-			Console.Printf("FIGHT begins on %s: %d awake, he has %d health", level.MapName, up, m.health);
+			Console.Printf("FIGHT begins on %s: %d awake, he has %d health", level.MapName, up, m.health); ms0 = MSTimeF();
 		}
 		// (you are made whole each tic: how long you live is not asked here)
 		if (p.health < 100) hurtYou += 100 - p.health;
@@ -52,6 +81,9 @@ class RSQTF_Fight : EventHandler
 		if (m.health < hisWas) hurtHis += hisWas - m.health;
 		hisWas = m.health;
 		if (m.isDown) tDown++;
+		if (m.foe != null) { tFoe++; if (m.foeSeen >= t - 1) tSees++; if (m.Distance2D(p) > 700.0) tAlone++; }
+		if (m.nShots > shotsWas) { int i = GunNo(m); gShots[i] += m.nShots - shotsWas; if (m.foe != null) gFar[i] += m.Distance2D(m.foe) * (m.nShots - shotsWas); }
+		shotsWas = m.nShots;
 		if (t % 7 == 0)
 		{
 			Array<Actor> near; Array<double> far;
@@ -92,6 +124,6 @@ class RSQTF_Fight : EventHandler
 		}
 		int gone = t - TF_AT;
 		if (gone > 0 && gone % 2100 == 0) Said(String.Format("after %d min", gone / 2100), m);
-		if (gone >= TF_LONG) { over = true; Said("WHOLE", m); Console.Printf("FIGHT END"); }
+		if (gone >= TF_LONG) { over = true; Said("WHOLE", m); Console.Printf("FIGHT took %.0f s by the clock for %.0f s of play", (MSTimeF() - ms0) / 1000.0, TF_LONG / 35.0); Console.Printf("FIGHT END"); }
 	}
 }
