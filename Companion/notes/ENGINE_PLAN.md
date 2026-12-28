@@ -1,0 +1,62 @@
+# THE ENGINE TEACHES THE SQUAD THE LEVEL. A plan, 2026-12-28. NOTHING OF IT IS BUILT; the engine is untouched
+
+The owner, 2026-12-28: "we are target RS Engine now, we will replace QZD, so we completely own the engine and all engine work is STRONGLY encouraged"; "we have a squad and if we find a way to teach them a given level they can reall work together in the FEAR and Selaco style"; "HELL YES".
+
+Read for it: RS_Engine `uzdoom5` at 76d1cfff. It has no path finding of its own: stock bots roam and monsters walk straight at you.
+
+## The idea
+Selaco's squads look clever because its mappers put points in every map by hand, and each point knows whether it sees you (`SELACO_SQUADS.md`). Doom maps have none. **The engine can work them out, for any WAD, when the map is loaded**, and keep them right as doors and lifts move.
+
+It is a general engine thing (`TacMap`), not Rip's: monsters, bots, sentries and other games' enemies can ask it the same questions. Nobody asks, nothing is built, nothing changes.
+
+## What it knows
+| Layer | What | From |
+|---|---|---|
+| Floor | where a body of a given size and step can stand; 3D floors too | sectors, lines, 3D floors |
+| Areas and gates | rooms, and the doorways, stairs, drops, jumps, lifts, doors, teleporters between them, with key, width and direction | the floor, line specials |
+| Cover | edges you can shoot past: which way each protects, standing or crouched | walls and ledges beside the floor |
+| Sight | which areas can see which | traces, on many cores, a little at a time |
+| Now | who threatens what ground, who holds or has claimed a spot, where a friend is going, where someone was hurt | filled in each few tics; fades by itself |
+
+The last layer is where danger memory goes when it is wanted.
+
+## What a script may ask
+`FindWay` (with costs: quiet, quick, not that way, not in their sight) - `FindSpot` (cover from these, sees that, this far from him, not claimed) - `Flank` (a way in from another gate) - `Gates` (every way into this room) - `Claim` / `Release` - `Threat` at a place. Long ones are asked for and answered some tics later, so no tic waits.
+
+## What the squad does with it
+| You would see | Asks |
+|---|---|
+| One pins them from real cover while two come in by another door | Flank, FindSpot, Claim |
+| They stack on a door knowing how many ways in the room has, and one covers the other door | Gates |
+| They fall back from cover to cover, one moving, one firing | FindSpot, FindWay |
+| They never all take the same way or the same spot | Claim |
+| A lost monster: they cover the ways out of that room, not the spot it was last seen | Gates, Sight |
+| Hunt Me and a squad against you: cut off from a side you did not know was there | Flank |
+
+`squad.zs` keeps its six moves and its orders; what changes is where they get their places from. `mapway.zs` becomes the record of what the squad has SEEN, laid over the engine's map, and its own search goes.
+
+## The files
+New: `src/playsim/p_tacmap.h`, `p_tacmap.cpp` (floor, areas, gates, upkeep), `p_tacpath.cpp` (search), `p_tacspots.cpp` (cover, sight, claims, threat); `wadsrc/static/zscript/tacmap.zs`; `tools/tacmap/` (tests).
+Touched, a line or a few each:
+| File | Why |
+|---|---|
+| `src/CMakeLists.txt`, `mobile/Android_src.mk`, `wadsrc/static/zscript.txt` | the new files are built, on Quest too |
+| `src/p_setup.cpp` (ClearLevelData) | thrown away with the map |
+| `src/p_tick.cpp` (P_Ticker) | its share of each tic |
+| `src/p_saveg.cpp` | only the Now layer is saved; the rest is built again |
+| `src/version.h` | save and network numbers |
+
+**Many cores, and why it stays in sync.** `ParallelFor` as `jobsystem.h` asks: each cell writes its own answer, joined in order. The engine's own collision check CANNOT be used from there (`FBlockLinesIterator` counts in the shared `validcount`), so the floor is worked out by a check of its own that only reads. Its answers are then compared with the engine's own, cell by cell, in a self-test. Every machine must have the same map before a script may act on it: it opens for all on a fixed tic, not when a core happens to finish.
+
+## Steps, each one of use by itself
+1. **Floor, areas, gates, FindWay.** Rip and the squad find their way anywhere, on any map. Self-test against the engine's collision; a map overlay to look at.
+2. **Cover, sight, FindSpot, Claim.** They fight from cover.
+3. **Flank, Gates, Threat, and the squad brain moved onto it.** The F.E.A.R. part.
+4. **Monsters** may use it, off until he turns it on; then a squad against you.
+5. **Danger memory.**
+
+## Not known
+What it costs to build on a huge map (Abandon MAP10): to be measured in step 1, before anything else is put on it. How it runs on Quest. How any of it feels.
+
+## Needs from others
+Air Traffic Control: which checkout to branch from (asked, no answer yet). `src/p_setup.cpp`, `src/CMakeLists.txt` and `mobile/Android_src.mk` have another lane's uncommitted work in `D:\DOOMWORK\RS_Engine`: this needs a checkout of its own. `feature/survival-horror` also touches `p_tick.cpp` and has the network number at 108.
