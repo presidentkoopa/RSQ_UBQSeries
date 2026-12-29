@@ -45,7 +45,7 @@ Second start, 03:25 (634fcc614 and the test of that hour), to the end, no script
 
 Why he hardly used cover: a spot had to hide him from all eight nearest monsters, pinkies too. Now: from the worst for him, and all but one or two of the others that shoot.
 
-## 0d. The rest of the list (branch companion-finish-list). WRITTEN AND READ THROUGH, NOT COMPILED, NOT RUN
+## 0d. The rest of the list, and the engine's squad brain (branch companion-engine-brain). COMPILED, NOT RUN
 
 | Test | You | You should see |
 |---|---|---|
@@ -62,7 +62,7 @@ Why he hardly used cover: a spot had to hide him from all eight nearest monsters
 | [ ] | [ ] | Save and load in the middle of a fight |
 | [ ] | [ ] | The new RS Engine: the squad fights as before or better, with the engine working out the level. The log says "the level is worked out by the engine" (his Debug on) |
 | [ ] | [ ] | The same map with Level Map By The Engine off: which is better, which is faster |
-| [ ] | [ ] | QuestZDoom 17.3 and SHARED_2, the same pack: the log says "script" |
+| [ ] | [ ] | QuestZDoom 17.3, the same pack: the log says "script" |
 
 Scenes for it: `tools/testmore`, how to start the rest: PLAN.md there.
 
