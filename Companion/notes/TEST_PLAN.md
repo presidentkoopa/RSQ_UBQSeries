@@ -27,23 +27,29 @@ Order: 0, 1, 2, 3, 4, 6. Stage 5 comes last: it is not needed before the owner p
 ## Stage 6, for the owner
 Cover beside you when you stop. Falling back. Three men in a fight. 1 v 1. Hunt Me. A team fight against you. His leaps: too much in the headset? Anything that looks stupid.
 
-## Where we stand (first game on the new engine, 12-29 08:20: 42 passed, 3 failed, 1 not tried)
+## Where we stand (12-29, 09:10)
 | | State |
 |---|---|
-| 0 | PASSED |
-| 1 | HALF: `testhall` played. Guns, blasts and the lost monster passed. FAILED: ten monsters far off, he keeps the rifle. `testmore` compiled, never played |
-| 2 | NOT DONE BY THESE RULES. Two goes each: alone 36 to 0 of 100 out of sight, good; three men 15 and 45 to 2 and 1, too uneven to say, and a quarter less damage |
-| 3 to 6 | NOT DONE. No flank by another door has ever been seen on the new engine: that room is one open floor |
+| 0 | PASSED, branch `companion-engine-hands`: new engine and 17.3, alone, with Hideous Destructor, with the test packs |
+| 1 | PLAYED, NOT PASSED: 3 open, below |
+| 2 to 6 | NOT DONE |
 
-## To be mended in the tests before the next start
-| Test | Fault | Mend |
-|---|---|---|
-| testhall 1, 2 | Two goes a side, and they differ more than the two sides do | Out of stage 1, into stage 2 with 8 pairs |
-| testhall 5, his feet | 0 units with it and 0 without: shows nothing | A monster that really walks at him; NOTHING SHOWN when both are alike |
-| testhall 7, ten far off | The grenade launcher under his rifle is not counted | Count what bursts, whatever it is fired from |
-| testhall 3, the corner | The monster died before it was at the corner | It can not die until the check is over |
-| testhall 10, speed | Measured beside another lane's work | Out of stage 1, into stage 4 |
-| testtac, real maps | Looks inside the script's own map, so it can not run on the engine's | Ask through RSQCO_Tac only |
+### Stage 1, scene by scene
+| Scene | Result |
+|---|---|
+| Twelve Hideous Destructor guns; blasts by you and at you; the gun he picks | PASSED (the crowd scene in a replay: shots of the step before had killed the ten) |
+| It goes behind a wall, both sides | PASSED (one side in a replay: the test had asked too late) |
+| His feet | NOTHING SHOWN: 0 units with it and without, twice. Dropped |
+| Cover beside you; leaps; grenades under three ceilings; falling back alone; all against you | PASSED |
+| 1 v 1, he loads behind something | FAILED, mended, PASSED: out of sight 69 of 69 tics, 0 before |
+| Hunt Me, a room by its ways in | FAILED, mended, PASSED: 3 ways looked at |
+| Two fall back | FAILED, mended, PASSED |
+| Three fall back | FAILED twice: the third man finds no cover. OPEN |
+| One with you, two against | Won in 77 s once; the second time nobody had won after two minutes, all at 100 points. OPEN |
+| A man DOWN at your feet | FAILED: nobody came in 20 s. Mended (squad.zs ManDown), compiled, NOT PLAYED. OPEN |
+| The launcher under his rifle | He fired two grenades and no single round; the test wanted both. 1082 damage, none to you. The test's wish, not a fault |
+| Step 316, a real fight | Four of five. "A blow lands on them": they had killed everything first. NOTHING SHOWN |
 
-## To be mended in Rip
-Three men in cover, and the gun he picks against a crowd far off. Mended first, then stage 1.
+FOR THE OWNER TO SAY: all three against you, and you are beaten in 3 seconds (13 shots).
+
+Also written since and NOT PLAYED: him and the engine's own melee and grab (`enginehands.zs`). For the headset: your hand on his fist, palm and shoulder; a thing caught from him; a thing held out to him.

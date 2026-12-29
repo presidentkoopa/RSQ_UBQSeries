@@ -51,7 +51,7 @@ extend class RSQCO_Marine
 		if (w == "hunting") return hunting ? 1 : 0;
 		if (w == "sitting") return rsNow != RS_NONE ? 1 : 0;
 		if (w == "youdown") return youDown ? 1 : 0;
-		if (w == "melee") return MeleeHasPack() ? 1 : 0;
+		if (w == "melee") return hand.series != null && hand.series.has[RSQCO_Series.M_MELEE] ? 1 : 0;
 		return -1;
 	}
 	// is what this move needs loaded, and switched on? (Every Toy does not matter here: a cue has it on)

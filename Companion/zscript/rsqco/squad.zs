@@ -837,6 +837,7 @@ class RSQCO_Squad play
 	bool Ready() { return live && doorPast > 0 && level.maptime < doorPast + 70; }
 
 	// ------------------------------------------------------------------------------------------------ 5: a man down
+	const SQ_YOURS = 175;           // tics a man at your feet is left to you. THIS LANE'S
 	private void ManDown(RSQCO_Marine r, PlayerPawn you)
 	{
 		int now = level.maptime;
@@ -849,7 +850,9 @@ class RSQCO_Squad play
 		for (int i = 0; i < men.Size(); i++) if (men[i].isDown && !men[i].downDuel && !men[i].downLate) { fallen = men[i]; break; }
 		if (fallen == null) return;
 		wanted = max(wanted, now + 70);
-		if (helper != null || job != 0 || now < fallen.downTic + SQ_HELP_AT || now % 9 != 2 || field == null || r.RetreatOn() || fallen.Distance2D(you) < 72.0) return;
+		if (helper != null || job != 0 || now < fallen.downTic + SQ_HELP_AT || now % 9 != 2 || field == null || r.RetreatOn()) return;
+		// (he lies at your feet: yours to do. But if you do not, they come: they had stood by for all of his twenty seconds. The game of 2026-12-29, 08:57)
+		if (fallen.Distance2D(you) < 72.0 && now < fallen.downTic + SQ_YOURS) return;
 		RSQCO_Marine best = null;
 		double least = SQ_HELP_FAR;
 		for (int i = 0; i < men.Size(); i++)
@@ -857,10 +860,11 @@ class RSQCO_Squad play
 			let m = men[i];
 			if (m == fallen || !m.SqFit() || m.sqRole == RSQCO_Marine.SQ_RUN || m.health < 25) continue;
 			if (m.foe != null && m.Distance2D(m.foe) < 128.0) continue;
+			if (m.mate == 0 && r.BnCover()) continue;           // (you need him: the next one goes. It was nobody then)
 			double far = m.Distance2D(fallen);
 			if (far < least) { least = far; best = m; }
 		}
-		if (best == null || (best.mate == 0 && r.BnCover())) return;
+		if (best == null) return;
 		if (best.sqRole != 0) best.SqLeave("a man is down", false);
 		if (!Send(best, RSQCO_Marine.SQ_HELP, 0, fallen)) return;
 		helper = best;

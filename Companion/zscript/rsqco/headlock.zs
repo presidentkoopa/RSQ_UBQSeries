@@ -78,8 +78,7 @@ extend class RSQCO_Marine
 				double heavy = 100.0 / max(100.0, double(v.Mass));
 				v.vel.xy += (cos(angle), sin(angle)) * (HL_KICK * heavy);
 				if (body != null) body.DoArm("kick", angle, 2.0);
-				Sound snd = "skeleton/melee";
-				if (MeleeHasPack()) snd = "rsqml/uppercut";
+				Sound snd = MeleeSnd("uppercut", "skeleton/melee");
 				A_StartSound(snd, CHAN_WEAPON);
 			}
 		}

@@ -484,6 +484,12 @@ class RSQCO_Marine : Actor
 		{
 			let c = CVar.GetCVar("rsqav_body", leader.player);
 			if (c != null && c.GetInt() == 1) return 0;
+			// RS Engine's own bodies are known by name (c_doom_marine): as Doomguy yourself, he is the other one
+			if (c == null)
+			{
+				c = CVar.GetCVar("vr_avatar", leader.player);
+				if (c != null && EhWorn()) { String b = c.GetString(); b = b.MakeLower(); if (b.IndexOf("doom") >= 0) return 0; }
+			}
 		}
 		return 1;
 	}
@@ -1742,6 +1748,7 @@ class RSQCO_Marine : Actor
 		if (mate == 0 && FiveTick()) { lastPos = pos; return; }                    // his hand up for yours, or at his brow (five.zs)
 		if (mate == 0) TakesTick();                                            // a gun you hold out to him (takes.zs)
 		if (IdleTick()) { lastPos = pos; return; }                    // a wave, or a wait; first, because it drops its move for a monster (idle.zs)
+		if (mate == 0 && EhTakes()) { lastPos = pos; return; }                     // you hold something out to him (enginehands.zs)
 		if (mate == 0 && BumpTick()) { lastPos = pos; return; }                    // his fist is out for yours (bump.zs)
 		if (mate == 0) GadgetTick();                                           // his spring mine, with RSQ Gadgets loaded (gadget.zs)
 		if (mate == 0) NadeTick();                                             // his grenades, with RSQ Grenade loaded (nades.zs)

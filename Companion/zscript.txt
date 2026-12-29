@@ -79,6 +79,7 @@ version "4.14"
 #include "zscript/rsqco/sharpalive.zs" // ...looking alive, and a partner: weight in his aim, a nod, one signals at a time, he creeps when you do, cover beside you, a knee (extends RSQCO_Marine; after sharp.zs)
 #include "zscript/rsqco/sharprival.zs" // ...and against you: his aim by how you cross his view, cover, his step, a room by its ways in, the gun he drops (extends RSQCO_Marine; after sharp.zs)
 #include "zscript/rsqco/tacmind.zs"   // what the squad knows of the level: floor, rooms, ways, cover, danger (extends RSQCO_Handler; after squad.zs)
+#include "zscript/rsqco/enginehands.zs" // RS Engine's own melee and grab: a busy hand gives no order, your hand stays on him, things from hand to hand (extends RSQCO_Hands and RSQCO_Marine)
 #include "zscript/rsqco/tacengine.zs" // ...or the engine knows it, where it has a TacMap (RSQCO_TacEng; extends RSQCO_Handler; after tacmind.zs)
 #include "zscript/rsqco/mapway.zs"    // he learns the map and finds his own way about it (extends RSQCO_Marine and RSQCO_Handler; after squad.zs and cutoff.zs)
 #include "zscript/rsqco/sides.zs"     // sides: you against Rip and his men, or some of them with you (extends RSQCO_Marine and RSQCO_Handler; after squad.zs, tacsquad.zs, rival.zs and sharprival.zs)

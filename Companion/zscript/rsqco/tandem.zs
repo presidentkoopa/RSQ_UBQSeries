@@ -4,7 +4,7 @@
 // WHAT YOU DO TO A MONSTER WITH YOUR HANDS, HE PLAYS ALONG WITH:
 //   YOU LAUNCH IT (RSQ Melee's uppercut): while it is off the floor it is his first target. He shoots it in the air.
 //   YOU KICK IT (RSQ Grapple's kick): the same, for TD_KICK_FOR tics while it is off the floor.
-//   YOU HOLD IT IN A HEADLOCK (RSQ Melee): he does not shoot it and does not choose it. It is your shield, and your kill.
+//   YOU HOLD IT: MONSTER GRAB (RSQ Melee): he does not shoot it and does not choose it. It is your shield, and your kill.
 //
 // HE MAY FINISH IT: THE OWNER'S WORD (2026-12-24 02:02, asked whether he should leave what you launched or kicked on one
 // point of health: "Let him finish it"). Rule 3 (your monster is left on its last point) does not hold for a monster that
@@ -27,7 +27,7 @@ extend class RSQCO_Marine
 	const TD_KICK_FOR = 52;         // tics after your kick (a second and a half)
 
 	transient Service tdMelee;
-	transient bool tdAsked;
+	transient bool tdAsked, tdEngine;      // tdEngine: it is RS Engine's own melee
 	transient CVar cvTandem;
 	int nTandem;
 	Actor tdLast;                   // the one last said to be in the air by your hand
@@ -45,16 +45,23 @@ extend class RSQCO_Marine
 		{
 			tdAsked = true;
 			if (hand.series.has[RSQCO_Series.M_MELEE]) tdMelee = RSQCO_Series.Ask("RSQML_Service");
+			tdEngine = false;
+			if (tdMelee != null) { String n = tdMelee.GetClassName(); tdEngine = n.Left(4) ~== "RAM_"; }
 		}
+		// (the engine's may be there and switched off: then it answers 0 to everything, and 0 to "how long ago was it launched" is "just now")
+		if (tdEngine && tdMelee.GetInt("loaded", "", 0, 0, leader) != 1) return null;
 		return tdMelee;
 	}
 
-	// it is in your headlock: not his to shoot
+	// you hold it: not his to shoot
 	bool TandemHeld(Actor mo)
 	{
 		if (mo == null || !TandemOn() || mo.Distance2D(leader) > TD_NEAR) return false;
 		Service m = TandemMelee();
-		return m != null && m.GetInt("headlock.holding", "", 0, 0, mo) > 0;
+		if (m == null) return false;
+		// (the engine's says who holds this one, -1 nobody; its "holding" says whether you hold any)
+		if (tdEngine) return m.GetInt("headlock.by", "", 0, 0, mo) >= 0;
+		return m.GetInt("headlock.holding", "", 0, 0, mo) > 0;
 	}
 
 	// you threw it into the air, with a fist or a boot: how much comes off its score (0: nothing)

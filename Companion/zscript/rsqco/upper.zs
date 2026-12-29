@@ -58,7 +58,7 @@ extend class RSQCO_Marine
 
 	bool UpperOn()
 	{
-		if (!MeleeHasPack()) return false;
+		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_MELEE]) return false;
 		if (!ToysOn()) return false;
 		if (cvUpper == null) cvUpper = CVar.FindCVar("rsqco_upper");
 		return cvUpper == null || cvUpper.GetBool();
@@ -71,6 +71,7 @@ extend class RSQCO_Marine
 	{
 		double lift = 9.0 * UcHeavy(v);
 		if (cvLiftCap == null && !multiplayer) cvLiftCap = CVar.FindCVar("rsqml_punch_lift_cap");
+		if (cvLiftCap == null && !multiplayer) cvLiftCap = CVar.FindCVar("rah_lift_cap");      // (RS Engine's own melee: the same thing)
 		double capM = cvLiftCap != null ? cvLiftCap.GetFloat() : 3.0;
 		if (capM > 0)
 		{
@@ -108,7 +109,7 @@ extend class RSQCO_Marine
 		if (!v.bNoBlood) v.SpawnBlood(v.pos + (0, 0, v.height * 0.8), yaw, max(dmg, 1));
 		LevelBare();                                            // (levels.zs)
 		if (dmg > 0) v.DamageMobj(self, by, dmg, 'Melee', DMG_THRUSTLESS, yaw);
-		A_StartSound("rsqml/uppercut", CHAN_WEAPON);
+		A_StartSound(MeleeSnd("uppercut", "skeleton/melee"), CHAN_WEAPON);
 		if (v == null || v.health <= 0) { Say("UPPERCUT: it died of it"); return; }      // (cannot be: the last point is kept. A script of another mod could)
 		v.vel.z = max(v.vel.z, lift);
 		v.vel.xy += (cos(yaw), sin(yaw)) * 5.0 * heavy;

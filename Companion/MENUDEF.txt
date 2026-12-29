@@ -100,7 +100,7 @@ OptionMenu "RSQCO_Test"
 	Option "Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: He throws you a stimpack when you are badly hurt, and ammo when your gun is nearly dry.
 	Option "He Shares", "rsqco_share", "OnOff"
-	// tip: He shoots what you launch or kick into the air, and leaves what you hold in a headlock.
+	// tip: He shoots what you launch or kick into the air, and leaves the one you hold.
 	Option "Tandems", "rsqco_tandem", "OnOff"
 	// tip: With RSQ SlowMo: time slows for a moment when he dives from a rocket and you can see him.
 	Option "Dive Slows Time", "rsqco_slowmo", "OnOff"
@@ -129,7 +129,7 @@ OptionMenu "RSQCO_Test"
 	// tip: He stops a claw or a bite he sees coming with his left arm.
 	Option "Blocks Claws", "rsqco_block", "OnOff"
 	// tip: Now and then he takes a light monster round the neck and holds it for your shot.
-	Option "Headlock", "rsqco_headlock", "OnOff"
+	Option "Monster Grab", "rsqco_headlock", "OnOff"
 	// tip: With RSQ Melee: he knocks a light monster into the air and leaves that shot to you. Needs Every Toy.
 	Option "Uppercut", "rsqco_upper", "OnOff", "rsqco_toys"
 	StaticText " "

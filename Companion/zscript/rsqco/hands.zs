@@ -98,7 +98,9 @@ class RSQCO_Hands : EventHandler
 		double ps = level.pixelstretch;
 		if (ps < 0.1) ps = 1.2;
 		// BOTH FISTS UP: a pose. Looked for first, so that it is not taken for one fist up ("stay") twice over.
-		if (shut[0] && shut[1] && Up(pmo, 0, ps) && Up(pmo, 1, ps))
+		// (a hand with something to do gives no order: enginehands.zs)
+		bool busy0 = Busy(pmo, 0), busy1 = Busy(pmo, 1);
+		if (!busy0 && !busy1 && shut[0] && shut[1] && Up(pmo, 0, ps) && Up(pmo, 1, ps))
 		{
 			raised[0] = 0; raised[1] = 0;
 			if (!bothSpent && ++bothUp >= HOLDFOR) { bothSpent = true; spent[0] = true; spent[1] = true; EventHandler.SendNetworkEvent("rsqco_pose"); }
@@ -109,6 +111,7 @@ class RSQCO_Hands : EventHandler
 		for (int h = 0; h < 2; h++)
 		{
 			if (!shut[h]) { raised[h] = 0; pointed[h] = 0; spent[h] = false; farAt[h] = 0; continue; }
+			if (h == 0 ? busy0 : busy1) { raised[h] = 0; pointed[h] = 0; farAt[h] = 0; spent[h] = true; continue; }      // (nor when it has just let go: open it first)
 			if (spent[h] || !Bare(pmo.player, h)) continue;
 			Vector3 at = h == 0 ? pmo.AttackPos : pmo.OffhandPos;
 			Vector3 r = at - (pmo.pos.xy, pmo.player.viewz);

@@ -12,7 +12,7 @@ We think he is the best Doom companion ever made. Here is why.
 - **He covers you while you reload,** and takes the half of the room you don't.
 - **He warns you** about what is coming from behind: his laser, an arrow, and two knocks in the controller on that side.
 - **He shares.** A stimpack when you are hurt, ammo when your gun is nearly dry.
-- **He holds a monster in a headlock** and turns it to you for the shot.
+- **Monster Grab:** he holds a monster and turns it to you for the shot.
 - **He calls the retreat** when it is lost, and covers you on the way out.
 
 **He is somebody**
@@ -179,7 +179,7 @@ all of them; everything else is between you and Rip.
 
 **They fight as a team.** One goes around the side of the monsters while the others keep them busy; with three, one goes around each side. They move one at a time while the rest shoot, reload one at a time, and all shoot the same big monster. In a retreat they take turns running past you and covering you. Stand still in front of a shut door and they take both sides of it, with a nod when they are ready. When one goes DOWN, another gets him up. Go around the monsters yourself and they hold the front for you. Rip alone does what one man can of this, with you as the other. Squad Tactics, in Test and Debug, turns it off.
 
-**His headlock.** Now and then he takes a light monster round the neck, turns it to you and holds it still for your shot.
+**His Monster Grab.** Now and then he takes a light monster round the neck, turns it to you and holds it still for your shot.
 
 **Highs and lows.** At the height of a fight he is quicker and takes more, and sometimes the biggest monster for himself. When it is over he throws you a stimpack sooner.
 
@@ -244,7 +244,7 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 | | A shot coming at him that is not a rocket is batted back at whoever fired it |
 | | In a 1 v 1, with a saber in your hand, he fights you with his own |
 | RSQ Whip | A monster a few steps off gets the chain cracked at it: it staggers and is pushed back |
-| RSQ Melee | A monster you uppercut or kick into the air he shoots while it is up there; one you hold in a headlock he leaves alone |
+| RSQ Melee | A monster you uppercut or kick into the air he shoots while it is up there; one you hold he leaves alone |
 | | He knocks a light monster into the air and leaves it for you, and that launch counts for your Air Combo |
 | RSQ SlowMo | In your slow motion he moves at full speed. When he dives from a rocket and you can see him, time slows for a second and a half |
 | RSQ Gadgets | He sets a spring mine when two or more come at him on foot, and drops a holo decoy as he goes down: kinds you carry |
@@ -311,7 +311,7 @@ The work order is `notes/WORK_ORDER.md`; every launch and its result is in `note
 | Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up, five characters, learning, highs and lows, a squad of up to three |  |
 | Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN, where he stands, covering a reload, the retreat, his helmet lamp, his camera on your wrist, a door not opened and a secret's wall | Barks (they need series sounds) |
 | Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump, the high five, the salute, sitting, his life in the lounge, air hockey and pool, sitting a map out |  |
-| Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy, a headlock of his own |  |
+| Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy, a Monster Grab of his own |  |
 | Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, Use This |  |
 | Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove, high five, sitting, lying, a yawn, a drink, two dances and more |  |
 

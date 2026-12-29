@@ -25,6 +25,7 @@ extend class RSQCO_Marine
 	int slTic; bool slDone;
 	bool fvUse;
 	int nFive, nFiveLeft, nSalute;
+	int fvWith, fvRest;             // as bmWith and bmRest, bump.zs
 
 	bool Saluting() { return slTic > 0 && level.maptime < slTic + SL_FOR; }
 
@@ -35,7 +36,7 @@ extend class RSQCO_Marine
 		if (bmHands == null || !RSQCO_Hands.InVR(leader)) return false;
 		for (int h = 0; h < 2; h++)
 		{
-			if (bmHands.HisGrip(leader, h) || !bmHands.Bare(leader.player, h)) continue;
+			if (bmHands.HisGrip(leader, h) || !bmHands.Bare(leader.player, h) || bmHands.Busy(leader, h)) continue;
 			Vector3 p = h == 0 ? leader.AttackPos : leader.OffhandPos;
 			if (p.z < leader.player.viewz - 2.0) continue;
 			Vector2 toHim = pos.xy - leader.pos.xy, arm = p.xy - leader.pos.xy;
@@ -72,7 +73,11 @@ extend class RSQCO_Marine
 			vel.xy = (0, 0);
 			wantYaw = AngleTo(leader);
 			angle += clamp(DeltaAngle(angle, wantYaw), -15.0, 15.0);
-			if (fvMet) return true;                                     // (his arm comes down)
+			if (fvMet)                                                  // (his arm comes down)
+			{
+				if (now < fvRest && body.part[RSQCO_Body.P_HAND_L] != null) EhRest(fvWith, body.part[RSQCO_Body.P_HAND_L].pos, "open");
+				return true;
+			}
 			if (body.ShotAt() >= FV_TOP) body.shotRate = 0;             // up: held
 			if (body.shotRate > 0) return true;
 			bool met = false;
@@ -82,7 +87,7 @@ extend class RSQCO_Marine
 				for (int h = 0; h < 2 && mine != null; h++)
 				{
 					Vector3 p = h == 0 ? leader.AttackPos : leader.OffhandPos;
-					if ((p - mine.pos).Length() < FV_TOUCH) met = true;
+					if ((p - mine.pos).Length() < FV_TOUCH) { met = true; fvWith = h; fvRest = now + 8; }
 				}
 			}
 			else met = press && Distance2D(leader) < 80.0;

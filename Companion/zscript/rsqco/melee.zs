@@ -59,7 +59,15 @@ extend class RSQCO_Marine
 		return cvMelee == null || cvMelee.GetBool();
 	}
 
-	bool MeleeHasPack() { return hand != null && hand.series != null && hand.series.has[RSQCO_Series.M_MELEE]; }
+	// the sound of a blow: RSQ Melee's, RS Engine's own, or Doom's
+	String MeleeSnd(String what, String plain)
+	{
+		if (MeleeHasPack()) return "rsqml/" .. what;
+		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_MELEE]) return plain;
+		return "RAM/" .. (what == "whip" ? "jab2" : what == "buttshove" ? "uppercut" : what);
+	}
+	// (RSQ Melee itself is loaded, not the engine's)
+	bool MeleeHasPack() { return CVar.FindCVar("rsqml_on") != null && hand != null && hand.series != null && hand.series.has[RSQCO_Series.M_MELEE]; }
 
 	// is it near enough, and level enough with him, to be hit?
 	bool MeleeNear(Actor v, double within)
@@ -92,8 +100,7 @@ extend class RSQCO_Marine
 		mlSwing = body != null && body.DoArm(mlClip, yaw, ML_RATE);
 		mlEnd = now + (mlSwing ? ML_LONGEST : ML_BLIND);
 		mlAfter = false;
-		Sound snd = "skeleton/swing";
-		if (MeleeHasPack()) snd = "rsqml/swing";
+		Sound snd = MeleeSnd("swing", "skeleton/swing");
 		A_StartSound(snd, CHAN_AUTO);
 	}
 
@@ -126,20 +133,13 @@ extend class RSQCO_Marine
 		if (blow == ML_KICK)
 		{
 			nKick++;
-			Sound snd = "skeleton/melee";
-			if (MeleeHasPack()) snd = "rsqml/uppercut";
+			Sound snd = MeleeSnd("uppercut", "skeleton/melee");
 			A_StartSound(snd, CHAN_WEAPON);
 		}
 		else
 		{
 			nJab++;
-			Sound snd = "skeleton/melee";
-			if (MeleeHasPack())
-			{
-				if ((nJab % 3) == 1) snd = "rsqml/jab1";
-				else if ((nJab % 3) == 2) snd = "rsqml/jab2";
-				else snd = "rsqml/jab3";
-			}
+			Sound snd = MeleeSnd((nJab % 3) == 1 ? "jab1" : (nJab % 3) == 2 ? "jab2" : "jab3", "skeleton/melee");
 			A_StartSound(snd, CHAN_WEAPON);
 		}
 		Say(String.Format("MELEE %s at %s damage %d", blow == ML_KICK ? "boot" : "jab", what, dmg));
