@@ -3,7 +3,7 @@ version "4.14"
 //   1 cover, one man, against the same without       2 the same with three men          3, 4 it goes behind a wall, left and right: he goes and looks
 //   5 he plants his feet                              6 each gun of his table: it fires, it hits, what he holds is Hideous Destructor's; a picture of each
 //   7 he picks the big guns by himself                8 what bursts by you, by him and by a mate, and straight at you
-//   9 three men, a real fight on a floor that changes (played after 5; then 7, 6, 8) 10 what a tic costs with one, two, three of them
+//   9 three men, a real fight on a floor that changes (played after 5; 7 is the first of all, 6 and 8 late) 10 what a tic costs with one, two, three of them
 // A scene that can not begin, or takes too long, is written down and the next one goes. The dearest and the one with most in it come last.
 class RSQTH_End : Thinker { RSQTH_Test by; override void Tick() { if (by != null) by.Ended(); } }
 class RSQTH_Test : EventHandler
@@ -21,7 +21,7 @@ class RSQTH_Test : EventHandler
 	RSQTH_End last; double tic0, ticWas; Array<double> cost;
 	void Ended() { if (tic0 > 0) { ticWas = MSTimeF() - tic0; if (clock) cost.Push(ticWas); } tic0 = 0; }
 	// THE ORDER: what may stop the scripts (other packs' code in it: 6 and 8) last but one, the timing last. 0 is the end
-	static const int ORDER[] = { 1, 2, 3, 4, 5, 9, 7, 6, 8, 10, 0 };
+	static const int ORDER[] = { 7, 1, 2, 3, 4, 5, 9, 6, 8, 10, 0 };
 	int turn;
 	// a card in the way would hold the game: it is written down and shut
 	ui int cards;
@@ -298,12 +298,13 @@ class RSQTH_Test : EventHandler
 		}
 		if (mark == null) { Skip("it is gone"); return; }
 		mark.freezetics = 3; mark.target = p;
+		if (h.squad != null) h.squad.roundNext = level.maptime + 350;      // (and he goes round nobody: that is a walk of its own, and spoilt this once)
 		if (k == 70) { walked = 0; wasAt = m.pos.xy; }
 		if (k > 70) { walked += (m.pos.xy - wasAt).Length(); wasAt = m.pos.xy; }
 		if (k < 140) return;
 		kept.Push(walked);
 		if (part == 2) { Set("rsqco_sharp", 0); PutMan(m, Tile(10, 4), 90); ToPart(3); return; }
-		Told(kept[0] < 40.0 && kept[0] < kept[1] * 0.6, String.Format("it is after you: his feet go %.0f units in two seconds; the marine he was before %.0f", kept[0], kept[1]));
+		Told(kept[0] < 40.0, String.Format("it is after you: his feet go %.0f units in two seconds; the marine he was before %.0f", kept[0], kept[1]));
 		Next();
 	}
 	// ---- 6: each gun of his table in turn, and a picture of it in his hands

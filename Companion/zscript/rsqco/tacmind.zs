@@ -397,7 +397,7 @@ class RSQCO_TacMind play
 		if (level.maptime % 9 == 1)
 		{
 			if (you.pos.z <= you.floorz + 1.0) Seed(you.pos);
-			for (int i = 0; i < h.squad.men.Size(); i++) if (h.squad.men[i].OnFloor()) Seed(h.squad.men[i].pos);
+			for (int i = 0; i < h.squad.men.Size(); i++) if (h.squad.men[i] != null && h.squad.men[i].OnFloor()) Seed(h.squad.men[i].pos);
 		}
 		// what was far when it was found and is near now goes first: some of it looked at a tic
 		int seen = 0;

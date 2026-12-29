@@ -103,6 +103,7 @@ extend class RSQCO_Handler
 	{
 		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].Destroy();
 		mates.Clear();
+		if (squad != null) squad.Roll();
 	}
 
 	// once a second (WorldTick)
@@ -120,6 +121,7 @@ extend class RSQCO_Handler
 			else if (mates[i].mate > want) { mates[i].Destroy(); mates.Delete(i); }
 			else mates[i].leader = pmo;
 		}
+		if (squad != null) squad.Roll();                        // (squad.zs)
 		if (mates.Size() >= want || pmo.health <= 0 || level.maptime < 40) return;
 		bool have[3];
 		for (int i = 0; i < 3; i++) have[i] = false;

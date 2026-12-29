@@ -169,6 +169,15 @@ extend class RSQCO_Squad
 			if (all.Size() > 8) { all.Pop(); bad.Pop(); }
 		}
 	}
+	// DOES HE NEED IT NOW? One that shoots is after him, or he has just been hit, or it is a hard fight. Else he stands and shoots: cover costs him shots (thirty seconds in
+	// the training room, 2026-12-29: 38 from cover, 88 without)
+	private bool TsWanted(RSQCO_Marine r, RSQCO_Marine m)
+	{
+		if (tsNow.Size() == 0) return false;
+		if (m.health < 50 || (m.hurtTic > 0 && level.maptime < m.hurtTic + 105) || r.BnBand() >= 2) return true;
+		for (int i = 0; i < tsNow.Size(); i++) if (tsNow[i].target == m) return true;
+		return false;
+	}
 	private Actor TsNearest(Vector2 p)
 	{
 		Actor on = null;
@@ -229,11 +238,13 @@ extend class RSQCO_Squad
 		{
 			let mo = tsNow[i];
 			if (RSQCO_Tac.CoverAt(m.tsAt, mo.pos) != RSQCO_Tac.OPEN) continue;
-			if (RSQCO_Tac.Clear(mo.pos + (0, 0, mo.height * 0.75), m.tsAt + (0, 0, 24.0))) { bare++; if (i == 0) worst = true; }
+			if (RSQCO_Tac.Clear(mo.pos + (0, 0, mo.height * 0.75), m.tsAt + (0, 0, 24.0))) { bare++; if (i == 0 && mo.target == m) worst = true; }
 		}
-		m.tsBare = worst || bare > RSQCO_Tac.MayBare(tsNow.Size()) ? m.tsBare + 1 : 0;
-		if (m.tsBare >= 2) { nTsFlanked++; return "they have come round it"; }
-		if (m.tsThere && m.foeSeen < now - 90 && m.loadUntil < now) return "he sees none of them from there";
+		// (the worst of them is another one every moment, so it counts only while it is after him; and one may always look in: they walk about. He had run from spot to spot, 24
+		// times out of 23 spots, in the start of 2026-12-29)
+		m.tsBare = worst || bare > max(RSQCO_Tac.MayBare(tsNow.Size()), 1) ? m.tsBare + 1 : 0;
+		if (m.tsBare >= 3) { nTsFlanked++; return "they have come round it"; }
+		if (m.tsBlind > 30) return "he sees none of them from there";
 		return "";
 	}
 	private void TsSeek(RSQCO_Marine r, RSQCO_Marine m, PlayerPawn you, String why)
@@ -243,7 +254,7 @@ extend class RSQCO_Squad
 		Actor on = m.foe != null && r.Hostile(m.foe) ? m.foe : TsNearest(m.pos.xy);
 		let g = m.Gun();
 		TsShooters(m, tsNow);
-		bool ok = on != null && g != null && g.shot != RSQCO_Gun.S_MELEE && tsNow.Size() > 0;
+		bool ok = on != null && g != null && g.shot != RSQCO_Gun.S_MELEE && TsWanted(r, m);
 		if (ok)
 		{
 			double ideal = m.IdealDist(g);
@@ -549,6 +560,7 @@ extend class RSQCO_Marine
 	int tsKind;                     // what cover it is (TacMap's ECover)
 	bool tsHide; int tsTurn;        // behind it just now; until when so
 	int tsSince, tsNext, tsBare, tsLane;
+	int tsBlind;                    // tics he has stood out of it, able to shoot, and seen none of them
 	bool tsMine;                    // he has claimed something
 	bool tsLow; int tsLowTic; double tsTall;      // his box is a ducking man's; when he last said so
 	bool tsBackOn, tsBackGo; Vector3 tsBackAt;      // a retreat: cover beside the way, and he has left the way for it
@@ -579,7 +591,7 @@ extend class RSQCO_Marine
 		if (mwWhy == MW_COVER) MwDrop();
 		TsUp();
 		tsOn = true; tsThere = false; tsAt = spot; tsPeek = stepTo; tsKind = kind;
-		tsSince = level.maptime; tsBare = 0; tsLane = 0; tsHide = false; tsTurn = level.maptime;
+		tsSince = level.maptime; tsBare = 0; tsLane = 0; tsHide = false; tsTurn = level.maptime; tsBlind = 0;
 		sqOn = null; sqWay.Clear(); sqTo = spot.xy; sqI = 0; sqStuck = 0; sqTic = level.maptime;
 		// (place.zs's own words for it: the others see his place, and that he is on his way. mates.zs MatePlace, squad.zs MayStep)
 		wsSpot = spot.xy; wsHas = true; wsThere = false; wsBent = false; wsStage = 0; wsDoor = false; wsEase = false;
@@ -673,6 +685,7 @@ extend class RSQCO_Marine
 		if (tsThere)
 		{
 			TsPosture(p);
+			if (foe != null && foeSeen >= now - 2) tsBlind = 0; else if (!tsHide && now >= loadUntil) tsBlind++;
 			Vector2 to = !tsHide && TsSteps() ? tsPeek.xy : tsAt.xy;
 			Vector2 d = to - pos.xy;
 			double left = d.Length();

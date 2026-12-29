@@ -238,7 +238,7 @@ extend class RSQCO_Marine
 			}
 			let p = SqPlan();
 			if (p != null && (p.tsOneTic == now || p.tsSkBy != null)) { mxGoAt = now + 2; return false; }      // (another's question first)
-			if (!KxOdds(0.9)) { mxGoOff = true; return false; }
+			// (one time in ten he did not, by a throw of the dice: you can not tell that from a marine who does not check)
 			// THE LEVEL KNOWS WHERE ONE SEES ROUND IT (tacmind.zs): the nearest square by him from which its place shows, with floor all the way. (Eight guesses along the
 			// line to the edge, below, found none in the start of 2026-12-28)
 			if (p != null && hand.TacReady())
@@ -250,6 +250,7 @@ extend class RSQCO_Marine
 					double w = (q - pos.xy).Length();
 					if (w >= 20.0 && w <= MX_FAR_GO && (q - leader.pos.xy).Length() <= MxReach() && !InYourFire(q) && RSQCO_Tac.Straight(self, pos, p.tsFAt)) { MxCheckGo(q); return true; }
 				}
+				Say("MIND no place near by to look round it from");
 			}
 		}
 		if (mxGoWalk)

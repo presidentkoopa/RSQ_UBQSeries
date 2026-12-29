@@ -306,14 +306,20 @@ class RSQCO_Squad play
 	// seen from the middle of them: how far round are a and b from one another
 	double Apart(Vector2 a, Vector2 b) { return abs(Actor.DeltaAngle(Yaw(a - mid), Yaw(b - mid))); }
 
+	// WHO IS OF IT. Asked anew at once when one goes (mates.zs Muster): the level's map goes through this list before the plan does, and one who was no more in it stopped
+	// every script (the start of 2026-12-29 03:18, three men and then one)
+	void Roll()
+	{
+		men.Clear();
+		if (h.marine != null) men.Push(h.marine);
+		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i] != null) men.Push(h.mates[i]);
+	}
 	// ==== once a tic (handler.zs WorldTick)
 	void Tick(PlayerPawn you)
 	{
 		double t0 = MSTimeF();
 		int now = level.maptime;
-		men.Clear();
-		if (h.marine != null) men.Push(h.marine);
-		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i] != null) men.Push(h.mates[i]);
+		Roll();
 		for (int i = 0; i < men.Size(); i++) if (men[i].sqOf != self) { men[i].sqRole = 0; men[i].sqOf = self; men[i].sqWay.Clear(); men[i].sqOn = null; men[i].sqArm = 0; men[i].sqKneel = 0; men[i].TsDrop("a game loaded"); }      // (a game loaded)
 		let r = men.Size() > 0 ? men[0] : null;
 		live = r != null && r.BrainOn() && Asked() && you.health > 0 && (!r.InHall() || r.HallTactics()) && !(level.MapName.Left(5) ~== "RSQAR") && !r.NotYours();
