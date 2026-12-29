@@ -177,7 +177,7 @@ butt   0.0
 muzzle 48.4
 shot   missile BFGBalle 1 0 burst 384
 rate   90
-mag    1    reload 700
+mag    0    reload 700
 sound  fire weapons/bfgf  reload weapons/bfgbattout
 fires  RSQCH_Guns
 big yes

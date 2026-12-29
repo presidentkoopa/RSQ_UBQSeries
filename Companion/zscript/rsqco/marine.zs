@@ -848,6 +848,7 @@ class RSQCO_Marine : Actor
 			if (Bursts(g))
 			{
 				if (far < BlastHim(g) + 96.0) return 0;                                         // never near
+				if (g.big && !duelOn && level.maptime < bigNext) return 0;                       // (it charges on his back: Shoot)
 				if (g.big) return boss || hp >= 500 || bnWho.Size() >= 9 ? 95.0 : 0.0;
 				if (g.missile ~== "BFGBall") return (boss || hp >= 500) ? 95.0 : 0.0;          // the big one is for the big ones
 				return hp >= 150 ? 85.0 : hp >= 60 ? 40.0 : 5.0;
@@ -1219,6 +1220,7 @@ class RSQCO_Marine : Actor
 	//   a saw       what is inside its reach in front of him is cut.
 	const BLAST_YOU = 200.0;
 	const BLAST_HIM = 160.0;
+	int bigNext;                // when the big one is charged again
 	int rounds;                 // left in the gun (a gun with no magazine: never counted)
 	RSQCO_Gun roundsOf;
 	int loadUntil;
@@ -1326,6 +1328,8 @@ class RSQCO_Marine : Actor
 		FitAlert();                                             // a gun is heard, unless it is quietened (attach.zs); what it wakes comes for the player, as his own would
 		if (body != null) body.Fired();
 		if (g.mag > 0) rounds--;
+		// THE BIG ONE CHARGES ON HIS BACK, and he goes on with another gun: he had stood there loading it, a hundred tics and more without a shot (the start of 2026-12-29 03:25)
+		if (g.big) { bigNext = now + max(g.reload, 350); chooseTic = now + 14; }
 		if (Kitted() && g != own && g != Sidearm())
 		{
 			class<Ammo> at = AmmoOf(g);

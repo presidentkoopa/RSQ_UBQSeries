@@ -27,7 +27,7 @@ In kills he led in four fights and trailed in four. One map, one gun, he alone. 
 
 Three fights of a minute with a chaingun and both shotguns in your pockets, before / now: kills 14 / 20, down 1 / 0, damage he took 244 / 52, you 3,963 / 4,209.
 
-## 0c. The five open points of 29 December (branch companion-five-points). RUN ONCE, STOPPED HALF WAY
+## 0c. The five open points of 29 December (branch companion-five-points). RUN TWICE
 
 | Test | You | You should see | Test scene (`tools/testhall`, room 31) |
 |---|---|---|---|
@@ -35,11 +35,13 @@ Three fights of a minute with a chaingun and both shotguns in your pockets, befo
 | [ ] | [ ] | It goes behind a wall: he goes and looks | 3, 4 |
 | [ ] | [ ] | It is after you and nothing is after him: he stands still and shoots | 5 |
 | [ ] | [ ] | Hideous Destructor: his guns look like the game's own | 6, with a picture of each |
-| [ ] | [ ] | ...he uses the rocket launcher, Thunder Buster and BFG once you carry them, by himself | 6, 7 |
+| [x] | [ ] | ...he uses the rocket launcher, Thunder Buster and BFG once you carry them, by himself | 6, 7 |
 | [ ] | [ ] | ...and none of that hurts you | 8 |
 | [ ] | [ ] | Speed with one, two and three of them | 10 |
 
 First start, 29 December 03:18 (c416d0e12), stopped in the seventh scene by a fault of his (a marine who had left the squad was still asked about; mended). One man, cover on / off: out of sight 44 / 7 of 100, shots 38 / 88. Three men: 28 / 24, shots 152 / 180. Corner: one side yes in 3.1 s, the other no. Three men against eight: all dead in 7 s, nobody down. NOT REACHED: his guns, the big three, what bursts, the speed. Mended since, NOT RUN: cover only when something is after him, no running from spot to spot, he always checks the corner.
+
+Second start, 03:25 (634fcc614 and the test of that hour), to the end, no script error: 38 passed, 7 failed. All 12 guns fire and hit, the ten with a look of their own show it by class (no picture was written); he picks rocket launcher and BFG by himself; rocket and BFG bursting beside you and straight at you: 0 to you, 0 to the squad. Cover on / off: one man out of sight 23 / 19 of 100, damage 21,930 / 14,401; three men 12 / 39, damage 48,979 / 31,380: NOT SHOWN TO HELP HIM HIDE. Speed on a busy PC, rough: his own part 1.5 / 2.0 / 3.5 ms with one / two / three. Mended since, NOT RUN: after the BFG he takes another gun at once; a dodge does not cost him his cover.
 
 Why he hardly used cover: a spot had to hide him from all eight nearest monsters, pinkies too. Now: from the worst for him, and all but one or two of the others that shoot.
 

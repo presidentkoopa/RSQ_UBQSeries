@@ -582,7 +582,8 @@ extend class RSQCO_Marine
 	bool TsFit()
 	{
 		if (sqRole != 0 || !SqFit() || (mate == 0 && sgRet != 0) || (mwWhy != 0 && mwWhy != MW_COVER)) return false;
-		if (!OnFloor() && mwWhy != MW_COVER) return false;
+		// (a dodge, a knock: for that he does not give up his spot, he goes back to it)
+		if (!OnFloor() && mwWhy != MW_COVER && !(tsOn && pos.z - floorz < 48.0)) return false;
 		if (CurSector != null && CurSector.floordata != null && !tsOn) return false;
 		return Distance2D(leader) < Leash() + 160.0;
 	}
@@ -663,7 +664,7 @@ extend class RSQCO_Marine
 	bool TsMove()
 	{
 		let p = SqPlan();
-		if (!tsOn || p == null || sqRole != 0) return false;
+		if (!tsOn || p == null || sqRole != 0 || (!OnFloor() && mwWhy != MW_COVER)) return false;
 		int now = level.maptime;
 		sqFast = 0;
 		// (a short way he goes with his gun on it, and shoots: at a run he looks where he runs)
