@@ -1,0 +1,2 @@
+// TEST ONLY, NOT COMPILED, NOT RUN
+GameInfo { AddEventHandlers = "RSQTM_Test" }

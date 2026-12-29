@@ -35,7 +35,7 @@ extend class RSQCO_Marine
 		if (bmHands == null || !RSQCO_Hands.InVR(leader)) return false;
 		for (int h = 0; h < 2; h++)
 		{
-			if (bmHands.shut[h] || !bmHands.Bare(leader.player, h)) continue;
+			if (bmHands.HisGrip(leader, h) || !bmHands.Bare(leader.player, h)) continue;
 			Vector3 p = h == 0 ? leader.AttackPos : leader.OffhandPos;
 			if (p.z < leader.player.viewz - 2.0) continue;
 			Vector2 toHim = pos.xy - leader.pos.xy, arm = p.xy - leader.pos.xy;

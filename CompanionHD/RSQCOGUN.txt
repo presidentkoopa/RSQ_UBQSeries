@@ -2,6 +2,9 @@
 // chooses; what flies is Hideous Destructor's own bullet (zscript.txt, RSQCH_Guns). What a gun looks like and where it is held (piece, main, off, butt, muzzle)
 // is written by tools/take_hd_guns.py from Hideous Destructor's own pictures; the rest by hand.
 
+// His grenades: Hideous Destructor's own frag (zscript.txt, Frag)
+nade   HDFragGrenadeAmmo RSQCH_Guns
+
 gun    HDPistol
 name   "9mm Pistol"
 piece  RSQCH_PistolBody
@@ -77,6 +80,12 @@ rate   4
 mag    50   reload 90
 sound  fire weapons/rifle  reload weapons/rifleload
 fires  RSQCH_Guns
+// (its launcher, when yours has one. Far enough off that it does not burst by him)
+alt    shot missile RocketGrenade 1 0 burst 256
+alt    rate 70
+alt    sound fire weapons/grenadeshot
+alt    use 0
+alt    when far 330 crowd 3 big 400
 
 gun    Slayer
 name   "Slayer"
@@ -106,6 +115,12 @@ rate   12
 mag    30   reload 100
 sound  fire weapons/bigrifle  reload weapons/libclick2
 fires  RSQCH_Guns
+// (its launcher, when yours has one. Far enough off that it does not burst by him)
+alt    shot missile RocketGrenade 1 0 burst 256
+alt    rate 70
+alt    sound fire weapons/grenadeshot
+alt    use 0
+alt    when far 330 crowd 3 big 400
 
 gun    BossRifle
 name   "Boss Rifle"
@@ -160,7 +175,8 @@ main   -12.30 -2.78 -13.39
 off    34.42 -3.91 -14.77
 butt   0.0
 muzzle 68.1
-shot   hitscan 1 1.6 35 60
+// (0: ThunderZap has a spread of its own, 1.2 degrees)
+shot   hitscan 1 0 35 60
 rate   7
 mag    40   reload 105
 sound  fire weapons/plasidle  reload weapons/plasload

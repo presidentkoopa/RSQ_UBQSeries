@@ -20,7 +20,7 @@ extend class RSQCO_Marine
 
 	bool ShoulderHand(int h)
 	{
-		if (!shoHands.shut[h]) return false;
+		if (!shoHands.HisGrip(leader, h)) return false;
 		if (!shoHands.Bare(leader.player, h)) return false;             // (the hand signs' own test: hands.zs)
 		Vector3 fist = h == 0 ? leader.AttackPos : leader.OffhandPos;
 		if (abs(fist.z - (pos.z + height * SHO_AT)) > SHO_TALL) return false;

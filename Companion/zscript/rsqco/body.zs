@@ -257,6 +257,26 @@ class RSQCO_Body play
 	// (CalculateLandPrediction), which is 1.42 at his 4.02 cm a unit. Below it a stair is a stair, not a landing.
 	const LAND_FROM = 1.42;
 	bool snapNow;
+	const KEEPS = 0.004;        // map units: a piece that has moved less than this stays where it is, 0.16 mm at his size (THIS LANE'S). It is measured from where the piece
+	                            // is, so nothing adds up. Putting a thing somewhere, the engine unlinks it, looks for its sector and its floor, and links it again
+
+	// THE TABLE OF HIS FILMED MOVES, ONE FOR ALL OF THEM: 6,000 lines of text, and each marine read it for himself as he came and after every load
+	static RSQCO_Moves Films()
+	{
+		let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		if (h == null) return RSQCO_Moves.Load();
+		if (h.films == null) h.films = RSQCO_Moves.Load();
+		return h.films;
+	}
+	// the films he stands and walks by, found by name once: 0 standing, 1 walking, 2 running, 3 backing off, 4 and 5 to his left and right
+	transient RSQCO_Moves gaitsOf;
+	transient int gaitClip[6];
+	private int GaitOf(int i)
+	{
+		static const String GAITS[] = { "ready", "walk", "run", "back", "sidel", "sider" };
+		if (gaitsOf != mv) { gaitsOf = mv; for (int k = 0; k < 6; k++) gaitClip[k] = mv.Find(GAITS[k]); }
+		return gaitClip[i];
+	}
 
 	static RSQCO_Body Create(int k)
 	{
@@ -353,7 +373,9 @@ class RSQCO_Body play
 		a.Scale = (gs, gs);
 		a.angle = ang; a.pitch = pit; a.roll = rol;
 		a.bInvisible = !shown;
-		a.SetOrigin(mp, !(fresh || snapNow || (mp - a.pos).Length() > 96.0));
+		double gone = (mp - a.pos).Length();
+		bool jump = fresh || snapNow || gone > 96.0;
+		if (jump || gone > KEEPS) a.SetOrigin(mp, !jump);
 	}
 
 	// from a to b as t goes from t0 to t1, starting and stopping gently
@@ -383,7 +405,9 @@ class RSQCO_Body play
 		a.Scale = (gs, gs);
 		a.angle = ang; a.pitch = pit; a.roll = rol;
 		a.bInvisible = !shown;
-		a.SetOrigin(mp, !(fresh || snapNow || (mp - a.pos).Length() > 96.0));
+		double gone = (mp - a.pos).Length();
+		bool jump = fresh || snapNow || gone > 96.0;
+		if (jump || gone > KEEPS) a.SetOrigin(mp, !jump);
 	}
 
 	// A ONE-OFF MOVE, played through once over whatever he was doing: a dive roll, getting up. yaw: which way it faces in
@@ -391,7 +415,7 @@ class RSQCO_Body play
 	void DoMove(String name, double yaw, double rate)
 	{
 		if (!captured) return;
-		if (mv == null) mv = RSQCO_Moves.Load();
+		if (mv == null) mv = Films();
 		if (!mv.ok) return;
 		int c = mv.Find(name);
 		if (c < 0) return;
@@ -487,11 +511,40 @@ class RSQCO_Body play
 		a.pitch = pit;
 		a.roll = rol;
 		// a new piece, or the marine was put somewhere else: land there, do not streak across the map
-		bool jump = a.fresh || snapNow || (mp - a.pos).Length() > 96.0;
-		a.SetOrigin(mp, !jump);
+		double gone = (mp - a.pos).Length();
+		bool jump = a.fresh || snapNow || gone > 96.0;
+		if (jump || gone > KEEPS) a.SetOrigin(mp, !jump);
 		a.fresh = false;
 		int ws = i >= P_GUN ? sprGun : spr;
 		if (a.sprite != ws) a.sprite = ws;
+	}
+
+	// the pose of this tic out of the film's and what is left of the one before (Pose has just sampled mv.cur; seam: a new move begins)
+	private void Blend(bool seam)
+	{
+		// (RSQCO_Spring.Toward written out for a goal of 0. Its half-life is one for all 38 numbers, so its exponent is one too: it was worked out 38 times a tic)
+		double y = (4.0 * 0.69314718056) / (HL_SEAM + 0.00001) / 2.0;
+		double e = exp(-y);
+		for (int k = 0; k < RSQCO_Moves.W; k++)
+		{
+			double film = mv.cur[k];
+			if (!moHas) { off[k] = 0; offV[k] = 0; }
+			else if (seam)
+			{
+				// a new move (Holden's inertialize_transition: the misfit is what was shown less the new move, in place and in
+				// speed): carry over how far the pose he is in stands from it, and how fast the two are parting
+				double going = clamp(mo[k] - moWas[k], -0.3, 0.3);
+				off[k] = clamp(mo[k] + going - film, -2.0, 2.0);      // (nothing in a pose is over 1 or so: a part of a leg's length, or of a line of length 1)
+				offV[k] = clamp(going - (film - moDst[k]), -0.3, 0.3);
+			}
+			double j0 = off[k], v0 = offV[k];
+			double j1 = v0 + j0 * y;
+			off[k] = e * (j0 + j1);
+			offV[k] = e * (v0 - j1 * y);
+			double shown = film + off[k];
+			moWas[k] = moHas ? mo[k] : shown;
+			mo[k] = shown;
+		}
 	}
 
 	// m: the marine. face: which way its chest should go. look: a point in the map its head should turn to. doing: 0 idle, 1 walking, 2 a hand up, 3 a nod, 4 a shake of the head, 5 down, 6 up a ledge
@@ -594,7 +647,7 @@ class RSQCO_Body play
 
 		// ---- HIS CAPTURED MOVES. Standing, walking, running and backing off, his hips, the turn of his chest and his feet
 		// are a filmed man's (moves.zs). Down on a knee and up a ledge stay hand-written, and he eases between the two.
-		if (captured && mv == null) mv = RSQCO_Moves.Load();
+		if (captured && mv == null) mv = Films();
 		bool useMo = captured && mv != null && mv.ok;
 		double legLen = (RSQCO_B.LegL1(kind, 0) + RSQCO_B.LegL2(kind, 0)) * sc;
 		if (!useMo) shotOn = false;
@@ -604,7 +657,7 @@ class RSQCO_Body play
 		double moWant = shotOn ? shotYaw : chestYaw;
 		if (useMo)
 		{
-			int c = RestFilm(mv.Find("ready"));                      // (sat or lying: couch.zs)
+			int c = RestFilm(GaitOf(0));                             // (sat or lying: couch.zs)
 			if (shotOn)
 			{
 				c = shotClip;
@@ -621,8 +674,8 @@ class RSQCO_Body play
 				double rel = Actor.DeltaAngle(chestYaw, going);        // + is to his left
 				double a = abs(rel);
 				moWay = a < (moWay == 0 ? 62.0 : 48.0) ? 0 : (a > (moWay == 3 ? 118.0 : 132.0) ? 3 : (rel > 0 ? 1 : 2));
-				c = mv.Find(moWay == 3 ? "back" : (moWay == 1 ? "sidel" : (moWay == 2 ? "sider" : (moRun ? "run" : "walk"))));
-				if (c < 0) { c = mv.Find(moRun ? "run" : "walk"); moWay = 0; }
+				c = GaitOf(moWay == 3 ? 3 : (moWay == 1 ? 4 : (moWay == 2 ? 5 : (moRun ? 2 : 1))));
+				if (c < 0) { c = GaitOf(moRun ? 2 : 1); moWay = 0; }
 				moWant = going + (moWay == 3 ? 180.0 : (moWay == 1 ? -90.0 : (moWay == 2 ? 90.0 : 0.0)));
 			}
 			if (c < 0) c = 0;
@@ -649,22 +702,7 @@ class RSQCO_Body play
 			moClip = c;
 			if (seam && moHas) { mv.Sample(c, moT - 1.0); for (int k = 0; k < RSQCO_Moves.W; k++) moDst[k] = mv.cur[k]; }
 			mv.Sample(c, moT);
-			for (int k = 0; k < RSQCO_Moves.W; k++)
-			{
-				if (!moHas) { off[k] = 0; offV[k] = 0; moWas[k] = mv.cur[k]; }
-				else if (seam)
-				{
-					// a new move (Holden's inertialize_transition: the misfit is what was shown less the new move, in place and in
-					// speed): carry over how far the pose he is in stands from it, and how fast the two are parting
-					double going = clamp(mo[k] - moWas[k], -0.3, 0.3);
-					off[k] = clamp(mo[k] + going - mv.cur[k], -2.0, 2.0);      // (nothing in a pose is over 1 or so: a part of a leg's length, or of a line of length 1)
-					offV[k] = clamp(going - (mv.cur[k] - moDst[k]), -0.3, 0.3);
-				}
-				moWas[k] = mo[k];
-				[off[k], offV[k]] = RSQCO_Spring.Toward(off[k], offV[k], 0, HL_SEAM);
-				mo[k] = mv.cur[k] + off[k];
-			}
-			if (!moHas) { for (int k = 0; k < RSQCO_Moves.W; k++) moWas[k] = mo[k]; }
+			Blend(seam);
 			moHas = true;
 		}
 		moYaw += clamp(Actor.DeltaAngle(moYaw, moWant), -25.0, 25.0);

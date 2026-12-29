@@ -1,0 +1,4 @@
+// TEST ONLY, NOT COMPILED, NOT RUN. In his training room (RSQ Controls, map RSQCLASS, room 31), as tools/testhall. What it says: PLAN.md and the head of zscript.txt.
+// -skill 4, +map RSQCLASS: Hideous Destructor, RS_HideousVR, RSQ_Controls, RSQ_Companion, RS_HideousCompanion, RSQ_Companion_HDGuns, this folder. Without Hideous Destructor scenes 8 and 9 are skipped.
+// One scene alone: rsqtm 101 to 113 in the place of rsqtm 1. "MORE END" is the end of it. The log is log-more.txt or more, beside the engine.
+logfile more; wait 40; rsqct_goto 31; wait 40; rsqtm 1; wait 34000; quit

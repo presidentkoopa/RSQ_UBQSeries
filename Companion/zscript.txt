@@ -80,5 +80,6 @@ version "4.14"
 #include "zscript/rsqco/sharprival.zs" // ...and against you: his aim by how you cross his view, cover, his step, a room by its ways in, the gun he drops (extends RSQCO_Marine; after sharp.zs)
 #include "zscript/rsqco/tacmind.zs"   // what the squad knows of the level: floor, rooms, ways, cover, danger (extends RSQCO_Handler; after squad.zs)
 #include "zscript/rsqco/mapway.zs"    // he learns the map and finds his own way about it (extends RSQCO_Marine and RSQCO_Handler; after squad.zs and cutoff.zs)
+#include "zscript/rsqco/sides.zs"     // sides: you against Rip and his men, or some of them with you (extends RSQCO_Marine and RSQCO_Handler; after squad.zs, tacsquad.zs, rival.zs and sharprival.zs)
 #include "zscript/rsqco/wristcam.zs"  // RSQCO_WristCam: what he sees, on a screen on your wrist
 #include "zscript/rsqco/help.zs"      // RSQCO_HelpMenu: how to use him, from his options page and from F1 when RSQ Controls is not loaded

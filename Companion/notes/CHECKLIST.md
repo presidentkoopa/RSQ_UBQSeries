@@ -45,6 +45,24 @@ Second start, 03:25 (634fcc614 and the test of that hour), to the end, no script
 
 Why he hardly used cover: a spot had to hide him from all eight nearest monsters, pinkies too. Now: from the worst for him, and all but one or two of the others that shoot.
 
+## 0d. The rest of the list (branch companion-finish-list). WRITTEN AND READ THROUGH, NOT COMPILED, NOT RUN
+
+| Test | You | You should see |
+|---|---|---|
+| [ ] | [ ] | He takes cover beside you when you stop |
+| [ ] | [ ] | Falling back, they go from cover to cover, he alone too |
+| [ ] | [ ] | 1 v 1: he goes behind something to load, and comes out again |
+| [ ] | [ ] | 1 v 1 and Hunt Me: now and then he leaps to a side |
+| [ ] | [ ] | Hunt Me: he searches a room by its doors |
+| [ ] | [ ] | Against Me with two or three of them: a team fight. His menu, Against Me Teams: Rip Alone, All Of Them, One With You, Two With You |
+| [ ] | [ ] | A modded gun's second way to fire, where its table has one; the launcher under the ZM66 and the Liberator in Hideous Destructor |
+| [ ] | [ ] | He throws Hideous Destructor's own grenade; no grenade into a low ceiling |
+| [ ] | [ ] | Training room, SQUAD TACTICS: they choose their places; the last step is a real fight |
+| [ ] | [ ] | Hideous Destructor: in a 1 v 1 your bullets hit him |
+| [ ] | [ ] | Save and load in the middle of a fight |
+
+Scenes for it: `tools/testmore`, how to start the rest: PLAN.md there.
+
 ## 1. Bugs found on the way
 
 | Test | You | What | State |
@@ -117,6 +135,7 @@ Written, reviewed, seven faults mended. Compiled on both engines, not run yet.
 | [ ] | [ ] | Takes cover to load, and comes out again | written |
 | [ ] | [ ] | Searches a room by its doors | written |
 | [x] | [ ] | Changes his step when you have him in your sights | written |
+| [ ] | [ ] | Leaps to a side, or slantwise in, when you have him in your sights or a missile comes | written |
 
 ## 6. He stays your partner
 
@@ -150,4 +169,4 @@ Written, reviewed, seven faults mended. Compiled on both engines, not run yet.
 
 - **His voice.** Needs sounds from you.
 - Alternate fire of modded guns: needs a word in each gun's table.
-- A jump in the middle of a gunfight against you.
+- (The jump in the middle of a gunfight against you is written: section 5.)

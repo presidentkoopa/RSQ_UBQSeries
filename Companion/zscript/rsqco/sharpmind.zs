@@ -5,6 +5,7 @@
 //   1 WHERE IT COMES OUT   what he fought is out of sight: his gun goes to the edge it will come round, on the side it was going to; none there, the side it went in at.
 //                          He guesses by its last steps, not by where it really is
 //   2 HE CHECKS            it stays away, you are safe and near, nobody else is at either of you: a few steps to where he can look round that edge, and back.
+//                          The nearest place that sees where it should be, looked for on both sides alike (MxSeekStep). "MIND he does not go and look:" in the log says why not.
 //                          Once for each time it is lost, one of them at a time. A part in the squad's plan, or a spot of cover, comes first
 //   3 STANDING GUARD       told to stay he watches the ways in, turn by turn, with a glance at you between (the level's own gates, or openings he looks for)
 //   4 HE HAS TO SEE IT     a monster far off, still, in the dark or half behind something takes him a moment. One near, one that attacks, one that is at you: none
@@ -25,6 +26,8 @@ extend class RSQCO_Marine
 	const MX_TRIES = 8;             // ...a side
 	const MX_LOOK_FOR = 120;        // tics on the way to the corner, or back, at the most
 	const MX_FAR_GO = 320.0;        // no longer walk than this
+	const MX_RINGS = 60;            // places he looks for one to see round it from: six rings, five angles, two sides
+	const MX_BEHIND = 72.0;         // it went no way he could tell: so far about where it was last
 	const MX_WAYS = 12;
 	const MX_GUARD_FROM = 50.0;     // moved so far, the ways in are others (ReGameDLL)
 	const MX_NOTICE_IN = 300.0;     // (YaPB)
@@ -38,7 +41,11 @@ extend class RSQCO_Marine
 	// 2
 	int mxGo, mxGoTic, mxGoAt, mxGoTry, mxGoStuck;      // mxGo: 0 not, 1 on his way, 2 there, 3 back
 	bool mxGoOff;                   // this one has been gone after, or is not to be
-	Vector2 mxGoTo, mxGoFrom, mxGoMaybe; bool mxGoWalk;
+	Vector2 mxGoTo, mxGoFrom, mxGoMaybe; bool mxGoWalk;      // mxGoWalk: from mxGoMaybe he would see it; can he walk there?
+	int mxSide, mxLead, mxHideTry, mxSeekI, mxSeekAgain;      // mxSide: the side it was going to, 1 his left; mxLead: which of three lengths of it is tried
+	bool mxSideKnown, mxShort, mxPlaceOk, mxNoPlace;
+	transient bool mxHere;          // false: he is new, or a game has been loaded (MxTick)
+	String mxWhyNot;                // what he has last said keeps him from it
 	// 3
 	Array<double> mxWayX, mxWayY, mxWayZ;
 	Vector2 mxWaysAt; int mxWaysNext, mxWaysStep, mxWaysOf, mxWayI, mxTurnTic, mxGuardTic;      // mxWaysStep: 0 done, 1 gates, 2 a look round
@@ -67,9 +74,11 @@ extend class RSQCO_Marine
 	void MxTick()
 	{
 		int now = level.maptime;
+		// (begun now, or a loaded game: the level's rooms are numbered anew, so a look at the gates of one that was half done begins again)
+		if (!mxHere) { mxHere = true; if (mxWaysStep == 1) { mxWaysHad = false; mxWaysStep = 0; } }
 		if (!KxOn() || leader == null || isDown || duelOn || against || HallHolds())
 		{
-			mxStage = 0; mxEdgeOk = false; mxLostOf = null; mxGo = 0; mxMaybeOn = false;
+			mxLead = 0; mxStage = 0; mxEdgeOk = false; mxLostOf = null; mxGo = 0; mxMaybeOn = false;
 			return;
 		}
 		// (told to stay on his way to a corner: nothing else would ever end it, for Think does not come to MxCornerMove then)
@@ -84,37 +93,55 @@ extend class RSQCO_Marine
 	private bool MxLost()
 	{
 		int now = level.maptime;
-		if (foe == null) { mxStage = 0; mxEdgeOk = false; mxLostOf = null; mxGoWalk = false; return false; }
+		if (foe == null)
+		{
+			if (mxLostOf != null && mxLostOf.health > 0 && mxHidden && !mxGoOff && mxGo == 0) MxNotNow("he has let it go");
+			mxStage = 0; mxLead = 0; mxEdgeOk = false; mxLostOf = null; mxGoWalk = false; mxPlaceOk = false; mxHidden = false;
+			return false;
+		}
 		if (foeSeen >= now - 1)
 		{
 			// (he sees it. What he knows of its going is of this moment, and no later one)
 			mxLostOf = foe; mxLostSeen = foeSeen;
 			mxLostPace = (0, 0);
 			if (kxPaceOf == foe) mxLostPace = kxPace.xy;
-			mxStage = 0; mxEdgeOk = false; mxHunts = 0; mxGoOff = false; mxGoTry = 0; mxGoAt = 0; mxGoWalk = false;
+			mxStage = 0; mxLead = 0; mxEdgeOk = false; mxHunts = 0; mxHidden = false;
+			mxGoOff = false; mxNoPlace = false; mxPlaceOk = false; mxGoTry = 0; mxGoAt = 0; mxGoWalk = false; mxSeekAgain = 0; mxWhyNot = "";
 			return false;
 		}
 		if (foe != mxLostOf || foeSeen != mxLostSeen || now < foeSeen + MX_LOST_AT) return false;
-		if (sqRole != 0) { mxEdgeOk = false; return false; }        // (the squad has given him something to watch: tacsquad.zs)
-		if (mxGo != 0) return false;
+		if (sqRole != 0) { mxEdgeOk = false; MxNotNow("he has a part in the squad's plan"); return false; }        // (the squad has given him something to watch: tacsquad.zs)
+		if (mxGo != 0 || (gxHas && now < loadUntil + 18)) return false;      // (gxHas: he has stepped behind something himself, to load. It is where it was)
 		if (mxStage == 0) return MxGuessAt();
 		if (mxStage == 1) return MxEdgeStep();
-		// still gone: it has gone further, he thinks again, once
-		if (mxHunts < 2 && !mxGoWalk && now > mxEdgeTic + 80) { mxStage = 0; return false; }
+		// still gone, and nowhere to look from: it has gone further, he thinks again, once
+		if (mxGoOff && mxHunts < 2 && now > mxEdgeTic + 80) { mxStage = 0; mxLead = 0; return false; }
 		return MxCheckAsk();
 	}
-	// where it is by now, if it went on
+	// where it is by now, if it went on. Half as far, and half of that, when it can not have gone all the way: he had then taken it to be where he saw it last, and that place he
+	// mostly sees, so there was no corner to look round
 	private bool MxGuessAt()
 	{
-		mxHunts++;
-		mxStage = 1; mxTry = 0; mxMaybeOn = false; mxHidden = false;
+		if (mxLead == 0)
+		{
+			mxShort = mxHunts > 0 && !mxHidden;                     // (he could see where it should have been, and it was not there: it did not get so far)
+			mxHunts++;
+			mxTry = 0; mxMaybeOn = false; mxHidden = false; mxHideTry = 0; mxSeekI = 0; mxGoWalk = false; mxPlaceOk = false; mxSeekAgain = 0;
+			if (mxNoPlace) { mxNoPlace = false; mxGoOff = false; }
+			// LEFT AND RIGHT ALIKE. Standing, or going straight from him or to him, it counted as going to his left
+			Vector2 r = foeAt.xy - pos.xy;
+			double across = (r.x * mxLostPace.y - r.y * mxLostPace.x) / max(r.Length(), 1.0);
+			mxSideKnown = abs(across) > 0.3;
+			mxSide = mxSideKnown ? (across > 0 ? 1 : -1) : (random[RSQCO_Move](0, 1) == 0 ? 1 : -1);
+		}
 		mxGuess = foeAt;
 		Vector2 by = mxLostPace * double(MX_LEAD * mxHunts);
 		double len = by.Length();
-		bool ray = false;
-		if (len >= 16.0)
+		if (len > 192.0) by *= 192.0 / len;
+		by *= (mxShort ? 0.35 : 1.0) * (mxLead == 0 ? 1.0 : mxLead == 1 ? 0.5 : 0.25);
+		bool ray = false, good = false, far = by.Length() >= 16.0;
+		if (far)
 		{
-			if (len > 192.0) by *= 192.0 / len;
 			Vector2 q = foeAt.xy + by;
 			double z = FloorAt(q);
 			bool flies = foe.bNoGravity || foe.bFloat;
@@ -123,9 +150,12 @@ extend class RSQCO_Marine
 			if (level.IsPointInLevel(p + (0, 0, 8.0)) && (flies || abs(z - foeAt.z) <= 64.0))
 			{
 				ray = true;
-				if (WsRay(foeAt + (0, 0, 28.0), p + (0, 0, 28.0), true)) mxGuess = p;
+				good = WsRay(foeAt + (0, 0, 28.0), p + (0, 0, 28.0), true);
+				if (good) mxGuess = p;
 			}
 		}
+		if (far && !good && mxLead < 2) { mxLead++; return ray; }
+		mxLead = 0; mxStage = 1;
 		mxGuess.z += foe.height * 0.55;
 		return ray;
 	}
@@ -144,20 +174,20 @@ extend class RSQCO_Marine
 		if (far < 96.0 || mxTry > MX_TRIES * 2) { mxStage = 2; mxEdgeTic = level.maptime; return false; }
 		u /= far;
 		Vector2 side = (-u.y, u.x);
-		int first = (mxLostPace dot side) >= 0 ? 1 : -1;
 		int k = mxTry++;
 		if (k == 0)
 		{
 			// (he can see where it should be, and it is not there yet: it is behind something narrow, and that is where it comes out)
 			if (!WsRay(eye, mxGuess, false)) mxHidden = true;
-			else if ((mxGuess.xy - foeAt.xy).Length() > 16.0) { mxEdgeSide = first; MxEdgeHas(mxGuess); }
+			else if ((mxGuess.xy - foeAt.xy).Length() > 16.0) { mxEdgeSide = mxSide; MxEdgeHas(mxGuess); }
 			else { mxStage = 2; mxEdgeTic = level.maptime; }
 			return true;
 		}
-		// the side it was going to, all of it, then the other
-		mxEdgeSide = k <= MX_TRIES ? first : -first;
-		double aside = (k <= MX_TRIES ? k : k - MX_TRIES) * MX_STEP;
-		Vector2 q = mxGuess.xy + side * (aside * mxEdgeSide);
+		// the side it was going to, all of it, then the other; one and the other in turn when he can not tell
+		int out1 = k;
+		if (mxSideKnown) { mxEdgeSide = k <= MX_TRIES ? mxSide : -mxSide; if (k > MX_TRIES) out1 = k - MX_TRIES; }
+		else { mxEdgeSide = (k & 1) != 0 ? mxSide : -mxSide; out1 = (k + 1) / 2; }
+		Vector2 q = mxGuess.xy + side * (out1 * MX_STEP * mxEdgeSide);
 		Vector3 p = (q, mxGuess.z);
 		if (!(foe.bNoGravity || foe.bFloat))
 		{
@@ -191,27 +221,42 @@ extend class RSQCO_Marine
 	}
 
 	// ------------------------------------------------------------------------------------------------ 2: he checks the corner
-	// is it a time for it? Asked before, and all the while
-	private bool MxCheckFit()
+	// is it a time for it? Asked before, and all the while. "": yes; else what comes first
+	private String MxCheckWhy()
 	{
-		if (staying || tsOn || !SqFree() || mwWhy != 0 || RetreatOn() || heOn || waitTics > 0 || loadUntil > level.maptime) return false;
-		if (CurSector != null && CurSector.floordata != null) return false;
-		if (leader.health < 40 || health < 35 || BnBand() >= 2 || BnCover() || YouReload()) return false;
-		if (leader.vel.xy.Length() > WS_FAST || Distance2D(leader) > MxReach() + 32.0) return false;
+		if (staying) return "told to stay";
+		if (tsOn) return "he fights from cover";
+		// (SqFree, but on his way a step down in the floor is no end of it)
+		if (sqRole != 0 || !SqFit() || (mate == 0 && sgRet != 0) || !(OnFloor() || (mxGo != 0 && pos.z - floorz < 48.0))) return "he has something else on his hands";
+		if (mwWhy != 0) return "he is on a way of his own";
+		if (RetreatOn() || heOn) return "a retreat, or you are down";
+		if (waitTics > 0 || (CurSector != null && CurSector.floordata != null)) return "a door or a lift";
+		if (loadUntil > level.maptime) return "he loads";
+		if (leader.health < 40 || BnBand() >= 2 || BnCover() || YouReload()) return "you need him";
+		if (health < 35) return "he is badly hurt";
+		if (leader.vel.xy.Length() > WS_FAST) return "you run";
+		if (Distance2D(leader) > MxReach() + 32.0) return "he is too far from you";
 		// (another one, at you or at him: that is the fight)
 		for (int i = 0; i < bnWho.Size(); i++)
 		{
 			Actor mo = bnWho[i];
 			if (mo == null || mo == foe || (bnSeeYou[i] == 0 && bnSeeHim[i] == 0)) continue;
-			if (mo.target == leader || mo.target == self) return false;
+			if (mo.target == leader || mo.target == self) return "another one is at you or at him";
 		}
-		return true;
+		return "";
+	}
+	// (in the log, once for each reason that is new)
+	private void MxNotNow(String why)
+	{
+		if (why == mxWhyNot) return;
+		mxWhyNot = why;
+		Say("MIND he does not go and look: " .. why);
 	}
 	// (tacsquad.zs TsWatchOne) he is off to look round the corner it went behind, or about to: a way out to watch is another man's
 	bool MxMayCheck()
 	{
 		if (mxGo != 0) return true;
-		if (!KxOn() || mxGoOff || !mxHidden || mxLostOf == null || foe != mxLostOf || mxStage < 2 || level.maptime > foeSeen + 120) return false;
+		if (!KxOn() || mxGoOff || mxLostOf == null || foe != mxLostOf || (mxStage >= 2 && !mxHidden) || level.maptime > foeSeen + 120) return false;      // (mxStage under 2: he is still working out where it is)
 		if (hand != null) for (int i = -1; i < hand.mates.Size() && i < mate; i++)
 		{
 			RSQCO_Marine o = i < 0 ? hand.marine : hand.mates[i];
@@ -221,63 +266,114 @@ extend class RSQCO_Marine
 	}
 	private double MxReach() { return min(Leash(), FM_LEASH); }
 
-	// a place to look round it from: one a tic. True: he has looked along a line
+	// Still gone. First: is there anything to look behind, then a place to do it from, a line a tic, while he waits to go. True: he has looked along a line
 	private bool MxCheckAsk()
 	{
 		int now = level.maptime;
-		if (mxGoOff || !mxHidden) return false;                     // (mxHidden: he does not see where it should be. That he found no edge is no reason to stay: the level knows one, below)
+		if (mxGoOff) return false;
+		if (!mxHidden) return MxHideStep();
 		if (mxGoAt == 0) mxGoAt = max(now, foeSeen + random[RSQCO_Move](35, 60));      // (ReGameDLL goes after 70 to 140 tics; he forgets it at FORGET)
+		if (!mxPlaceOk) return MxSeekStep();
 		if (now < mxGoAt) return false;
-		if (mxGoTry == 0)
+		String why = MxCheckWhy();
+		if (why == "" && hand != null) for (int i = -1; i < hand.mates.Size(); i++)
 		{
-			if (!MxCheckFit()) { mxGoAt = now + 9; return false; }
-			if (hand != null) for (int i = -1; i < hand.mates.Size() && i < 8; i++)
-			{
-				RSQCO_Marine o = i < 0 ? hand.marine : hand.mates[i];
-				if (o != null && o != self && o.mxGo != 0) { mxGoAt = now + 18; return false; }
-			}
-			let p = SqPlan();
-			if (p != null && (p.tsOneTic == now || p.tsSkBy != null)) { mxGoAt = now + 2; return false; }      // (another's question first)
-			// (one time in ten he did not, by a throw of the dice: you can not tell that from a marine who does not check)
-			// THE LEVEL KNOWS WHERE ONE SEES ROUND IT (tacmind.zs): the nearest square by him from which its place shows, with floor all the way. (Eight guesses along the
-			// line to the edge, below, found none in the start of 2026-12-28)
-			if (p != null && hand.TacReady())
-			{
-				Vector3 at = (mxGuess.xy, mxGuess.z - foe.height * 0.55);
-				if (p.TsSpot(self, pos, 288.0, RSQCO_Tac.SEES | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT, at, 96.0, 1000.0, 0.0))
-				{
-					Vector2 q = p.tsFAt.xy;
-					double w = (q - pos.xy).Length();
-					if (w >= 20.0 && w <= MX_FAR_GO && (q - leader.pos.xy).Length() <= MxReach() && !InYourFire(q) && RSQCO_Tac.Straight(self, pos, p.tsFAt)) { MxCheckGo(q); return true; }
-				}
-				Say("MIND no place near by to look round it from");
-			}
+			RSQCO_Marine o = i < 0 ? hand.marine : hand.mates[i];
+			if (o != null && o != self && o.mxGo != 0) why = "another of them is looking";
 		}
-		if (mxGoWalk)
+		if (why != "") { MxNotNow(why); mxGoAt = now + 5; return false; }
+		// (he has moved since it was found, or you have: is it still one?)
+		if (MxMayStand(mxGoMaybe)) { MxCheckGo(mxGoMaybe); return false; }
+		mxPlaceOk = false; mxSeekI = 0;
+		if (++mxSeekAgain >= 3) { mxGoOff = true; MxNotNow("no place stays good for long enough"); }
+		return false;
+	}
+	// he sees where he thinks it is, and it is not there: so it stands behind something close by where it was last. The side it was going to, behind, the other side
+	private bool MxHideStep()
+	{
+		if (mxMaybeOn)
 		{
-			// (he sees round it from there. Can he walk there?)
-			mxGoWalk = false;
-			if (!MxCheckFit()) { mxGoOff = true; return false; }
-			if (!WsWalkRay(pos.xy, pos.z, mxGoMaybe)) return true;
-			MxCheckGo(mxGoMaybe);
+			mxMaybeOn = false;
+			if (!WsRay(pos + (0, 0, 38.0), mxMaybe, false)) { mxGuess = mxMaybe; mxHidden = true; }
 			return true;
 		}
-		int k = mxGoTry++;
-		if (k >= 8) { mxGoOff = true; return false; }
-		if (!mxEdgeOk) { mxGoOff = true; return false; }
-		// half way to the edge and further, straight or out to its open side
-		static const double PART[] = { 0.4, 0.6, 0.8, 1.0 };
-		Vector2 d = mxEdge.xy - pos.xy;
-		double len = d.Length();
-		if (len < 1.0) { mxGoOff = true; return false; }
-		Vector2 side = (-d.y, d.x) / len;
-		Vector2 p = pos.xy + d * PART[k / 2] + side * ((k % 2) * 56.0 * mxEdgeSide);
-		double walk = (p - pos.xy).Length(), fromYou = (p - leader.pos.xy).Length();
-		if (walk < 24.0 || walk > MX_FAR_GO || fromYou > MxReach() || fromYou < 48.0 || (p - mxGuess.xy).Length() < 96.0 || InYourFire(p)) return false;
-		Sector s = level.PointInSector(p);
-		if (s == null || s.damageamount > 0 || !WsWay(pos.xy, pos.z, p)) return false;
-		if (WsRay((p, FloorAt(p) + 38.0), mxGuess, false)) { mxGoMaybe = p; mxGoWalk = true; }
+		int k = mxHideTry++;
+		Vector2 u = foeAt.xy - pos.xy;
+		double len = u.Length();
+		if (k >= 5 || len < 1.0) { mxGoOff = true; mxNoPlace = true; MxNotNow("he sees all about where it went"); return false; }
+		u /= len;
+		Vector2 side = (-u.y, u.x) * double(mxSide);
+		Vector2 way = u;
+		if (k == 0) way = side;
+		else if (k == 1) way = (u + side) * 0.7071;
+		else if (k == 3) way = -side;
+		else if (k == 4) way = (u - side) * 0.7071;
+		Vector2 q = foeAt.xy + way * MX_BEHIND;
+		bool flies = foe.bNoGravity || foe.bFloat;
+		double z = FloorAt(q);
+		if (flies) z = foeAt.z;
+		Vector3 p = (q, z);
+		if (!level.IsPointInLevel(p + (0, 0, 8.0)) || (!flies && abs(z - foeAt.z) > 64.0)) return false;
+		if (WsRay(foeAt + (0, 0, 28.0), p + (0, 0, 28.0), true)) { mxMaybe = p + (0, 0, foe.height * 0.55); mxMaybeOn = true; }
 		return true;
+	}
+	// may he go there to look, straight from where he is? No line looked along
+	private bool MxMayStand(Vector2 p)
+	{
+		Vector2 d = p - pos.xy;
+		double walk = d.Length(), fromYou = (p - leader.pos.xy).Length();
+		if (walk < 24.0 || walk > MX_FAR_GO || fromYou > MxReach() || fromYou < 48.0 || (p - mxGuess.xy).Length() < 96.0) return false;
+		Sector s = level.PointInSector(p);
+		if (s == null || s.damageamount > 0 || !WsWay(pos.xy, pos.z, p) || !WsRoom(p)) return false;
+		// not into your line, nor across it: he waited there for your gun to go, till the time was up
+		WsLines();
+		int n = int(walk / 32.0) + 1;
+		for (int i = 1; i <= n; i++)
+		{
+			Vector2 q = pos.xy + d * (double(i) / n);
+			if (InYourFire(q) || WsInLine(q, WS_LINE + 2.0, 0, 1) >= 0) return false;
+		}
+		return true;
+	}
+	// THE NEAREST PLACE THAT SEES WHERE IT SHOULD BE: rings about him, a little to a side of the straight way there and more and more, on the open side and the other in turn, so left and
+	// right are the same to him. Then along the line to the edge he found. (The level was asked first (tacmind.zs Spot), but it looks along lines only from the 16 squares nearest to him,
+	// which seldom see round anything: "no place near by" in the start of 2026-12-29 03:25)
+	private bool MxSeekStep()
+	{
+		if (mxGoWalk)
+		{
+			mxGoWalk = false;
+			mxPlaceOk = WsWalkRay(pos.xy, pos.z, mxGoMaybe);
+			return true;
+		}
+		static const double RINGS[] = { 64.0, 112.0, 160.0, 208.0, 256.0, 304.0 };
+		static const double TURNS[] = { 10.0, 35.0, 60.0, 85.0, 110.0 };
+		static const double PART[] = { 0.4, 0.6, 0.8, 1.0 };
+		int open = mxEdgeOk ? mxEdgeSide : -mxSide;             // (no edge: where it came from he saw it)
+		Vector2 d = mxGuess.xy - pos.xy, e = mxEdge.xy - pos.xy;
+		double yaw = WsYaw(d), long1 = e.Length();
+		// (what costs no line: six of them a tic)
+		for (int n = 0; n < 6; n++)
+		{
+			int k = mxSeekI++;
+			Vector2 p;
+			if (k < MX_RINGS)
+			{
+				int s = (k & 1) == 0 ? open : -open;
+				p = pos.xy + WsWayOf(yaw + TURNS[(k % 10) / 2] * s) * RINGS[k / 10];
+			}
+			else if (mxEdgeOk && k < MX_RINGS + 8 && long1 > 1.0)
+			{
+				// half way to the edge and further, straight or out to its open side
+				int j = k - MX_RINGS;
+				p = pos.xy + e * PART[j / 2] + (-e.y, e.x) * ((j % 2) * 56.0 * mxEdgeSide / long1);
+			}
+			else { mxGoOff = true; mxNoPlace = true; MxNotNow("no place near by to look round it from"); return false; }
+			if (!MxMayStand(p)) continue;
+			if (WsRay((p, FloorAt(p) + 38.0), mxGuess, false)) { mxGoMaybe = p; mxGoWalk = true; }
+			return true;
+		}
+		return false;
 	}
 	private void MxCheckGo(Vector2 to)
 	{
@@ -301,7 +397,8 @@ extend class RSQCO_Marine
 	{
 		if (mxGo == 0) return false;
 		int now = level.maptime;
-		if (!KxOn() || !MxCheckFit()) { MxCheckOver("something else comes first"); return false; }
+		String why = KxOn() ? MxCheckWhy() : "he is not so sharp";
+		if (why != "") { MxCheckOver(why); return false; }
 		if (foe != null && foeSeen == now) { if (mxGo < 3 && foe == mxLostOf) nMxFound++; MxCheckOver("there it is"); return false; }
 		WsLines();
 		if (WsInLine(pos.xy, WS_LINE, 0, 1, true) >= 0) { MxCheckOver("he is in your line"); return false; }      // (place.zs takes him out of it)

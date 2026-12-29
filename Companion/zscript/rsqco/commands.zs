@@ -151,7 +151,7 @@ class RSQCO_Mark : Actor
 	States
 	{
 	Spawn:
-		RQCM ABCD 3 Bright;
+		RQMK ABCD 3 Bright;             // (TEXTURES.txt: the RQCM pictures by a name no other pack has)
 		Loop;
 	}
 }

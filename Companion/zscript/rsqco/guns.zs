@@ -12,6 +12,21 @@
 // is the gun's 0, unless the line says how it moves.
 //
 // WITH NO SUCH LUMP LOADED he has what he always had: Doom II's shotgun, this pack's own three pieces (Built()).
+//
+// A SECOND WAY TO FIRE (`alt` lines, in a gun's block; NOT COMPILED, NOT RUN). A gun without them is as it was. Each is a line of the gun's own with `alt` before it:
+//   alt shot hitscan ... | missile ... | melee ...     as `shot`; without this line there is no second way
+//   alt rate 40                    tics to the next shot, of either kind. Without it: the gun's
+//   alt sound fire <sound>
+//   alt use 2 [second]             what a shot takes: rounds of the magazine, and of the gun's ammo. `second`: of the Weapon's second kind of ammo, and none of the magazine
+//   alt fires <Service> | none     without it: the gun's own `fires`. That Service hears "fire" as ever, with 'alt' as its nameArg; and before he chooses it is asked
+//                                  "alt" (GetInt, the gun's class, him as objectArg): less than nothing means not now
+//   alt when near 300 far 100 crowd 3 big 400
+//                                  near, far: no further and no nearer than this, both kept. crowd: so many of them together. big: health, or a boss. Of these two one is
+//                                  enough. All of it so: he fires this way. No `when`: the one that is worth more against what is before him (marine.zs Worth)
+// Which of the two: sharpguns.zs GaWay. In a duel never.
+//
+// HIS GRENADES FROM A PACK (a line of its own, outside every gun; nades.zs):
+//   nade <ammo> <Service>          the item his grenades are, and who makes one
 
 class RSQCO_GunBit
 {
@@ -50,6 +65,11 @@ class RSQCO_Gun
 	bool big;                                                          // the one for the big ones and for a crowd, no other: a BFG by another name (`big yes`)
 	String fires;                                                      // a Service of the pack's own that sends its shots (marine.zs GfFire); "" he does it as Doom does
 	String sndFire, sndCycle, sndReload, sndIdle;
+	RSQCO_Gun gaAlt;                                                   // the second way to fire; null: it has none
+	bool gaIs, gaShot, gaFires;                                        // this one IS the second way of a gun; its shot was written; its Service was
+	bool gaSecond;                                                     // it takes the Weapon's second kind of ammo
+	int gaTakes;                                                       // rounds of the magazine a shot takes; -1 not written
+	bool gaWhen; int gaNear, gaFar, gaCrowd, gaBig;                    // `when`; 0 not said
 
 	int Piece(String c)
 	{
@@ -73,6 +93,7 @@ class RSQCO_Guns
 	Array<RSQCO_Gun> guns;
 	Array<RSQCO_GunFit> fits;
 	int lumps;
+	String naAmmo, naFires;         // a pack's grenades (nades.zs); "" none
 
 	// the shotgun he has always had, as one of these (body.zs and marine.zs had these numbers written into them)
 	static RSQCO_Gun Built()
@@ -105,6 +126,94 @@ class RSQCO_Guns
 		return b > a ? ln.Mid(a + 1, b - a - 1) : ln.Mid(a + 1);
 	}
 
+	// what a gun's lines and those of its second way have in common. p[0] is w; false: it is none of these
+	private bool ShotWord(RSQCO_Gun g, String w, Array<String> p)
+	{
+		int n = p.Size();
+		if (w == "shot" && n >= 3)
+		{
+			if (p[1] == "hitscan" && n >= 6)
+			{
+				g.shot = RSQCO_Gun.S_HITSCAN;
+				g.pellets = p[2].ToInt(); g.spread = p[3].ToDouble(); g.dmgLo = p[4].ToInt(); g.dmgHi = p[5].ToInt();
+				for (int k = 6; k + 1 < n; k += 2)
+				{
+					if (p[k] == "step") g.dmgStep = max(1, p[k + 1].ToInt());
+					else if (p[k] == "high") g.high = p[k + 1].ToDouble();
+				}
+			}
+			else if (p[1] == "missile" && n >= 5) { g.shot = RSQCO_Gun.S_MISSILE; g.missile = p[2]; g.missiles = max(1, p[3].ToInt()); g.spread = p[4].ToDouble(); if (n >= 7 && p[5] == "burst") g.burst = max(0, p[6].ToInt()); }
+			else if (p[1] == "melee" && n >= 5) { g.shot = RSQCO_Gun.S_MELEE; g.reach = p[2].ToDouble(); g.dmgLo = p[3].ToInt(); g.dmgHi = p[4].ToInt(); }
+			else return true;                                   // (a shot he can not read)
+			g.gaShot = true;
+			return true;
+		}
+		if (w == "fires") { g.fires = p[1]; return true; }
+		if (w == "rate") { g.rate = max(1, p[1].ToInt()); return true; }
+		if (w == "sound")
+		{
+			for (int k = 1; k + 1 < n; k += 2)
+			{
+				if (p[k] == "fire") g.sndFire = p[k + 1]; else if (p[k] == "cycle") g.sndCycle = p[k + 1];
+				else if (p[k] == "reload") g.sndReload = p[k + 1]; else if (p[k] == "idle") g.sndIdle = p[k + 1];
+			}
+			return true;
+		}
+		return false;
+	}
+	// a line that began with `alt`, that word taken off it
+	private void AltWord(RSQCO_Gun g, Array<String> p)
+	{
+		int n = p.Size();
+		if (n < 2) return;
+		if (g.gaAlt == null)
+		{
+			g.gaAlt = new("RSQCO_Gun");
+			g.gaAlt.gaIs = true; g.gaAlt.gaTakes = -1;
+			g.gaAlt.offOn = -1; g.gaAlt.dmgStep = 1; g.gaAlt.missiles = 1; g.gaAlt.burst = -1;
+		}
+		let o = g.gaAlt;
+		String w = p[0];
+		if (w == "fires") { o.gaFires = true; o.fires = p[1] == "none" ? "" : p[1]; return; }
+		if (ShotWord(o, w, p)) return;
+		if (w == "use")
+		{
+			o.gxUse = max(0, p[1].ToInt());
+			o.gaTakes = o.gxUse;
+			if (n >= 3 && p[2] == "second") { o.gaSecond = true; o.gaTakes = 0; }
+		}
+		else if (w == "when")
+		{
+			for (int k = 1; k + 1 < n; k += 2)
+			{
+				int v = max(0, p[k + 1].ToInt());
+				if (p[k] == "near") o.gaNear = v; else if (p[k] == "far") o.gaFar = v;
+				else if (p[k] == "crowd") o.gaCrowd = v; else if (p[k] == "big") o.gaBig = v; else continue;
+				o.gaWhen = true;
+			}
+		}
+	}
+	// the whole gun is read: what the second way does not say is the gun's own. (It is never in his hands: only its shot is asked for, so it has no pieces)
+	static void GaSettle(RSQCO_Gun g)
+	{
+		let o = g.gaAlt;
+		if (o == null) return;
+		if (o.shot == RSQCO_Gun.S_MISSILE) { class<Actor> mc = o.missile; if (!mc) o.gaShot = false; }
+		if (!o.gaShot) { g.gaAlt = null; return; }
+		o.weapon = g.weapon; o.title = g.title .. " (alt)";
+		o.main = g.main; o.off = g.off; o.butt = g.butt; o.muzzle = g.muzzle;
+		o.mag = g.mag; o.reload = g.reload; o.always = g.always;
+		if (!o.gaFires) o.fires = g.fires;
+		if (o.rate < 1) o.rate = g.rate;
+		if (o.sndFire == "" && o.shot != RSQCO_Gun.S_MISSILE) o.sndFire = g.sndFire;      // (a missile is heard as it is made)
+		if (o.gaTakes < 0)
+		{
+			o.gaTakes = o.shot == RSQCO_Gun.S_MELEE ? 0 : 1;
+			o.gxUse = o.shot == RSQCO_Gun.S_MELEE ? 0 : o.pellets >= 14 ? 2 : o.missile ~== "BFGBall" ? 40 : 1;      // (marine.zs UseOf)
+		}
+		o.gxMade = true;                                        // (UseOf reads gxUse then; it is in no table, so nothing takes it for a gun he made out)
+	}
+
 	void ReadLump(String s)
 	{
 		Array<String> lines;
@@ -123,6 +232,7 @@ class RSQCO_Guns
 			int n = p.Size();
 			if (w == "gun") { g = new("RSQCO_Gun"); f = null; g.weapon = p[1]; g.title = p[1]; g.offOn = -1; g.dmgStep = 1; g.missiles = 1; g.burst = -1; guns.Push(g); continue; }
 			if (w == "attach") { f = new("RSQCO_GunFit"); g = null; f.item = p[1]; f.title = p[1]; f.spread = 1; f.kick = 1; f.hurt = 1; fits.Push(f); continue; }
+			if (w == "nade") { if (n >= 3) { naAmmo = p[1]; naFires = p[2]; } continue; }
 			if (f != null)
 			{
 				if (w == "name") f.title = Unquote(ln);
@@ -141,6 +251,7 @@ class RSQCO_Guns
 				continue;
 			}
 			if (g == null) continue;
+			if (w == "alt") { p.Delete(0); AltWord(g, p); continue; }
 			if (w == "name") g.title = Unquote(ln);
 			else if (w == "piece")
 			{
@@ -165,37 +276,13 @@ class RSQCO_Guns
 			}
 			else if (w == "butt") g.butt = p[1].ToDouble();
 			else if (w == "muzzle") g.muzzle = p[1].ToDouble();
-			else if (w == "shot" && n >= 3)
-			{
-				if (p[1] == "hitscan" && n >= 6)
-				{
-					g.shot = RSQCO_Gun.S_HITSCAN;
-					g.pellets = p[2].ToInt(); g.spread = p[3].ToDouble(); g.dmgLo = p[4].ToInt(); g.dmgHi = p[5].ToInt();
-					for (int k = 6; k + 1 < n; k += 2)
-					{
-						if (p[k] == "step") g.dmgStep = max(1, p[k + 1].ToInt());
-						else if (p[k] == "high") g.high = p[k + 1].ToDouble();
-					}
-				}
-				else if (p[1] == "missile" && n >= 5) { g.shot = RSQCO_Gun.S_MISSILE; g.missile = p[2]; g.missiles = max(1, p[3].ToInt()); g.spread = p[4].ToDouble(); if (n >= 7 && p[5] == "burst") g.burst = max(0, p[6].ToInt()); }
-				else if (p[1] == "melee" && n >= 5) { g.shot = RSQCO_Gun.S_MELEE; g.reach = p[2].ToDouble(); g.dmgLo = p[3].ToInt(); g.dmgHi = p[4].ToInt(); }
-			}
+			else if (ShotWord(g, w, p)) continue;
 			else if (w == "always") g.always = true;
 			else if (w == "big") g.big = true;
-			else if (w == "fires") g.fires = p[1];
-			else if (w == "rate") g.rate = max(1, p[1].ToInt());
 			else if (w == "mag")
 			{
 				g.mag = p[1].ToInt();
 				if (n >= 4 && p[2] == "reload") g.reload = p[3].ToInt();
-			}
-			else if (w == "sound")
-			{
-				for (int k = 1; k + 1 < n; k += 2)
-				{
-					if (p[k] == "fire") g.sndFire = p[k + 1]; else if (p[k] == "cycle") g.sndCycle = p[k + 1];
-					else if (p[k] == "reload") g.sndReload = p[k + 1]; else if (p[k] == "idle") g.sndIdle = p[k + 1];
-				}
 			}
 			else if (w == "mount" && n >= 6)
 			{
@@ -242,6 +329,7 @@ class RSQCO_Guns
 	{
 		for (int i = o.guns.Size() - 1; i >= 0; i--)
 		{
+			GaSettle(o.guns[i]);
 			if (o.Whole(o.guns[i])) continue;
 			if (say) Console.Printf("RSQCO GUNS %s left out: a piece of it is not loaded", o.guns[i].weapon);
 			o.guns.Delete(i);

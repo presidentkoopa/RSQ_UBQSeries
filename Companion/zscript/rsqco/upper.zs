@@ -70,11 +70,11 @@ extend class RSQCO_Marine
 	double UcLift(Actor v)
 	{
 		double lift = 9.0 * UcHeavy(v);
-		if (cvLiftCap == null) cvLiftCap = CVar.FindCVar("rsqml_punch_lift_cap");
+		if (cvLiftCap == null && !multiplayer) cvLiftCap = CVar.FindCVar("rsqml_punch_lift_cap");
 		double capM = cvLiftCap != null ? cvLiftCap.GetFloat() : 3.0;
 		if (capM > 0)
 		{
-			if (cvUnits == null) cvUnits = CVar.FindCVar("vr_vunits_per_meter");
+			if (cvUnits == null && !multiplayer) cvUnits = CVar.FindCVar("vr_vunits_per_meter");
 			double units = cvUnits != null ? cvUnits.GetFloat() : 34.0;
 			if (units < 1.0) units = 34.0;
 			double stretch = level.pixelstretch > 0.1 ? level.pixelstretch : 1.2;

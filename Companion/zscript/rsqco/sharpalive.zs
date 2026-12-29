@@ -12,8 +12,11 @@
 //   7 YOU STOP             in such a place, or just after a fight: he stands to some cover beside you, against the likeliest way in, his gun on that (LxCover)
 //   8 A KNEE               a long shot at what is after you, with nothing after him: he may go down on one knee for it (LxKneel)
 // WHERE FROM (ideas and numbers; no line of any is here): YaPB (Unlicense) 1, 2, 4, 5, 6; YaPB and ReGameDLL_CS (MIT) 3; ReGameDLL_CS 7, 8. File and line: notes/BOT_MINING.md.
-// WHAT IT COSTS: no line looked along in most tics. 7 is one search for a spot (at most 420 squares and 44 lines, as tacsquad.zs has it) and not again for
-// 175 tics; 8 is one line for each monster he might kneel for. NUMBERS WITHOUT A NAME BESIDE THEM ARE THIS LANE'S OWN.
+// WHAT IT COSTS: no line looked along in most tics. 7 is up to five searches for a spot, one after the other, each spread over tics (tacmind.zs SpotGo), and not
+// again for 175 tics; 8 is one line for each monster he might kneel for. NUMBERS WITHOUT A NAME BESIDE THEM ARE THIS LANE'S OWN.
+// 7 NEVER HAPPENED (the start of 2026-12-28), and hardly could: he wanted a spot within 114 units of you (his following distance, less a little) that the way in does not
+// see and one step from it does, and in a room with four walls and no pillar there is none; what he found and then did not like (in your view, across your way) he found
+// again every time; and with no gate more than 128 from you he did not look at all. SINCE 2026-12-29, NOT COMPILED, NOT RUN: see LxCover.
 
 extend class RSQCO_Marine
 {
@@ -42,6 +45,9 @@ extend class RSQCO_Marine
 	const LX_STOOD = 53;            // tics you have stood (ReGameDLL: 1 to 3 s)
 	const LX_LATELY = 350;          // tics a fight makes the place a bad one
 	const LX_GUARD = 525;           // his gun is up there no longer than this
+	const LX_REACH = 192.0;         // no further from you than this (ReGameDLL: 250)
+	const LX_OUT = 224.0;           // one who comes by that way is looked for this far outside it
+	const LX_ASK_FOR = 280;         // tics all his looking may take
 	// 8
 	const LX_LONG = 600.0;          // (ReGameDLL: 750, but his sight ends at 1024)
 	const LX_KNEE_FOR = 350;
@@ -115,9 +121,11 @@ extend class RSQCO_Marine
 	void LxWear()
 	{
 		int now = level.maptime;
+		// (a game loaded: nobody has claimed his spot for him, and no search is under way. He stands on where he is, and looks again)
+		if (!lxSame) { lxSame = true; lxSpotOn = false; lxSpotThere = false; lxAsks = false; lxSkId = 0; lxSpotNext = min(lxSpotNext, now + 53); }
 		if (!KxOn() || duelOn || leader == null || body == null || !SgFit() || InRoom())          // (the Break Room's fighters are not his to fight)
 		{
-			LxSpotOff(); lxKnee = false; lxGunUp = false; lxCreep = false; lxWho = null; lxNodAt = 0; lxYouSet = false;
+			LxSpotOff(); LxAsksOff(); lxKnee = false; lxGunUp = false; lxCreep = false; lxWho = null; lxNodAt = 0; lxYouSet = false;
 			return;
 		}
 		LxKnows();
@@ -282,6 +290,7 @@ extend class RSQCO_Marine
 	// (marine.zs Dodge) a shot is on its way to him and gets there in so many tics. Does he get out of its way? Rolled once for each
 	bool LxDives(Actor mi, double left)
 	{
+		if (mi != null && TsDucks(mi, left)) return false;      // (behind his cover, or one step from it: tacsquad.zs)
 		if (!KxOn() || mi == null) return true;
 		for (int i = 0; i < 16; i++) if (lxShot[i] == mi) return lxShotYes[i] != 0;
 		// (YaPB's steps, 150, 250 and 400 ms: 5, 9 and 14 tics. He looks every fourth tic from 18 on, so what comes from afar is first seen at 15 to 18; from 13 on it counts as that)
@@ -302,66 +311,126 @@ extend class RSQCO_Marine
 		lxSpotOn = false; lxSpotThere = false;
 		if (!tsOn && sqRole == 0) TsFree();                     // (else what he has claimed is another place)
 	}
+	private void LxAsksOff()
+	{
+		if (!lxAsks) return;
+		if (lxSkId > 0) RSQCO_Tac.StopSpot();
+		lxAsks = false; lxSkId = 0;
+	}
+	// (place.zs WsAtEase) how far from you he may stand at ease: as far as he follows, or as far as his cover may be
+	double LxFar() { return lxSpotOn ? max(HOLD_OUT, LX_REACH + 24.0) : HOLD_OUT; }
 	// place.zs has a place for him at ease (WsAtEase): it walks him there, holds him, and lets go when you move, when he can not see you, when a fight begins.
-	// This only gives it a better one
+	// This only gives it a better one. WHAT HE LOOKS FOR, the first that is there:
+	//   against the likeliest way in   a spot it does not see, with a step to where he sees it (a pillar, a corner, a crate)
+	//                                  else BESIDE it: one who comes along outside does not see him till he is through, and he has his gun on it. Any room with a way in has that
+	//   against the second likeliest   the same two
+	//   against what is out there      (no way in is known, or none of it was to be had) his shoulder to a wall or a corner on that side
 	private void LxCover()
 	{
 		int now = level.maptime;
 		if (lxSpotOn)
 		{
-			if (hurtTic > 0 && hurtTic >= now - 1) wsEase = false;      // (hit there: it is no cover)
+			if ((hurtTic > 0 && hurtTic >= now - 1) || lxGoes > 3.0) wsEase = false;      // (hit there: it is no cover. Or you go: in the headset wsStill does not see that)
 			if (!wsEase || (wsEaseAt - lxSpot.xy).Length() > 1.0 || foe != null || sqRole != 0 || staying || tsOn || now > lxSpotTill) { LxSpotOff(); return; }
 			if (!lxSpotThere && (pos.xy - lxSpot.xy).Length() < 14.0) { lxSpotThere = true; nLxCover++; }
 			return;
 		}
-		if (lxSkId > 0) { LxSeekOn(); return; }
-		if (((now + born + mate * 9) % 27) != 17 || now < lxSpotNext || wsStill < LX_STOOD || lxGoes > 1.0) return;
+		if (lxAsks) { LxSeekOn(); return; }
+		if (((now + born + mate * 3) % 9) != 8 || now < lxSpotNext || wsStill < LX_STOOD || lxGoes > 1.0) return;
 		bool late = lastFoeTic > 0 && now < lastFoeTic + LX_LATELY;
 		if (foe != null || (lxWho == null && !late) || tsOn || !SqFree() || InHall() || RetreatOn() || mwWhy != 0 || mxGo != 0 || body.shotOn || fvOn || idOn) return;      // (mxGo: he is off to look round a corner, sharpmind.zs)
+		if (Distance2D(leader) > LX_REACH + 24.0) return;       // (he is still on his way to you)
 		let p = SqPlan();
 		if (p == null || p.Fighting() || p.job != 0 || p.doorOn || p.tsWatchOn || !hand.TacReady() || !hand.CoverOn() || hand.tac == null) return;
 		lxSpotNext = now + 175;
-		// ---- the likeliest way in: the one nearest to what is out there, or to where the last one was
-		int room = RSQCO_Tac.AreaAt(leader.pos);
-		if (room < 0) return;
-		Vector3 c; int gates;
-		[c, gates] = RSQCO_Tac.AreaInfo(room);
-		Vector3 from = lxWho != null ? lxWho.pos : foeAt;
-		double least = 100000.0;
-		bool any = false;
-		Vector3 way = leader.pos;
-		for (int i = 0; i < gates && i < 16; i++)
+		LxWays();
+		lxAsks = true; lxTry = 0; lxSkId = 0; lxAskAt = now; lxAskTill = now + LX_ASK_FOR;
+	}
+	// the two likeliest ways in: those nearest to what is out there, or to where the last one was. And what he asks of each, in order
+	transient bool lxSame, lxAsks; transient int lxSkId, lxTry, lxAskAt, lxAskTill, lxSkRoom;
+	transient Array<int> lxTryG, lxTryK;                        // the gate, -1 none; 0 hidden from it, 1 beside it, 2 a wall against what is out there
+	transient Vector3 lxSkWay, lxSkFrom;
+	private void LxWays()
+	{
+		lxTryG.Clear(); lxTryK.Clear();
+		lxSkRoom = RSQCO_Tac.AreaAt(leader.pos);
+		lxSkFrom = lxWho != null ? lxWho.pos : foeAt;
+		int best[2]; double least[2];
+		for (int k = 0; k < 2; k++) { best[k] = -1; least[k] = 100000.0; }
+		for (int i = 0; lxSkRoom >= 0 && i < 24; i++)
 		{
-			int g = RSQCO_Tac.AreaGate(room, i);
-			if (g < 0) continue;
+			int g = RSQCO_Tac.AreaGate(lxSkRoom, i);
+			if (g < 0) break;
 			Vector3 q = RSQCO_Tac.GatePos(g);
 			double you = (q.xy - leader.pos.xy).Length();
-			if (you < 128.0) continue;                          // (you stand in it)
-			double w = (q.xy - from.xy).Length() * 0.6 + you * 0.4;
-			if (w < least) { least = w; way = q; any = true; }
+			if (you < 96.0) continue;                           // (you stand in it)
+			double w = (q.xy - lxSkFrom.xy).Length() * 0.6 + you * 0.4;
+			if (w < least[0]) { least[1] = least[0]; best[1] = best[0]; least[0] = w; best[0] = g; }
+			else if (w < least[1]) { least[1] = w; best[1] = g; }
 		}
-		if (!any) return;
-		// ---- a spot against it, near you. (SpotFoe takes a monster and there is none to see: the eyes of one who would stand in that way are put in by hand)
-		if (hand.tac.foX.Size() == 0) { hand.tac.foX.Push(way.x); hand.tac.foY.Push(way.y); hand.tac.foZ.Push(way.z); hand.tac.foE.Push(42.0); }
-		// (over some tics, as the squad's own: in one go it was the dearest thing he did, several ms of one tic. LxSeekOn has the rest)
-		if (p.tsSkBy != null || !p.TsSpot(self, leader.pos, min(HOLD_OUT - 14.0, 176.0), RSQCO_Tac.COVERED | RSQCO_Tac.SEES | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT, way, 96.0, 1400.0, 60.0, true)) { lxSpotNext = now + 27; return; }
-		lxSkId = p.tsSkId; lxSkWay = way;
+		for (int k = 0; k < 2; k++)
+		{
+			if (best[k] < 0) continue;
+			lxTryG.Push(best[k]); lxTryK.Push(0);
+			lxTryG.Push(best[k]); lxTryK.Push(1);
+		}
+		lxTryG.Push(-1); lxTryK.Push(2);
 	}
-	int lxSkId; Vector3 lxSkWay;
+	// the next of them is asked. False: there is no asking that one
+	private bool LxAsk1()
+	{
+		int g = lxTryG[lxTry], what = lxTryK[lxTry];
+		int want = RSQCO_Tac.COVERED | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT | RSQCO_Tac.ASKS;
+		double lo = 0, hi = 100000.0;
+		Vector3 way = lxSkFrom;
+		if (g >= 0) { way = RSQCO_Tac.GatePos(g); lo = 96.0; hi = 1400.0; want = want | RSQCO_Tac.SEES; }
+		// (there is no monster to hide from yet: the eyes of one who would stand there)
+		Vector3 eye = way;
+		if (what == 1)
+		{
+			double far;
+			[eye, far] = RSQCO_Tac.GateOut(g, lxSkRoom, LX_OUT);
+			if (far < 64.0) return false;                       // (it turns off at once outside)
+			want = want | RSQCO_Tac.BESIDE;
+		}
+		TsUp();
+		RSQCO_Tac.SpotLane(leader.pos, 56.0);
+		RSQCO_Tac.SpotEye(eye, 42.0);
+		lxSkWay = way;
+		lxSkId = RSQCO_Tac.BeginSpot(self, leader.pos, LX_REACH, want, way, lo, hi, 56.0);
+		return lxSkId > 0;
+	}
+	// (tacmind.zs SpotAsks) would he stand there? Not in your sight, nor in front of your gun, nor across your way, nor in a doorway, nor where you do not see each other;
+	// and a straight walk. (Asked of each that would do: it was asked of the one that was found, and that was the same one every time)
+	bool LxLikes(Vector3 s)
+	{
+		if (leader == null) return false;
+		if (abs(DeltaAngle(leader.angle, atan2(s.y - leader.pos.y, s.x - leader.pos.x))) < 32.0 || abs(s.z - leader.pos.z) > MaxStepHeight) return false;
+		if (WsInLine(s.xy, WS_LINE_OUT) >= 0 || WsCross(leader.pos.xy, pos.xy, s.xy) >= 4.0 || !Walkable(s, leader.pos) || WsThroat(s.xy)) return false;
+		return RSQCO_Tac.Clear(s + (0, 0, 38.0), leader.pos + (0, 0, 38.0)) && RSQCO_Tac.Straight(self, pos, s);
+	}
 	private void LxSeekOn()
 	{
-		int now = level.maptime, n, kind; Vector3 s, st, way = lxSkWay;
-		if (foe != null || tsOn || sqRole != 0 || staying || wsStill < LX_STOOD || mxGo != 0) { lxSkId = 0; RSQCO_Tac.StopSpot(); return; }
+		int now = level.maptime;
+		let p = SqPlan();
+		if (foe != null || tsOn || sqRole != 0 || staying || wsStill < LX_STOOD || mxGo != 0 || now > lxAskTill || p == null || p.Fighting() || !hand.TacReady()) { LxAsksOff(); return; }
+		if (lxSkId == 0)
+		{
+			if (now < lxAskAt || p.tsSkBy != null || RSQCO_Tac.SpotBusy()) return;      // (another's question first)
+			if (lxTry >= lxTryG.Size()) { lxAsks = false; lxSpotNext = now + 105; return; }
+			if (!LxAsk1()) { lxSkId = 0; lxTry++; }
+			return;
+		}
+		int n, kind; Vector3 s, st, way = lxSkWay;
 		[n, s, kind, st] = RSQCO_Tac.StepSpot(lxSkId);
 		if (n == 0) return;
 		lxSkId = 0;
-		if (n == -2) lxSpotNext = now + 27;                     // (another question came between: again, soon)
-		if (n != 1) return;
-		// not in your sight, nor in front of your gun, nor where you do not see each other; and a straight walk
-		lxSpotNext = now + 53;                                  // (what the ground offers is not where you like him: again when you have turned)
-		if (abs(DeltaAngle(leader.angle, atan2(s.y - leader.pos.y, s.x - leader.pos.x))) < 32.0) return;
-		if (WsInLine(s.xy, WS_LINE_OUT) >= 0 || WsCross(leader.pos.xy, pos.xy, s.xy) >= 4.0 || abs(s.z - leader.pos.z) > MaxStepHeight) return;
-		if (!RSQCO_Tac.Clear(s + (0, 0, 38.0), leader.pos + (0, 0, 38.0)) || !RSQCO_Tac.Straight(self, pos, s) || !TsClaim(s, LX_GUARD)) return;
+		if (n == -2) { lxAskAt = now + 5; return; }             // (another question came between: the same again, soon)
+		if (n != 1) { lxTry++; return; }
+		lxAsks = false;
+		lxSpotNext = now + 53;
+		if (!LxLikes(s)) return;                                // (you have turned since)
+		if (!TsClaim(s, LX_GUARD)) { TsFree(); return; }
 		lxSpotOn = true; lxSpotThere = false; lxSpot = s; lxSpotTill = now + LX_GUARD; lxSpotNext = now + LX_GUARD;
 		// his gun: on the way in, or on the corner he would step round to see it
 		lxWatchAt = way + (0, 0, 36.0);
@@ -371,7 +440,8 @@ extend class RSQCO_Marine
 			if (on.Length() > 1.0) lxWatchAt = (st.xy + on.Unit() * 64.0, s.z + 36.0);
 		}
 		wsEase = true; wsEaseAt = s.xy; wsLost = 0; wsEaseNext = now + LX_GUARD;
-		Say(String.Format("ALIVE you have stopped: cover beside you, %.0f off, against the way in at %.0f %.0f", (s.xy - pos.xy).Length(), way.x, way.y));
+		static const String HOW[] = { "out of sight of the way in", "beside the way in", "a wall against it" };
+		Say(String.Format("ALIVE you have stopped: cover beside you, %.0f off, %s at %.0f %.0f", (s.xy - pos.xy).Length(), HOW[lxTryK[lxTry]], way.x, way.y));
 	}
 
 	// ------------------------------------------------------------------------------------------------ 8: a knee

@@ -14,6 +14,9 @@
 //                  Badly hurt he does neither. Yours, bosses, more than his share: he leaves them, as ever (Spares, BN_SHARE)
 //   F ANY GUN      a gun no RSQCOGUN lump has: what script can read of its class (what it comes from or stands in for, its ammo, its flags, its slot,
 //                  how long its Fire frames are) makes a plain gun of it, shown as the nearest gun he has
+//   G THE SECOND WAY  a gun whose table has `alt` lines (guns.zs): he picks the way by how far off it is, how tough, how many. Whatever How Sharp He Is says: it is the gun's.
+//                  A gun made out by himself (F) has one only where its class says what AltFire shoots: an AmmoUse2, of another kind than its Fire, or both barrels of a
+//                  shotgun. An AltFire with no ammo of its own may be a scope, a kick or a magazine: that he leaves alone. NOT COMPILED, NOT RUN
 //
 // WHAT F CAN NOT KNOW: script reads neither what a weapon's Fire frames call nor what they do. So such a gun does what DOOM'S gun of its kind does, with Doom's shot, and
 // it looks like another. Anything that may burst keeps GX_BURST of room more than Doom's rocket needs. A gun that takes no ammo he can count is refused
@@ -69,17 +72,19 @@ extend class RSQCO_Marine
 
 	void GxCounts()
 	{
-		Console.Printf("RSQCO GUNS2 put away not full %d, another gun and not a magazine %d, gave ground loading %d (behind something %d), filled in peace %d, rests between bursts %d, went in %d, berserk blows %d, guns made out %d",
-			nGxKept, nGxDrew, nGxBack, nGxHid, nGxCalm, nGxRest, nGxIn, nGxFist, nGxMade);
+		Console.Printf("RSQCO GUNS2 put away not full %d, another gun and not a magazine %d, gave ground loading %d (behind something %d), filled in peace %d, rests between bursts %d, went in %d, berserk blows %d, guns made out %d, shots the second way %d",
+			nGxKept, nGxDrew, nGxBack, nGxHid, nGxCalm, nGxRest, nGxIn, nGxFist, nGxMade, nGaShot);
 	}
 
 	// ==== once a tic (marine.zs Tick, after KxTick, which reads how sharp he is)
 	void GxTick()
 	{
 		if (hand == null || hand.guns == null || leader == null) return;
-		if (!KxOn()) { GxOff(); return; }
+		if (((level.maptime + born) % 17) == 3) GaKit();
+		if (!KxOn()) { GxOff(); GaTable(); return; }
 		int now = level.maptime;
 		if (gxTable != hand.guns) GxAgain();
+		GaTable();
 		if ((now % 35) == 5 || now < gxInTill)
 		{
 			bool was = gxZerk;
@@ -554,9 +559,183 @@ extend class RSQCO_Marine
 			if (w.AmmoGive1 <= 0 && !Owns(g)) GiveInventory(w.AmmoType1, max(GetDefaultByType(w.AmmoType1).Amount, g.gxUse) * 2);
 		}
 		if (!hand.guns.Whole(g)) return null;
+		GaMake(g, wc, kind);                                    // (its AltFire, where its class says what that shoots)
 		hand.guns.guns.Push(g);
 		nGxMade++;
-		Say(String.Format("GUNS2 %s is in no table: kind %d, a shot in %d tics (its frames say %d), %d a shot, shown as his %s", n, kind, g.rate, cycle, g.gxUse, look.title));
+		Say(String.Format("GUNS2 %s is in no table: kind %d, a shot in %d tics (its frames say %d), %d a shot, shown as his %s%s", n, kind, g.rate, cycle, g.gxUse, look.title, g.gaAlt != null ? "; and an AltFire of its own" : ""));
 		return g;
+	}
+
+	// ------------------------------------------------------------------------------------------------ G: the second way to fire
+	const GA_EVERY = 12;            // tics he keeps to one way
+	RSQCO_Gun gaFor; Actor gaFoe; int gaNext, gaAmong, gaAmongTic; Actor gaAmongOf;
+	bool gaOn, gaAsk;
+	Array<String> gaKind; Array<int> gaSeen;      // the second kinds of ammo, as last counted in your pockets
+	transient RSQCO_Guns gaTold;                  // the table his guns are out of
+	int nGaShot;
+
+	// THE TABLE IS READ AGAIN (a saved game loaded): the guns he has are the same guns, but other objects. By their names, or he would put the one in his hands away and
+	// take it out again, and every magazine would be full
+	private void GaTable()
+	{
+		if (gaTold == hand.guns) return;
+		gaTold = hand.guns;
+		held = GaSame(held); roundsOf = GaSame(roundsOf); gxDrew = GaSame(gxDrew); sqDry = GaSame(sqDry);
+		gaFor = null;
+	}
+	private RSQCO_Gun GaSame(RSQCO_Gun g)
+	{
+		if (g == null || g == own) return g;
+		let n = hand.guns.Find(g.weapon);
+		return n != null ? n : g;
+	}
+
+	// how many of them stand about the one he fights (counted at most every GA_EVERY tics)
+	private int GaCrowdAt()
+	{
+		if (gaAmongOf != foe || level.maptime >= gaAmongTic + GA_EVERY) { gaAmongOf = foe; gaAmongTic = level.maptime; gaAmong = NadeCrowd(foe); }
+		return gaAmong;
+	}
+	private bool GaRange(RSQCO_Gun o, double far) { return (o.gaNear <= 0 || far <= o.gaNear) && (o.gaFar <= 0 || far >= o.gaFar); }
+	// is this what the table wants it for?
+	private bool GaFits(RSQCO_Gun o, double far, int hp, bool boss)
+	{
+		if (!GaRange(o, far)) return false;
+		if (o.gaCrowd <= 0 && o.gaBig <= 0) return true;
+		if (o.gaBig > 0 && (boss || hp >= o.gaBig)) return true;
+		return o.gaCrowd > 0 && GaCrowdAt() >= o.gaCrowd;
+	}
+	// would it burst by you or by him? (marine.zs Shoot asks the same)
+	private bool GaBursts(RSQCO_Gun o)
+	{
+		return Bursts(o) && (foe.Distance3D(leader) < BlastYou(o) || Distance3D(foe) < BlastHim(o) || KxTooNear(BlastYou(o)));
+	}
+	// can he fire g's second way now: it reaches, there is ammo for it, it bursts by nobody, and the pack does not say no
+	private bool GaMay(RSQCO_Gun g)
+	{
+		let o = g.gaAlt;
+		if (o.shot == RSQCO_Gun.S_MELEE && Distance2D(foe) - foe.radius > o.reach * 41.0 / 165.0 + radius) return false;      // (as Shoot has it)
+		if (!Loaded(o) || (g.mag > 0 && roundsOf == g && rounds < o.gaTakes) || GaBursts(o)) return false;
+		if (o.fires == "") return true;
+		let it = ServiceIterator.Find(o.fires);
+		Service sv = it.Next();
+		return sv == null || sv.GetInt("alt", o.weapon, mate, 0, self) >= 0;
+	}
+	private bool GaWants(RSQCO_Gun g, bool was)
+	{
+		let o = g.gaAlt;
+		if (!GaMay(g)) return false;
+		double far = Distance3D(foe);
+		bool stuck = GaBursts(g);                               // (the first way would only be held back)
+		if (!GaFits(o, far, foe.health, foe.bBoss)) return stuck && GaRange(o, far);
+		if (o.gaWhen || stuck) return true;
+		gaAsk = true;
+		double a = Worth(g, far, foe.health, foe.bBoss), b = Worth(o, far, foe.health, foe.bBoss);
+		gaAsk = false;
+		return b > a + (was ? -4.0 : 4.0);
+	}
+	// (marine.zs Shoot; sharp.zs KxAim) which of the two ways: g itself, or its second
+	RSQCO_Gun GaWay(RSQCO_Gun g)
+	{
+		if (g == null || g.gaAlt == null || foe == null || leader == null || duelOn) return g;
+		int now = level.maptime;
+		if (gaFor != g || gaFoe != foe || now >= gaNext)
+		{
+			bool was = gaOn && gaFor == g;
+			gaFor = g; gaFoe = foe; gaNext = now + GA_EVERY;
+			gaOn = GaWants(g, was);
+		}
+		else if (gaOn && GaBursts(g.gaAlt)) gaOn = false;       // (it, or you, came nearer since)
+		return gaOn ? g.gaAlt : g;
+	}
+	// (marine.zs Worth, first thing) a gun with two ways is worth the better of them
+	double GaWorth(RSQCO_Gun g, double far, int hp, bool boss)
+	{
+		gaAsk = true;
+		double a = Worth(g, far, hp, boss), b = Worth(g.gaAlt, far, hp, boss);
+		gaAsk = false;
+		return b > a && foe != null && leader != null && !duelOn && GaFits(g.gaAlt, far, hp, boss) && GaMay(g) ? b : a;
+	}
+	bool GaTwo(RSQCO_Gun g) { return g.gaAlt != null && !gaAsk; }
+	// (marine.zs GfFire) what the pack's Service is told
+	Name GaSign(RSQCO_Gun g)
+	{
+		if (g.gaIs) return 'alt';
+		return 'None';
+	}
+	// (marine.zs Shoot) rounds of the magazine this shot took
+	int GaRounds(RSQCO_Gun g)
+	{
+		if (!g.gaIs) return 1;
+		nGaShot++;
+		return g.gaTakes;
+	}
+	// (marine.zs AmmoOf)
+	class<Ammo> GaAmmo(RSQCO_Gun g, class<Weapon> wc)
+	{
+		if (g.gaSecond) return GetDefaultByType(wc).AmmoType2;
+		return GetDefaultByType(wc).AmmoType1;
+	}
+
+	// A SECOND KIND OF AMMO is his as the first is (marine.zs Kit): what the gun comes with, once, and then as much as you pick up
+	private void GaKit()
+	{
+		if (!Kitted()) return;
+		for (int i = 0; i < hand.guns.guns.Size(); i++)
+		{
+			let g = hand.guns.guns[i];
+			if (g.gaAlt == null || !g.gaAlt.gaSecond || !Owns(g)) continue;
+			class<Weapon> wc = g.weapon;
+			if (!wc) continue;
+			class<Ammo> at = GaAmmo(g.gaAlt, wc);
+			if (at == null) continue;
+			String nm = at.GetClassName() .. "";
+			if (ammoKind.Find(nm) < ammoKind.Size()) continue;  // (another gun's first kind: Kit counts it)
+			int k = gaKind.Find(nm), have = leader.CountInv(at);
+			if (k == gaKind.Size())
+			{
+				gaKind.Push(nm); gaSeen.Push(have);
+				int give = GetDefaultByType(wc).AmmoGive2;
+				GiveInventory(at, give > 0 ? give : max(GetDefaultByType(at).Amount, g.gaAlt.gxUse));
+				continue;
+			}
+			int up = have - gaSeen[k];
+			if (up > 0) up -= ShareBack(nm, up);                // (what he threw you: share.zs)
+			if (up > 0) GiveInventory(at, up);
+			gaSeen[k] = have;
+		}
+	}
+
+	// what shoots this kind of ammo, when it is not the gun's first
+	private int GaKindOf(class<Ammo> at, int uses)
+	{
+		String a = "";
+		class<Object> c = at;
+		for (int up = 0; c != null && up < 8; up++) { String s = c.GetClassName(); a = a .. s.MakeLower() .. " "; c = c.GetParentClass(); }
+		if (GxSays(a, "rocket") || GxSays(a, "grenade") || GxSays(a, "missile")) return GK_ROCKET;
+		if (GxSays(a, "cell") || GxSays(a, "plasma") || GxSays(a, "energy")) return uses >= 40 ? GK_BFG : GK_PLASMA;
+		if (GxSays(a, "shell")) return uses >= 2 ? GK_DOUBLE : GK_SHOTGUN;
+		return GK_NO;
+	}
+	// the AltFire of a gun he made out by himself
+	private void GaMake(RSQCO_Gun g, class<Weapon> wc, int kind)
+	{
+		let w = GetDefaultByType(wc);
+		State first = w.FindState("AltFire");
+		if (first == null || w.AmmoType2 == null || w.AmmoUse2 <= 0) return;
+		bool same = w.AmmoType2 == w.AmmoType1;
+		int how = GaKindOf(w.AmmoType2, w.AmmoUse2);
+		// (the same ammo: only more of it at once says that it is another shot. Other ammo of the same kind is most often what the magazine is filled from)
+		if (how == GK_NO || (same ? how != GK_DOUBLE || w.AmmoUse2 <= w.AmmoUse1 || kind == GK_DOUBLE : how == kind)) return;
+		int cycle = GxCycle(first, w.FindState("Ready"), w.FindState("AltHold"));
+		if (cycle <= 0) return;
+		let o = new("RSQCO_Gun");
+		o.gaIs = true; o.gaShot = true; o.offOn = -1;
+		GxNumbers(o, how, cycle, false);
+		o.gaSecond = !same;
+		o.gxUse = w.AmmoUse2;
+		o.gaTakes = same ? max(1, w.AmmoUse2 / max(1, w.AmmoUse1)) : 0;
+		g.gaAlt = o;
+		RSQCO_Guns.GaSettle(g);
 	}
 }

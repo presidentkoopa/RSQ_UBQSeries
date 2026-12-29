@@ -26,6 +26,15 @@
 // made the table measured it: 5.4 m/s at 4.15 s). With captured moves off, or no such move in the table, it leaves his
 // hand after NADE_WIND tics with no swing, as before.
 // Menu: His Grenades.
+//
+// A PACK'S OWN GRENADES (NOT COMPILED, NOT RUN). A pack whose table says `nade <ammo> <Service>` (guns.zs) has him throw its grenade in place of RSQ Grenade's. All else is
+// as above: when, where, how often, how many, his arm. That Service is asked, with the ammo's class as stringArg and him as objectArg:
+//   GetDouble "nade.gravity"       the Gravity its grenade flies with (0: NADE_GRAV)
+//   GetObject "nade"               it makes one at his naFrom and answers with it; doubleArg is how many tics it will fly, for its fuse. This file gives it its speed.
+//                                  Whose it is, and that it hurts neither you nor the squad, is the pack's to see to. null: none, and it costs him none
+//
+// WHERE IT GOES (NaLob): the whole way through the air is looked along, not only up to its top and down; with a ceiling in the way he throws flatter and harder, and if that
+// does not clear it either he does not throw. To where you will be in a second he throws none, nor over you.
 
 class RSQCO_CmdFrag : RSQCO_Command
 {
@@ -45,7 +54,9 @@ class RSQCO_CmdFrag : RSQCO_Command
 		}
 		FLineTraceData tr;
 		if (!pmo.LineTrace(yaw, 1600, pit, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) return false;
-		Vector3 to = tr.HitLocation;
+		Vector3 to = tr.HitLocation, along = tr.HitDir;
+		if (tr.HitType == TRACE_HitWall) to -= along * 16.0;                                     // (this side of the wall)
+		else if (tr.HitType == TRACE_HitCeiling) to = (to.xy, RSQCO_Marine.FloorAt(to.xy));       // (under it)
 		if (tr.HitType == TRACE_HitActor && tr.HitActor != null) to = tr.HitActor.pos;
 		him.FragOrder(to);
 		return true;
@@ -77,14 +88,102 @@ extend class RSQCO_Marine
 
 	bool NadesOn()
 	{
-		if (hand == null || hand.series == null || !hand.series.has[RSQCO_Series.M_GRENADE] || leader == null) return false;
+		if (hand == null || leader == null || (!NaPack() && (hand.series == null || !hand.series.has[RSQCO_Series.M_GRENADE]))) return false;
 		if (cvNades == null) cvNades = CVar.FindCVar("rsqco_nades");
 		return cvNades == null || cvNades.GetBool();
 	}
 
 	// (by name at run time: without RSQ Grenade there are no such classes)
 	class<Actor> NadeClass() { String n = "RSQGN_Thrown"; class<Actor> c = n; return c; }
-	class<Inventory> NadeAmmo() { String n = "RSQGN_Ammo"; class<Inventory> c = n; return c; }
+	class<Inventory> NadeAmmo()
+	{
+		String n = NaPack() ? hand.guns.naAmmo : "RSQGN_Ammo";
+		class<Inventory> c = n;
+		return c;
+	}
+
+	// ---- a pack's own, and the way through the air
+	const NA_LOOK = 35;             // tics till he looks again, when there was no way for it
+	const NA_PIN = 350;             // tics till he believes that you have one less (a pin pulled and put back: out of your pockets, and in again)
+	transient RSQCO_Guns naOf; transient Service naSvc;      // (found again after a load)
+	Vector3 naFrom;                 // where it leaves him: the pack's Service reads it
+	double naPace;                  // along the floor, this one
+	int naFell;
+	bool naAsked;                   // your order, not his own idea
+	bool NaPack()
+	{
+		if (hand == null || hand.guns == null) return false;
+		if (naOf != hand.guns)
+		{
+			naOf = hand.guns; naSvc = null;
+			if (naOf.naFires != "")
+			{
+				class<Inventory> c = naOf.naAmmo;
+				let it = ServiceIterator.Find(naOf.naFires);
+				if (c != null) naSvc = it.Next();
+			}
+		}
+		return naSvc != null;
+	}
+	// what it falls by, units a tic, a tic: the engine's own sum
+	private double NaFall()
+	{
+		double gr = NADE_GRAV;
+		if (NaPack())
+		{
+			gr = naSvc.GetDouble("nade.gravity", hand.guns.naAmmo, mate, 0, self);
+			if (gr <= 0) gr = NADE_GRAV;
+		}
+		return gr * level.gravity * CurSector.gravity * 0.00125;
+	}
+	// is all of this lob in the open, and under the ceiling?
+	private bool NaClear(Vector3 from, Vector3 to, double pace)
+	{
+		Vector3 d = to - from;
+		double far = d.xy.Length();
+		double t = max(far / pace, 1.0), fall = NaFall();
+		double vz = d.z / t + 0.5 * fall * t;
+		int n = clamp(int(far / 90.0) + 1, 4, 8);
+		Vector3 a = from;
+		for (int i = 1; i <= n; i++)
+		{
+			double u = t * i / n;
+			Vector3 b = from + (d.x * i / n, d.y * i / n, vz * u - 0.5 * fall * u * u);
+			if (i == n) b = to + (0, 0, 12.0);
+			if (!level.IsPointInLevel(b) || !WsRay(a, b, false)) return false;
+			Sector s = level.PointInSector(b.xy);
+			if (i < n && s.ceilingplane.ZatPoint(b.xy) < b.z + 12.0) return false;
+			a = b;
+		}
+		return true;
+	}
+	// can he lob one there, and how hard? (sharp.zs KxLob looked along two straight lines, and those run under the bow it flies in)
+	bool NaLob(Vector3 to)
+	{
+		static const double PACES[] = { 16.0, 21.0, 27.0 };     // (NADE_SPEED, and two flatter ones)
+		naPace = NADE_SPEED;
+		if (!KxOn()) return true;
+		Vector3 from = pos + (0, 0, height * 0.75);
+		for (int i = 0; i < 3; i++) if (NaClear(from, to, PACES[i])) { naPace = PACES[i]; return true; }
+		return false;
+	}
+	// unasked: you are not on your way there, nor in its way
+	private bool NaYours(Vector3 to)
+	{
+		if (lsCue != "") return false;
+		Vector2 by = leader.vel.xy * 35.0;
+		if (BrainOn()) by = rvStride * 35.0;                    // (how far you really went this tic: in the headset the engine takes your speed from you. rival.zs RivalTick)
+		if (by.Length() > 320.0) by = by.Unit() * 320.0;
+		return (to.xy - (leader.pos.xy + by)).Length() <= NADE_SAFE_YOU || ThroughHim(pos, to);
+	}
+	// a place for one, unasked: he throws, or looks again in a second
+	private bool NaTry(Vector3 to, String why)
+	{
+		if (!NadeGood(to) || NaYours(to) || NadeShut(to)) return false;
+		if (!NaLob(to)) { nadeNext = max(nadeNext, level.maptime + NA_LOOK); return false; }
+		NadeBegin(to, why);
+		return true;
+	}
 
 	// is this a place a grenade may land?
 	bool NadeGood(Vector3 at)
@@ -115,8 +214,9 @@ extend class RSQCO_Marine
 	}
 	void NadeBegin(Vector3 at, String why)
 	{
-		nadeAt = at;
+		nadeAt = at; naAsked = false;
 		nadeWind = NADE_WIND;
+		if (!NaLob(at)) naPace = NADE_SPEED;                    // (the lesson has not asked)
 		// the filmed throw, facing where it is going
 		Vector2 d = at.xy - pos.xy;
 		nadeSwing = body != null && body.DoArm("throw", atan2(d.y, d.x), NADE_RATE);
@@ -130,10 +230,11 @@ extend class RSQCO_Marine
 	{
 		class<Inventory> am = NadeAmmo();
 		ackTics = 30;
-		refused = NotYours() || !NadesOn() || am == null || CountInv(am) <= 0 || !NadeGood(at) || nadeWind > 0;
+		refused = NotYours() || !NadesOn() || am == null || CountInv(am) <= 0 || !NadeGood(at) || nadeWind > 0 || !NaLob(at);
 		nOrder++;
-		if (refused) { Say("ORDER frag out: no (none left, too near you or him, or too far)"); return; }
+		if (refused) { Say("ORDER frag out: no (none left, too near you or him, too far, or no way through the air)"); return; }
 		NadeBegin(at, "your order");
+		naAsked = true;
 	}
 
 	Actor nadeFly;                  // the last he threw, until it is said whose it is
@@ -141,26 +242,33 @@ extend class RSQCO_Marine
 	{
 		class<Actor> gc = NadeClass();
 		class<Inventory> am = NadeAmmo();
-		if (gc == null || am == null || CountInv(am) <= 0) return;
-		if (!NadeGood(nadeAt)) { Say("NADE held: too near you or him now"); return; }      // you moved while his arm was back
+		bool pack = NaPack();
+		if ((gc == null && !pack) || am == null || CountInv(am) <= 0) return;
+		if (!NadeGood(nadeAt) || (!naAsked && NaYours(nadeAt))) { Say("NADE held: too near you or him now"); return; }      // you moved while his arm was back
 		Vector3 from = pos + (0, 0, height * 0.75);
-		if (body != null && body.part[RSQCO_Body.P_HAND_L] != null) from = body.part[RSQCO_Body.P_HAND_L].pos;
+		if (body != null && body.part[RSQCO_Body.P_HAND_L] != null)
+		{
+			Vector3 palm = body.part[RSQCO_Body.P_HAND_L].pos;
+			if (level.IsPointInLevel(palm) && WsRay(from, palm, false)) from = palm;      // (not out of the far side of a wall he stands against)
+		}
 		Vector3 d = nadeAt - from;
 		double flat = d.xy.Length();
 		if (flat < 1.0) return;
-		// a lob that comes down on the place: along the floor at NADE_SPEED, and up by as much as the fall takes back in that time
-		double tics = flat / NADE_SPEED;
-		double fall = NADE_GRAV * level.gravity * 0.00125;         // units a tic, a tic: the engine's own sum for a thing's fall
-		double vz = d.z / tics + 0.5 * fall * tics;
-		Actor g = Spawn(gc, from, ALLOW_REPLACE);
+		// a lob that comes down on the place: along the floor at the pace that clears the ceiling, and up by as much as the fall takes back in that time
+		double pace = naPace > 0 ? naPace : NADE_SPEED;
+		double tics = flat / pace;
+		Actor g;
+		if (pack) { naFrom = from; g = Actor(naSvc.GetObject("nade", hand.guns.naAmmo, mate, tics, self)); }
+		else g = Spawn(gc, from, ALLOW_REPLACE);
 		if (g == null) return;
-		g.target = TurnedBy();
-		g.Gravity = NADE_GRAV;
-		g.vel = (d.x / flat * NADE_SPEED, d.y / flat * NADE_SPEED, vz);
+		if (!pack) { g.target = TurnedBy(); g.Gravity = NADE_GRAV; }
+		double fall = g.GetGravity();                           // (the engine's own sum for a thing's fall, the sector's share in it)
+		double vz = d.z / tics + 0.5 * fall * tics;
+		g.vel = (d.x / flat * pace, d.y / flat * pace, vz);
 		g.angle = atan2(d.y, d.x);
-		nadeFly = g;
+		if (!pack) nadeFly = g;                                 // (a pack's is not RSQ Gun Bonsai VR's: levels.zs would write over whose it is)
 		TakeInventory(am, 1);
-		A_StartSound("rsqgn/toss", CHAN_WEAPON, CHANF_OVERLAP);
+		if (!pack) A_StartSound("rsqgn/toss", CHAN_WEAPON, CHANF_OVERLAP);
 		nNade++;
 		Say(String.Format("NADE thrown %d off, up at %.1f, %d left", flat, vz, CountInv(am)));
 	}
@@ -180,6 +288,12 @@ extend class RSQCO_Marine
 		else if ((now & 15) == 0)
 		{
 			int yours = leader.CountInv(am);
+			if (yours >= nadeSeen || !NaPack()) naFell = 0;
+			else
+			{
+				if (naFell == 0) naFell = now;
+				if (now < naFell + NA_PIN) yours = nadeSeen; else naFell = 0;
+			}
 			int his = CountInv(am);
 			int up = yours - nadeSeen;
 			if (up > 0) up -= ShareBack(am.GetClassName() .. "", up);       // (one he threw you is not one you found: share.zs)
@@ -213,16 +327,22 @@ extend class RSQCO_Marine
 		// by himself: what he is fighting stands in a crowd, far enough from you and from him
 		if (foe != null && now >= nadeNext && foeSeen == now && !holdFire && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn)
 		{
-			if (BnMay(BNA_NADE, foe) && NadeCrowd(foe) >= NADE_CROWD)
+			// (what flies high over the floor: a grenade would only pass through where it is)
+			if (BnMay(BNA_NADE, foe) && (!(foe.bNoGravity || foe.bFloat) || foe.pos.z - foe.floorz < 96.0) && NadeCrowd(foe) >= NADE_CROWD)
 			{
 				Vector3 q = KxNade(foe.pos);                    // (where they will be: sharp.zs)
-				if (NadeGood(q) && !NadeShut(q) && KxLob(q)) NadeBegin(q, "a crowd");
+				if (foe.bNoGravity || foe.bFloat) q = (q.xy, FloorAt(q.xy));
+				NaTry(q, "a crowd");
 			}
 		}
 		// ...and after what has just gone behind something (sharp.zs)
 		else if (foe != null && now >= nadeNext && foeSeen != now && !holdFire && !NotYours() && OnFloor() && CountInv(am) > 0 && (now & 7) == 0 && body != null && !body.shotOn && BnMay(BNA_NADE, foe) && KxNadeAfter())
 		{
-			if (NadeGood(kxSpot) && !NadeShut(kxSpot) && KxLob(foeAt)) NadeBegin(kxSpot, "after what hid");
+			// to where it went, if there is a way round for it; else to where it was last seen: that lies at the corner, and it rolls on
+			// (it was asked whether he could lob one to where it was LAST SEEN, and then he threw at where it had gone, into the corner)
+			Vector3 q = kxSpot;
+			if (!NaLob(q)) q = foeAt;
+			NaTry(q, "after what hid");
 		}
 	}
 }

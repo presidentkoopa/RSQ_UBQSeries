@@ -21,6 +21,12 @@ class RSQCO_Hands : EventHandler
 	const PULLTICS = 14;                // and in how long
 
 	bool shut[2];                       // the grips, this machine's player: 0 the main hand, 1 the other
+	bool gripOf[2 * MAXPLAYERS];        // ...and every player's, the same on every machine: what he answers to (HisGrip)
+	bool HisGrip(PlayerPawn p, int h)
+	{
+		int n = p != null ? p.PlayerNumber() : -1;
+		return n >= 0 && n < MAXPLAYERS && gripOf[n * 2 + h];
+	}
 	ui bool sentDown[2];
 	private transient int raised[2], pointed[2], farTic[2];
 	private transient int bothUp;       // tics both fists have been up
@@ -29,7 +35,11 @@ class RSQCO_Hands : EventHandler
 	private transient double wasYaw[2], wasPit[2], farAt[2];
 	private transient CVar cvHands;
 
-	static bool InVR(PlayerPawn pmo) { return pmo && pmo.player && pmo.player.PlayInVR && pmo.OverrideAttackPosDir; }
+	// are your hands tracked, on this machine?
+	static bool Tracked(PlayerPawn pmo) { return pmo && pmo.player && pmo.player.PlayInVR && pmo.OverrideAttackPosDir; }
+	// ...and may he go by where they are? In a netgame only when every machine knows them: an engine that sends the hands with each player's commands has the
+	// setting vr_handaim. Without it a hand is known on its own machine alone, and what he made of it would be another thing on each. Then he goes by the way you face
+	static bool InVR(PlayerPawn pmo) { return Tracked(pmo) && (!multiplayer || CVar.FindCVar("vr_handaim") != null); }
 
 	static RSQCO_Marine Him()
 	{
@@ -84,7 +94,7 @@ class RSQCO_Hands : EventHandler
 
 	private void Signs(PlayerPawn pmo)
 	{
-		if (!InVR(pmo) || pmo.health <= 0 || pmo.AttackPos == pmo.OffhandPos) return;
+		if (!Tracked(pmo) || pmo.health <= 0 || pmo.AttackPos == pmo.OffhandPos) return;
 		double ps = level.pixelstretch;
 		if (ps < 0.1) ps = 1.2;
 		// BOTH FISTS UP: a pose. Looked for first, so that it is not taken for one fist up ("stay") twice over.
@@ -156,7 +166,9 @@ class RSQCO_Hands : EventHandler
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		if (e.Name == "rsqco_grip")
 		{
-			if (n == consoleplayer && e.Args[0] >= 0 && e.Args[0] < 2) shut[e.Args[0]] = e.Args[1] != 0;
+			if (e.Args[0] < 0 || e.Args[0] > 1) return;
+			gripOf[n * 2 + e.Args[0]] = e.Args[1] != 0;
+			if (n == consoleplayer) shut[e.Args[0]] = e.Args[1] != 0;
 			return;
 		}
 		let him = Him();

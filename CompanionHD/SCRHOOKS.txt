@@ -8,3 +8,5 @@ after  BFGBalle.A_BFGBallZap		RSQCH_Handler.Unshield
 before BFGBalle.A_BFGBallSplodeZap	RSQCH_Handler.Shield
 after  BFGBalle.A_BFGBallSplodeZap	RSQCH_Handler.Unshield
 instead HDPlayerPawn.DamageMobj		RSQCH_Handler.NoBlow
+// ...and does not shake your view
+instead DistantQuaker.Quake		RSQCH_Handler.NoQuake

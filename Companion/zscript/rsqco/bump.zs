@@ -79,7 +79,7 @@ extend class RSQCO_Marine
 			{
 				for (int h = 0; h < 2; h++)
 				{
-					if (!bmHands.shut[h]) continue;
+					if (!bmHands.HisGrip(leader, h)) continue;
 					Vector3 fist = h == 0 ? leader.AttackPos : leader.OffhandPos;
 					if ((fist.xy - mine.pos.xy).Length() > BUMP_TOUCH || abs(fist.z - (pos.z + height * 0.65)) > BUMP_TALL) continue;
 					bmDone = true;
@@ -96,7 +96,7 @@ extend class RSQCO_Marine
 		if (now < bmNext || !BumpOn() || foe != null || isDown || !OnFloor() || body.shotOn) { bmHeld = 0; return false; }
 		bool asked = false;
 		for (int h = 0; h < 2; h++)
-			if (bmHands.shut[h] && BumpAsked(leader, h == 0 ? leader.AttackPos : leader.OffhandPos)) asked = true;
+			if (bmHands.HisGrip(leader, h) && BumpAsked(leader, h == 0 ? leader.AttackPos : leader.OffhandPos)) asked = true;
 		if (!asked) { bmHeld = 0; return false; }
 		bmHeld++;
 		if (bmHeld < BUMP_HOLD || !CheckSight(leader)) return false;

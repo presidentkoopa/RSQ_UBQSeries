@@ -22,6 +22,7 @@
 //   NOTHING IN THERE CAN HURT HIM        he is not SHOOTABLE and a missile goes through him, as while he is DOWN. It is the honest
 //                                        way: you cannot be hurt there either (the hall holds god mode on you), a teacher that put him
 //                                        DOWN could never be killed, and a shot meant for you no longer stops at him
+//                                        (but in SQUAD TACTICS, once that is a real fight: AtHall() is true there and InHall() not. lessons.zs)
 //   HE STANDS ASIDE (HallTick)           by the south wall beside the door you came in by. The teacher, the board and the way out
 //                                        are all north of it. He never stops in a doorway, works no door before its lesson is done, and
 //                                        when there is a monster to fight he comes up beside you as anywhere
@@ -95,10 +96,12 @@ extend class RSQCO_Marine
 
 	// ------------------------------------------------------------------------------------------------ which room
 
-	// the room you are in, 0 to 19 by the hall's own numbers; -1 on any other map
-	int HallRoom()
+	// the room you are in, 0 to 31 by the hall's own numbers; -1 on any other map, and while SQUAD TACTICS is a real fight
+	int HallRoom() { return InHall() ? HallWhere() : -1; }
+	// ...and in that fight too
+	int HallWhere()
 	{
-		if (!InHall() || leader == null) return -1;
+		if (!AtHall() || leader == null) return -1;
 		if (haTic == level.maptime) return haRoom;
 		haTic = level.maptime;
 		int sign = leader.CurSector != null ? leader.CurSector.GetTag(0) : 0;
@@ -145,7 +148,7 @@ extend class RSQCO_Marine
 			Sector fl = level.Sectors[i];
 			for (int n = 0; n < fl.lines.Size(); n++) haSouth = min(haSouth, min(fl.lines[n].v1.p.y, fl.lines[n].v2.p.y));
 		}
-		if (haSouth < 1000000.0 && !HallHis())
+		if (haSouth < 1000000.0 && haRoom != HA_R_RIP && haRoom < HA_R_HIS)      // (HallHis, but true in a real fight as well)
 		{
 			Sector one = level.PointInSector((haCol + HA_X, haSouth + HA_Y));
 			Sector two = level.PointInSector((haCol + HA_X2, haSouth + HA_Y));
@@ -168,7 +171,7 @@ extend class RSQCO_Marine
 	bool HallSpares(Actor mo)
 	{
 		if (MxVetoed(mo)) return true;                          // (another mod: leave it alone. sharpmind.zs)
-		if (!InHall() || mo == null) return false;
+		if (!AtHall() || mo == null) return false;              // (in a real fight too: the next room's teacher is no part of it)
 		if (mo.health >= HA_HELD || HallLesson()) return true;
 		if (YouOwe(mo)) return false;                           // (what put you DOWN, once he is on his way to you: rescue.zs)
 		String tokenName = "RSQCT_Held";                        // (by name: RSQ Controls')
@@ -179,7 +182,7 @@ extend class RSQCO_Marine
 	// he may not work this door: its lesson is not done (THE DOOR is lifted by you, SMOKE BREAK's is opened with your key)
 	bool HallShut(Line l)
 	{
-		if (!InHall()) return false;
+		if (!AtHall()) return false;
 		Sector ds = RSQCO_Lines.Works(l);
 		int k = ds != null ? ds.GetTag(0) - HA_DOOR : -1;
 		return k < 0 || k >= HA_ROOMS || !HallOver(k);

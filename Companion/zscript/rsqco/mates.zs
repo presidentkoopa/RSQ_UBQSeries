@@ -11,6 +11,7 @@
 //   A shot of yours or of one of theirs passes through all of them (handler.zs).
 //   WHAT THEY DO TOGETHER is squad.zs.
 //   Told to stay or come, they do as he does. None in the training hall, none while he sits a map out.
+//   AGAINST YOU, or some with you and the rest with Rip: sides.zs.
 // EACH IS EIGHTEEN PICTURES AND A THINKING MARINE MORE (NOT MEASURED YET). EVERY NUMBER HERE IS THIS LANE'S.
 
 extend class RSQCO_Marine
@@ -83,9 +84,11 @@ extend class RSQCO_Handler
 	transient CVar cvSquad;
 
 	// every marine: does this shot pass him by? (WorldHitscanPreFired and the like)
+	// (any player's, not only his own one's: in a net game the second player's shots stopped at them, and did nothing)
 	void PassAll(Actor by, bool through)
 	{
-		if (by == null || marine == null || (by != marine.leader && !(by is "RSQCO_Marine"))) return;
+		if (by == null || marine == null || (by.player == null && !(by is "RSQCO_Marine"))) return;
+		if (sides != null && sides.on) { sides.Pass(by, through); return; }      // (by the side he is on: sides.zs)
 		if (marine != by && !(by == marine.leader && marine.DuelLive())) marine.bShootable = !through && !marine.isDown && (!marine.InHall() || marine.duelOn);
 		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null && mates[i] != by) mates[i].bShootable = !through && !mates[i].isDown;
 	}
@@ -99,9 +102,18 @@ extend class RSQCO_Handler
 		return a;
 	}
 
+	// one of them is sent home, perhaps in the middle of something: what he had taken for it is free again (his way over the squad's floor, his spot, his search for a way)
+	private void MateHome(RSQCO_Marine m)
+	{
+		if (m.sqRole != 0) m.SqLeave("he is sent home", false);
+		m.TsDrop("he is sent home");
+		m.TsFree();
+		if (m.mwWhy != 0) m.MwDrop();
+		m.Destroy();
+	}
 	void MatesGone()
 	{
-		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].Destroy();
+		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) MateHome(mates[i]);
 		mates.Clear();
 		if (squad != null) squad.Roll();
 	}
@@ -118,11 +130,12 @@ extend class RSQCO_Handler
 		for (int i = mates.Size() - 1; i >= 0; i--)
 		{
 			if (mates[i] == null) mates.Delete(i);
-			else if (mates[i].mate > want) { mates[i].Destroy(); mates.Delete(i); }
+			else if (mates[i].mate > want) { MateHome(mates[i]); mates.Delete(i); }
 			else mates[i].leader = pmo;
 		}
 		if (squad != null) squad.Roll();                        // (squad.zs)
 		if (mates.Size() >= want || pmo.health <= 0 || level.maptime < 40) return;
+		if (sides != null && sides.Busy()) return;              // (nobody walks into the middle of a round: he comes in the rest after it. sides.zs)
 		bool have[3];
 		for (int i = 0; i < 3; i++) have[i] = false;
 		for (int i = 0; i < mates.Size(); i++) have[clamp(mates[i].mate, 0, 2)] = true;

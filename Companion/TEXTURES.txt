@@ -9,3 +9,9 @@ Graphic "RQCIGN", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIG
 Graphic "RQCIVS", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIVS.png", 0, 0 }
 Graphic "RQCIHU", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIHU.png", 0, 0 }
 Graphic "RQCIAG", 256, 256 { XScale 6 YScale 6 Offset 0, 0 Patch "graphics/RQCIAG.png", 0, 0 }
+// The mark over what you gave him, by a sprite name of its own: two weapon sets of the series (GNRC and WoS Reloaded) have an empty RQCMA0, and loaded with
+// one of them the ring was gone one frame in four. The same four pictures, found by their path
+Sprite "RQMKA0", 48, 48 { Patch "sprites/RQCMA0.png", 0, 0 }
+Sprite "RQMKB0", 48, 48 { Patch "sprites/RQCMB0.png", 0, 0 }
+Sprite "RQMKC0", 48, 48 { Patch "sprites/RQCMC0.png", 0, 0 }
+Sprite "RQMKD0", 48, 48 { Patch "sprites/RQCMD0.png", 0, 0 }

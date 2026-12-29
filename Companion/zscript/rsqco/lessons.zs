@@ -6,6 +6,7 @@
 //   GetInt "cued"   1 while a cue is on
 //   GetInt "set"    "<what>", intArg: a thing made ready for a lesson (LsSet)
 //   GetInt "state"  "<what>" (LsState)
+//   In room 31, SQUAD TACTICS, they choose their own places as on a map; its last step is a real fight by itself (LsRealTick; "set" "real" is for a test). NOT COMPILED, NOT RUN
 //   GetString "gun.other"  a weapon class of the pack's that he has not got as his main or his heavy, "" none
 extend class RSQCO_Marine
 {
@@ -92,10 +93,19 @@ extend class RSQCO_Marine
 	int LsSquadSet(String w, int v, Actor o)
 	{
 		int now = level.maptime;
-		if (w == "squad") { hand.lsSquad = v; return 1; }
+		if (w == "squad") { hand.lsSquad = v; if (hand.marine != null) hand.marine.lsMen = v; return 1; }
 		// "real": from here on nothing in SQUAD TACTICS is a lesson. They choose where they stand, they can be hurt, they fight as on a map; 0 and it is the lesson again.
-		// (In the lessons no marine takes a place of his own, and none can be hit: notes/HANDOFF_SQUAD_AND_TRAINING_ROOM.md 5)
-		if (w == "real") { if (v == 0 || (AtHall() && (HallTactics() || hand.lsReal))) { hand.lsReal = v != 0; return 1; } return 0; }
+		// (The room need not say it: with monsters awake and no "plan" it is a fight by itself, LsRealTick)
+		if (w == "real")
+		{
+			if (v == 0) { LsRealOver("the room says so"); return 1; }
+			if (!AtHall() || (!HallTactics() && !hand.lsReal)) return 0;
+			hand.lsReal = true;
+			if (hand.marine != null) hand.marine.lsRealOwn = false;
+			return 1;
+		}
+		// (a lesson: what was fought in here is over, and whoever is down is up before the room puts one of them down itself)
+		if (w == "plan") { if (hand.marine != null) hand.marine.lsPlanTic = now; if (hand.lsReal) LsRealOver("a lesson begins"); }
 		if (w == "mate.up")
 		{
 			for (int i = 0; i < hand.mates.Size(); i++) if (hand.mates[i] != null && hand.mates[i].isDown) hand.mates[i].GetUp("the lesson", HEALTH_FULL);
@@ -130,6 +140,72 @@ extend class RSQCO_Marine
 			m.fvNext = max(m.fvNext, now + 70); m.sgRetNext = max(m.sgRetNext, now + 70);
 		}
 		return 1;
+	}
+	// THE LAST STEP OF SQUAD TACTICS IS A REAL FIGHT. In its lessons the room sends "plan" every tic, and nothing in there can hurt a marine; in its fight (RSQ Controls' step 316) it sends
+	// none. So: you are in that room, monsters are awake, and no plan has come for LS_ALONE tics: from there on InHall() says no (hall.zs), and they fight as on a map, can be hurt and go
+	// DOWN. A lesson again when a plan comes, when you leave the room, or when nothing has been awake for LS_CALM tics. NOBODY STAYS DOWN IN THERE: who is not got up in LS_DOWN tics
+	// gets up by himself (sooner than the 280 after which it would count against you: marine.zs DownClock, trust.zs).
+	// LS_ALONE is longer than the 45 tics between two lessons, whose monsters still stand there. ALL FOUR NUMBERS ARE THIS LANE'S OWN.
+	// (All of this is kept by Rip, for the three of them, and goes with a saved game; hand.lsReal and hand.lsSquad do not)
+	const LS_ALONE = 70;
+	const LS_AWAKE = 18;            // tics they have been awake: a lesson's monsters are there one tic before its first plan
+	const LS_CALM = 175;
+	const LS_DOWN = 245;
+	int lsPlanTic, lsAwakeN, lsAwakeTic, lsMen; bool lsRealOwn;      // lsRealOwn: it began by itself
+	bool LsHere() { return AtHall() && HallWhere() == HA_R_SQUAD; }
+	// is one of them awake, in that room?
+	private bool LsAwake()
+	{
+		if (!BrainOn()) return foe != null;                     // (then he keeps no list of them)
+		for (int i = 0; i < bnWho.Size(); i++)
+		{
+			Actor mo = bnWho[i];
+			if (mo != null && Hostile(mo) && mo.CurSector != null && mo.CurSector.GetTag(0) == HA_ROOM + HA_R_SQUAD) return true;
+		}
+		return false;
+	}
+	// once a tic, Rip's (sharp.zs KxTick), DOWN or not
+	void LsRealTick()
+	{
+		if (hand == null || leader == null || hand.marine != self || !AtHall()) return;
+		int now = level.maptime;
+		bool here = LsHere();
+		// (a game loaded in the middle of it)
+		if (hand.lsSquad == 0 && lsMen > 0) hand.lsSquad = lsMen;
+		if (lsRealOwn) hand.lsReal = true;
+		bool awake = here && LsAwake();
+		lsAwakeN = awake ? lsAwakeN + 1 : 0;
+		if (awake) lsAwakeTic = now;
+		if (!hand.lsReal)
+		{
+			if (lsAwakeN < LS_AWAKE || now < lsPlanTic + LS_ALONE) return;
+			hand.lsReal = true; lsRealOwn = true;
+			Say("LESSON over: from here on it is a real fight");
+			return;
+		}
+		if (!here) { LsRealOver("you have left the room"); return; }
+		if (lsRealOwn && now > lsAwakeTic + (HallOver(HA_R_SQUAD) ? 35 : LS_CALM)) { LsRealOver("nothing is awake any more"); return; }
+		for (int i = -1; i < hand.mates.Size(); i++)
+		{
+			let m = i < 0 ? hand.marine : hand.mates[i];
+			if (m != null && m.isDown && now > m.downTic + LS_DOWN) m.GetUp("nobody stays down in his training room", HEALTH_FULL / 2);
+		}
+	}
+	// a lesson again: everybody on his feet and well
+	void LsRealOver(String why)
+	{
+		if (hand == null) return;
+		if (hand.marine != null) { hand.marine.lsRealOwn = false; hand.marine.lsAwakeN = 0; }
+		if (!hand.lsReal) return;
+		hand.lsReal = false;
+		for (int i = -1; i < hand.mates.Size(); i++)
+		{
+			let m = i < 0 ? hand.marine : hand.mates[i];
+			if (m == null) continue;
+			if (m.isDown) m.GetUp("the fight in his training room is over", HEALTH_FULL);
+			else if (!m.duelOn) m.health = HEALTH_FULL;
+		}
+		Say("LESSON the real fight is over: " .. why);
 	}
 	void LsBegin(String w, Actor v)
 	{

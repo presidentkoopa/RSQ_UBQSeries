@@ -230,10 +230,11 @@ extend class RSQCO_Marine
 		if ((cvFight != null && !cvFight.GetBool()) || holdFire || level.MapName.Left(5) ~== "RSQAR" || HallNoGuns()) return false;
 		Actor v = null;
 		double near = 0;
-		let it = BlockThingsIterator.Create(self, 192.0);
-		for (int n = 0; n < 500 && it.Next(); n++)
+		Array<Actor> about;
+		hand.MobsBy(self, 192.0, about);                        // (handler.zs)
+		for (int n = 0; n < about.Size(); n++)
 		{
-			Actor mo = it.thing;
+			Actor mo = about[n];
 			if (mo == null || mo.target == null || mo == ucAir || !MeleeNear(mo, ML_REACH)) continue;      // (asleep: he does not start it)
 			if (abs(DeltaAngle(body.chestYaw, AngleTo(mo))) < MX_BACK || TandemHeld(mo)) continue;
 			double far = Distance2D(mo);
@@ -344,10 +345,11 @@ extend class RSQCO_Marine
 		}
 		if (((now + born) & 3) != 3 || now < bkNext || now < shieldUntil || !BkWanted() || !MxFree()) return false;
 		Actor v = null;
-		let it = BlockThingsIterator.Create(self, 192.0);
-		for (int n = 0; n < 500 && v == null && it.Next(); n++)
+		Array<Actor> about;
+		hand.MobsBy(self, 192.0, about);                        // (handler.zs)
+		for (int n = 0; n < about.Size() && v == null; n++)
 		{
-			Actor mo = it.thing;
+			Actor mo = about[n];
 			if (mo == null || mo.target != self || mo.MeleeState == null || !Hostile(mo)) continue;
 			int clawTics = ClawIn(mo);
 			if (clawTics < BK_LATE || clawTics > BK_EARLY) continue;

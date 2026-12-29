@@ -30,6 +30,8 @@ extend class RSQCO_Marine
 	const KX_LOAD = 1100.0;         // how far a magazine or an empty click is heard (ReGameDLL)
 	const KX_RUSH = 70;
 	const KX_BARREL = 700;          // tics between two barrels
+	const KX_LONG = 768.0;          // standing still he shoots this far with a gun of one bullet or one missile
+	const KX_AHEAD = 192.0;         // further ahead of you than this he does not plant his feet
 	const KX_BLAST = 128.0;         // Doom's barrel; and as for his rockets, a margin beyond it (marine.zs BLAST_YOU, BLAST_HIM)
 
 	transient CVar cvSharp;
@@ -64,6 +66,7 @@ extend class RSQCO_Marine
 	void KxTick()
 	{
 		int now = level.maptime;
+		if (mate == 0) LsRealTick();                            // (his training room: a lesson, or a fight? Before anything is switched off below. lessons.zs)
 		if (cvSharp == null) cvSharp = CVar.FindCVar("rsqco_sharp");
 		if (now % 35 == 0 || kxSeenTic == 0)
 		{
@@ -149,7 +152,7 @@ extend class RSQCO_Marine
 		if (kxBlindN >= 3) kxBlind = false;
 		Vector3 q = KxPoint(foe, kxPart, eye);
 		// 3: ahead of it, with a gun whose shot takes its time
-		let g = Gun();
+		let g = GaWay(Gun());                                   // (the way he will fire it: sharpguns.zs)
 		if (g.shot == RSQCO_Gun.S_MISSILE)
 		{
 			class<Actor> c = g.missile;
@@ -307,12 +310,55 @@ extend class RSQCO_Marine
 	{
 		if (!KxOn() || duelOn || foe == null || foe.target != leader || tsOn) return false;
 		int now = level.maptime;
-		if (now < hurtTic + 70 || now < dashTic + 35 || now < kxBackTic || Distance2D(foe) < 160.0) return false;
-		for (int i = 0; i < bnWho.Size(); i++) if (bnWho[i] != null && bnWho[i].target == self && Hostile(bnWho[i])) return false;
+		// (a dodge: 12 tics in the air, two to land, and he stands again where he came down. It was 35, and he walked back to where he had been)
+		if (now < hurtTic + 70 || (dashTic > 0 && now < dashTic + 14) || now < kxBackTic || Distance2D(foe) < 160.0) return false;
+		// (one that wants him but is behind a wall and not near is not after him yet)
+		for (int i = 0; i < bnWho.Size(); i++) if (bnWho[i] != null && bnWho[i].target == self && (bnSeeHim[i] != 0 || Distance2D(bnWho[i]) < 320.0) && Hostile(bnWho[i])) return false;
 		return true;
 	}
-	// is it as far off as his gun likes, or not much further?
-	bool KxFar() { double far = Distance2D(foe), ideal = IdealDist(Gun()); return far > ideal * 0.5 && far < ideal + 260.0; }
+	// WHERE HE STANDS SO. Three starts of the test failed on what moved him all the same: a new place chosen every half second, ground given to load, a gun put away for another
+	// with a shorter reach. So one question for all of them (place.zs WsStand, marine.zs FightMove), and it lets go later than it takes hold
+	Vector2 kxFeet; int kxFeetTic;  // where he stood last with his feet planted, and when
+	bool KxStood() { return kxFeetTic > 0 && level.maptime <= kxFeetTic + 105 && (pos.xy - kxFeet).Length() < 24.0; }
+	// may he stand here at all? gap: how far you are. Not in your face, not out of your reach, not in your line, not far ahead of you
+	bool KxMay(double gap)
+	{
+		if (!KxPlants()) return false;
+		bool was = KxStood();
+		if (gap <= SPACE + (was ? 0.0 : 8.0) || gap >= Leash() - (was ? 0.0 : 16.0)) return false;
+		if (gap > WS_NEED && (BnCover() || BnBand() >= 2)) return false;      // (you need him near: place.zs)
+		if (wsAxSet && ((pos.xy - leader.pos.xy) dot WsWayOf(wsAx)) > KX_AHEAD + (was ? 32.0 : 0.0)) return false;
+		return !InYourFire(pos.xy);
+	}
+	// is it as far off as his gun likes, or not much further? A saw has to go there
+	bool KxFar()
+	{
+		let g = Gun();
+		if (g == null || foe == null || g.shot == RSQCO_Gun.S_MELEE) return false;
+		double far = Distance2D(foe), ideal = IdealDist(g), more = KxStood() ? 48.0 : 0.0;
+		double most = g.pellets >= 2 ? ideal + 260.0 : max(ideal + 260.0, KX_LONG);
+		return far > ideal * 0.5 - more && far < most + more;
+	}
+	bool KxSet(double gap) { return foe != null && foeSeen == level.maptime && KxMay(gap) && KxFar(); }
+	// he loads, and nothing is after him: behind something when that is a step or two away (sharpguns.zs GxSeek), else where he stands. (Always true: his feet are settled)
+	bool KxHides()
+	{
+		if (!gxHas && gxTry < GX_TRIES && wsRays == 0 && !lxKnee && !BnCover()) GxSeek(WsYaw(foeAt.xy - pos.xy));
+		if (gxHas && GxGives()) return true;
+		kxFeet = pos.xy; kxFeetTic = level.maptime;
+		return GxGo((0, 0), 0);
+	}
+	// ...and the magazine is in: back to where he stood, not off to another place. True, once: that is his place now
+	bool KxBackOut()
+	{
+		int now = level.maptime;
+		if (!gxHas || now < loadUntil - 4 || now > loadUntil + 18 || kxFeetTic == 0 || now > kxFeetTic + 350 || foe == null || foeSeen == now || BnCover() || !KxPlants()) return false;
+		gxHas = false;
+		double back = (kxFeet - pos.xy).Length();
+		if (back < 14.0 || back > 160.0 || InYourFire(kxFeet) || !WsWay(pos.xy, pos.z, kxFeet)) return false;
+		wsSpot = kxFeet; wsHas = true; wsThere = false; wsBent = false; wsNone = false; wsRunning = false;
+		return true;
+	}
 	double KxSteady() { return KxPlants() && vel.xy.Length() < 1.0 ? 1.0 - 0.15 * kxHow : 1.0; }      // (marine.zs Shoot: his spread)
 
 	// ------------------------------------------------------------------------------------------------ 8: his mood

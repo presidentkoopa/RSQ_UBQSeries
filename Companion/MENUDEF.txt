@@ -51,6 +51,8 @@ OptionMenu "RSQCO_Options"
 	Slider "How Sharp He Is", "rsqco_sharp", 0, 100, 10, 0
 	// tip: How many marines go with you, Rip among them. Each fights as part of the team.
 	Option "Squad Size", "rsqco_squad", "RSQCO_Squad"
+	// tip: Against Me with a Squad Size of 2 or 3: who fights you and who stays with you. Take the order again to end it.
+	Option "Against Me Teams", "rsqco_sides", "RSQCO_Sides"
 	StaticText " "
 	StaticText "Fighting", "gold"
 	// tip: He fights beside you, never shoots through you, and leaves your kills to you. Off: he only follows.
@@ -140,7 +142,7 @@ OptionMenu "RSQCO_Test"
 	Option "Saw Throw", "rsqco_sawthrow", "OnOff"
 	// tip: The least time between two throws of his saw.
 	Slider "Seconds Between Saws", "rsqco_n_sawevery", 1, 60, 1, 0
-	// tip: With RSQ Grenade: he throws them at a crowd, or where you point with Frag Out. Never at your feet.
+	// tip: With RSQ Grenade, or a pack that gives him its own: he throws them at a crowd, or where you point with Frag Out. Never at your feet.
 	Option "Grenades", "rsqco_nades", "OnOff"
 	// tip: How many grenades he begins a game with.
 	Slider "Grenades At Start", "rsqco_n_nadestart", 0, 10, 1, 0
@@ -372,6 +374,14 @@ OptionValue "RSQCO_Squad"
 	1, "Rip"
 	2, "Two"
 	3, "Three"
+}
+
+OptionValue "RSQCO_Sides"
+{
+	0, "Rip Alone"
+	1, "All Of Them"
+	2, "One With You"
+	3, "Two With You"
 }
 
 OptionValue "RSQCO_Lamp"

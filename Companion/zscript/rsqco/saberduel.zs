@@ -357,7 +357,7 @@ extend class RSQCO_Marine
 	bool SvSwungHard(int h) { return svHard[h]; }
 	double SvCutAt()
 	{
-		if (cvSvCut == null) cvSvCut = CVar.FindCVar("ubqs_swing_cut");
+		if (cvSvCut == null && !multiplayer) cvSvCut = CVar.FindCVar("ubqs_swing_cut");
 		return cvSvCut != null ? max(cvSvCut.GetFloat(), 3.0) : 8.0;
 	}
 
@@ -838,7 +838,7 @@ extend class RSQCO_Marine
 
 	int SvDamage()
 	{
-		if (cvSaberDmg == null) cvSaberDmg = CVar.FindCVar("ubqs_damage");
+		if (cvSaberDmg == null && !multiplayer) cvSaberDmg = CVar.FindCVar("ubqs_damage");
 		return int(cvSaberDmg != null ? cvSaberDmg.GetFloat() : 30.0);
 	}
 

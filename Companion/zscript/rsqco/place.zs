@@ -65,7 +65,7 @@ extend class RSQCO_Marine
 	double wsBox1, wsBox2; bool wsBoxed;    // you have one or two ways out: these
 	// your lines: gun, other gun, eyes
 	double wsLA[3], wsLR[3], wsLX[3], wsLY[3], wsLTurn[3];
-	int wsLN, wsIn, wsEyes;
+	int wsLN, wsIn, wsEyes, wsLinesTic;
 	int wsOutTic, wsOutSide;
 	int wsStuck; bool wsMoved;
 	Vector2 wsBad; int wsBadTic;
@@ -211,8 +211,11 @@ extend class RSQCO_Marine
 	// (brain.zs BnSenses reads the controllers the same way: the angle is 90 short, the pitch is positive UP)
 	private void WsLines()
 	{
+		// (once a tic, whoever asks: a second time in one tic the turn of every line was 0, and a gun only sweeping by was one held on him)
+		if (wsLinesTic == level.maptime && wsLN > 0) return;
+		wsLinesTic = level.maptime;
 		wsLN = 0;
-		bool vr = leader.player != null && leader.player.PlayInVR && leader.OverrideAttackPosDir;
+		bool vr = RSQCO_Hands.InVR(leader);
 		double eyes = leader.player != null ? leader.player.viewz - leader.pos.z : 41.0;
 		if (vr)
 		{
@@ -725,7 +728,7 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		wsStill = leader.vel.xy.Length() < 1.5 ? wsStill + 1 : 0;
-		if (wsStill < 35 || gap > HOLD_OUT || gap < SPACE || !sees || !directOk || waitTics > 0 || abs(dz) > MaxStepHeight) { wsEase = false; wsLost = 0; return false; }
+		if (wsStill < 35 || gap > LxFar() || gap < SPACE || !sees || !directOk || waitTics > 0 || abs(dz) > MaxStepHeight) { wsEase = false; wsLost = 0; return false; }
 		Vector2 you = leader.pos.xy, r = pos.xy - you;
 		wsLost = abs(DeltaAngle(leader.angle, WsYaw(r))) > 75.0 ? wsLost + 1 : 0;
 		if (now >= wsEaseNext && ((now + born) % 9) == 0 && (wsLost > 70 || (!wsEase && WsThroat(pos.xy))))
@@ -764,7 +767,7 @@ extend class RSQCO_Marine
 	bool StandMove(double gap, bool sees)
 	{
 		wsGoes = false; wsRays = 0;
-		if (!BrainOn() || duelOn || against || staying || isDown || heDown || hunting || InHall() || !OnFloor() || hand == null || level.MapName.Left(5) ~== "RSQAR"
+		if (!BrainOn() || duelOn || against || staying || isDown || heDown || hunting || (InHall() && !HallTactics()) || !OnFloor() || hand == null || level.MapName.Left(5) ~== "RSQAR"
 			|| (CurSector != null && CurSector.floordata != null))             // (on a lift: it is taken as it was)
 		{
 			WsForget();
@@ -778,7 +781,7 @@ extend class RSQCO_Marine
 		// (as after FightMove: this is not being stuck. And his trail so far is behind him, as when he holds beside you)
 		bump = 0; stalls = 0;
 		markTic = level.maptime; markDist = 1000000.0;
-		if (directOk && gap < HOLD_OUT) at = hand.Newest() + 1;
+		if (directOk && gap < LxFar()) at = hand.Newest() + 1;
 		return true;
 	}
 
@@ -817,7 +820,7 @@ extend class RSQCO_Marine
 		}
 		else if (inA >= 0 && leader.player != null)
 		{
-			bool vr = leader.player.PlayInVR && leader.OverrideAttackPosDir;
+			bool vr = RSQCO_Hands.InVR(leader);
 			if (((leader.player.cmd.buttons & BT_ATTACK) != 0 || (vr && wsIn >= 9 && gap > 80.0)) && WsOut(inA)) return true;
 		}
 		// ---- a door you have gone through
@@ -852,12 +855,22 @@ extend class RSQCO_Marine
 		if (cover && !wsCovered) wsNext = min(wsNext, now);
 		wsCovered = cover;
 		if (wsHas && (cover || BnBand() >= 2) && (wsSpot - leader.pos.xy).Length() > WS_NEED + 16.0) { wsHas = false; wsStage = 0; wsNext = now; }      // (his place was a far one, and now you need him)
-		// ---- it is after you, nothing is after him, and he sees it: he plants his feet and shoots (sharp.zs KxPlants). (Only WsRoam knew of that, and every half second the
-		// choice below gave him another place to walk to: 268 units in two seconds, against 218 without)
-		if (!cover && BnBand() < 2 && foe != null && foeSeen == now && KxPlants() && gap > SPACE && gap < min(Leash(), FM_LEASH) && KxFar() && !InYourFire(pos.xy) && now >= loadUntil)
+		// ---- he has loaded behind something a few steps from where he stood: back there, not off to another place (sharp.zs)
+		if (KxBackOut()) { wsStage = 0; wsNext = now + 35; }
+		// (you have berserk, so has he: that goes before standing. sharpguns.zs GxGoesIn)
+		if (gxZerk && now >= loadUntil && GxMove()) return true;
+		// ---- it is after you, nothing is after him: he plants his feet and shoots, and loads there too, or behind something close by (sharp.zs KxPlants). (Only WsRoam knew of
+		// that, and every half second the choice below gave him another place to walk to: 268 units in two seconds. Then he gave ground to load: 146)
+		if (foe != null && KxMay(gap) && ((gxHas && now < loadUntil) || KxFar()))
 		{
-			wsSpot = pos.xy; wsHas = true; wsThere = true; wsBent = false; wsStage = 0; wsNext = now + 5;
-			return WsGo((0, 0), 0);
+			if (now < loadUntil - 4 && foeSeen >= now - 70) { wsStage = 0; wsNext = now + WS_EVERY; return KxHides(); }
+			if (foeSeen == now)
+			{
+				wsSpot = pos.xy; wsHas = true; wsThere = true; wsBent = false; wsNone = false;
+				wsStage = 0; wsNext = now + WS_EVERY;           // (it is out of his sight for a moment, or dead: no new place before that)
+				kxFeet = pos.xy; kxFeetTic = now;
+				return WsGo((0, 0), 0);
+			}
 		}
 		// ---- the choice, a little of it each tic
 		if (wsStage == 0 && now >= wsNext) { WsBegin(); wsStage = 1; wsNext = now + WS_EVERY; }

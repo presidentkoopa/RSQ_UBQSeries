@@ -1,0 +1,2 @@
+// TEST ONLY, NOT COMPILED, NOT RUN
+server int rsqtm = 0;        // 1: all of it begins, 100 + n: scene n alone (101 to 113)

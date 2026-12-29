@@ -161,6 +161,8 @@ extend class RSQCO_Marine
 	void RivalTick()
 	{
 		if (leader == null || hand == null) return;
+		HuKeep(); if (sdOf != null) return;                                               // (hunt.zs: your trail, over a saved game)
+		if ((!BrainOn() || !duelOn) && (cuStep != 0 || cuTk > 0)) CuClear();      // (cutoff.zs: over in the middle of it, his way and his ticket go too)
 		if (!BrainOn()) { rvState = RVS_NONE; rvHas = false; rvSees = false; rvRound = 0; rvOwn = null; rvTell = 0; return; }
 		int now = level.maptime;
 		Vector2 go = leader.pos.xy - rvYouAt.xy;
@@ -175,7 +177,7 @@ extend class RSQCO_Marine
 		}
 		rvTall = max(rvTall * 0.9999, leader.HmdPosition.y);    // (it sinks to a tenth less in half a minute, for one who sits down)
 		RvRemember();
-		if (!duelOn) { rvState = RVS_NONE; rvHas = false; rvSees = false; rvRound = 0; cuStep = 0; cuOn = null; RvKind(); return; }
+		if (!duelOn) { rvState = RVS_NONE; rvHas = false; rvSees = false; rvRound = 0; RvKind(); return; }
 		if (rvRound != duGo)
 		{
 			rvRound = duGo;
@@ -184,7 +186,8 @@ extend class RSQCO_Marine
 			rvSettle = 0; rvDirHas = false; duErrTic = 0; rvQuick = REACT;
 			LastHeard = null; rvPend = hand.pendingSet; rvShots = nShots;
 			rvOwn = null; rvTell = 0;
-			cuStep = 0; cuOn = null; cuNext = 0;                    // (cutoff.zs)
+			if (cuStep != 0 || cuTk > 0) CuClear();                 // (cutoff.zs)
+			cuNext = 0;
 		}
 		RvEyes();
 		if (hunting) RvEars();
@@ -357,6 +360,7 @@ extend class RSQCO_Marine
 	{
 		if (!BrainOn() || hand == null || hand.tx.Size() == 0 || rvRound != duGo) return false;
 		int now = level.maptime;
+		if (!rvSees && VxAir()) return true;                    // (in the air of a leap, and you are gone: he comes down first. sharprival.zs)
 		if (rvState == RVS_NONE) RvHint();
 		if (rvState != RVS_LEAVE && rvState != RVS_OFF)
 		{
@@ -386,7 +390,7 @@ extend class RSQCO_Marine
 		if (rvState == RVS_SEEN) { RvMake(RvCrumb(rvSpot)); RvBe(RVS_LAST); CuWant(); }
 		if (rvState == RVS_GO || rvState == RVS_LAST || rvState == RVS_LOOK)
 		{
-			if (CuPlan()) { int t = ((now - cuTic) / RV_STEP) % 3; return RvStandOr(angle, angle + (t == 1 ? 60.0 : t == 2 ? -60.0 : 0.0)); }
+			if (!VxSearching() && CuPlan()) { int t = ((now - cuTic) / RV_STEP) % 3; return RvStandOr(angle, angle + (t == 1 ? 60.0 : t == 2 ? -60.0 : 0.0)); }
 		}
 		if (rvState == RVS_CUT) return CuGo();                  // (cutoff.zs: round, and at you from ahead)
 		if (rvState == RVS_WAIT)

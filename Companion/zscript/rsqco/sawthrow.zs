@@ -71,6 +71,7 @@ class RSQCO_Saw : Actor
 
 	static double Num(Name which, double otherwise)
 	{
+		if (multiplayer) return otherwise;                      // (these are kept on each machine by itself)
 		CVar cv = CVar.FindCVar(which);
 		return cv != null ? cv.GetFloat() : otherwise;
 	}

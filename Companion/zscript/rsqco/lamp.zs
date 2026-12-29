@@ -173,6 +173,7 @@ extend class RSQCO_Marine
 	bool lpLit;                     // it is on
 	int lpSince, lpAsk, lpPoolSize;
 	double lpDip;                   // 0 full, 1 dimmed because he looks at you
+	double lpAll;                   // ...and how bright it would be undimmed: the same on every machine, so what is made and taken away goes by this
 	double lpLowTo, lpLow;                   // DOWN: how bright this moment
 	int lpTraceTic, lpKind;         // what the beam met: 0 nothing, 1 a wall, 2 a floor or a ceiling, 3 a body
 	Vector3 lpHit, lpNorm;
@@ -338,7 +339,9 @@ extend class RSQCO_Marine
 		}
 		bool inEyes = away < 256.0 && facing > 0.94;                         // you are within 20 degrees of its middle
 		lpDip += ((inEyes ? 1.0 : 0.0) - lpDip) * 0.2;
-		str *= (1.0 - 0.65 * lpDip) * TN_LAMP;
+		str *= TN_LAMP;
+		lpAll = str;
+		str *= 1.0 - 0.65 * lpDip;
 		Color col = LpColour(LpInt(cvLampCol, 0));
 
 		// ---- the glow at the lens: a small light from behind or the side, a glare when it points at you
@@ -377,7 +380,7 @@ extend class RSQCO_Marine
 			lpField = false;
 		}
 		lpWas = lens; lpWasDir = md; lpWasTic = now;
-		bool real = way == 2 && !(lpGD != null && lpGD.GetInt("lights.fake") == 1);
+		bool real = way == 2 && (multiplayer || !(lpGD != null && lpGD.GetInt("lights.fake") == 1));
 		LpReal(real, lens, md, col, str);
 		LpSpot(lens, md, ps, col, lpField ? 0.0 : (real ? str * 0.5 : str));   // (the surfaces draw their own spot)
 		LpBeam(lens, dir, ps, col, str, away, facing);
@@ -437,9 +440,9 @@ extend class RSQCO_Marine
 	// where it is now, since the engine draws him that way too.
 	private bool LpTell(Vector3 was, Vector3 wasDir, Vector3 at, Vector3 md, Color col, double str)
 	{
-		if (lpTL == null || lpTL.GetInt("torch.ready") != 1 || lpTL.GetInt("torch.cards") != 1) return false;
-		if (lpCard == null) lpCard = RSQCO_LampCard(Actor.Spawn("RSQCO_LampCard", (0, 0, 0), NO_REPLACE));
-		if (lpCard == null) return false;
+		if (lpTL == null) return false;
+		if (lpCard == null) lpCard = RSQCO_LampCard(Actor.Spawn("RSQCO_LampCard", (0, 0, 0), NO_REPLACE));      // (before it is asked: the answer is each machine's own)
+		if (lpCard == null || lpTL.GetInt("torch.ready") != 1 || lpTL.GetInt("torch.cards") != 1) return false;
 		lpCard.SetXYZ(was);
 		lpCard.Vel = wasDir;
 		lpCard.Prev = at - was;
@@ -459,7 +462,7 @@ extend class RSQCO_Marine
 		double t = clamp(lpFar / LP_REACH, 0.0, 1.0);
 		double b = (on && lpKind > 0) ? (1.0 - t * t) * (1.0 - 0.3 * t) * str : 0.0;
 		int r = int(col.r * b), g = int(col.g * b), bl = int(col.b * b);
-		if (r + g + bl < 6)
+		if (b <= 0 || (col.r + col.g + col.b) * b * lpAll / str < 6.0)
 		{
 			if (lpPool != null) { lpPool.Destroy(); lpPool = null; lpPoolSize = 0; }
 			return;
@@ -492,6 +495,9 @@ extend class RSQCO_Marine
 	// the spot, lying on what it lights (a billboard would stick out of the wall)
 	private void LpSpot(Vector3 at, Vector3 md, double ps, Color col, double str)
 	{
+		// (made before it is asked how bright it is: that is each machine's own)
+		if (lpKind == 1 && lpWall == null) lpWall = RSQCO_LampSpot(LpMake("RSQCO_LampSpot", lpHit));
+		if (lpKind == 2 && lpFlat == null) lpFlat = RSQCO_LampSpotFlat(LpMake("RSQCO_LampSpotFlat", lpHit));
 		if (str <= 0.01 || (lpKind != 1 && lpKind != 2))
 		{
 			if (lpWall != null) lpWall.bInvisible = true;
@@ -533,6 +539,11 @@ extend class RSQCO_Marine
 		bool want = cvLampBeam == null || cvLampBeam.GetBool();
 		double off = acos(clamp(facing, -1.0, 1.0));                         // how far your eyes are off its middle, degrees
 		double see = away < LP_CONE + 48.0 ? clamp((off - LP_OUTER) / 12.0, 0.0, 1.0) : 1.0;
+		if (want && lpCone == null)
+		{
+			lpCone = RSQCO_LampCone(LpMake("RSQCO_LampCone", at));      // (whoever's eyes are in it: they are each machine's own)
+			if (lpCone != null) lpCone.bInvisible = true;
+		}
 		if (!want || see * str < 0.03)
 		{
 			if (lpCone != null) lpCone.bInvisible = true;
