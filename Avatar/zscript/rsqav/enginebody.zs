@@ -71,6 +71,8 @@ extend class RSQAV_Handler
 		for (int h = 0; h < 2 && ehBody; h++)
 		{
 			int at = rig.HoverRegion(h);
+			// at any place on the rig, holster, pouch or pocket, the gun in this hand may touch the body: everywhere else it stops at it
+			if (at >= 0) ehBody.GetInt("through", "", h, pmo.PlayerNumber() + 1);
 			if (at >= 0 && RSQTR_Rig.IsGunRegion(at) && rig.WornIcon(at)) ehBody.GetInt("spread", "", h, pmo.PlayerNumber() + 1);
 		}
 		bool on = EngineHolstersOn(pmo) && rig.WornReady(p), blue = B(cvArmor, true) && RSQAV_Own.Armored(pmo);
