@@ -188,6 +188,7 @@ class RSQTT_Tac : StaticEventHandler
 		if (p == null) return;
 		if (scene == 0)
 		{
+			Set("rsqco_tacengine", 0);                      // (this test looks inside the script's own map: tacmind.zs)
 			Set("rsqco_on", 1); Set("rsqco_debug", 1); Set("rsqco_brain", 1); Set("rsqco_tactics", 1); Set("rsqco_cover", 1); Set("rsqco_chart", 1); Set("rsqco_knows", 1);
 			Set("rsqco_squad", 3); Set("rsqco_n_flankevery", 4); Set("rsqco_n_cutoff", 100); Set("rsqco_n_hunthead", 1); Set("rsqco_mapmind", 0); Set("rsqco_hookkick", 0);
 			Next(1);

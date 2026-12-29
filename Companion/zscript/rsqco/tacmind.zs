@@ -1387,6 +1387,7 @@ extend class RSQCO_Handler
 	void TacTick(PlayerPawn you)
 	{
 		if (!TacOn()) return;
+		if (TacByEngine()) { tac = null; tacEng.KeepUp(); return; }      // (the engine knows it: tacengine.zs)
 		if (tac == null) tac = RSQCO_TacMind.Begin(self);
 		tac.Tick(you);
 	}
@@ -1403,46 +1404,59 @@ class RSQCO_Tac play
 	enum ESpot { COVERED = 1, SEES = 2, HIDDEN = 4, FREE = 8, NOHURT = 16, BESIDE = 32, ASKS = 64 }
 
 	private static RSQCO_TacMind Mind() { let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); return h != null ? h.tac : null; }
-	static bool Ready() { let m = Mind(); return m != null && m.Ready(); }
+	// the engine's, if it is that: null else (tacengine.zs)
+	private static RSQCO_TacEng Eng() { let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); return h != null ? h.tacEng : null; }
+	static bool ByEngine() { return Eng() != null; }
+	static bool Ready() { let e = Eng(); if (e != null) return e.Ready(); let m = Mind(); return m != null && m.Ready(); }
 
-	static int AskWay(Actor who, Vector3 to, int mood, int team, double climb, double gap) { let m = Mind(); return m != null && who != null ? m.Ask(who, who.pos, to, mood, team, climb, -1) : -1; }
+	static int AskWay(Actor who, Vector3 to, int mood, int team, double climb, double gap) { let e = Eng(); if (e != null) return e.AskWay(who, to, mood, team, climb, gap); let m = Mind(); return m != null && who != null ? m.Ask(who, who.pos, to, mood, team, climb, -1) : -1; }
 	static void WayEyes(Actor eye)
 	{
+		let e = Eng(); if (e != null) { e.Eye(eye); return; }
 		let m = Mind();
 		if (m == null || eye == null || m.eyX.Size() >= 4) return;
 		m.eyX.Push(eye.pos.x); m.eyY.Push(eye.pos.y); m.eyZ.Push(eye.pos.z + eye.height * 0.75);
 	}
-	static int WayState(int t) { let m = Mind(); if (m == null) return NOTICKET; let w = m.WayOf(t); return w != null ? w.how : NOTICKET; }
-	static int WaySteps(int t) { let m = Mind(); if (m == null) return 0; let w = m.WayOf(t); return w != null && w.how == FOUND ? w.x.Size() : 0; }
+	// (those of WayEyes are forgotten)
+	static void EyesOff()
+	{
+		let e = Eng(); if (e != null) { e.EyesOff(); return; }
+		let m = Mind(); if (m != null) { m.eyX.Clear(); m.eyY.Clear(); m.eyZ.Clear(); }
+	}
+	static int WayState(int t) { let e = Eng(); if (e != null) return e.WayState(t); let m = Mind(); if (m == null) return NOTICKET; let w = m.WayOf(t); return w != null ? w.how : NOTICKET; }
+	static int WaySteps(int t) { let e = Eng(); if (e != null) return e.WaySteps(t); let m = Mind(); if (m == null) return 0; let w = m.WayOf(t); return w != null && w.how == FOUND ? w.x.Size() : 0; }
 	static Vector3, int, int WayStep(int t, int i)
 	{
+		let e = Eng(); if (e != null) { Vector3 p; int k, ln; [p, k, ln] = e.WayStep(t, i); return p, k, ln; }
 		let m = Mind();
 		RSQCO_TacWay w = null;
 		if (m != null) w = m.WayOf(t);
 		if (w == null || i < 0 || i >= w.x.Size()) return (0, 0, 0), NOSTEP, -1;
 		return (w.x[i], w.y[i], w.z[i]), w.k[i], w.l[i];
 	}
-	static double WayLength(int t) { let m = Mind(); if (m == null) return 0; let w = m.WayOf(t); return w != null ? w.len : 0.0; }
-	static bool WayPartial(int t) { let m = Mind(); if (m == null) return true; let w = m.WayOf(t); return w == null || w.part; }
-	static void DropWay(int t) { let m = Mind(); if (m != null) m.WayOff(t); }
+	static double WayLength(int t) { let e = Eng(); if (e != null) return e.WayLength(t); let m = Mind(); if (m == null) return 0; let w = m.WayOf(t); return w != null ? w.len : 0.0; }
+	static bool WayPartial(int t) { let e = Eng(); if (e != null) return e.WayPartial(t); let m = Mind(); if (m == null) return true; let w = m.WayOf(t); return w == null || w.part; }
+	static void DropWay(int t) { let e = Eng(); if (e != null) { e.DropWay(t); return; } let m = Mind(); if (m != null) m.WayOff(t); }
 
-	static bool Straight(Actor who, Vector3 p, Vector3 q) { let m = Mind(); return m != null && m.Clear(p, q); }
-	static bool Clear(Vector3 p, Vector3 q) { let m = Mind(); return m != null && m.Ray(p, q); }
-	static int Distance(Actor who, Vector3 p, Vector3 q) { let m = Mind(); return m != null ? m.Walk(p, q) : -1; }
+	static bool Straight(Actor who, Vector3 p, Vector3 q) { let e = Eng(); if (e != null) return e.Straight(who, p, q); let m = Mind(); return m != null && m.Clear(p, q); }
+	static bool Clear(Vector3 p, Vector3 q) { let e = Eng(); if (e != null) return e.Clear(p, q); let m = Mind(); return m != null && m.Ray(p, q); }
+	static int Distance(Actor who, Vector3 p, Vector3 q) { let e = Eng(); if (e != null) return e.Distance(who, p, q); let m = Mind(); return m != null ? m.Walk(p, q) : -1; }
 
-	static int AreaAt(Vector3 p) { let m = Mind(); return m != null ? m.AreaOf(p) : -1; }
+	static int AreaAt(Vector3 p) { let e = Eng(); if (e != null) return e.AreaAt(p); let m = Mind(); return m != null ? m.AreaOf(p) : -1; }
 	static Vector3, int AreaInfo(int r)
 	{
+		let e = Eng(); if (e != null) { Vector3 p; int n; [p, n] = e.AreaInfo(r); return p, n; }
 		let m = Mind();
 		if (m == null || r < 0 || r >= m.nAreas || m.areaMid[r] < 0) return (0, 0, 0), 0;
 		return m.Pos(m.areaMid[r]), m.GatesOf(r);
 	}
-	static int AreaGate(int r, int i) { let m = Mind(); return m != null ? m.GateOf(r, i) : -1; }
-	static int FarBy(Vector3 p, Vector3 q) { let m = Mind(); return m != null ? m.FarBy(p, q) : -1; }
-	static int GateKind(int g) { let m = Mind(); if (m == null || g < 0 || g >= m.gHow.Size()) return NOSTEP; int how = m.gHow[g]; return how == RSQCO_TacMind.TL_DOOR ? DOOR : how == RSQCO_TacMind.TL_LIFT ? LIFT : how == RSQCO_TacMind.TL_DROP ? DROP : how == RSQCO_TacMind.TL_CLIMB ? CLIMB : WALK; }
+	static int AreaGate(int r, int i) { let e = Eng(); if (e != null) return e.AreaGate(r, i); let m = Mind(); return m != null ? m.GateOf(r, i) : -1; }
+	static int FarBy(Vector3 p, Vector3 q) { let e = Eng(); if (e != null) return e.Distance(e.h.marine, p, q); let m = Mind(); return m != null ? m.FarBy(p, q) : -1; }
+	static int GateKind(int g) { let e = Eng(); if (e != null) return e.GateKind(g); let m = Mind(); if (m == null || g < 0 || g >= m.gHow.Size()) return NOSTEP; int how = m.gHow[g]; return how == RSQCO_TacMind.TL_DOOR ? DOOR : how == RSQCO_TacMind.TL_LIFT ? LIFT : how == RSQCO_TacMind.TL_DROP ? DROP : how == RSQCO_TacMind.TL_CLIMB ? CLIMB : WALK; }
 	// where, the way from its room a into b, about how wide, its kind (EStep), a, b
 	static Vector3, double, double, int, int, int GateInfo(int g)
 	{
+		let e = Eng(); if (e != null) { Vector3 p; double yaw, across; int k, a, b; [p, yaw, across, k, a, b] = e.GateInfo(g); return p, yaw, across, k, a, b; }
 		let m = Mind();
 		if (m == null || g < 0 || g >= m.gA.Size()) return (0, 0, 0), 0, 0, NOSTEP, -1, -1;
 		Vector2 d = m.Flat(m.gCellB[g]) - m.Flat(m.gCellA[g]);
@@ -1451,13 +1465,14 @@ class RSQCO_Tac play
 	// (from the middle of one to the middle of the other. Only a hint)
 	static bool AreaSees(int r, int o)
 	{
+		let e = Eng(); if (e != null) return e.AreaSees(r, o);
 		let m = Mind();
 		if (m == null || r < 0 || o < 0 || r >= m.nAreas || o >= m.nAreas || m.areaMid[r] < 0 || m.areaMid[o] < 0) return true;
 		return m.Ray(m.Pos(m.areaMid[r]) + (0, 0, 41.0), m.Pos(m.areaMid[o]) + (0, 0, 41.0));
 	}
-	static int GateSide(int g, int i) { let m = Mind(); if (m == null || g < 0 || g >= m.gA.Size()) return -1; return i == 0 ? m.gA[g] : m.gB[g]; }
-	static Actor ClaimedBy(Vector3 p, double within) { let m = Mind(); return m != null ? m.Taken(p, within, null) : null; }
-	static int ThreatAt(Vector3 p) { let m = Mind(); return m != null ? m.ThreatAt(p.x, p.y) : 0; }
+	static int GateSide(int g, int i) { let e = Eng(); if (e != null) return e.GateSide(g, i); let m = Mind(); if (m == null || g < 0 || g >= m.gA.Size()) return -1; return i == 0 ? m.gA[g] : m.gB[g]; }
+	static Actor ClaimedBy(Vector3 p, double within) { let e = Eng(); if (e != null) return e.ClaimedBy(p, within); let m = Mind(); return m != null ? m.Taken(p, within, null) : null; }
+	static int ThreatAt(Vector3 p) { let e = Eng(); if (e != null) return e.ThreatAt(p); let m = Mind(); return m != null ? m.ThreatAt(p.x, p.y) : 0; }
 	// straight out of a room by this gate of it, as far as it is open there, `most` at the most: the place, and how far that is
 	static Vector3, double GateOut(int g, int room, double most)
 	{
@@ -1470,10 +1485,11 @@ class RSQCO_Tac play
 		for (double d = 32.0; d <= most; d += 32.0) { if (!Clear(p + up, p + u * d + up)) break; far = d; }
 		return p + u * far, far;
 	}
-	static Vector3 GatePos(int g) { let m = Mind(); if (m == null || g < 0 || g >= m.gA.Size()) return (0, 0, 0); return m.GateAt(g); }
+	static Vector3 GatePos(int g) { let e = Eng(); if (e != null) return e.GatePos(g); let m = Mind(); if (m == null || g < 0 || g >= m.gA.Size()) return (0, 0, 0); return m.GateAt(g); }
 
 	static void SpotFoe(Actor f)
 	{
+		let e = Eng(); if (e != null) { e.Foe(f); return; }
 		let m = Mind();
 		if (m == null) return;
 		m.SpotStop();
@@ -1483,19 +1499,21 @@ class RSQCO_Tac play
 	// ...or a place where nobody is yet: its floor, and how high over it the eyes would be
 	static void SpotEye(Vector3 p, double up)
 	{
+		let e = Eng(); if (e != null) { e.FoeEye(p, up); return; }
 		let m = Mind();
 		if (m == null) return;
 		m.SpotStop();
 		if (m.foX.Size() >= 8) return;
 		m.foX.Push(p.x); m.foY.Push(p.y); m.foZ.Push(p.z); m.foE.Push(up);
 	}
-	static bool SpotBusy() { let m = Mind(); return m == null || m.skOn != 0; }
+	static bool SpotBusy() { let e = Eng(); if (e != null) return false; let m = Mind(); return m == null || m.skOn != 0; }
 	// how good the last one found is: 0 he is hidden from all of them, his shoulders too (SpotKeep)
-	static int SpotBad() { let m = Mind(); return m != null ? m.spBad : 0; }
-	static void SpotLane(Vector3 p, double wide) { let m = Mind(); if (m != null) { m.SpotStop(); m.laneOn = true; m.lane = p; m.laneWide = wide; } }
-	static void SpotAngle(double from, double lo, double hi, int side) { let m = Mind(); if (m != null) { m.SpotStop(); m.angOn = true; m.angFrom = from; m.angLo = lo; m.angHi = hi; m.angSide = side; } }
+	static int SpotBad() { let e = Eng(); if (e != null) return e.spBad; let m = Mind(); return m != null ? m.spBad : 0; }
+	static void SpotLane(Vector3 p, double wide) { let e = Eng(); if (e != null) { e.Lane(p, wide); return; } let m = Mind(); if (m != null) { m.SpotStop(); m.laneOn = true; m.lane = p; m.laneWide = wide; } }
+	static void SpotAngle(double from, double lo, double hi, int side) { let e = Eng(); if (e != null) { e.Angle(from, lo, hi, side); return; } let m = Mind(); if (m != null) { m.SpotStop(); m.angOn = true; m.angFrom = from; m.angLo = lo; m.angHi = hi; m.angSide = side; } }
 	static bool, Vector3, int, Vector3 FindSpot(Actor who, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, int team, double nearest)
 	{
+		let e = Eng(); if (e != null) { e.bOk = false; bool ok = e.Find(who, about, furthest, want, aim, lo, hi, team, nearest); return ok, e.spAt, e.spKind, e.spPeek; }
 		let m = Mind();
 		if (m == null || who == null || !m.Spot(who, about, furthest, want, aim, lo, hi, nearest)) return false, (0, 0, 0), OPEN, (0, 0, 0);
 		return true, m.spAt, m.spKind, m.spPeek;
@@ -1504,35 +1522,38 @@ class RSQCO_Tac play
 	// (the number of the question, 0 if it can not be asked: with it only his own answer is taken, never that of one who asked in between)
 	static int BeginSpot(Actor who, Vector3 about, double furthest, int want, Vector3 aim, double lo, double hi, double nearest)
 	{
+		let e = Eng(); if (e != null) return e.BeginSpot(who, about, furthest, want, aim, lo, hi, nearest);
 		let m = Mind();
 		return m != null && m.SpotBegin(who, about, furthest, want, aim, lo, hi, nearest) ? m.bNo : 0;
 	}
 	static int, Vector3, int, Vector3 StepSpot(int id)
 	{
+		let e = Eng(); if (e != null) { int k = e.StepSpot(id); return k, e.spAt, e.spKind, e.spPeek; }
 		let m = Mind();
 		if (m == null || m.bNo != id) return -2, (0, 0, 0), OPEN, (0, 0, 0);
 		int n = m.SpotGo(RSQCO_TacMind.TM_SKC, RSQCO_TacMind.TM_SKR);
 		return n, m.spAt, m.spKind, m.spPeek;
 	}
-	static void StopSpot() { let m = Mind(); if (m != null) m.SpotStop(); }
-	static int MayBare(int n) { let m = Mind(); return m != null ? m.Bare(n) : 0; }
-	static int CoverAt(Vector3 p, Vector3 from) { let m = Mind(); return m != null ? m.Cover(p, from + (0, 0, 42.0)) : OPEN; }
+	static void StopSpot() { let e = Eng(); if (e != null) { e.SpotsOff(); return; } let m = Mind(); if (m != null) m.SpotStop(); }
+	static int MayBare(int n) { return n < 3 ? 0 : n < 6 ? 1 : 2; }      // (RSQCO_TacMind.Bare says why)
+	static int CoverAt(Vector3 p, Vector3 from) { let e = Eng(); if (e != null) return e.CoverAt(p, from); let m = Mind(); return m != null ? m.Cover(p, from + (0, 0, 42.0)) : OPEN; }
 
-	static int AskFlank(Actor who, Vector3 target, Vector3 front, int team, double climb, double gap) { let m = Mind(); return m != null && who != null ? m.Flank(who, target, front, team, climb) : -1; }
-	static int AskRound(Actor who, Vector3 place, Vector2 head, double climb) { let m = Mind(); return m != null && who != null ? m.Round(who, place, head, climb) : -1; }
-	static int FlankState(int t) { let m = Mind(); if (m == null) return NOTICKET; let f = m.FlankOf(t); return f != null ? WayState(f.way) : NOTICKET; }
+	static int AskFlank(Actor who, Vector3 target, Vector3 front, int team, double climb, double gap) { let e = Eng(); if (e != null) return e.AskFlank(who, target, front, team, climb, gap); let m = Mind(); return m != null && who != null ? m.Flank(who, target, front, team, climb) : -1; }
+	static int AskRound(Actor who, Vector3 place, Vector2 head, double climb) { let e = Eng(); if (e != null) return e.AskRound(who, place, head, climb); let m = Mind(); return m != null && who != null ? m.Round(who, place, head, climb) : -1; }
+	static int FlankState(int t) { let e = Eng(); if (e != null) return e.FlankState(t); let m = Mind(); if (m == null) return NOTICKET; let f = m.FlankOf(t); return f != null ? WayState(f.way) : NOTICKET; }
 	static int, int, Vector3 FlankInfo(int t)
 	{
+		let e = Eng(); if (e != null) { int w, g; Vector3 p; [w, g, p] = e.FlankInfo(t); return w, g, p; }
 		let m = Mind();
 		RSQCO_TacFlank f = null;
 		if (m != null) f = m.FlankOf(t);
 		if (f == null) return -1, -1, (0, 0, 0);
 		return f.way, f.gate, f.at;
 	}
-	static void DropFlank(int t) { let m = Mind(); if (m != null) m.FlankOff(t, true); }
+	static void DropFlank(int t) { let e = Eng(); if (e != null) { e.DropFlank(t); return; } let m = Mind(); if (m != null) m.FlankOff(t, true); }
 
-	static bool Claim(Actor who, Vector3 p, int tics, int team) { let m = Mind(); return m != null && who != null && m.Claim(who, p, tics); }
-	static void Release(Actor who, int team) { let m = Mind(); if (m != null) m.Release(who); }
-	static void Threat(int team, Vector3 p, double far, int how, int tics) { let m = Mind(); if (m != null) m.Threat(p, far, how, tics); }
-	static void Hurt(int team, Vector3 p, int how) { let m = Mind(); if (m != null) m.Hurt(p, how); }
+	static bool Claim(Actor who, Vector3 p, int tics, int team) { let e = Eng(); if (e != null) return e.Claim(who, p, tics, team); let m = Mind(); return m != null && who != null && m.Claim(who, p, tics); }
+	static void Release(Actor who, int team) { let e = Eng(); if (e != null) { e.Release(who, team); return; } let m = Mind(); if (m != null) m.Release(who); }
+	static void Threat(int team, Vector3 p, double far, int how, int tics) { let e = Eng(); if (e != null) { e.Threat(team, p, far, how, tics); return; } let m = Mind(); if (m != null) m.Threat(p, far, how, tics); }
+	static void Hurt(int team, Vector3 p, int how) { let e = Eng(); if (e != null) { e.Hurt(team, p, how); return; } let m = Mind(); if (m != null) m.Hurt(p, how); }
 }

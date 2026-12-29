@@ -341,7 +341,7 @@ extend class RSQCO_Marine
 		if (foe != null || (lxWho == null && !late) || tsOn || !SqFree() || InHall() || RetreatOn() || mwWhy != 0 || mxGo != 0 || body.shotOn || fvOn || idOn) return;      // (mxGo: he is off to look round a corner, sharpmind.zs)
 		if (Distance2D(leader) > LX_REACH + 24.0) return;       // (he is still on his way to you)
 		let p = SqPlan();
-		if (p == null || p.Fighting() || p.job != 0 || p.doorOn || p.tsWatchOn || !hand.TacReady() || !hand.CoverOn() || hand.tac == null) return;
+		if (p == null || p.Fighting() || p.job != 0 || p.doorOn || p.tsWatchOn || !hand.TacReady() || !hand.CoverOn()) return;
 		lxSpotNext = now + 175;
 		LxWays();
 		lxAsks = true; lxTry = 0; lxSkId = 0; lxAskAt = now; lxAskTill = now + LX_ASK_FOR;

@@ -4,6 +4,8 @@ The owner, 2026-12-28: "we are target RS Engine now, we will replace QZD, so we 
 
 Read for it: RS_Engine `uzdoom5` at 76d1cfff. It has no path finding of its own: stock bots roam and monsters walk straight at you.
 
+**Since 2026-12-29** the owner has said yes to it going into the engine that is being built ("Yes, put it in"). It is on `shared/next` c7f41ae3 now, network number 111. Read through again by four readers: about a dozen faults of logic mended (a jump that landed under a bridge, a lift whose switch changed, a flank going by old gate numbers, sight through a crossing of two walls, and others), no compile fault found by reading. Added, from what the two starts of 12-29 showed: cover that may be seen by a few of a crowd, never by the worst (`SpotBare`), the best and not the first (`BEST`), a place in place of a monster (`SpotEye`), all it found (`SpotCount`, `SpotGet`), and `TacMapService`, the same by name for a pack that must also load without it. Rip asks through that: `zscript/rsqco/tacengine.zs`. STILL NOT BUILT, NOT RUN.
+
 ## The idea
 Selaco's squads look clever because its mappers put points in every map by hand, and each point knows whether it sees you (`SELACO_SQUADS.md`). Doom maps have none. **The engine can work them out, for any WAD, when the map is loaded**, and keep them right as doors and lifts move.
 

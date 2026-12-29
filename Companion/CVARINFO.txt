@@ -103,6 +103,7 @@ server float rsqco_n_lampz = 6.8;      // Lamp Up
 server float rsqco_n_stepvol = 1.0;    // Footstep Volume
 server int rsqco_sharp = 100;      // How Sharp He Is, percent; 0: none of it (sharp.zs). Needs Thinks For Himself
 server bool rsqco_tac = true;      // Reads The Level: what the squad knows of the level and does with it (tacmind.zs, tacsquad.zs). Off: the squad as it was before
+server bool rsqco_tacengine = true; // Level Map By The Engine: where the engine can work the level out itself (RS Engine's TacMap) it is asked; off, or on any other engine, tacmind.zs does it (tacengine.zs)
 server bool rsqco_chart = true;    // Learns The Map: he keeps the places you have both walked and finds his own way by them (mapway.zs)
 server bool rsqco_mapmind = true;  // Remembers The Map: lost, he shows you a door you have not opened (mapmind.zs)
 server bool rsqco_secrets = true;  // Hints At Secrets: ...or, seldom, the wall of a secret not found

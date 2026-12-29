@@ -677,10 +677,10 @@ class RSQCO_SidePlan : RSQCO_Squad
 		best.TsDrop("he goes round");
 		if (best.mwWhy != 0) best.MwDrop();
 		best.MwKeys();
-		if (h.tac != null) { h.tac.eyX.Clear(); h.tac.eyY.Clear(); h.tac.eyZ.Clear(); }
+		RSQCO_Tac.EyesOff();
 		for (int i = 0; i < foes.Size() && i < 4; i++) RSQCO_Tac.WayEyes(foes[i]);      // (those seen just now: his way keeps out of their sight)
 		int t = RSQCO_Tac.AskFlank(best, at0, holds.pos, TS_TEAM, RSQCO_Marine.MW_CLIMB, RSQCO_Chart.CH_GAP);
-		if (h.tac != null) { h.tac.eyX.Clear(); h.tac.eyY.Clear(); h.tac.eyZ.Clear(); }
+		RSQCO_Tac.EyesOff();
 		if (t >= 0) { rdTk = t + 1; rdTic = now; return; }
 		SpRoundSpot();
 	}

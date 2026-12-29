@@ -36,6 +36,7 @@ extend class RSQCO_Marine
 	int nCutGate;
 	int cuStep;                     // 0 nothing; 1 the floor; 2 the search; 3 going round; 4 waiting there; 5 coming in
 	int cuTic, cuNext, cuUntil;
+	bool cuRound;                   // the way round has been asked for too
 	Vector3 cuAt; Vector2 cuHead;   // the place, and the way you were going there
 	bool cuReady;                   // the way in is found
 	int nCut, nCutThere, nCutNone;
@@ -85,7 +86,7 @@ extend class RSQCO_Marine
 		int t = RSQCO_Tac.AskFlank(self, cuAt, front, 0, MW_CLIMB, RSQCO_Chart.CH_GAP);
 		if (t < 0) t = RSQCO_Tac.AskRound(self, cuAt, cuHead, MW_CLIMB);      // (no other gate, or it is all one great room: tacmind.zs)
 		if (t < 0) return false;
-		cuTk = t + 1;
+		cuTk = t + 1; cuRound = false;
 		return true;
 	}
 	// He goes on as before meanwhile
@@ -94,6 +95,14 @@ extend class RSQCO_Marine
 		int now = level.maptime;
 		int st = cuTk > 0 ? RSQCO_Tac.FlankState(cuTk - 1) : RSQCO_Tac.NOTICKET;      // (a game loaded: it kept none)
 		if (st == RSQCO_Tac.WORKING && now < cuTic + 175) return;
+		// (the engine says only now that there is no other gate he can get to; the script says so when it is asked)
+		if (st == RSQCO_Tac.NOWAY && !cuRound && RSQCO_Tac.ByEngine())
+		{
+			cuRound = true;
+			CuTicketOff();
+			int t = RSQCO_Tac.AskRound(self, cuAt, cuHead, MW_CLIMB);
+			if (t >= 0) { cuTk = t + 1; cuTic = now; return; }
+		}
 		int way = -1, gate = -1; Vector3 p;
 		if (st == RSQCO_Tac.FOUND) [way, gate, p] = RSQCO_Tac.FlankInfo(cuTk - 1);
 		bool ok = way >= 0 && mwWhy == 0 && RSQCO_Tac.WayLength(way) <= CU_MOST && MwTake(way, MW_CUT, p);

@@ -246,6 +246,8 @@ OptionMenu "RSQCO_Test"
 	Option "Between Fights", "rsqco_idle", "OnOff"
 	// tip: They work out rooms, ways in and cover as you play, and fight by it. Off: less work for a slow machine.
 	Option "Reads The Level", "rsqco_tac", "OnOff", "rsqco_tactics"
+	// tip: On RS Engine the engine itself can work out the level for them. Off: he does it alone, as on other engines.
+	Option "Level Map By The Engine", "rsqco_tacengine", "OnOff", "rsqco_tac"
 	// tip: He learns the way round every room you walk through. He can go where you point without a straight way, and take short cuts.
 	Option "Learns The Map", "rsqco_chart", "OnOff"
 	// tip: On: he knows every room from the start. Off: only where one of you has been.

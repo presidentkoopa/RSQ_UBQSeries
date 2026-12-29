@@ -60,6 +60,9 @@ Why he hardly used cover: a spot had to hide him from all eight nearest monsters
 | [ ] | [ ] | Training room, SQUAD TACTICS: they choose their places; the last step is a real fight |
 | [ ] | [ ] | Hideous Destructor: in a 1 v 1 your bullets hit him |
 | [ ] | [ ] | Save and load in the middle of a fight |
+| [ ] | [ ] | The new RS Engine: the squad fights as before or better, with the engine working out the level. The log says "the level is worked out by the engine" (his Debug on) |
+| [ ] | [ ] | The same map with Level Map By The Engine off: which is better, which is faster |
+| [ ] | [ ] | QuestZDoom 17.3 and SHARED_2, the same pack: the log says "script" |
 
 Scenes for it: `tools/testmore`, how to start the rest: PLAN.md there.
 
