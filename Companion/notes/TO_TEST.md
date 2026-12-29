@@ -1,3 +1,67 @@
+**OLD: results only. The plan is `TEST_PLAN.md`.**
+
+# THE SHARPER RIP, 2026-12-28 (branch `companion-sharper`). RUN: passed against the present one. PACK HANDED TO AIR TRAFFIC CONTROL
+
+Eight plain fights of one minute, MAP11, present / new: kills 57 / 70, down 9 / 3, damage he took 813 / 676. The whole tic, quiet PC: 0.35 / 0.43 ms in the middle, worst 2.43 / 2.20.
+**NOT TIMED SINCE THE MEND: two or three men.** With three there were single tics of 8 to 23 ms at 12:40, in the search for cover; it has been spread over tics since, and nobody has measured that. If it gets jerky, that is the first place to look (`tools/testtac`, "rsqtt 1"; it prints the longest of each part). Nor timed: the first seconds of a map, while he learns it.
+NOT DONE: Hideous Destructor played (script check only), 17.3 played, two players, a saved game, the headset.
+KNOWN WEAK: hardly any cover in a big crowd (a place must hide him from all of the eight nearest, and be within 240 of you); he moves more, not less, when he should plant his feet; he does not go to look round the corner.
+
+# READY: WHAT THE SQUAD KNOWS OF THE LEVEL, IN SCRIPT (branch `companion-tactics-script`, 2026-12-28). ONE PACK FOR `RS_Engine_SHARED_2` AND 17.3. Run at 12:23 and 12:40 with its scenes
+
+`tacmind.zs` answers what `tacsquad.zs`, `mapway.zs` and `cutoff.zs` ask; the engine version (`companion-tactics`, needs a build) is put away. Through the compilers of both engines (`-norun`): no error; with Hideous
+Destructor and its bridge on SHARED_2: no error. The bridge's seven names (HeAsk, ShareChoose, ShareTick, DamageMobj, GetUp, HitBy) are as they were. Nothing of tacmind is saved; it is felt out again after a load.
+**THE ONE START:** `tools/testtac`, console.txt: 8 min 23 s at the most, as alone as can be (it measures); it ends itself at "NEXT END". Files: RSQ Companion, this test pack, `aband10.wad` (Abandon's MAP10 renamed, not in the repo).
+| What | Good is |
+|---|---|
+| 1 MAP01 | "is known": how long that took; he goes where nobody has been; Knows The Level off, a shake of the head |
+| 2, 3 MAP07 | fight from cover, step out and back, load behind it; claims let go of, danger told |
+| 4, 5 MAP11 | round by another gate, a nod, all open up; a lost one: guns on the ways out |
+| 6, 7 MAP15 | a door with one of three at another gate; Hunt Me by another gate |
+| MAP15 and ABAND10, every monster awake: the new thinking off, on, off (`rsqco_tac`, his menu: Reads The Level), 15 s each | "NEXT MS": the whole tic and the Companion's own part. ON less the mean of the two OFFs is what it costs; other work on the PC is in all three. "TAC cost" names what the worst tic did. Over 5 ms at the worst: cut that number |
+NOT IN IT: falling back from cover to cover in a retreat, a saved game, two players, Hideous Destructor played (its lane has the test for the bridge), the headset, 17.3 played, how it feels.
+KNOWN TO BE LESS than the engine's: gaps under about 40 units wide may be missed; no jumps but those on his own chart; rooms far off are known late; at most 90,000 squares of floor.
+
+# OWED: THE SQUAD KNOWS THE LEVEL (branch `companion-tactics` here, `feature/tacmap` in RS_Engine), 2026-12-28. RS ENGINE ONLY. NEVER RUN
+
+DONE WITHOUT A START. The engine's part alone, on every map of doom2.wad (`tools/tacmap` in the engine): every check passes on all 32 maps and on the drawn levels, among them that each way found can be walked
+by a slow body made from Doom's rules, and that the answers are the same on 1, 4 and 16 threads. These scripts and the test pack through the shared engine's own compiler (`-norun`), with stand-ins for the
+34 new calls: no error. The engine's C++ files one by one through the compiler. NOT DONE: the engine with it has never been built, linked or started; nobody has seen a marine use it.
+THE ONE START: `tools/testtac`, console.txt, 6 min 56 s, no turn of the head needed. Needs an engine with `feature/tacmap` in it. WAITS FOR THE OWNER: since 11:27 no lane builds an engine and all test on `RS_Engine_SHARED_2`, which has none of it, and there this branch does not load.
+| Scene | Good is |
+|---|---|
+| The map against the engine's own collision, MAP01 and MAP15 | "tacmap_check": over 99 in 100 agree; the ten it names are looked at |
+| 1 MAP01 | he goes where nobody has been; with Knows The Level off he shakes his head |
+| 2, 3 MAP07 | three fight from cover, step out and back; what the engine is told, and that all of it is let go of |
+| 4, 5 MAP11 | round by another gate, no shot on the way, a nod, all open up; a lost one: guns on the ways out |
+| 6, 7 MAP15 | a door with one of three at another gate; Hunt Me by another gate |
+| MAP11, the monsters too (`sv_tacfoes 2`) | they come nearer than before it was on, no stop, no error |
+| Cost | "SQUAD cost" and tacmap_info's milliseconds; no tic over 28 |
+CANNOT BE SEEN THERE: how it feels, the headset, two players, the bots (`sv_tacbots 1`), a map as big as Abandon's inside the engine, Quest.
+`mapway.zs` on its own (branch `companion-map-memory`) also went through the compiler: no error. Its launch, below, is not wanted any more: this one covers it.
+
+# OWED: HE LEARNS THE MAP (`mapway.zs`, branch `companion-map-memory`, 2026-12-28). CODE ONLY: NOT COMPILED IN THE ENGINE, NOT RUN
+
+Read by `tools/zsyntax` (the engine's grammar: 71 files, none wrong). That does not check types, so the first launch may stop on one. No launch without his word.
+Log: `rsqco_debug 1`, lines "MAP" (one man's way), "CHART cost" (every ten seconds), "HUNT ... by the map", "by the map" (going round).
+| To see | How | Good is |
+|---|---|---|
+| It starts, no script error | any map | "CHART cost" with places counted |
+| What it costs | MAP13 and a big map walked for five minutes, three marines | under 0.1 ms a tic on the whole; the worst tic under 2 (ONE TIC TO WATCH: the one he is given an order in, and the one he picks a way round in) |
+| The places | walk a loop, a stair, a door, a corner | one at a corner, few in a hall; the loop closed |
+| Go Where I Point, no straight way | point over a ledge or a rail at a room you came through | a nod, he goes round, through a shut door; "POST reached, by his own way" |
+| ...and where nobody has been | point through a window | a shake of the head, and he is what he was before |
+| A lift, up and down; a teleporter; a ledge; a gap you jumped | ride or do it once, leave him, order him over it | he does the same |
+| A lift you walked about on while it rode | | he does not stop where you got on |
+| Come, from far, your trail a long loop | Stay, walk a long loop back to the next room, Come | the short way |
+| Left far behind in the calm; and in a bad fight | | he walks to you; in the bad fight he is put beside you, as before |
+| Going round where the floor by you gives nothing | monsters in a room with a second door | "looks for a way round ... by the map" |
+| Hunt Me, you 1000 and more away | | "he cuts you off by the map"; never told where you are |
+| A way that is shut for good | shut a one-time door behind you, order him through | he fails once, tries another, then shakes his head |
+| A game saved and loaded in the middle of his way | | he goes on, or begins again |
+| Switched off | Learns The Map off | the marine he was, but that you may point at 4096 units, not 1600 |
+NOT DONE: danger memory (he said later). F1's RIP tab in RSQ Controls still has the old words for SEND HIM SOMEWHERE: `tools/f1_rows.py`, another mod, his yes first.
+
 # PLAY1 TO PLAY7, 2026-12-25 13:06 TO 14:02: EVERY LINE PASSED. On `main`
 
 | What | |

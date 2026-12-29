@@ -1,0 +1,2 @@
+// TEST ONLY
+server int rsqtr = 0;        // 1 the range begins; 2 more: How Sharp He Is 0; 4 more: Reads The Level off

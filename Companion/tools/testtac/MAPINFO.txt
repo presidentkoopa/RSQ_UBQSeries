@@ -1,0 +1,9 @@
+GameInfo { AddEventHandlers = "RSQTT_Tac" }
+// Doom II's groups of maps without their story texts: one between MAP06 and MAP07 waited for a button and cost the first start
+cluster 5 { }
+cluster 6 { }
+cluster 7 { }
+cluster 8 { }
+cluster 9 { }
+cluster 10 { }
+map ABAND10 "Abandon MAP10" { cluster = 5 sky1 = "SKY1" music = "D_RUNNIN" }

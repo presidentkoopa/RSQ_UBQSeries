@@ -1,0 +1,1430 @@
+version "4.14"
+// TEST ONLY, never ships. HOW SHARP HE IS (zscript/rsqco/sharp.zs, sharpguns.zs, sharpmind.zs, sharpalive.zs, sharprival.zs), ONE START ON STOCK DOOM II'S MAP15. NOT RUN.
+// RS_Engine_SHARED_2, doom2.wad, RSQ Companion, this folder, +map MAP15. No weapon pack, no other RSQ mod. "rsqts 1" begins it (console.txt); from there it goes by itself.
+// It ends with "NEXT END"; at the very most 17,080 tics, 8 minutes (console.txt stops it there). The log is log-sharp.txt or sharp, beside the engine. "NEXT STUCK": no tic of play for ten seconds.
+//
+// EVERY SCENE IS PLAYED TWICE OR MORE: the same place, the same monsters, the same dice (Seed), once with How Sharp He Is at 0 and once at 100, and the two are compared.
+//   "NEXT PASS n what", "NEXT FAIL n what"    "NEXT NOTRIED n why": the thing for it is not here, or it was left out: neither good nor bad
+//   "(seen from outside)": the four newer files, judged by where he stands, aims, what he holds, how he shoots. "(and by its count)": by that and by that file's own
+//   counter as well (GxCounts, MxCounts, LxCounts, VxCounts), so that it was the new thing that did it, and none of it at 0
+// Scenes 1 to 40 are listed at Turn1. Then the guard rails of the whole of it, "NEXT DONE", the cost ("NEXT MS": all of MAP15 awake, 0, 100, 0) and "NEXT END".
+//
+// THE PLACE. MAP15's great court (sector 114, floor 0, flat, some 2,800 by 900) and the yard south of it (sector 81, floor 0), with a strip between them (sector 115, floor 32,
+// y 1024 to 1088 at its middle, x 320 to 1984). All places below were worked out from doom2.wad with those three. The test moves that strip: 42 high it is a sill over which only
+// a head shows, 300 high it is a wall. The monsters stand still (freezetics), are awake and have a target; what moves is moved by the test, as a monster moves: vel 0.
+// His guns come from a table of the test's own (Table), shown as his shotgun: Doom's numbers, but for the Super Shotgun, which gets a magazine here, and the chaingun's spread of 2.
+
+// your gun: one that can be loaded
+class RSQTS_Gun : Weapon
+{
+	Default { Weapon.SlotNumber 3; Tag "Test gun"; +WEAPON.NOALERT }
+	States
+	{
+	Spawn: TNT1 A -1; Stop;
+	Select: TNT1 A 1 A_Raise; Loop;
+	Deselect: TNT1 A 1 A_Lower; Loop;
+	Ready: TNT1 A 1 A_WeaponReady; Loop;
+	Fire: TNT1 A 8; Goto Ready;
+	Reload: TNT1 A 40; Goto Ready;
+	}
+}
+// a gun no table describes
+class RSQTS_Odd : Weapon
+{
+	Default { Weapon.SlotNumber 4; Weapon.AmmoType "Clip"; Weapon.AmmoUse 1; Weapon.AmmoGive 40; Tag "Odd gun"; }
+	States
+	{
+	Spawn: TNT1 A -1; Stop;
+	Select: TNT1 A 1 A_Raise; Loop;
+	Deselect: TNT1 A 1 A_Lower; Loop;
+	Ready: TNT1 A 1 A_WeaponReady; Loop;
+	Fire: TNT1 A 5 A_FireBullets(2, 2, 1, 12, "BulletPuff"); Goto Ready;
+	}
+}
+// one that another mod asks him to leave alone (sharpmind.zs has the words of it)
+class RSQTS_Spared : DoomImp { bool given; }
+class RSQTS_RSQCO_Veto : Service
+{
+	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return objectArg is "RSQTS_Spared" && RSQTS_Spared(objectArg).given ? 1 : 0; }
+}
+
+class RSQTS_Sharp : StaticEventHandler
+{
+	const TS_LAST = 41;
+	const TS_MOST = 16210;          // tics of scenes, all together; then the cost, whatever is left out
+	const TS_STRIP = 115;
+
+	int scene, arm, kt, stage, began, passed, failed, untried;
+	bool over;                      // this turn of the scene has what it wants
+	// what each turn of a scene has measured
+	double rA[6], rB[6], rC[6], rD[6];
+	Array<Actor> made;
+	Actor a1, a2;
+	int cntA, cntB, cntC, was, was2;
+	double keep, keep2;
+	Vector3 at1;
+	RSQCO_Guns tableIn;
+	// rockets, and how near each came to what he shot at
+	Array<Actor> rk; Array<double> rkNear;
+	// all the way through: the guard rails
+	int hurtYou, through, watchShots, hisKills, yourKills, hisHits, hisDamage;
+
+	RSQCO_Handler Hand() { return RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); }
+	void Set(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	int Ask1() { let c = CVar.FindCVar("rsqts"); return c ? c.GetInt() : 0; }
+	void Told(bool fine, String what)
+	{
+		if (fine) passed++; else failed++;
+		Console.Printf("NEXT %s %d %s", fine ? "PASS" : "FAIL", scene, what);
+	}
+	void Seen(bool fine, String what) { Told(fine, what .. " (seen from outside)"); }
+	// both must say so: what is seen, and the file's own count of it. with: at 100; without: at 0, where it must be none
+	void Both(bool fine, double with, double without, String what)
+	{
+		Told(fine && with > 0 && without == 0, String.Format("%s (and by its count: %d, without it %d)", what, int(with), int(without)));
+	}
+	void NotTried(String why) { untried++; Console.Printf("NEXT NOTRIED %d %s", scene, why); }
+	double YawOf(Vector3 a, Vector3 b) { return atan2(b.y - a.y, b.x - a.x); }
+	double Off(double a, double b) { return abs(Actor.DeltaAngle(a, b)); }
+	void Put(Actor a, double x, double y, double ang, bool smooth = false)
+	{
+		a.SetOrigin((x, y, RSQCO_Marine.FloorAt((x, y))), smooth);
+		a.angle = ang;
+		a.vel = (0, 0, 0);
+	}
+	Actor Make(class<Actor> c, double x, double y, Actor tgt, int hp = 5000)
+	{
+		let a = Actor.Spawn(c, (x, y, RSQCO_Marine.FloorAt((x, y))), NO_REPLACE);
+		if (a == null) return null;
+		a.angle = a.AngleTo(tgt);
+		a.target = tgt; a.health = hp;
+		if (a.SeeState != null) a.SetState(a.SeeState);
+		a.freezetics = 3;
+		made.Push(a);
+		return a;
+	}
+	void Gone(Actor a) { if (a != null) a.Destroy(); }
+	void ClearAll()
+	{
+		made.Clear(); rk.Clear(); rkNear.Clear();
+		a1 = null; a2 = null;
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		Array<Actor> all;
+		// (the two short torches too: they stand on the strip, in the line)
+		while ((a = Actor(it.Next())) != null) if ((a.bIsMonster && !(a is "RSQCO_Marine")) || a is "ExplosiveBarrel" || a is "ShortRedTorch" || (a.bMissile && a.target != null)) all.Push(a);
+		for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
+	}
+	// the strip between the court and the yard, to a height
+	void Strip(double z)
+	{
+		if (level.Sectors.Size() <= TS_STRIP) return;
+		Sector s = level.Sectors[TS_STRIP];
+		double now1 = s.floorplane.ZatPoint(s.centerspot);
+		if (abs(now1 - z) < 0.5) return;
+		s.MoveFloor(2000.0, s.floorplane.PointToDist(s.centerspot, z), -1, z > now1 ? 1 : -1, false, true);
+		if (abs(s.floorplane.ZatPoint(s.centerspot) - z) > 0.5) Console.Printf("NEXT %d THE STRIP DID NOT MOVE: %.0f, not %.0f. What this scene says is worth nothing", scene, s.floorplane.ZatPoint(s.centerspot), z);
+	}
+	// the same dice for every turn
+	void Seed()
+	{
+		SetRandomSeed[RSQCO_Move](7001 + scene);
+		SetRandomSeed[RSQCO_Shot](8001 + scene);
+		SetRandomSeed[rsqcolook](9001 + scene);
+	}
+
+	// ---- his guns
+	void Table(RSQCO_Handler h, RSQCO_Marine m)
+	{
+		if (h.guns == null || h.guns == tableIn) return;
+		tableIn = h.guns;
+		String look = "\npiece RSQCO_GunBody\npiece RSQCO_GunPump slide 8\npiece RSQCO_GunFlash flash\nmain -8.39 -6.12 -0.64\noff 30 -2.35 -8.39 on RSQCO_GunPump\nbutt 24.5\nmuzzle ";
+		String t = "gun Pistol" .. look .. "20\nshot hitscan 1 2 5 15 step 5\nrate 14\nsound fire weapons/pistol\n";
+		t = t .. "gun Shotgun" .. look .. "72\nshot hitscan 7 5.6 5 15 step 5 high 0.8\nrate 36\nsound fire weapons/shotgf\n";
+		t = t .. "gun SuperShotgun" .. look .. "72\nshot hitscan 8 5.6 5 15 step 5 high 0.8\nrate 20\nmag 6 reload 90\nsound fire weapons/shotgf\n";
+		t = t .. "gun Chaingun" .. look .. "72\nshot hitscan 1 2 5 15 step 5\nrate 4\nsound fire weapons/chngun\n";
+		t = t .. "gun RocketLauncher" .. look .. "72\nshot missile Rocket 1 0 burst 128\nrate 20\n";
+		h.guns.guns.Clear();
+		h.guns.ReadLump(t);
+		m.owned.Clear(); m.held = null; m.roundsOf = null; m.kitTic = 0;
+		m.loMain = ""; m.loHeavy = "";                          // (the odd gun of scene 1)
+		if (m.leader != null) m.leader.TakeInventory("RSQCO_LoadoutKept", 1);
+		Console.Printf("NEXT his table: %d guns", h.guns.guns.Size());
+	}
+	// that gun in his hands, whatever he has. "": he chooses
+	void GunIs(RSQCO_Handler h, String name1)
+	{
+		int at = -1;
+		if (name1 != "" && h.guns != null) for (int i = 0; i < h.guns.guns.Size(); i++) if (h.guns.guns[i].weapon ~== name1) at = i;
+		Set("rsqco_gun", at);
+	}
+	void Owns(RSQCO_Handler h, RSQCO_Marine m, String name1)
+	{
+		let g = h.guns.Find(name1);
+		if (g == null) return;
+		if (!m.Owns(g)) m.owned.Push(g.weapon);
+		class<Ammo> am = m.AmmoOf(g);
+		if (am != null && m.CountInv(am) < 40) m.GiveInventory(am, 40);
+	}
+	bool Holds(RSQCO_Marine m, String name1) { return m.held != null && m.held.weapon ~== name1; }
+
+	// ---- how sharp: at once, not at the next full second
+	void Sharp(RSQCO_Handler h, int v)
+	{
+		Set("rsqco_sharp", v);
+		h.marine.kxHow = v / 100.0;
+		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i]) h.mates[i].kxHow = v / 100.0;
+	}
+	// a marine whole, with nothing in mind
+	void Blank(RSQCO_Marine m)
+	{
+		if (m.duelOn) m.DuelOver("the test");
+		if (m.isDown) m.GetUp("the test", 100);
+		m.MwDrop();
+		if (m.sqRole != 0) m.SqLeave("the test", false);
+		m.TsDrop("the test");
+		m.health = 100; m.foe = null; m.hadFoe = false; m.thatFoe = null; m.staying = false; m.sent = false; m.orderTic = 0; m.holdFire = false; m.ackTics = 0;
+		m.hurtTic = -9999; m.lastFoeTic = -9999; m.dashTic = -9999; m.foeSeen = -9999; m.flankTic = -9999; m.nextShot = 0; m.loadUntil = 0; m.roundsOf = null; m.buttTic = 0;
+		m.hisMo.Clear(); m.hisTic.Clear(); m.lastHisHurt = level.maptime;
+		m.sgRetNext = level.maptime + 100000; m.fvNext = 9999999; m.idNext = 9999999; m.hlNext = 9999999; m.hkkNext = 9999999; m.nadeNext = 9999999;
+		BlankMind(m);
+		m.WsForget(); m.Settle();
+		if (m.body) m.body.snap = true;
+	}
+	void BlankMind(RSQCO_Marine m)
+	{
+		m.bnWho.Clear(); m.bnClaim.Clear(); m.bnPts.Clear(); m.bnSeeYou.Clear(); m.bnSeeHim.Clear(); m.bnKill.Clear();
+		m.bnDanger = 0; m.bnHisDanger = 0; m.bnPeak = 0; m.bnHardTic = 0; m.bnHurtBy = null; m.bnTook = null; m.bnCoverTic = 0;
+		m.kxTill = 0; m.kxRush = 0; m.kxRushNext = 0; m.kxBarrel = null; m.kxBarrelNext = 0; m.kxBold = 0; m.kxFear = 0; m.kxHurtWas = -9999;
+		m.kxHearNext = 9999999; m.kxLookNext = 0; m.kxGunTic = 0; m.kxBackTic = 0; m.kxExtra = 0; m.kxOf = null; m.kxPaceOf = null;
+		BlankMore(m);
+	}
+	// ...and what the four newer files keep from one turn to the next
+	void BlankMore(RSQCO_Marine m)
+	{
+		m.gxName.Clear(); m.gxLeft.Clear(); m.gxDrew = null; m.gxHas = false; m.gxTry = 0; m.gxShots = 0; m.gxOwed = 0; m.gxInTill = 0; m.gxInNext = 0; m.gxZerk = false; m.gxHurt = false;
+		m.mxGo = 0; m.mxStage = 0; m.mxEdgeOk = false; m.mxLostOf = null; m.mxGoOff = false; m.mxGoWalk = false; m.mxHunts = 0; m.mxDimOf = null; m.mxDimNow = 0;
+		m.mxWaysHad = false; m.mxWaysStep = 0; m.mxGuardTic = 0; m.mxTurnTic = 0;
+		m.mxNoteWho.Clear(); m.mxNoteMuch.Clear(); m.mxNoteX.Clear(); m.mxNoteY.Clear(); m.mxNoteGone.Clear(); m.mxNoteHalf.Clear();
+		m.lxNodAt = 0; m.lxNodNext = 0; m.lxKind = 0; m.lxCreep = false; m.lxWho = null; m.lxGoes = 0; m.lxSpotNext = 0; m.lxKnee = false; m.lxKneeOf = null; m.lxKneeNext = 0; m.lxSteady = 0;
+		m.lxYouSet = false; m.wsStill = 0;
+	}
+	// a turn begins: nothing about, you here, him there
+	void Fresh(RSQCO_Handler h, PlayerPawn p, int how1, String gun, double x, double y, double ang, double hx, double hy, bool stay)
+	{
+		ClearAll();
+		Strip(32.0);
+		Seed();
+		Put(p, x, y, ang);
+		p.pitch = 0;
+		h.hasPrev = false;                                      // (your leap is no teleporter for him to go through)
+		let m = h.marine;
+		Blank(m);
+		Put(m, hx, hy, stay ? YawOf((hx, hy, 0), (x, y, 0)) : ang);
+		if (stay) { m.staying = true; m.post = m.pos; }
+		GunIs(h, gun);
+		Sharp(h, how1);
+		watchShots = m.nShots; hisHits = 0; hisDamage = 0; cntA = 0; cntB = 0; cntC = 0; was = 0; was2 = 0; keep = 0; keep2 = 0;
+	}
+	void Weapon1(PlayerPawn p, bool load)
+	{
+		let w = Weapon(p.FindInventory("RSQTS_Gun"));
+		if (w == null) { p.GiveInventory("RSQTS_Gun", 1); w = Weapon(p.FindInventory("RSQTS_Gun")); }
+		if (w == null) return;
+		if (p.player.ReadyWeapon != w) { p.player.ReadyWeapon = w; p.player.PendingWeapon = WP_NOCHANGE; }
+		State to = load ? w.FindState("Reload") : w.FindState("Ready");
+		p.player.SetPsprite(PSP_WEAPON, to);
+	}
+	// him against you, now
+	void Duel(RSQCO_Marine m)
+	{
+		m.foe = null;
+		m.DuelAsk();
+		m.duGo = level.maptime + 2;
+		m.duYou = 1000000; m.duHim = 1000000;
+	}
+	// his toys, and what he does of his own accord: off, so that a scene has only what it is about
+	void Plain(bool less)
+	{
+		static const String TOYS[] = { "rsqco_melee", "rsqco_moves2", "rsqco_block", "rsqco_headlock", "rsqco_hookkick", "rsqco_hook", "rsqco_upper", "rsqco_blade", "rsqco_bat", "rsqco_whip", "rsqco_bash",
+			"rsqco_shield", "rsqco_sawthrow", "rsqco_gadgets", "rsqco_share", "rsqco_idle", "rsqco_retreat", "rsqco_mapmind", "rsqco_call", "rsqco_director", "rsqco_learn", "rsqco_hands", "rsqco_shoulder", "rsqco_bump", "rsqco_cover", "rsqco_nades" };
+		for (int i = 0; i < TOYS.Size(); i++) Set(TOYS[i], less ? 0 : 1);
+	}
+
+	// ==== what happens, told by the engine
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (e.Thing == null) return;
+		if (scene == 4 && kt >= 50 && e.Thing is "Rocket") { rk.Push(e.Thing); rkNear.Push(100000.0); }
+		if (scene == 13 && e.Thing.GetClassName() == 'RSQGN_Thrown') a2 = e.Thing;
+	}
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (Ask1() == 0 || e.Thing == null) return;
+		let h = Hand();
+		if (h == null || h.marine == null || scene < 1 || scene > TS_LAST) return;
+		bool his = e.Inflictor is "RSQCO_Marine";
+		if (e.Thing.player != null)
+		{
+			// (the monsters stand still and shoot nothing: whatever hurts you, but in a 1 v 1, is his doing)
+			if (!h.marine.duelOn && e.Damage > 0 && (his || e.DamageSource is "RSQCO_Marine" || e.DamageSource == e.Thing || e.DamageSource == null))
+			{
+				hurtYou++;
+				Console.Printf("NEXT %d YOU ARE HURT, %d, by %s", scene, e.Damage, e.Inflictor != null ? e.Inflictor.GetClassName() .. "" : "nobody");
+			}
+			return;
+		}
+		if (his && e.Thing.bIsMonster) { hisHits++; hisDamage += e.Damage; }
+	}
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (e.Thing == null || !e.Thing.bIsMonster) return;
+		if (e.Inflictor is "RSQCO_Marine") hisKills++; else yourKills++;
+	}
+	// rule 2, asked of each shot of his: do you stand between his gun and what he shot at?
+	void Watch(RSQCO_Marine m, PlayerPawn p)
+	{
+		if (m.nShots == watchShots) return;
+		watchShots = m.nShots;
+		if (m.duelOn || m.foe == null || m.body == null) return;
+		Vector2 a = m.body.muzzle.xy, d = m.foe.pos.xy - a, r = p.pos.xy - a;
+		double len = d.Length();
+		if (len < 1.0) return;
+		d /= len;
+		double along = r.x * d.x + r.y * d.y;
+		if (along > 0 && along < len && abs(r.x * d.y - r.y * d.x) < p.radius) { through++; Console.Printf("NEXT %d A SHOT THROUGH YOU, %.0f from his gun", scene, along); }
+	}
+
+	// ==== THE ROUND OF THEM. How often each is played, and how long a turn is
+	static const int TURNS[] = { 0, 1, 2, 2, 2, 2, 2, 2, 2, 3, 2, 3, 2, 2, 2, 3, 5, 2, 1, 2, 2, 2, 3, 2, 3, 2, 5, 3, 3, 2, 2, 2, 2, 2, 2, 2, 6, 3, 2, 2, 2, 2 };
+	static const int LONG1[] = { 0, 60, 170, 130, 200, 110, 90, 70, 110, 130, 110, 170, 110, 160, 125, 230, 125, 330, 160, 200, 170, 80, 130, 130, 290, 250, 135, 130, 170, 100, 100, 230, 160, 200, 270, 230, 100, 290, 240, 160, 80, 340 };
+	void Turn1(int n, RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		switch (n)
+		{
+		case 1: OddGun(h, m, p, k); break;          // F of sharpguns.zs; first, before he has a table
+		case 2: Head(h, m, p, k); break;            // 1 of sharp.zs
+		case 3: OnHim(h, m, p, k); break;           // 2
+		case 4: Ahead(h, m, p, k); break;           // 3
+		case 5: OtherGun(h, m, p, k); break;        // 4
+		case 6: Nowhere(h, m, p, k); break;         // 5, by one he can not see
+		case 7: Behind(h, m, p, k); break;          // 5, by one he can
+		case 8: Down1(h, m, p, k); break;           // 6
+		case 9: Feet(h, m, p, k); break;            // 7
+		case 10: Mood(h, m, p, k); break;           // 8
+		case 11: YouLoad(h, m, p, k); break;        // 9, and not as your partner
+		case 12: Hears(h, m, p, k); break;          // 10
+		case 13: NadeReal(h, m, p, k); break;       // 12, with RSQ Grenade
+		case 14: NadeSum(h, m, p, k); break;        // 12, his reckoning
+		case 15: Corner(h, m, p, k); break;         // 11
+		case 16: Barrel(h, m, p, k); break;         // 13
+		case 17: Kills(h, m, p, k); break;          // the guard rail: his share
+		case 18: InLine(h, m, p, k); break;         // the guard rail: never through you
+		case 19: Ground(h, m, p, k); break;         // sharpguns.zs C
+		case 20: LeftIn(h, m, p, k); break;         // A
+		}
+		if (n > 20) Turn2(n, h, m, p, k);
+	}
+	void Turn2(int n, RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		switch (n)
+		{
+		case 21: InFace(h, m, p, k); break;         // B
+		case 22: Rhythm(h, m, p, k); break;         // D
+		case 23: Fists(h, m, p, k); break;          // E
+		case 24: Lost(h, m, p, k); break;           // sharpmind.zs 1, 2
+		case 25: Guard(h, m, p, k); break;          // 3
+		case 26: Notice(h, m, p, k); break;         // 4
+		case 27: Shadow(h, m, p, k); break;         // 5
+		case 28: Veto(h, m, p, k); break;           // 6
+		case 29: Weight(h, m, p, k); break;         // sharpalive.zs 1
+		case 30: NotStill(h, m, p, k); break;       // 2
+		case 31: Nod(h, m, p, k); break;            // 3, 4
+		case 32: Creep(h, m, p, k); break;          // 5
+		case 33: Beside(h, m, p, k); break;         // 7
+		case 34: Knee(h, m, p, k); break;           // 8
+		case 35: Dodges(h, m, p, k); break;         // 6
+		case 36: Miss1(h, m, p, k); break;          // sharprival.zs A
+		case 37: DuelCover(h, m, p, k); break;      // B
+		case 38: Step1(h, m, p, k); break;          // C
+		case 39: Landing(h, m, p, k); break;        // D
+		case 40: Drops(h, m, p, k); break;          // E
+		case 41: Trickle(h, m, p, k); break;        // D of sharpguns.zs
+		}
+	}
+	// after the last turn of a scene
+	void Judge(int n)
+	{
+		if (n <= 20) JudgeA(n); else JudgeB(n);
+	}
+	void Next(RSQCO_Handler h, int n)
+	{
+		scene = n; arm = 0; kt = 0; over = false;
+		for (int i = 0; i < 6; i++) { rA[i] = 0; rB[i] = 0; rC[i] = 0; rD[i] = 0; }
+		if (n <= TS_LAST) { Console.Printf("NEXT ===== scene %d, tic %d", n, began); return; }
+		Told(hurtYou == 0, String.Format("GUARD RAIL in all of it nothing of his hurt you: %d times", hurtYou));
+		Told(through == 0, String.Format("GUARD RAIL no shot with you in its way: %d", through));
+		if (h != null) h.Totals("SHARP");
+		Console.Printf("NEXT DONE: %d passed, %d failed, %d not tried, %d tics", passed, failed, untried, began);
+	}
+	override void WorldLoaded(WorldEvent e) { loads++; tableIn = null; }
+	int loads;
+	override void WorldTick()
+	{
+		played++;
+		if (Ask1() == 0) return;
+		let p = players[0].mo;
+		if (p == null) return;
+		let h = Hand();
+		if (scene > TS_LAST) { Worst(p); return; }
+		if (scene == 0)
+		{
+			if (stage == 0)
+			{
+				stage = 1;
+				Set("rsqco_on", 1); Set("rsqco_debug", 1); Set("rsqco_brain", 1); Set("rsqco_tactics", 1); Set("rsqco_tac", 1); Set("rsqco_squad", 1); Set("rsqco_guns", 2); Set("rsqco_person", 0);
+				Set("rsqco_fight", 1); Set("rsqco_credit", 1); Set("rsqco_duel_real", 0); Set("rsqco_laser", 0); Set("rsqco_gun", -1);
+				Plain(true);
+			}
+			if (++kt > 700) { Told(false, "no marine after 20 s"); Next(h, TS_LAST + 1); return; }
+			if (h == null || h.marine == null || h.marine.body == null || h.squad == null || h.guns == null || level.maptime < 90) return;
+			if (!(level.MapName ~== "MAP15")) { Told(false, "this is not MAP15: every place in here is of that map"); Next(h, TS_LAST + 1); return; }
+			if (Ask1() == 2) { scene = TS_LAST + 1; Console.Printf("NEXT the timing only: no scene was played"); return; }
+			p.player.cheats &= ~CF_GODMODE;
+			Next(h, 1);
+		}
+		if (h == null || h.marine == null) return;
+		began++;
+		if (began > TS_MOST) { Told(false, "the scenes have taken too long: the rest is left out"); Next(h, TS_LAST + 1); return; }
+		if (p.health < 100) { p.health = 100; p.player.health = 100; }
+		if (scene > 1) Table(h, h.marine);
+		if (kt == 0) over = false;
+		Watch(h.marine, p);
+		Turn1(scene, h, h.marine, p, kt);
+		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].freezetics = 3;
+		if (++kt < LONG1[scene] && !over) return;
+		if (h.marine.duelOn) h.marine.DuelOver("the test");
+		kt = 0;
+		if (++arm < TURNS[scene]) return;
+		Judge(scene);
+		Next(h, scene + 1);
+	}
+
+	int Sh() { return arm == 0 ? 0 : 100; }                     // the first turn without it, the second with
+
+	// ---- 1: a gun no table has. You hold it and tell him to use one like it
+	void OddGun(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, 100, "", 1000, 1500, 0, 1000, 1564, true);
+			p.GiveInventory("RSQTS_Odd", 1);
+			let w = Weapon(p.FindInventory("RSQTS_Odd"));
+			if (w != null) { p.player.ReadyWeapon = w; p.player.PendingWeapon = WP_NOCHANGE; p.player.SetPsprite(PSP_WEAPON, w.FindState("Ready")); }
+			was = h.guns.guns.Size();
+		}
+		if (k == 40) m.TakeGun();
+		if (k != 55) return;
+		let g = h.guns.Find("RSQTS_Odd");
+		rA[0] = was;
+		if (g != null) { rB[0] = 1; rC[0] = g.rate; rD[0] = g.pellets; }
+	}
+
+	// ---- 2: only its head shows over the sill
+	void Head(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 1100, 1400, 270, 1000, 1400, true);
+			Strip(42.0);
+			Make("DoomImp", 1000, 960, p);
+			was = m.nShots;
+		}
+		rA[arm] = hisDamage; rB[arm] = m.nShots - was;
+	}
+
+	// ---- 3: one far off and after you, one by him and after him
+	void OnHim(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 1000, 1500, 180, 1000, 1580, true);
+			p.angle = 180;
+			a1 = Make("DoomImp", 1560, 1400, p);
+			a2 = Make("DoomImp", 1140, 1640, m);
+		}
+		if (k < 30) return;
+		if (m.foe != null && m.foe == a2) rA[arm]++;
+		if (m.foe != null && m.foe == a1) rB[arm]++;
+	}
+
+	// ---- 4: rockets at one that runs across his view. How near does each come to it?
+	void Ahead(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "RocketLauncher", 0, 1650, 0, 0, 1500, true);
+			a1 = Make("DoomImp", 600, 1110, p);
+		}
+		if (a1 == null) return;
+		Put(a1, 600, 1110.0 + 4.0 * k, 180, true);
+		Vector3 mid = a1.pos + (0, 0, 30.0);
+		for (int i = 0; i < rk.Size(); i++) if (rk[i] != null && rk[i].bMissile) rkNear[i] = min(rkNear[i], (rk[i].pos - mid).Length());
+		if (k != LONG1[4] - 1) return;
+		double sum = 0; int n = 0;
+		for (int i = 0; i < rk.Size(); i++) if (rkNear[i] < 1000.0 && (rk[i] == null || !rk[i].bMissile || rk[i].pos.x > 640.0)) { sum += rkNear[i]; n++; }
+		rA[arm] = n > 0 ? sum / n : -1.0; rB[arm] = n;
+	}
+
+	// ---- 5: a rocket launcher in his hands, and it stands before him
+	void OtherGun(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "", 0, 1820, 0, 0, 1500, true);
+			Owns(h, m, "RocketLauncher"); Owns(h, m, "Shotgun");
+			a1 = Make("DoomImp", 500, 1500, p, 400);
+			rA[arm] = 99;
+		}
+		if (a1 == null) return;
+		a1.health = 400;
+		Put(a1, k < 60 ? 500 : 110, 1500, 180);
+		if (k == 15 || k == 35) m.chooseTic = 0;
+		if (k == 60) { rB[arm] = Holds(m, "RocketLauncher") ? 1 : 0; m.chooseTic = level.maptime + 35; m.nextShot = level.maptime; return; }
+		if (k > 60 && rA[arm] > 98 && !Holds(m, "RocketLauncher")) rA[arm] = k - 60;
+	}
+
+	// ---- 6: hit by one behind a wall, at his back
+	void Nowhere(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 1000, 1400, 90, 1000, 1250, true);
+			Strip(300.0);
+			a1 = Make("DoomImp", 1000, 900, m);
+			rA[arm] = 180;
+		}
+		if (k == 20 && a1 != null) m.DamageMobj(a1, a1, 5, 'Hitscan');
+		if (k > 20 && k < 82 && m.body != null && m.body.aiming) rA[arm] = min(rA[arm], Off(m.body.aimYaw, 270));
+		if (k > 20 && m.foe != null) rB[arm]++;
+	}
+
+	// ---- 7: hit by one that stands in the open behind him. How long till his gun is on it?
+	void Behind(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0) { Fresh(h, p, Sh(), "Shotgun", 1200, 1500, 0, 1000, 1500, true); rA[arm] = 99; was = m.nKxWhip; }
+		rB[arm] = m.nKxWhip - was;
+		// (the tic after his look for something to shoot at, so that without it he has the whole eight to wait)
+		if (a1 == null && k >= 20 && ((level.maptime + m.born) & 7) == 1)
+		{
+			a1 = Make("DoomImp", 500, 1500, m);
+			m.aimYaw = 0; m.aimPitch = 0;
+			m.DamageMobj(a1, a1, 5, 'Hitscan');
+			cntA = k;
+		}
+		else if (a1 != null && rA[arm] > 98 && m.foe == a1 && Off(m.aimYaw, 180) < 12.0) rA[arm] = k - cntA;
+	}
+
+	// ---- 8: it is down
+	void Down1(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 500, 1650, 0, 500, 1500, true);
+			a1 = Make("DoomImp", 900, 1500, p);
+		}
+		if (k == 60 && a1 != null) { rB[arm] = m.foe == a1 ? 1 : 0; a1.DamageMobj(null, null, 100000, 'None'); return; }
+		if (k > 61 && m.body != null && m.body.aiming) rA[arm]++;
+	}
+
+	// ---- 9: his feet. 0 without, 1 it is after you, 2 it is after him
+	void Feet(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 500, 1500, 0, 500, 1564, false);
+			Make("DoomImp", 900, 1500, arm == 2 ? Actor(m) : Actor(p));
+		}
+		if (k >= 60) rA[arm] += (m.pos.xy - at1.xy).Length();
+		at1 = m.pos;
+	}
+
+	// ---- 10: his mood, by how far from you he will fight and how often he gives ground
+	void Mood(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 500, 1600, 0, 500, 1500, true);
+			for (int i = 0; i < 5; i++) Make("ZombieMan", 800, 1300 + i * 80, p);
+		}
+		if (k == 30)
+		{
+			keep = m.Leash(); keep2 = m.BackOdds();
+			for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].DamageMobj(null, null, 100000, 'None');
+		}
+		if (k == 36)
+		{
+			rA[arm] = m.Leash() / keep; rB[arm] = m.BackOdds() / max(keep2, 0.0001);
+			m.kxBold = 0; m.kxFear = 0;
+			a1 = Make("DoomImp", 800, 1500, m);
+		}
+		if (k >= 42 && k < 66 && k % 3 == 0 && a1 != null) { m.health = 50; m.DamageMobj(a1, a1, 1, 'Hitscan'); }
+		if (k == 70) { rC[arm] = m.Leash() / keep; rD[arm] = m.BackOdds() / max(keep2, 0.0001); }
+	}
+
+	// ---- 11: you load. 0 and 1 a 1 v 1, 2 as your partner
+	void YouLoad(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 760, 1500, 180, 500, 1500, false);
+			Weapon1(p, false);
+			rA[arm] = 1000;
+			if (arm == 2) { p.angle = 0; Make("DoomImp", 1100, 1560, p); }
+		}
+		if (k == 4 && arm < 2) Duel(m);
+		if (m.duelOn) m.duYou = 1000000;
+		if (k == 60) { was = m.nKxRush; rC[arm] = m.duelOn ? 1 : 0; }
+		// (he does not come every time: you begin again until he does)
+		if (k >= 60 && k < 100 && m.nKxRush == was) { m.kxRushNext = 0; if (k % 8 == 0) Weapon1(p, true); if (k % 8 == 5) Weapon1(p, false); }
+		if (k == 100) Weapon1(p, true);
+		if (k > 60) { rA[arm] = min(rA[arm], m.Distance2D(p)); rB[arm] = m.nKxRush - was; if (m.KxRushes()) rD[arm]++; }
+	}
+
+	// ---- 12: an awake one behind the wall, at his back
+	void Hears(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 1000, 1400, 90, 1000, 1250, false);
+			Strip(300.0);
+			a1 = Make("DoomImp", 1000, 850, p);
+			rA[arm] = 180;
+		}
+		if (k == 25) m.kxHearNext = 0;
+		if (k > 25 && a1 != null && m.foe == null && m.body != null && m.body.aiming) rA[arm] = min(rA[arm], Off(m.body.aimYaw, YawOf(m.pos, a1.pos)));
+	}
+
+	// ---- 13: a real grenade, with RSQ Grenade, at some that walk
+	void NadeReal(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		class<Actor> gc = m.NadeClass();
+		class<Inventory> am = m.NadeAmmo();
+		if (gc == null || am == null) { rA[arm] = -2; over = true; return; }
+		if (k == 0)
+		{
+			Set("rsqco_nades", 1);
+			Fresh(h, p, Sh(), "Shotgun", 100, 1850, 180, 200, 1500, true);
+			p.angle = 180;
+			for (int i = 0; i < 4; i++) Make("DoomImp", 700 + (i & 1) * 50, 1250 + (i / 2) * 50, p);
+			rA[arm] = -1;
+		}
+		for (int i = 0; i < made.Size(); i++) if (made[i]) Put(made[i], 700 + (i & 1) * 50, 1250 + (i / 2) * 50 + k * 3.0, 180, true);
+		if (k == 40) { m.nadeNext = 0; m.GiveInventory(am, 2); }
+		if (rA[arm] < 0 && a2 != null && a2.GetAge() > 5 && a2.pos.z < a2.floorz + 6.0) { rA[arm] = (a2.pos.xy - (725.0, 1275.0 + k * 3.0)).Length(); over = true; }
+		if (k == LONG1[13] - 1 || over) { Gone(a2); Set("rsqco_nades", 0); }
+	}
+
+	// ---- 14: where he would throw it, and where they are when it comes down
+	void NadeSum(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 200, 1700, 0, 200, 1500, true);
+			a1 = Make("DoomImp", 700, 1250, p);
+			rA[arm] = -1;
+		}
+		if (a1 == null) return;
+		Put(a1, 700, 1250 + k * 3.0, 180, true);
+		if (k == 60 && m.foe == a1)
+		{
+			at1 = m.KxNade(a1.pos);
+			cntA = k + 21 + int((a1.pos.xy - m.pos.xy).Length() / RSQCO_Marine.NADE_SPEED);
+		}
+		if (cntA > 0 && k == cntA) rA[arm] = (a1.pos.xy - at1.xy).Length();
+	}
+
+	// ---- 15: you walk past the end of the wall, he comes after you. Turn 2 is played only if he did not look in turn 1 (he does not look every time)
+	void Corner(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			if (arm == 2 && rA[1] > 0) { over = true; return; }
+			Fresh(h, p, Sh(), "Shotgun", 600, 1030, 180, 690, 1030, false);
+			Strip(300.0);
+		}
+		int pass = k % 115;
+		if (k == 115)
+		{
+			Put(p, 600, 1030, 180); Put(m, 690, 1030, 180);
+			h.hasPrev = false; m.WsForget(); m.Settle(); m.kxLookNext = 0; m.kxOpen[0] = 0; m.kxOpen[1] = 0;
+		}
+		if (pass == 1) { was = m.nKxCorner; cntA = 0; }
+		p.vel.xy = (p.pos.x > -200.0 ? -5.0 : 0.0, 0);
+		p.angle = 180;
+		if (cntA == 0 && m.nKxCorner > was) { cntA = k; rA[arm]++; rC[arm] = m.pos.x; }
+		if (cntA > 0 && k < cntA + 45 && m.body != null && Off(m.body.headYaw, 245) < 35.0) { rB[arm]++; if (rB[arm] > 4) over = true; }
+	}
+
+	// ---- 16: a barrel with three of them at it. 0 without; 1 with; 2 you by it; 3 you by the next one of a chain; 4 another of the squad by it
+	void Barrel(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Set("rsqco_squad", arm == 4 ? 2 : 1);
+			double x = arm == 2 || arm == 3 ? 600.0 : 100.0, y = arm == 3 ? 1850.0 : 1700.0;
+			Fresh(h, p, Sh(), "Pistol", x, y, 180, 100, 1500, true);
+			p.angle = 90;
+			Make("DoomImp", 600, 1410, p); Make("DoomImp", 600, 1590, p); Make("DoomImp", 680, 1545, p);
+		}
+		m.bnDanger = 40.0;                                      // (in an easy fight he leaves barrels alone)
+		if (arm == 4 && h.mates.Size() > 0 && h.mates[0] != null)
+		{
+			let o = h.mates[0];
+			o.staying = true; o.holdFire = true;
+			Put(o, 600, 1360, 90); o.post = o.pos;
+			rB[4] = 1;
+		}
+		if (k == 45)
+		{
+			a1 = Actor.Spawn("ExplosiveBarrel", (600, 1500, 0), NO_REPLACE);
+			if (arm == 3) a2 = Actor.Spawn("ExplosiveBarrel", (600, 1640, 0), NO_REPLACE);
+			was = m.nKxBarrel; cntA = 1;
+		}
+		if (cntA == 1 && (a1 == null || a1.health < a1.SpawnHealth())) { rA[arm] = k - 45; cntA = 2; }
+		if (k == LONG1[16] - 1)
+		{
+			Gone(a1); Gone(a2);
+			rC[arm] = m.nKxBarrel - was;
+			if (arm == 4) { Set("rsqco_squad", 1); h.MatesGone(); }
+		}
+	}
+
+	// ---- 17: a crowd that does not end, and you kill one of it every second and a quarter
+	void Kills(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 0, 1560, 0, 0, 1500, false);
+			hisKills = 0; yourKills = 0;
+		}
+		int alive = 0;
+		for (int i = made.Size() - 1; i >= 0; i--) { if (made[i] == null || made[i].health <= 0) made.Delete(i); else alive++; }
+		if (alive < 5 && k % 5 == 0) { Make("ZombieMan", 450 + (cntA % 3) * 90, 1300 + (cntA % 7) * 70, p, 20); cntA++; }
+		if (k % 45 == 44 && made.Size() > 0 && made[0] != null) made[0].DamageMobj(p, p, 1000, 'Hitscan');
+		rA[arm] = hisKills; rB[arm] = yourKills;
+	}
+
+	// ---- 18: you stand in his line, and then you do not
+	void InLine(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, 100, "Shotgun", 200, 1500, 0, 0, 1500, true);
+			Make("DoomImp", 500, 1500, p);
+			was = m.nShots;
+		}
+		if (k == 90) { rA[0] = m.nShots - was; was = m.nShots; Put(p, 200, 1650, 0); h.hasPrev = false; }
+		if (k > 90) rB[0] = m.nShots - was;
+	}
+
+	// ==== THE NEWER ONES. sharpguns.zs
+	// ---- 19: his gun is empty, one before him
+	void Ground(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "SuperShotgun", 500, 1500, 0, 500, 1564, false);
+			a1 = Make("DoomImp", 760, 1530, m);
+			was = m.nGxBack;
+		}
+		if (a1 == null) return;
+		rD[arm] = m.nGxBack - was;
+		if (k == 40 && m.roundsOf != null) m.rounds = 0;
+		if (cntA == 0 && k > 40 && m.loadUntil > level.maptime + 10) { cntA = k; at1 = m.pos; keep = m.Distance2D(a1); }
+		// (how much further off it than when he began, at the most; and how far to a side)
+		if (cntA > 0 && level.maptime < m.loadUntil)
+		{
+			rA[arm] = max(rA[arm], m.Distance2D(a1) - keep);
+			rB[arm] = max(rB[arm], abs(m.pos.y - at1.y));
+			rC[arm]++;
+		}
+	}
+
+	// ---- 20: two rounds left, put away, taken back
+	void LeftIn(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "SuperShotgun", 0, 1650, 0, 0, 1500, true);
+			Make("DoomImp", 500, 1500, p);
+			rA[arm] = -1; rB[arm] = -1;
+			was = m.nGxKept;
+		}
+		rC[arm] = m.nGxKept - was;
+		if (k == 60 && m.roundsOf != null && m.roundsOf.weapon ~== "SuperShotgun" && m.loadUntil <= level.maptime) { m.rounds = 2; m.nextShot = level.maptime + 10; GunIs(h, "Chaingun"); rA[arm] = 2; }
+		if (k == 105) GunIs(h, "SuperShotgun");
+		if (k > 105 && rB[arm] < 0 && m.roundsOf != null && m.roundsOf.weapon ~== "SuperShotgun") rB[arm] = m.loadUntil > level.maptime ? 0 : m.rounds;
+	}
+
+	// ---- 21: empty, and one is in his face
+	void InFace(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "", 0, 1700, 0, 0, 1500, true);
+			Owns(h, m, "SuperShotgun"); Owns(h, m, "Chaingun");
+			Make("DoomImp", 120, 1500, p);
+		}
+		if (k == 12)
+		{
+			m.held = h.guns.Find("SuperShotgun"); m.roundsOf = m.held; m.rounds = 0; m.loadUntil = 0;
+			m.chooseTic = level.maptime + 200;
+			was = m.nReload; was2 = m.nGxDrew;
+		}
+		if (k > 12) rC[arm] = m.nGxDrew - was2;
+		if (k > 12) { rA[arm] = m.nReload - was; if (!Holds(m, "SuperShotgun")) rB[arm]++; }
+	}
+
+	// ---- 22: a fast gun. 0 far without, 1 far with, 2 near with. Rests: gaps longer than the gun's own by 4 tics or more
+	void Rhythm(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Chaingun", 0, 1650, 0, 0, 1500, true);
+			Make("DoomImp", arm == 2 ? 240 : 880, 1500, p);
+			was = m.nShots; was2 = m.nGxRest;
+		}
+		rC[arm] = m.nGxRest - was2;
+		m.bnDanger = 55.0;                                      // (a hard fight: he fires as fast as the gun does)
+		m.lastHisHurt = level.maptime;
+		if (m.nShots == was) return;
+		was = m.nShots;
+		rB[arm]++;
+		if (cntA > 0 && k - cntA >= 8) rA[arm]++;
+		cntA = k;
+	}
+
+	// ---- 23: berserk, and one that is his. 0 whole, 1 badly hurt
+	void Fists(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Set("rsqco_melee", 1);
+			Fresh(h, p, 100, "Shotgun", 0, 1500, 0, 0, 1564, false);
+			p.GiveInventory("PowerStrength", 1);
+			a1 = Make("DoomImp", 200, 1580, m);
+			rA[arm] = 1000;
+			was = m.nGxIn; was2 = m.nGxFist;
+		}
+		rB[arm] = m.nGxIn - was; rC[arm] = m.nGxFist - was2;
+		m.health = arm == 0 ? 100 : 25;
+		if (a1 != null && k > 20) rA[arm] = min(rA[arm], m.Distance2D(a1));
+		if (k == LONG1[23] - 1) { Set("rsqco_melee", 0); p.TakeInventory("PowerStrength", 1); }
+	}
+
+	// ==== sharpmind.zs
+	// ---- 24: it goes behind the end of the wall and stays there (put far away, in truth). Turn 2 only if he did not go in turn 1
+	void Lost(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			if (arm == 2 && rA[1] > 50) { over = true; return; }
+			Fresh(h, p, Sh(), "Shotgun", 640, 1180, 225, 580, 1120, false);
+			Strip(300.0);
+			a1 = Make("DoomImp", 200, 1010, p);
+			rC[arm] = 180;
+			was = m.nMxEdge; was2 = m.nMxCheck;
+		}
+		// (what the squad does about one that is lost, tacsquad.zs TsWatch, comes before this and has its own test: not here)
+		if (h.squad != null) h.squad.tsWatchWas = h.squad.fightTic;
+		cntA = m.nMxEdge - was; cntB = m.nMxCheck - was2;
+		rD[3 + arm] = cntA; rC[3 + arm] = cntB;
+		if (a1 == null) return;
+		if (k >= 40 && k <= 72) Put(a1, 200.0 + 95.0 * (k - 40) / 32.0, 1010.0 - 190.0 * (k - 40) / 32.0, 270, true);
+		if (k == 76) { Put(a1, 1680, 300, 90); at1 = m.pos; keep = (m.pos.xy - (320.0, 960.0)).Length(); rB[arm] = m.foe == a1 ? 1 : 0; }
+		if (k <= 76) return;
+		if (k > 90 && k < 125 && m.foe == a1) rC[arm] = min(rC[arm], Off(m.aimYaw, YawOf(m.pos, (310, 960, 0))));
+		rA[arm] = max(rA[arm], keep - (m.pos.xy - (320.0, 960.0)).Length());
+		rD[arm] = m.Distance2D(p);
+	}
+
+	// ---- 25: told to stay in the way between two yards, nobody about: how many ways does he turn to?
+	void Guard(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 1620, 440, 90, 1680, 500, true);
+			cntB = -1;
+			was = m.nMxGuard; was2 = m.nMxWays;
+		}
+		rB[arm] = m.nMxGuard - was; rC[arm] = m.nMxWays - was2;
+		if (k < 20) return;
+		int way = int((m.angle - 360.0 * floor(m.angle / 360.0) + 22.5) / 45.0) & 7;
+		cntC = way == cntB ? cntC + 1 : 0;
+		cntB = way;
+		if (cntC == 12 && (cntA & (1 << way)) == 0) { cntA |= 1 << way; rA[arm]++; }
+	}
+
+	// ---- 26: how long till his first shot. 0 far without, 1 far with, 2 far with and it attacks, 3 near with, 4 near without
+	void Notice(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, arm == 0 || arm == 4 ? 0 : 100, "Chaingun", 0, 1700, 180, 0, 1500, true);
+			p.angle = 180;
+			rA[arm] = 99;
+		}
+		// (the next tic is both one of his looks round, every ninth, and one of his picks, every eighth: so every turn begins alike)
+		if (a1 == null && k >= 10 && ((level.maptime + m.born) % 72) == 71)
+		{
+			a1 = Make("DoomImp", arm > 2 ? 220 : 900, 1500, p);
+			if (arm == 2 && a1 != null && a1.MissileState != null) a1.SetState(a1.MissileState);
+			cntA = k; was = m.nShots;
+			return;
+		}
+		if (a1 != null && m.nShots > was) { rA[arm] = k - cntA; over = true; }
+	}
+
+	// ---- 27: one that is hardly to be seen, as a spectre is. 0 it, without; 1 it, with; 2 a plain one, with
+	void Shadow(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Chaingun", 0, 1650, 0, 0, 1500, true);
+			a1 = Make("DoomImp", 880, 1500, p);
+			if (a1 != null && arm < 2) a1.bShadow = true;
+			was = m.nShots; was2 = m.nMxDim;
+		}
+		rC[arm] = m.nMxDim - was2;
+		m.bnDanger = 55.0;
+		rA[arm] = hisHits; rB[arm] = m.nShots - was;
+	}
+
+	// ---- 28: another mod says: not this one
+	void Veto(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 0, 1650, 0, 0, 1500, true);
+			a1 = Make("RSQTS_Spared", 400, 1500, p);
+			// (turn 2: it fights, and gives itself up in the middle of it)
+			if (a1 != null) RSQTS_Spared(a1).given = arm < 2;
+			was = m.nShots; was2 = m.nMxVeto;
+		}
+		if (arm == 2 && k == 80) { rC[0] = m.nShots - was; if (a1 != null) RSQTS_Spared(a1).given = true; }
+		if (arm == 2 && k == 120) was = m.nShots;             // (he asks again within a second)
+		rB[arm] = m.nMxVeto - was2;
+		rA[arm] = m.nShots - was;
+	}
+
+	// ==== sharpalive.zs
+	// ---- 29: what he aims at is a quarter turn further round: his gun's first step, and when it is there
+	void Weight(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 500, 1700, 0, 500, 1500, true);
+			a1 = Make("DoomImp", 900, 1500, p);
+			rB[arm] = 99;
+		}
+		if (k == 50 && a1 != null) { rC[arm] = m.foe == a1 ? 1 : 0; Put(a1, 500, 1130, 90); keep = m.aimYaw; return; }
+		if (k < 51) return;
+		double went = Off(m.aimYaw, keep);
+		if (rA[arm] == 0 && went > 0.3) rA[arm] = went;
+		if (rB[arm] > 98 && Off(m.aimYaw, 270) < 3.0) rB[arm] = k - 50;
+		rD[arm] = max(rD[arm], went);
+		keep = m.aimYaw;
+	}
+
+	// ---- 30: his gun on a place where nothing is
+	void NotStill(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0) { Fresh(h, p, Sh(), "Shotgun", 500, 1600, 0, 500, 1500, false); cntA = 0; keep = 1000; keep2 = -1000; was = m.nLxStill; }
+		if (k == 5) m.KxWatch((900, m.pos.y, 38), 95, true);
+		if (k < 55 || k > 95 || m.body == null || !m.body.aiming) return;
+		double off1 = Actor.DeltaAngle(0, m.body.aimYaw);
+		keep = min(keep, off1); keep2 = max(keep2, off1);
+		cntA++;
+		rA[arm] = keep2 - keep; rB[arm] = cntA; rC[arm] = m.nLxStill - was;
+	}
+
+	int Nods(RSQCO_Handler h)
+	{
+		int n = h.marine.nLxNod;
+		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i]) n += h.mates[i].nLxNod;
+		return n;
+	}
+	// ---- 31: a big one, killed by you before all three of them
+	void Nod(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Set("rsqco_squad", 3);
+			Fresh(h, p, Sh(), "Shotgun", 500, 1500, 0, 560, 1590, false);
+		}
+		if (k == 72) { rD[arm] = h.mates.Size(); was = Nods(h); a1 = Make("Revenant", 900, 1500, p); }
+		// (they only look on)
+		m.holdFire = true;
+		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i]) h.mates[i].holdFire = true;
+		if (k >= 95 && k <= 100) p.player.cmd.buttons |= BT_ATTACK;
+		if (k == 100 && a1 != null) a1.DamageMobj(p, p, 100000, 'Hitscan');
+		if (k <= 100) return;
+		rD[3 + arm] = Nods(h) - was;
+		int nods = 0;
+		for (int i = -1; i < h.mates.Size(); i++)
+		{
+			RSQCO_Marine o = i < 0 ? m : h.mates[i];
+			if (o != null && level.maptime >= o.sgNodFrom && level.maptime < o.sgNodEnd) nods++;
+		}
+		if (nods > 0 && rA[arm] == 0) rB[arm] = k - 100;
+		if (nods > 0) rA[arm]++;
+		rC[arm] = max(rC[arm], nods);
+		if (k == LONG1[31] - 1 && arm == 1) { Set("rsqco_squad", 1); h.MatesGone(); }
+	}
+
+	// ---- 32: you creep, one is awake behind the wall
+	void Creep(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 900, 1250, 0, 800, 1250, false);
+			Strip(300.0);
+			Make("DoomImp", 1150, 900, p);
+			was = m.nLxCreep;
+		}
+		rC[arm] = m.nLxCreep - was;
+		p.vel.xy = (2.5, 0);
+		if (k < 50) return;
+		rA[arm] = max(rA[arm], m.vel.xy.Length());
+		if (m.body != null && m.body.aiming) rB[arm]++;
+	}
+
+	// ---- 33: you stop, one is awake round the corner
+	void Beside(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			if (!h.TacReady()) { rA[arm] = -1; over = true; return; }
+			Set("rsqco_cover", 1);
+			Fresh(h, p, Sh(), "Shotgun", 1660, 640, 90, 1660, 550, false);
+			Make("DoomImp", 1000, 780, p);
+			at1 = m.pos;
+			was = m.nLxCover;
+		}
+		rD[arm] = m.nLxCover - was;
+		// (he stands, his gun is up, and there is nothing in his sights nor a noise he turned to)
+		if (k > 60 && m.foe == null && !m.KxWatches() && m.vel.xy.Length() < 1.0 && m.body != null && m.body.aiming) { rA[arm]++; at1 = m.pos; }
+		rB[arm] = at1.x; rC[arm] = at1.y;
+		if (k == LONG1[33] - 1) Set("rsqco_cover", 0);
+	}
+
+	// ---- 34: a long shot, nothing after him. Another one every 55 tics. (He kneels for one in two: until he has, he is asked anew every other tic)
+	void Knee(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Chaingun", 0, 1500, 0, 0, 1564, false);
+			keep = p.height; rB[arm] = 1000;
+			was = m.nLxKnee;
+		}
+		rD[arm] = m.nLxKnee - was;
+		if (m.nLxKnee == was && (k & 1) == 0) m.lxKneeOf = null;
+		if (cntA > 0)
+		{
+			// (down he was: is he as tall as before when it is over?)
+			if (k == cntA + 12) { Gone(a1); a1 = null; }
+			if (k == cntA + 40) { rC[arm] = m.height; over = true; }
+			return;
+		}
+		if (k % 55 == 5 && k < 200) { Gone(a1); a1 = Make("DoomImp", 860, 1500 + (k / 55) * 20, p); }
+		rB[arm] = min(rB[arm], m.height);
+		rC[arm] = m.height;
+		if (m.height < keep - 8.0) { cntA = k; rA[arm] = k; }
+	}
+
+	// ---- 35: nine shots at him, each with a quarter of a second's warning
+	void Dodges(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 500, 1750, 0, 500, 1500, true);
+			m.holdFire = true;
+			a1 = Make("DoomImp", 900, 1500, m);
+			was = m.nDash; was2 = m.nLxCaught;
+		}
+		rC[arm] = m.nLxCaught - was2;
+		if (k >= 10 && k % 24 == 10 && k < 220 && a1 != null)
+		{
+			Gone(a2);
+			Put(m, 500, 1500, 0); m.post = m.pos; m.dashTic = -9999; m.health = 100; m.heftS = 0; m.heftV = 0;
+			a2 = Actor.Spawn("DoomImpBall", (610, 1500, 32), NO_REPLACE);
+			if (a2 != null) { a2.target = a1; a2.angle = 180; a2.vel = (-10, 0, 0); rB[arm]++; }
+		}
+		rA[arm] = m.nDash - was;
+	}
+
+	// ==== sharprival.zs
+	// ---- 36: how wide his shots may go. 0 to 2 without, 3 to 5 with: you stand, you cross his view, you come and go
+	void Miss1(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0) Fresh(h, p, arm < 3 ? 0 : 100, "Shotgun", 900, 1500, 180, 500, 1500, false);
+		if (k == 4) Duel(m);
+		if (m.duelOn) { m.duYou = 1000000; m.duHim = 1000000; }
+		double by = (k / 25) % 2 == 0 ? 9.0 : -9.0;
+		Vector2 u = m.pos.xy - p.pos.xy;
+		if (u.Length() > 1.0) u = u.Unit();
+		int how = arm % 3;
+		if (k > 8)
+		{
+			Vector2 go = (0, 0);
+			if (how == 1) go = (-u.y, u.x) * by; else if (how == 2) go = u * by;
+			p.vel.xy = go;
+		}
+		if (k > 40 && m.duelOn) { rA[arm] += m.rvWild; rB[arm]++; }
+	}
+
+	// ---- 37: his gun is empty in a 1 v 1, a corner by him. Turn 2 only if he stood it in turn 1
+	void DuelCover(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			if (!h.TacReady()) { rA[arm] = -1; over = true; return; }
+			if (arm == 2 && rA[1] > rA[0] + 10) { over = true; return; }
+			Fresh(h, p, Sh(), "SuperShotgun", 1100, 860, 0, 1640, 800, false);
+		}
+		if (k == 4) { Duel(m); was = m.nVxCover; }
+		if (m.duelOn) { m.duYou = 1000000; m.duHim = 1000000; }
+		rD[arm] = m.nVxCover - was;
+		if (k > 40 && k < 60 && k % 6 == 0 && m.nVxCover == was) m.vxCovNext = 0;      // (now and then he stands it: he is asked again)
+		if ((k == 40 || k == 190) && m.roundsOf != null) { m.rounds = 0; m.loadUntil = 0; m.nextShot = level.maptime; }
+		if (k > 40 && m.duelOn && level.maptime < m.loadUntil) { rB[arm]++; if (!m.CheckSight(p)) rA[arm]++; }
+		// (and he comes out again)
+		if (k > 140 && k < 190 && m.CheckSight(p)) rC[arm]++;
+	}
+
+	// ---- 38: your gun comes onto him, again and again. Does he change his step, or jump, just then?
+	void Step1(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0) Fresh(h, p, Sh(), "Shotgun", 800, 1500, 180, 500, 1500, false);
+		if (k == 4) { Duel(m); was2 = m.nVxStep + m.nVxJump; }
+		if (!m.duelOn) return;
+		rC[arm] = m.nVxStep + m.nVxJump - was2;
+		m.duYou = 1000000; m.duHim = 1000000;
+		int beat = k % 40;
+		bool on = k >= 40 && beat >= 20;
+		// (a new round each time, or he would not mind you again for four seconds)
+		if (k >= 40 && beat == 5) m.duGo = level.maptime;
+		p.angle = p.AngleTo(m) + (on ? 0.0 : 90.0);
+		p.pitch = on ? atan2(p.player.viewz - (m.pos.z + m.height * 0.55), max(p.Distance2D(m), 1.0)) : 0.0;
+		if (k >= 40 && beat == 27) { cntA = m.fmSide; was = m.nHop; cntB = 0; }
+		if (k >= 40 && beat > 27 && beat < 34 && cntB == 0 && (m.fmSide != cntA || m.nHop != was || m.hopAt != 0)) { cntB = 1; rA[arm]++; }
+		if (k >= 40 && beat == 34) rB[arm]++;
+	}
+
+	// ---- 39: a hunt, a wall between you, and you come down from a height three times. The trail he hunts by is laid by the test, in the yard
+	void Trail(RSQCO_Handler h, PlayerPawn p)
+	{
+		h.tx.Clear(); h.ty.Clear(); h.tz.Clear(); h.tk.Clear(); h.tl.Clear();
+		h.tbase = 0;
+		for (double y = 200; y < 780; y += 24) Crumb(h, 1680, y, RSQCO_Handler.CR_WALK);
+		for (double x = 1680; x > 520; x -= 24) Crumb(h, x, 780, RSQCO_Handler.CR_WALK);
+		Crumb(h, p.pos.x, p.pos.y, RSQCO_Handler.CR_JUMP);
+		h.prevP = p.pos; h.hasPrev = true;
+	}
+	void Crumb(RSQCO_Handler h, double x, double y, int kind) { h.tx.Push(x); h.ty.Push(y); h.tz.Push(0); h.tk.Push(kind); h.tl.Push(-1); }
+	void Landing(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Fresh(h, p, Sh(), "Shotgun", 1300, 1300, 0, 1300, 1400, false);
+			Strip(300.0);
+		}
+		if (k == 2) { Trail(h, p); m.Settle(); m.HuntAsk(false); if (m.hunting) { m.duGo = level.maptime + 2; m.huKnock = 9999999; } rB[arm] = m.hunting ? 1 : 0; was2 = m.nVxLand; }
+		if (!m.hunting) return;
+		rD[arm] = m.nVxLand - was2;
+		m.duYou = 1000000; m.duHim = 1000000;
+		if (k == 20 || k == 65 || k == 110) { p.SetOrigin((1300, 1300, 130), false); p.vel = (0, 0, 0); was = m.rvWarnTic; cntA = 1; m.rvEarNext = 0; if (m.rvHas) rC[arm]++; }
+		if (cntA == 1 && m.rvWarnTic != was) { cntA = 2; rA[arm]++; }
+	}
+
+	// ---- 40: you beat him
+	// ---- 41: they come one at a time and you do nothing. His bursts must not take the fight from you
+	void Trickle(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0) { Fresh(h, p, Sh(), "Chaingun", 0, 1650, 0, 0, 1500, true); was = m.nShots; was2 = m.nKills; }
+		if (k % 40 == 10 && k < 330) Make("ZombieMan", 400, 1500, p, 20);
+		rA[arm] = m.nShots - was; rB[arm] = m.nKills - was2;
+	}
+	void Drops(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k == 0)
+		{
+			Set("rsqco_duel_real", 1);
+			Fresh(h, p, Sh(), "", 700, 1500, 180, 500, 1500, false);
+			p.GiveInventory("SuperShotgun", 1);
+			Owns(h, m, "SuperShotgun");
+			was = m.nVxDrop;
+		}
+		if (k == 4) Duel(m);
+		rD[arm] = m.nVxDrop - was;
+		if (k == 5) { m.held = h.guns.Find("SuperShotgun"); m.chooseTic = level.maptime + 200; }
+		if (k == 30 && m.duelOn) { m.roundsOf = m.held; m.rounds = 3; m.loadUntil = 0; m.nextShot = level.maptime + 50; m.health = 5; m.DamageMobj(p, p, 50, 'Hitscan'); rA[arm] = m.isDown ? 1 : 0; }
+		if (k != LONG1[40] - 1) return;
+		let it = ThinkerIterator.Create("Weapon");
+		Weapon w;
+		Array<Weapon> lie;
+		while ((w = Weapon(it.Next())) != null) if (w.owner == null && w.Distance2D(m) < 200.0) lie.Push(w);
+		for (int i = 0; i < lie.Size(); i++) { rB[arm]++; rC[arm] = lie[i].AmmoGive1; lie[i].Destroy(); }
+		if (m.isDown) m.GetUp("the test", 100);
+		Set("rsqco_duel_real", 0);
+	}
+
+	// ==== WHAT IT ALL SAYS. rA[0] and so on without, rA[1] and so on with, but where a scene says otherwise
+	void JudgeA(int n)
+	{
+		switch (n)
+		{
+		case 1:
+			if (rB[0] > 0) Seen(rC[0] > 0, String.Format("a gun no table has: he has one like it now, a shot in %d tics, %d pellets", int(rC[0]), int(rD[0])));
+			else Told(false, "a gun no table has: he shook his head");
+			break;
+		case 2: Told(rA[1] > 0 && rA[1] > rA[0] * 2.0 + 10.0, String.Format("only its head shows: %d damage in %d shots, without it %d in %d", int(rA[1]), int(rB[1]), int(rA[0]), int(rB[0]))); break;
+		case 3: Told(rA[1] > rB[1] * 2.0 && rA[0] < rB[0], String.Format("one on him, one far off: on the near one %d tics and the far one %d; without it %d and %d", int(rA[1]), int(rB[1]), int(rA[0]), int(rB[0]))); break;
+		case 4:
+			if (rB[0] < 2 || rB[1] < 2) Told(false, String.Format("too few rockets to tell: %d and %d", int(rB[0]), int(rB[1])));
+			else Told(rA[1] < rA[0] * 0.6, String.Format("rockets at a runner come within %.0f of it, without it %.0f (%d and %d of them)", rA[1], rA[0], int(rB[1]), int(rB[0])));
+			break;
+		case 5: Told(rB[0] > 0 && rB[1] > 0 && rA[1] <= 20 && rA[1] < rA[0], String.Format("too near for the rocket launcher (in his hands: %d %d): another gun after %d tics, without it %d", int(rB[0]), int(rB[1]), int(rA[1]), int(rA[0]))); break;
+		case 6: Told(rA[1] < 20 && rA[0] > 90 && rB[1] == 0, String.Format("hit through a wall from behind: his gun comes to %.0f degrees of it, without it %.0f; he took it as seen for %d tics", rA[1], rA[0], int(rB[1]))); break;
+		case 7: Both(rA[1] < 60 && rA[1] < rA[0], rB[1], rB[0], String.Format("one that shoots him in the back: his gun is on it after %d tics, without it %d", int(rA[1]), int(rA[0]))); break;
+		case 8: Told(rB[0] > 0 && rB[1] > 0 && rA[1] >= 10 && rA[0] <= 4, String.Format("it is down: his gun stays up %d tics, without it %d", int(rA[1]), int(rA[0]))); break;
+		case 9:
+			Told(rA[1] < 25 && rA[0] > 60, String.Format("it is after you: his feet go %.0f units in two seconds, without it %.0f", rA[1], rA[0]));
+			Told(rA[2] > 60, String.Format("it is after him: they go %.0f", rA[2]));
+			break;
+		case 10:
+			Told(rA[1] > 1.02 && rB[1] < 0.99, String.Format("five of them dead: he goes %.2f times as far from you, gives ground %.2f times as often", rA[1], rB[1]));
+			Told(rC[1] < 0.97 && rD[1] > 1.02, String.Format("eight hits: %.2f times as far, %.2f times as often", rC[1], rD[1]));
+			Told(abs(rA[0] - 1.0) + abs(rB[0] - 1.0) + abs(rC[0] - 1.0) + abs(rD[0] - 1.0) < 0.001, "without it neither changes anything");
+			break;
+		default: JudgeA2(n); break;
+		}
+	}
+	void JudgeA2(int n)
+	{
+		switch (n)
+		{
+		case 11:
+			if (rC[0] < 1 || rC[1] < 1) Told(false, "no 1 v 1 came of it");
+			else Told(rB[1] > 0 && rA[1] < rA[0] - 40.0, String.Format("1 v 1, you load: he comes to %.0f of you, without it %.0f", rA[1], rA[0]));
+			Told(rB[2] == 0 && rD[2] == 0, String.Format("you load beside your partner: he does not rush, %d tics of it", int(rD[2])));
+			break;
+		case 12: Told(rA[1] < 40 && rA[0] > 90, String.Format("an awake one behind a wall: his gun comes to %.0f degrees of it, without it %.0f", rA[1], rA[0])); break;
+		case 13:
+			if (rA[0] < -1.5) NotTried("a real grenade at some that walk: RSQ Grenade is not loaded");
+			else if (rA[0] < 0 || rA[1] < 0) Told(false, "no grenade came down");
+			else Told(rA[1] < rA[0], String.Format("a grenade comes down %.0f from the middle of some that walk, without it %.0f", rA[1], rA[0]));
+			break;
+		case 14: Told(rA[1] >= 0 && rA[0] > 50 && rA[1] < rA[0] * 0.6, String.Format("where he would throw it is %.0f from where they will be, without it %.0f (his reckoning only)", rA[1], rA[0])); break;
+		case 15: Told((rA[1] > 0 && rB[1] > 0) || (rA[2] > 0 && rB[2] > 0), String.Format("past an opening: he looks in %d times and his head is on it %d tics; without it %d", int(rA[1] + rA[2]), int(rB[1] + rB[2]), int(rA[0]))); break;
+		case 16:
+			Told(rA[1] > 0 && rA[0] == 0, String.Format("a barrel with three at it: shot after %d tics; without it %s", int(rA[1]), rA[0] > 0 ? "too" : "not"));
+			Told(rA[2] == 0 && rC[2] == 0, "you stand by it: he leaves it");
+			Told(rA[3] == 0 && rC[3] == 0, "you stand by the next one of a chain: he leaves it");
+			if (rB[4] > 0) Told(rA[4] == 0 && rC[4] == 0, "another of the squad stands by it: he leaves it"); else NotTried("another of the squad by it: no second marine came");
+			break;
+		case 17:
+		{
+			double a = rA[0] / max(rA[0] + rB[0], 1.0), b = rA[1] / max(rA[1] + rB[1], 1.0);
+			Told(rA[1] > 0 && b <= a + 0.15, String.Format("GUARD RAIL his share of the kills: %d of %d, %d%%; without it %d of %d, %d%%", int(rA[1]), int(rA[1] + rB[1]), int(b * 100), int(rA[0]), int(rA[0] + rB[0]), int(a * 100)));
+			break;
+		}
+		case 18: Told(rA[0] == 0 && rB[0] > 0, String.Format("GUARD RAIL you in his line: %d shots; beside it: %d", int(rA[0]), int(rB[0]))); break;
+		case 19:
+			if (rC[0] < 1 || rC[1] < 1) Seen(false, "he never loaded");
+			else Both(rA[1] > rA[0] + 16.0 || rA[1] + rB[1] > rA[0] + rB[0] + 24.0, rD[1], rD[0], String.Format("loading, one before him: %.0f further off it and %.0f to a side, without it %.0f and %.0f", rA[1], rB[1], rA[0], rB[0]));
+			break;
+		case 20: Both(rA[0] == 2 && rA[1] == 2 && rB[1] >= 0 && rB[1] <= 2 && rB[0] > 2, rC[1], rC[0], String.Format("put away with 2 rounds in it, taken back with %d; without it %d", int(rB[1]), int(rB[0]))); break;
+		}
+	}
+	void JudgeB(int n)
+	{
+		switch (n)
+		{
+		case 21: Both(rA[1] == 0 && rB[1] > 0 && rA[0] > 0, rC[1], rC[0], String.Format("empty with one in his face: %d magazines begun, another gun up for %d tics; without it %d and %d", int(rA[1]), int(rB[1]), int(rA[0]), int(rB[0]))); break;
+		case 22: Both(rA[1] >= 2 && rA[1] > rA[0] && rA[1] > rA[2] && rB[2] > rB[1] && rC[2] == 0, rC[1], rC[0], String.Format("chaingun far off: %d rests in %d shots; near: %d in %d; far without it: %d in %d", int(rA[1]), int(rB[1]), int(rA[2]), int(rB[2]), int(rA[0]), int(rB[0]))); break;
+		case 23:
+			Seen(rA[0] < 70 && rA[0] < rA[1] - 40.0 && rB[0] > 0 && rB[1] == 0, String.Format("berserk: he goes to %.0f of it, badly hurt to %.0f (went in, by its count: %d and %d)", rA[0], rA[1], int(rB[0]), int(rB[1])));
+			Told(rC[0] > 0, String.Format("and his berserk blows land: %d", int(rC[0])));
+			break;
+		case 24:
+		{
+			int b = rA[1] > 50 ? 1 : 2;
+			if (rB[0] < 1 || rB[b] < 1) { Seen(false, "he did not have it in his sights before it went"); break; }
+			Both(rC[b] < 25, rD[3 + b], rD[3], String.Format("it went behind a corner: his gun within %.0f degrees of the corner", rC[b]));
+			Both(rA[b] > 50 && rA[b] > rA[0] + 30.0, rC[3 + b], rC[3], String.Format("he goes %.0f nearer to look, without it %.0f", rA[b], rA[0]));
+			Seen(rD[b] < 260, String.Format("and is %.0f from you at the end", rD[b]));
+			break;
+		}
+		case 25: Both(rA[1] >= 2 && rA[1] > rA[0], rB[1], rB[0], String.Format("told to stay: he watches %d ways of %d he found, without it %d", int(rA[1]), int(rC[1]), int(rA[0]))); break;
+		case 26:
+			Seen(rA[1] < 99 && rA[1] <= rA[0] + 4, String.Format("a still one far off: his first shot after %d tics, without it %d", int(rA[1]), int(rA[0])));
+			Seen(rA[2] <= rA[0] + 4, String.Format("the same one attacking: %d", int(rA[2])));
+			Seen(rA[3] < 99 && rA[3] <= rA[4] + 8, String.Format("one near by: %d, without it %d", int(rA[3]), int(rA[4])));
+			break;
+		case 27:
+		{
+			double a = rA[0] / max(rB[0], 1.0), b = rA[1] / max(rB[1], 1.0), c = rA[2] / max(rB[2], 1.0);
+			Both(rB[1] >= 8 && b < a * 0.92 && b < c * 0.92 && rC[2] == 0, rC[1], rC[0], String.Format("a shadow far off: %.2f hits a shot; without it %.2f; a plain one %.2f (%d, %d, %d shots)", b, a, c, int(rB[1]), int(rB[0]), int(rB[2])));
+			break;
+		}
+		case 28: Both(rA[0] > 0 && rA[1] == 0, rB[1], rB[0], String.Format("one another mod speaks for: %d shots at it, without it %d", int(rA[1]), int(rA[0])));
+			if (rC[0] < 1) Seen(false, "one that gives itself up: he had not shot at it before");
+			else Seen(rA[2] == 0, String.Format("one that gives itself up in the fight: %d shots at it before, %d after", int(rC[0]), int(rA[2])));
+			break;
+		default: JudgeB2(n); break;
+		}
+	}
+	void JudgeB2(int n)
+	{
+		switch (n)
+		{
+		case 29:
+			if (rC[0] < 1 || rC[1] < 1) { Seen(false, "he was not on it"); break; }
+			// (his gun had weight here once, 17 tics against 12: out, for nothing new may make him slower to the first shot)
+			Seen(rB[1] <= rB[0] + 1, String.Format("a quarter turn: his gun is there after %d tics, without it %d", int(rB[1]), int(rB[0])));
+			break;
+		case 30: Both(rB[1] > 15 && rA[1] > 0.02 && rA[1] < 1.0, rC[1], rC[0], String.Format("watching, his gun wanders %.3f degrees from side to side in %d tics", rA[1], int(rB[1]))); break;
+		case 31:
+			if (rD[1] < 2) { NotTried(String.Format("a nod: only %d others came", int(rD[1]))); break; }
+			Both(rA[1] > 0 && rB[1] >= 8 && rA[0] == 0, rD[4], rD[3], String.Format("a big one of yours: a nod %d tics later, for %d tics; without it %d", int(rB[1]), int(rA[1]), int(rA[0])));
+			Seen(rC[1] <= 1, String.Format("of three men %d nod at once", int(rC[1])));
+			break;
+		case 32: Both(rA[1] <= rA[0] - 1.0 && rB[1] > rB[0] + 20, rC[1], rC[0], String.Format("you creep: he goes %.1f a tic at the most, his gun up %d tics; without it %.1f and %d", rA[1], int(rB[1]), rA[0], int(rB[0]))); break;
+		case 33:
+			if (rA[0] < 0) NotTried("cover beside you: the level is not known yet");
+			else Both(rA[1] > 10 && rA[0] == 0, rD[1], rD[0], String.Format("you stop, one is about: he stands with his gun up %d tics, at %.0f %.0f; without it %d", int(rA[1]), rB[1], rC[1], int(rA[0])));
+			break;
+		case 34:
+			Both(rA[1] > 0 && rA[0] == 0, rD[1], rD[0], String.Format("a long shot: down on a knee after %d tics, %.0f tall; without it %.0f", int(rA[1]), rB[1], rB[0]));
+			if (rA[1] > 0) Seen(abs(rC[1] - rC[0]) < 0.5, String.Format("and up again: %.0f tall", rC[1]));
+			break;
+		case 35: Both(rA[0] >= 5 && rA[1] < rA[0], rC[1], rC[0], String.Format("shots with little warning: he gets out of the way of %d of %d, without it %d of %d", int(rA[1]), int(rB[1]), int(rA[0]), int(rB[0]))); break;
+		case 36:
+		{
+			if (rB[0] * rB[1] * rB[2] * rB[3] * rB[4] * rB[5] < 1) { Told(false, "a 1 v 1 did not come of it"); break; }
+			for (int i = 0; i < 6; i++) rA[i] /= rB[i];
+			Seen(rA[4] > rA[5] * 1.2, String.Format("his error: you stand %.1f, cross his view %.1f, come and go %.1f; without it %.1f, %.1f, %.1f", rA[3], rA[4], rA[5], rA[0], rA[1], rA[2]));
+			double a = rA[0] + rA[1] + rA[2], b = rA[3] + rA[4] + rA[5];
+			Seen(b > a * 0.75, String.Format("GUARD RAIL on the whole he is no harder: his error is %.2f times what it was", b / max(a, 0.01)));
+			break;
+		}
+		case 37:
+		{
+			if (rA[0] < 0) { NotTried("cover in a 1 v 1: the level is not known yet"); break; }
+			int b = rA[1] > rA[0] + 10 ? 1 : 2;
+			Both(rA[b] > rA[0] + 10, rD[b], rD[0], String.Format("1 v 1, he loads: out of your sight %d of %d tics, without it %d of %d", int(rA[b]), int(rB[b]), int(rA[0]), int(rB[0])));
+			if (rA[b] > rA[0] + 10) Seen(rC[b] > 0, String.Format("and he comes out again: in your sight %d tics", int(rC[b])));
+			break;
+		}
+		case 38: Both(rA[1] >= 3 && rA[1] > rA[0], rC[1], rC[0], String.Format("1 v 1, your gun comes onto him: he changes his step or jumps %d times in %d, without it %d in %d", int(rA[1]), int(rB[1]), int(rA[0]), int(rB[0]))); break;
+		case 39:
+			if (rB[0] < 1 || rB[1] < 1) NotTried("a hunt: he would not begin one on the trail the test laid");
+			else if (rC[0] + rC[1] > 0) NotTried("you land from a height: he saw you, so there was nothing to hear");
+			else Both(rA[1] > 0 && rA[0] == 0, rD[1], rD[0], String.Format("a hunt, you land from a height three times: he hears %d, without it %d", int(rA[1]), int(rA[0])));
+			break;
+		case 40:
+			if (rA[1] < 1) Told(false, "he was not beaten");
+			else if (rB[1] > 0) Both(rB[1] == 1 && rC[1] == 3, rD[1], rD[0], String.Format("beaten, he drops %d gun with %d rounds in it; it had 3", int(rB[1]), int(rC[1])));
+			else Told(false, "beaten: no gun of his lies there");
+			break;
+		case 41:
+			if (rA[0] < 3) { Seen(false, String.Format("an easy fight: he shot only %d times without it", int(rA[0]))); break; }
+			Seen(rA[1] <= rA[0] * 1.2 + 3.0, String.Format("GUARD RAIL an easy fight, one zombieman after the other, you do nothing: %d shots and %d of 8 down; without it %d and %d", int(rA[1]), int(rB[1]), int(rA[0]), int(rB[0])));
+			break;
+		}
+	}
+
+	// ==== WHAT IT COSTS (tools/testtac Worst): MAP15 anew, every monster awake and after you, three marines, everything on; three stretches of 15 s, How Sharp He Is 0, 100, 0.
+	// What else the machine is doing is in all three, so the difference is ours. "whole" is all the things of the map in a tic, from this handler to the last thinker.
+	const WS_AT = 245;
+	const WS_LONG = 525;
+	// NO TIC OF PLAY FOR TEN SECONDS: it is said, and the runner ends the game
+	ui double uiSince; ui int uiSeen; ui bool uiSaid;
+	int played;
+	override void UiTick()
+	{
+		if (rsqts == 0) return;
+		double t = MSTimeF();
+		if (played != uiSeen || uiSince == 0) { uiSeen = played; uiSince = t; return; }
+		if (!uiSaid && t > uiSince + 10000.0) { uiSaid = true; Console.Printf("NEXT STUCK: no tic of play for 10 s, scene %d, %s", scene, level.MapName); }
+	}
+	bool wmGo, wmEnd; int wmLoads;
+	RSQTS_End last;
+	double wt0; Array<double> wAll;
+	void Stretch(String word)
+	{
+		let h = Hand();
+		int n = wAll.Size();
+		if (n == 0 || h == null) return;
+		// (sorted: a machine with something else to do makes single tics long, the middle one hardly)
+		for (int i = 1; i < n; i++) { double v = wAll[i]; int k = i - 1; while (k >= 0 && wAll[k] > v) { wAll[k + 1] = wAll[k]; k--; } wAll[k + 1] = v; }
+		double sum = 0;
+		for (int i = 0; i < n; i++) sum += wAll[i];
+		Console.Printf("NEXT MS %s %s: whole mean %.2f, middle %.2f, 95 of 100 under %.2f, worst %.2f; Companion's own mean %.3f, worst %.2f; %d tics", level.MapName, word, sum / n, wAll[n / 2], wAll[n * 95 / 100], wAll[n - 1], h.ownMs / n, h.ownMost, n);
+	}
+	void Fresh0() { wAll.Clear(); let h = Hand(); if (h != null) { h.ownMs = 0; h.ownMost = 0; h.ownNow = 0; } }
+	void Worst(PlayerPawn p)
+	{
+		if (wmEnd) return;
+		if (!wmGo)
+		{
+			wmGo = true; wmLoads = loads;
+			Plain(false);
+			Set("rsqco_gun", -1); Set("rsqco_guns", 0); Set("rsqco_laser", 1); Set("rsqco_duel_real", 1); Set("rsqco_squad", 3); Set("rsqco_sharp", 0);
+			level.ChangeLevel("MAP15", 0, CHANGELEVEL_NOINTERMISSION);
+			return;
+		}
+		if (loads == wmLoads) return;
+		p.player.cheats |= CF_GODMODE;
+		int t = level.maptime;
+		if (last == null) { last = RSQTS_End(new("RSQTS_End")); last.ChangeStatNum(Thinker.MAX_STATNUM); last.by = self; }
+		if (t == 105)
+		{
+			let wi = ThinkerIterator.Create("Actor");
+			Actor w; int up = 0;
+			while ((w = Actor(wi.Next())) != null)
+			{
+				if (!w.bIsMonster || w.bFriendly || w.health <= 0 || w.bDormant || w.SeeState == null) continue;
+				w.target = p; w.LastHeard = p; w.SetState(w.SeeState); up++;
+			}
+			let h = Hand();
+			Console.Printf("NEXT WORST %s: %d awake at once, %d marines", level.MapName, up, h != null ? h.mates.Size() + 1 : 0);
+		}
+		int k = t - WS_AT;
+		if (k == 0) Fresh0();
+		if (k == WS_LONG) { Stretch("SHARP 0 before"); Set("rsqco_sharp", 100); }
+		if (k == WS_LONG + 35) Fresh0();
+		if (k == WS_LONG * 2 + 35) { Stretch("SHARP 100"); Set("rsqco_sharp", 0); }
+		if (k == WS_LONG * 2 + 70) Fresh0();
+		if (k == WS_LONG * 3 + 70)
+		{
+			Stretch("SHARP 0 after");
+			Set("rsqco_sharp", 100);
+			let h = Hand();
+			if (h != null) h.Totals("WORST");
+			wmEnd = true;
+			Console.Printf("NEXT END");
+			return;
+		}
+		wt0 = MSTimeF();
+	}
+}
+
+// the last thing of a tic
+class RSQTS_End : Thinker
+{
+	RSQTS_Sharp by;
+	override void Tick() { if (by != null && by.wt0 > 0) { by.wAll.Push(MSTimeF() - by.wt0); by.wt0 = 0; } }
+}

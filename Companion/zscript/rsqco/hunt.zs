@@ -19,6 +19,8 @@
 //   then get him up with your own hand: each time is worth BR_MEND, and at BR_TEAM he is your partner again. It takes about two.
 //   From the trust he starts with, that is seven times left lying DOWN with nobody coming.
 // ALL NUMBERS ARE THIS LANE'S OWN, none tried.
+// A GAME SAVED IN THE MIDDLE OF IT: your trail is not saved (handler.zs), and without it he had one crumb to go by, the one under your feet: he would have
+//   walked straight at you, not seeing you, or the hunt was over. While he is against you he keeps a copy, and puts it back (HuKeep). NOT COMPILED, NOT RUN.
 // WITH HE THINKS FOR HIMSELF ON (rsqco_brain) he does not know where you are: he is given hints, and must see or hear you himself: rival.zs.
 
 class RSQCO_CmdHunt : RSQCO_Command
@@ -53,15 +55,45 @@ extend class RSQCO_Marine
 	const HU_PACE = 7.0;            // units a tic while you do not see him: he does not run up behind you
 	int huNext, huKnock;
 	int nHunt, nBreak, nTeam;
+	Array<double> huX, huY, huZ; Array<int> huK, huL;       // your trail, as it was last tic
+	int huBase, huSerial;
 	transient CVar cvBreak;
 
 	// he does nothing for you just now
 	bool NotYours() { return duelOn || against; }
 	void NoOrder() { refused = true; ackTics = 30; Say("ORDER refused: he is against you"); }
 
+	// (rival.zs RivalTick) once a tic. A copy of 400 crumbs at the most, and only when there is a new one: every second or third tic while you run
+	private void HuKeep()
+	{
+		if (!duelOn && !against)
+		{
+			if (huX.Size() > 0) { huX.Clear(); huY.Clear(); huZ.Clear(); huK.Clear(); huL.Clear(); }
+			return;
+		}
+		if (huX.Size() > 0 && huSerial != hand.serial)
+		{
+			// a game loaded: another trail has begun, or none yet. The old one, and then what there is of the new
+			Array<double> nx, ny, nz; Array<int> nk, nl;
+			nx.Copy(hand.tx); ny.Copy(hand.ty); nz.Copy(hand.tz); nk.Copy(hand.tk); nl.Copy(hand.tl);
+			hand.tx.Copy(huX); hand.ty.Copy(huY); hand.tz.Copy(huZ); hand.tk.Copy(huK); hand.tl.Copy(huL);
+			for (int i = 0; i < nx.Size(); i++)
+			{
+				hand.tx.Push(nx[i]); hand.ty.Push(ny[i]); hand.tz.Push(nz[i]); hand.tk.Push(nk[i]); hand.tl.Push(nl[i]);
+			}
+			hand.tbase = huBase; hand.serial = huSerial;        // (so his place on it is his place still: marine.zs Think, seenSerial)
+			Say(String.Format("HUNT a game loaded: your trail again, %d crumbs", hand.tx.Size()));
+		}
+		int n = hand.tx.Size();
+		if (n == 0 || (n == huX.Size() && huBase == hand.tbase && huSerial == hand.serial && huX[n - 1] == hand.tx[n - 1] && huY[n - 1] == hand.ty[n - 1])) return;
+		huX.Copy(hand.tx); huY.Copy(hand.ty); huZ.Copy(hand.tz); huK.Copy(hand.tk); huL.Copy(hand.tl);
+		huBase = hand.tbase; huSerial = hand.serial;
+	}
+
 	void HuntAsk(bool all)
 	{
 		if (broken || HallHolds()) { refused = true; ackTics = 30; Say("HUNT he takes no orders"); return; }
+		if (SdAsk(all)) return;                                 // (a fight of sides, begun or called off: sides.zs)
 		if (against) { against = false; if (duelOn) DuelOver("called off"); ackTics = 30; refused = false; Say("AGAINST over"); return; }
 		if (duelOn) { DuelOver("called off"); return; }
 		if (!HuntBegin())
@@ -132,6 +164,9 @@ extend class RSQCO_Marine
 		// (what was carrying him where he was: a chain would pull him back to it, a ledge would lift him here)
 		if (hkkPhase != 0) HkkDrop("he goes hunting"); else if (hookPhase != 0) HookEnd("he goes hunting");
 		mantleTics = 0; shoveTics = 0; hopAt = 0;
+		vxLeap = 0; vxHop = 0;
+		if (cuStep != 0) CuClear();                                 // (a way from where he was is none from here: cutoff.zs, mapway.zs)
+		if (mwWhy != 0) MwDrop();
 		heftS = 0; heftV = 0;
 		vel = (0, 0, 0);
 		at = crumb;

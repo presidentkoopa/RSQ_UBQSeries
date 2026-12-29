@@ -26,8 +26,8 @@ extend class RSQCO_Marine
 		TuneNow();
 	}
 
-	// (marine.zs Tick, first thing)
-	void TuneTick() { if (!tnSet || level.maptime % 35 == 0) TuneNow(); }
+	// (marine.zs Tick, first thing. Fifty settings looked up by name: not all of a squad on one tic)
+	void TuneTick() { if (!tnSet || (level.maptime + mate * 12) % 35 == 0) TuneNow(); }
 
 	private void TuneNow()
 	{
@@ -78,5 +78,62 @@ extend class RSQCO_Marine
 		PeTune();                       // (who he is: people.zs)
 		MateTune();                     // (mates.zs)
 		DrTune();                       // (director.zs)
+	}
+}
+
+// ---- HIS OWN TIME, BY PART (Test and Debug only; with it off not a clock is read). NOT COMPILED, NOT RUN.
+// The log had one number for the whole of him (handler.zs ownMs), and nobody could say from it what of three marines is dear. Now one line every ten
+// seconds for each: what each part costs a tic, which is the dearest, and the longest tic there was, with the part that made it so.
+//   senses     what he knows and hears: brain, signals, sharp, his numbers     choosing   which monster, and his aim (Fight, but for the shot)
+//   moving     the rest of his thinking, and the engine moving him             body       his pieces, his lamp, what is in his hands
+//   shot       his laser, and the rounds themselves with all they set off
+// Each moment is counted once: a part that begins inside another stops the other's clock until it is over. The squad, the level and the chart have lines of
+// their own (squad.zs, tacmind.zs, mapway.zs). What the engine does to DRAW him is in none.
+extend class RSQCO_Marine
+{
+	enum ECkPart { CK_SENSE, CK_PICK, CK_MOVE, CK_BODY, CK_SHOT, CK_COUNT }
+	const CK_EVERY = 350;
+	transient double ckNow[CK_COUNT], ckSum[CK_COUNT];
+	transient double ckAt, ckAll, ckLong;
+	transient int ckPart, ckTics, ckLongPart, ckLongTic;
+	transient bool ckOn;
+
+	void CkBegin()
+	{
+		for (int i = 0; i < CK_COUNT; i++) ckNow[i] = 0;
+		ckOn = true; ckPart = CK_SENSE;
+		ckAt = MSTimeF();
+	}
+	// this part from now on; the answer is the one it was, to go back to
+	int CkTo(int part)
+	{
+		int was = ckPart;
+		if (!ckOn) return was;
+		double t = MSTimeF();
+		ckNow[was] += t - ckAt;
+		ckAt = t; ckPart = part;
+		return was;
+	}
+	void CkEnd()
+	{
+		CkTo(CK_SENSE);
+		ckOn = false;
+		double all = 0; int most = 0;
+		for (int i = 0; i < CK_COUNT; i++)
+		{
+			ckSum[i] += ckNow[i]; all += ckNow[i];
+			if (ckNow[i] > ckNow[most]) most = i;
+		}
+		ckAll += all; ckTics++;
+		if (all > ckLong) { ckLong = all; ckLongPart = most; ckLongTic = level.maptime; }
+		if ((level.maptime + mate) % CK_EVERY != 0) return;
+		static const String CK_NAMES[] = { "senses", "choosing", "moving", "body", "shot" };
+		int dear = 0;
+		for (int i = 1; i < CK_COUNT; i++) if (ckSum[i] > ckSum[dear]) dear = i;
+		double n = max(ckTics, 1);
+		Console.Printf("RSQCO TIME marine %d: %.3f ms a tic: senses %.3f, choosing %.3f, moving %.3f, body %.3f, shot %.3f; dearest %s; longest %.2f at tic %d, most of it %s",
+			mate, ckAll / n, ckSum[CK_SENSE] / n, ckSum[CK_PICK] / n, ckSum[CK_MOVE] / n, ckSum[CK_BODY] / n, ckSum[CK_SHOT] / n, CK_NAMES[dear], ckLong, ckLongTic, CK_NAMES[ckLongPart]);
+		for (int i = 0; i < CK_COUNT; i++) ckSum[i] = 0;
+		ckAll = 0; ckLong = 0; ckTics = 0;
 	}
 }

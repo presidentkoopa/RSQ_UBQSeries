@@ -1,0 +1,133 @@
+version "4.0"
+// TEST ONLY. HOW FAST AND HOW WELL DOES HE SHOOT? The plain fight (tools/testfight) swings two to one by itself; this swings little.
+// Ten imps that do nothing, in half a circle before him, near (320) or far (800), standing or walking; and one alone, far off. Tics to the first shot, tics till all lie, shots, hits.
+class RSQTR_Dummy : DoomImp
+{
+	states
+	{
+	Spawn:
+	See:
+		TROO AABBCCDD 3;
+		loop;
+	Melee:
+	Missile:
+		goto See;
+	Pain:
+		TROO H 2;
+		TROO H 2;
+		goto See;
+	}
+}
+class RSQTR_Range : EventHandler
+{
+	const TR_KINDS = 5; int TR_TIMES; const TR_LONG = 900; const TR_REST = 110; const TR_AT = 420;
+	static const String WHAT[] = { "ten near, standing", "ten far, standing", "ten near, walking", "ten far, walking", "one alone, far, standing" };
+	int turn, k, shots0, hits, first, down, shotsNow;
+	bool over, on;
+	Array<Actor> made; Array<double> mx, my, ma;
+	double sumFirst[5], sumAll[5], sumShots[5], sumHits[5], sumDown[5], lo[5], hi[5];
+	RSQCO_Marine Him() { let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); return h != null ? h.marine : null; }
+	int Ask1() { let c = CVar.FindCVar("rsqtr"); return c ? c.GetInt() : 0; }
+	void Set(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		let m = Him();
+		if (on && m != null && e.Thing is "RSQTR_Dummy" && e.Inflictor == m) hits++;
+	}
+	void Clear2()
+	{
+		for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].Destroy();
+		made.Clear(); mx.Clear(); my.Clear(); ma.Clear();
+	}
+	void Home(RSQCO_Marine m, PlayerPawn p)
+	{
+		p.SetOrigin((788, 1308, 0), false); p.angle = 90; p.vel = (0, 0, 0);
+		m.SetOrigin((788, 1372, 0), false); m.angle = 90; m.vel = (0, 0, 0);
+		m.health = 100; m.foe = null; m.loadUntil = 0; m.nextShot = 0;
+		let g = m.Gun();
+		if (g != null && g.mag > 0) { m.roundsOf = g; m.rounds = g.mag; }
+	}
+	void Begin1(RSQCO_Marine m, PlayerPawn p)
+	{
+		Clear2(); Home(m, p);
+		int kind = turn % TR_KINDS, n = kind == 4 ? 1 : 10;
+		double far = kind == 0 || kind == 2 ? 320.0 : 800.0;
+		for (int i = 0; i < n; i++)
+		{
+			double a = kind == 4 ? 60.0 + 15.0 * (turn / TR_KINDS) : 4.0 + 19.0 * i;
+			Vector2 q = (788.0 + cos(a) * far, 1372.0 + sin(a) * far);
+			let mo = Actor.Spawn("RSQTR_Dummy", (q, RSQCO_Marine.FloorAt(q)), NO_REPLACE);
+			if (mo == null) continue;
+			mo.angle = a + 180.0; mo.target = p; mo.LastHeard = p; mo.SetState(mo.SeeState);
+			made.Push(mo); mx.Push(q.x); my.Push(q.y); ma.Push(a);
+		}
+		shots0 = m.nShots; hits = 0; first = -1; down = -1; k = 0; on = true;
+	}
+	override void WorldTick()
+	{
+		if (over || Ask1() == 0) return;
+		let p = players[0].mo;
+		let m = Him();
+		int t = level.maptime;
+		if (p == null) return;
+		TR_TIMES = (Ask1() & 32) != 0 ? 2 : 4;
+		// (16 more in rsqtr: you carry a chaingun and both shotguns; 32 more: each kind twice)
+		if (t == 60 && (Ask1() & 16) != 0) { p.GiveInventory("Shotgun", 1); p.GiveInventory("SuperShotgun", 1); p.GiveInventory("Chaingun", 1); }
+		if (t == 120 && (Ask1() & 16) != 0) { p.GiveInventory("Clip", 200); p.GiveInventory("Shell", 50); }
+		if (t < TR_AT && (Ask1() & 2) != 0) Set("rsqco_sharp", 0);
+		if (t < TR_AT && (Ask1() & 4) != 0) Set("rsqco_tac", 0);
+		p.player.cheats |= CF_GODMODE;
+		if (t < TR_AT)
+		{
+			if (t % 35 == 1)
+			{
+				let it = ThinkerIterator.Create("Actor");
+				Actor a; Array<Actor> all;
+				while ((a = Actor(it.Next())) != null) if ((a.bIsMonster && !(a is "RSQCO_Marine") && !(a is "RSQTR_Dummy")) || a is "ExplosiveBarrel") all.Push(a);
+				for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
+			}
+			if (m != null && t > 100) Home(m, p);
+			return;
+		}
+		if (m == null) { over = true; Console.Printf("RANGE nobody came. RANGE END"); return; }
+		m.health = 100;
+		m.bnDanger = 60; m.bnHisDanger = 0;                      // (a hard fight: in an easy one that you sit out he holds back on purpose, and this measured his manners: 3 of 10 down in 20 s, present and new alike)
+		k++;
+		if (!on)
+		{
+			if (k < TR_REST) return;
+			if (turn >= TR_KINDS * TR_TIMES) { Whole(); over = true; return; }
+			Begin1(m, p);
+			return;
+		}
+		p.SetOrigin((788, 1308, 0), true);
+		int kind = turn % TR_KINDS, up = 0;
+		for (int i = 0; i < made.Size(); i++)
+		{
+			let mo = made[i];
+			if (mo == null || mo.health <= 0) continue;
+			up++;
+			if ((kind != 2 && kind != 3) || k % 3 != 0) continue;
+			// (a walk as theirs: a step of 8 every third tic, 64 to each side, across his view)
+			int s = (k / 3 + i * 5) % 32;
+			double off = s < 16 ? -64.0 + 8.0 * s : 64.0 - 8.0 * (s - 16);
+			Vector2 q = (mx[i] - sin(ma[i]) * off, my[i] + cos(ma[i]) * off);
+			mo.SetOrigin((q, RSQCO_Marine.FloorAt(q)), true);
+		}
+		if (first < 0 && m.nShots > shots0) first = k;
+		if (up > 0 && k < TR_LONG) return;
+		int n = made.Size() - up, sh = m.nShots - shots0;
+		Console.Printf("RANGE turn %d %s, %s: first shot %d, %s %d, %d of %d down, %d shots, %d hits", turn, WHAT[kind], m.Gun().title, first, up == 0 ? "all down" : "TIME UP", k, n, made.Size(), sh, hits);
+		sumFirst[kind] += first < 0 ? TR_LONG : first; sumAll[kind] += k; sumShots[kind] += sh; sumHits[kind] += hits; sumDown[kind] += n;
+		if (lo[kind] == 0 || k < lo[kind]) lo[kind] = k;
+		hi[kind] = max(hi[kind], k);
+		on = false; k = 0; turn++;
+		Clear2();
+	}
+	void Whole()
+	{
+		for (int i = 0; i < TR_KINDS; i++)
+			Console.Printf("RANGE WHOLE %s: first shot %.0f, all down %.0f (%.0f to %.0f), %.1f down, %.1f shots, %.1f hits, %.2f hits a shot", WHAT[i], sumFirst[i] / TR_TIMES, sumAll[i] / TR_TIMES, lo[i], hi[i], sumDown[i] / TR_TIMES, sumShots[i] / TR_TIMES, sumHits[i] / TR_TIMES, sumHits[i] / max(sumShots[i], 1.0));
+		Console.Printf("RANGE END");
+	}
+}

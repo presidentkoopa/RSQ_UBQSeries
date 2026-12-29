@@ -167,9 +167,11 @@ class RSQCO_Handler : EventHandler
 	// off, kept as they are thrown (RSQ Grenade's thrown grenade and its bomblets, by name: marine.zs GetClear)
 	transient RSQCO_Series series;
 	transient RSQCO_Guns guns;
+	transient RSQCO_Moves films;            // his filmed moves, one table for all of them (body.zs Films)
 	transient Array<Actor> hot;
 	override void WorldThingSpawned(WorldEvent e)
 	{
+		if (e.Thing != null && e.Thing.bIsMonster) { cpMob.Push(e.Thing); cpMobSet = true; }      // (once for each thing: MobsBy)
 		if (marine == null || e.Thing == null) return;
 		if (series != null && series.has[RSQCO_Series.M_GRENADE])
 		{
@@ -181,8 +183,78 @@ class RSQCO_Handler : EventHandler
 		shots.Push(e.Thing);
 	}
 
+	// ------------------------------------------------------------------------------------------------ the monsters
+	//
+	// ONE LIST OF THE MAP'S MONSTERS, FOR ALL OF THEM. Each marine used to walk every thing within 1024 of him every 8 tics to choose, and every thing
+	// within 1024 of you every 9 to know how it stands: up to 4,000 things a time, items, corpses and gore, six walks in nine tics with three men.
+	// Here a monster is written down as it comes into the map or back to life, so nobody hears of one later than he did. What each makes of it is asked
+	// of the monster itself at the time, as before. With more than CP_MOST of them the walk is the cheaper: then it is done as it was.
+	// What was not made a monster until later is found by one walk about you every CP_AGAIN tics. (CP_MOST AND CP_AGAIN: THIS LANE'S)
+	const CP_MOST = 700;
+	const CP_AGAIN = 70;
+	Array<Actor> cpMob;
+	bool cpMobSet;
+	private void MobIn(Actor mo) { if (cpMob.Find(mo) == cpMob.Size()) cpMob.Push(mo); }
+	override void WorldThingRevived(WorldEvent e) { if (e.Thing != null && e.Thing.bIsMonster) MobIn(e.Thing); }
+	// the dead ones out of it, and what was missed into it
+	private void MobsAgain(PlayerPawn you)
+	{
+		int n = 0;
+		for (int i = 0; i < cpMob.Size(); i++)
+		{
+			Actor mo = cpMob[i];
+			if (mo == null || mo.health <= 0) continue;
+			cpMob[n] = mo;
+			n++;
+		}
+		cpMob.Resize(n);
+		if (marine == null || n > CP_MOST) return;
+		let it = BlockThingsIterator.Create(you, 1024.0);
+		for (int k = 0; k < 4000 && it.Next(); k++)
+		{
+			Actor mo = it.thing;
+			if (mo != null && mo.bIsMonster && mo.health > 0) MobIn(mo);
+		}
+	}
+	// the living monsters no further than that from him, and a little over: the one who asks measures for himself
+	void MobsBy(Actor by, double far, Array<Actor> got)
+	{
+		got.Clear();
+		if (by == null) return;
+		if (!cpMobSet)
+		{
+			// (a game saved before there was a list)
+			cpMobSet = true;
+			let all = ThinkerIterator.Create("Actor");
+			Actor a;
+			while ((a = Actor(all.Next())) != null) if (a.bIsMonster && a.health > 0) MobIn(a);
+		}
+		if (cpMob.Size() > CP_MOST)
+		{
+			let it = BlockThingsIterator.Create(by, far);
+			for (int k = 0; k < 4000 && it.Next(); k++)
+			{
+				Actor mo = it.thing;
+				if (mo != null && mo.bIsMonster && mo.health > 0) got.Push(mo);
+			}
+			return;
+		}
+		for (int i = 0; i < cpMob.Size(); i++)
+		{
+			Actor mo = cpMob[i];
+			if (mo != null && mo.health > 0 && by.Distance2D(mo) <= far + mo.radius) got.Push(mo);
+		}
+	}
+
 	// something loud, and a boss's end (signals.zs)
-	override void WorldThingDied(WorldEvent e) { if (marine != null) marine.SgDied(e.Thing); }
+	override void WorldThingDied(WorldEvent e) 
+	{
+		if (marine == null) return;
+		marine.SgDied(e.Thing);
+		marine.LxKill(e.Thing, e.Inflictor);                            // (a good one of yours: sharpalive.zs)
+		marine.KxDied(e.Thing);                                         // (his mood: sharp.zs)
+		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].KxDied(e.Thing);
+	}
 
 	// what the player hurts is his: the marine goes for it first and never takes the kill (marine.zs Fight)
 	override void WorldThingDamaged(WorldEvent e)
@@ -200,6 +272,7 @@ class RSQCO_Handler : EventHandler
 		{
 			pendingLine = e.ActivatedLine.Index();
 			pendingSet = true;
+			ChartLine(e.ActivatedLine);                             // (mapway.zs)
 		}
 	}
 
@@ -267,6 +340,8 @@ class RSQCO_Handler : EventHandler
 	void Totals(String word)
 	{
 		if (squad != null) squad.Counts();
+		if (marine != null) { marine.KxCounts(); marine.GxCounts(); marine.MxCounts(); marine.VxCounts(); marine.LxCounts(); }
+		for (int i = 0; i < mates.Size(); i++) if (mates[i] != null) mates[i].LxCounts();
 		if (marine == null) { Console.Printf("RSQCO %s %s secs %d no marine", word, level.MapName, level.maptime / 35); return; }
 		Console.Printf("RSQCO %s %s secs %d rung2 %d rung4 %d jumps %d rung5 %d maxgap %.0f crumbs %d cuts %d guard %d fast %.1f avggap %.0f far %d%%",
 			word, level.MapName, level.maptime / 35, marine.nUse, marine.nTrail, marine.nJump, marine.nCatch, marine.maxGap,
@@ -274,7 +349,18 @@ class RSQCO_Handler : EventHandler
 		Console.Printf("RSQCO %s fight: shots %d held %d kills %d blank pellets %d orders %d down %d up %d health %d ledges %d jumps %d dodges %d", word, marine.nShots, marine.nHeld, marine.nKills, marine.nBlank, marine.nOrder, marine.nDown, marine.nUp, marine.health, marine.nMantle, marine.nHop, marine.nDash);
 	}
 
+	// HIS OWN TIME, for the log only: this handler's tic and that of each marine (marine.zs Tick), ms since somebody last set it to 0. His body's pieces, his shots and
+	// what the engine does for them are not in it
+	transient double ownMs, ownNow, ownMost;
 	override void WorldTick()
+	{
+		if (!Debug()) { WorldTick1(); return; }
+		ownMost = max(ownMost, ownNow);                                  // (the marines' of the last tic, and this handler's)
+		double t0 = MSTimeF();
+		WorldTick1();
+		ownNow = MSTimeF() - t0; ownMs += ownNow;
+	}
+	private void WorldTick1()
 	{
 		let pmo = Leader();
 		if (pmo == null) return;
@@ -288,6 +374,7 @@ class RSQCO_Handler : EventHandler
 		}
 
 		Record(pmo);
+		if ((level.maptime % CP_AGAIN) == 20) MobsAgain(pmo);
 
 		if (marine == null)
 		{
@@ -310,12 +397,14 @@ class RSQCO_Handler : EventHandler
 		if ((level.maptime % 35) == 3) Pockets(pmo);
 		if ((level.maptime % 35) == 7) Muster(pmo);                      // (mates.zs)
 		SquadTick(pmo);                                                  // (squad.zs)
+		ChartTick(pmo);                                                  // (mapway.zs, after squad.zs: it feels the floor with the same feeler)
 
 		if (Debug() && level.maptime > 0 && (level.maptime % 350) == 0) Totals("STAT");
 	}
 
 	override void WorldUnloaded(WorldEvent e)
 	{
+		if (sides != null) sides.MapOver();                     // (sides.zs)
 		if (Debug()) Totals("END");
 	}
 }

@@ -21,6 +21,12 @@ class RSQCO_Hands : EventHandler
 	const PULLTICS = 14;                // and in how long
 
 	bool shut[2];                       // the grips, this machine's player: 0 the main hand, 1 the other
+	bool gripOf[2 * MAXPLAYERS];        // ...and every player's, the same on every machine: what he answers to (HisGrip)
+	bool HisGrip(PlayerPawn p, int h)
+	{
+		int n = p != null ? p.PlayerNumber() : -1;
+		return n >= 0 && n < MAXPLAYERS && gripOf[n * 2 + h];
+	}
 	ui bool sentDown[2];
 	private transient int raised[2], pointed[2], farTic[2];
 	private transient int bothUp;       // tics both fists have been up
@@ -29,7 +35,11 @@ class RSQCO_Hands : EventHandler
 	private transient double wasYaw[2], wasPit[2], farAt[2];
 	private transient CVar cvHands;
 
-	static bool InVR(PlayerPawn pmo) { return pmo && pmo.player && pmo.player.PlayInVR && pmo.OverrideAttackPosDir; }
+	// are your hands tracked, on this machine?
+	static bool Tracked(PlayerPawn pmo) { return pmo && pmo.player && pmo.player.PlayInVR && pmo.OverrideAttackPosDir; }
+	// ...and may he go by where they are? In a netgame only when every machine knows them: an engine that sends the hands with each player's commands has the
+	// setting vr_handaim. Without it a hand is known on its own machine alone, and what he made of it would be another thing on each. Then he goes by the way you face
+	static bool InVR(PlayerPawn pmo) { return Tracked(pmo) && (!multiplayer || CVar.FindCVar("vr_handaim") != null); }
 
 	static RSQCO_Marine Him()
 	{
@@ -84,11 +94,13 @@ class RSQCO_Hands : EventHandler
 
 	private void Signs(PlayerPawn pmo)
 	{
-		if (!InVR(pmo) || pmo.health <= 0 || pmo.AttackPos == pmo.OffhandPos) return;
+		if (!Tracked(pmo) || pmo.health <= 0 || pmo.AttackPos == pmo.OffhandPos) return;
 		double ps = level.pixelstretch;
 		if (ps < 0.1) ps = 1.2;
 		// BOTH FISTS UP: a pose. Looked for first, so that it is not taken for one fist up ("stay") twice over.
-		if (shut[0] && shut[1] && Up(pmo, 0, ps) && Up(pmo, 1, ps))
+		// (a hand with something to do gives no order: enginehands.zs)
+		bool busy0 = Busy(pmo, 0), busy1 = Busy(pmo, 1);
+		if (!busy0 && !busy1 && shut[0] && shut[1] && Up(pmo, 0, ps) && Up(pmo, 1, ps))
 		{
 			raised[0] = 0; raised[1] = 0;
 			if (!bothSpent && ++bothUp >= HOLDFOR) { bothSpent = true; spent[0] = true; spent[1] = true; EventHandler.SendNetworkEvent("rsqco_pose"); }
@@ -99,6 +111,7 @@ class RSQCO_Hands : EventHandler
 		for (int h = 0; h < 2; h++)
 		{
 			if (!shut[h]) { raised[h] = 0; pointed[h] = 0; spent[h] = false; farAt[h] = 0; continue; }
+			if (h == 0 ? busy0 : busy1) { raised[h] = 0; pointed[h] = 0; farAt[h] = 0; spent[h] = true; continue; }      // (nor when it has just let go: open it first)
 			if (spent[h] || !Bare(pmo.player, h)) continue;
 			Vector3 at = h == 0 ? pmo.AttackPos : pmo.OffhandPos;
 			Vector3 r = at - (pmo.pos.xy, pmo.player.viewz);
@@ -124,7 +137,7 @@ class RSQCO_Hands : EventHandler
 			pointed[h] = (steady && ahead > 15 && flat > 18 && tall < 5 && tall > -18) ? pointed[h] + 1 : 0;
 			if (pointed[h] < HOLDFOR) continue;
 			FLineTraceData tr;
-			if (!pmo.LineTrace(yaw, 1600, pit, TRF_ABSPOSITION | TRF_THRUACTORS, at.z, at.x, at.y, tr) || tr.HitType == TRACE_HitNone || tr.Distance < 60) { pointed[h] = 0; continue; }
+			if (!pmo.LineTrace(yaw, RSQCO_Marine.MW_POINT, pit, TRF_ABSPOSITION | TRF_THRUACTORS, at.z, at.x, at.y, tr) || tr.HitType == TRACE_HitNone || tr.Distance < 60) { pointed[h] = 0; continue; }
 			spent[h] = true;
 			Vector3 to = tr.HitLocation;
 			if (tr.HitType == TRACE_HitWall) to.xy -= (cos(yaw), sin(yaw)) * 32.0;      // not into the wall: a step short of it
@@ -156,7 +169,9 @@ class RSQCO_Hands : EventHandler
 		if (n < 0 || n >= MAXPLAYERS || !playeringame[n]) return;
 		if (e.Name == "rsqco_grip")
 		{
-			if (n == consoleplayer && e.Args[0] >= 0 && e.Args[0] < 2) shut[e.Args[0]] = e.Args[1] != 0;
+			if (e.Args[0] < 0 || e.Args[0] > 1) return;
+			gripOf[n * 2 + e.Args[0]] = e.Args[1] != 0;
+			if (n == consoleplayer) shut[e.Args[0]] = e.Args[1] != 0;
 			return;
 		}
 		let him = Him();

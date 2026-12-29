@@ -60,8 +60,9 @@ extend class RSQCO_Marine
 	int nDuel, nDuelWon, nDuelLost;
 	transient CVar cvReal;
 
-	bool DuelLive() { return duelOn && level.maptime >= duGo && !duLost; }
-	bool DuelApart(double gap) { return duelOn && level.maptime < duGo && gap < DU_APART; }
+	// (in a fight of sides: he is on the other side from you, on his feet, and it has begun. sides.zs)
+	bool DuelLive() { return sdOf != null ? sdOf.Live() && sdSide == 1 && !isDown : duelOn && level.maptime >= duGo && !duLost; }
+	bool DuelApart(double gap) { return duelOn && sdOf == null && level.maptime < duGo && gap < DU_APART; }
 
 	void DuelAsk()
 	{
@@ -95,7 +96,9 @@ extend class RSQCO_Marine
 	void DuelOver(String why)
 	{
 		if (!duelOn) return;
+		if (sdOf != null) { sdOf.Word(why); return; }      // (one of several: what ends it for all of them, and what does not, is sides.zs's)
 		RvOver(why);                    // (who won, for his mood: rival.zs)
+		VxOver(why);                    // (he comes out of cover; beaten, his gun falls: sharprival.zs)
 		duelOn = false;
 		SvStop();                       // (beaten he is DOWN and Think comes no further than that: his saber would have stayed lit in his hand. saberduel.zs)
 		hunting = false;
@@ -126,6 +129,7 @@ extend class RSQCO_Marine
 	// one of his hits on you, asked by the guard before your armour. What it gives back is what lands
 	int DuelYouHurt(int damage, Actor you)
 	{
+		if (sdOf != null) return sdOf.YouHurt(self, damage, you);      // (sides.zs)
 		if (!DuelLive() || you != leader) return 0;
 		if (!duReal)
 		{
@@ -160,8 +164,9 @@ extend class RSQCO_Marine
 	}
 
 	// one of yours on him (DamageMobj, marine.zs)
-	int DuelHimHurt(Actor inflictor, int damage)
+	int DuelHimHurt(Actor inflictor, int damage, Actor by = null)
 	{
+		if (sdOf != null) return SdHurt(inflictor, damage, by);        // (sides.zs)
 		hurtTic = level.maptime;
 		RvFelt();                       // (rival.zs)
 		if (body != null) body.Flinch(AngleTo(inflictor != null ? inflictor : Actor(leader)), damage);
@@ -190,6 +195,7 @@ extend class RSQCO_Marine
 	// how far off you his aim is just now, degrees
 	double DuelMiss()
 	{
+		if (sdOf != null) return SdMiss();                          // (sides.zs)
 		if (BrainOn()) return RvMiss();                             // (rival.zs)
 		if (level.maptime >= duErrTic) { duErrTic = level.maptime + DU_ERR_FOR; duErr = frandom[RSQCO_Shot](-DU_ERR, DU_ERR); }
 		return duErr;

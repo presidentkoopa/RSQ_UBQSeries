@@ -24,6 +24,8 @@ WHAT THIS PK3 SHIPS, AND WHOSE IT IS
       Doom II's shotgun as the project owner's Vanilla Doom VR set builds it from the game's own drawings
       (RSQ_VanillaDoomGuns guns/shotgun.py, with Forge 2, MIT: github.com/presidentkoopa/Forge2). Taken out of that set's
       pack by tools/take_gun.py. The shotgun is id Software's.
+  His pistol, super shotgun, chaingun, rocket launcher, plasma rifle, BFG and chainsaw (models/rsqco/std/*)
+      From the same set of the project owner's, Vanilla Doom VR 0.99.27, taken out by tools/take_guns.py. The guns are id Software's.
   The finger poses (frames of the hand models)
       The FBX hand's, as pose data only: hand_final.fbx out of RS_Avatar (from the archived DXR repo; its own
       author and licence were never recorded), through Forge2.
@@ -147,5 +149,8 @@ HIS ORDERS' PICTURES AND HIS BOOTS: THE SERIES' OWN (2026-12-24; the owner: "nev
 HIS HELMET LAMP: THE SERIES' OWN (2026-12-24), copied as they are
       models/rsqco/lamp/torch.md3, torch.png, torchlens.png, cone_lo.md3, cone.png; sprites/RQLSA0.png   RSQ FnF's flashlight, its beam and its hotspot.
       sprites/RQLHA0.png   the halo of RSQ Glow In The Dark's fake lights (tools/core/fakelight/QFKLA0.png).
+
+How he learns the map (mapway.zs): ideas studied, no code taken: ZetaBot (Gustavo Ramos Rehermann, MIT), a place at the last spot that still saw the old one, and the teleporter kept one way; YaPB
+(the YaPB project, Unlicense), how near counts as there and a clock on each way; ReGameDLL_CS (the ReHLDS project, MIT), a number on each search and a cost for each kind of way. File and line: notes/BOT_MINING.md.
 
 Squad tactics (squad.zs): ideas studied, no code or files taken: Selaco (Altered Orbit Studios), that a way another man has taken costs the next one more; Days Gone (Bend Studio; J. Karlsson, Game AI Pro), falling back by halves, and letting the player's own flank work.

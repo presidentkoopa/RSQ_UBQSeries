@@ -1,0 +1,2 @@
+// TEST ONLY
+server int rsqtf = 0;        // 1: the fight begins

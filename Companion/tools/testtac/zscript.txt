@@ -1,0 +1,811 @@
+version "4.14"
+// TEST ONLY, never ships. THE SQUAD BY THE LEVEL (zscript/rsqco/tacsquad.zs, mapway.zs, cutoff.zs), ONE START ON STOCK DOOM II. NOT RUN.
+// "rsqtt 1" begins it (console.txt); from there it goes by itself, scene after scene, and changes the map itself. Each scene has a limit, and each line of it ends in
+// "NEXT PASS n what" or "NEXT FAIL n what". Then "NEXT DONE", the worst cases ("NEXT MS") and "NEXT END". Longest it can take: TT_MOST tics.
+//   1 MAP01  the engine's map is there; Rip is sent where nobody has been; with Knows The Level off he shakes his head
+//   2 MAP07  three of them fight from cover, step out and back, and leave a spot one has come to
+//   3 MAP07  what the engine is told: threat, hurt, claims, and that all of it is let go of; Squad Tactics off
+//   4 MAP11  round by another gate, no shot on the way, a nod and they open up
+//   5 MAP11  lost: their guns are on the ways out of that room
+//   6 MAP15  a door, and one of three at another gate of that room
+//   7 MAP15  Hunt Me: he cuts you off by another gate, from a place he was given
+// NO PLACE IN ANY MAP IS WRITTEN DOWN HERE: each scene looks for one that suits it on the engine's map, and says FAIL when there is none.
+// The monsters stand still (freezetics) and are awake, have a target and are seen, as in tools/testsquad.
+class RSQTT_Tac : StaticEventHandler
+{
+	const TT_MOST = 12800;
+	const TT_LAST = 7;
+	int scene, t0, stage, tries, mark, began, passed, failed;
+	int cntA, cntB, cntC, was, was2, tk;
+	double keep, keep2;
+	Vector3 youAt, foeAt;           // the place a scene has found
+	Array<Actor> made;
+	RSQCO_Marine who1;
+	// the points of this map one can stand at, and the area of each
+	String ptMap; int ptN;
+	Array<double> ptX, ptY, ptZ; Array<int> ptA, areas;
+	int ptI, ptJ;
+
+	RSQCO_Handler Hand() { return RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); }
+	void Set(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	int Ask1() { let c = CVar.FindCVar("rsqtt"); return c ? c.GetInt() : 0; }
+	void Told(bool fine, String what)
+	{
+		if (fine) passed++; else failed++;
+		Console.Printf("NEXT %s %d %s", fine ? "PASS" : "FAIL", scene, what);
+	}
+	void Put(Actor a, Vector3 p, double ang) { a.SetOrigin((p.xy, RSQCO_Marine.FloorAt(p.xy)), false); a.angle = ang; a.vel = (0, 0, 0); }
+	double YawOf(Vector3 a, Vector3 b) { return atan2(b.y - a.y, b.x - a.x); }
+	Actor Make(class<Actor> c, Vector3 p, PlayerPawn you, int hp = 5000)
+	{
+		let a = Actor.Spawn(c, (p.xy, RSQCO_Marine.FloorAt(p.xy)), NO_REPLACE);
+		if (a == null) return null;
+		a.angle = YawOf(p, you.pos);
+		a.target = you; a.health = hp;
+		if (a.SeeState != null) a.SetState(a.SeeState);
+		made.Push(a);
+		return a;
+	}
+	void ClearAll()
+	{
+		made.Clear();
+		let it = ThinkerIterator.Create("Actor");
+		Actor a;
+		Array<Actor> all;
+		while ((a = Actor(it.Next())) != null) if (a.bIsMonster && !(a is "RSQCO_Marine")) all.Push(a);
+		for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
+	}
+	void Still() { for (int i = 0; i < made.Size(); i++) if (made[i]) made[i].freezetics = 3; }
+	void Men(Array<RSQCO_Marine> to)
+	{
+		to.Clear();
+		let h = Hand();
+		if (h == null) return;
+		if (h.marine) to.Push(h.marine);
+		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i]) to.Push(h.mates[i]);
+	}
+	// everybody at p, whole and with nothing in mind
+	void Fresh(PlayerPawn p, Vector3 where, double ang)
+	{
+		ClearAll();
+		Put(p, where, ang);
+		p.health = 100; p.player.health = 100;
+		Array<RSQCO_Marine> men;
+		Men(men);
+		for (int i = 0; i < men.Size(); i++)
+		{
+			let m = men[i];
+			if (m.isDown) m.GetUp("the test", 100);
+			m.MwDrop();
+			if (m.sqRole != 0) m.SqLeave("the test", false);
+			m.TsDrop("the test");
+			// beside you where there is floor for him, else on your own spot (they walk through you)
+			Vector3 q = where;
+			for (int k = 0; k < 6; k++)
+			{
+				double a = ang + 180.0 + (i == 0 ? 60.0 : i == 1 ? -60.0 : 0.0) + k * 60.0;
+				Vector3 b = (where.x + cos(a) * 64.0, where.y + sin(a) * 64.0, where.z);
+				if (!RSQCO_Tac.Straight(p, where, b)) continue;
+				q = b;
+				break;
+			}
+			Put(m, q, ang);
+			m.health = 100; m.foe = null; m.staying = false; m.sent = false; m.orderTic = 0; m.bnDanger = 0; m.bnPeak = 0; m.bnHardTic = 0; m.hurtTic = -9999; m.lastFoeTic = -9999;
+			m.sgRet = 0; m.sgRetNext = level.maptime + 100000; m.fvNext = 9999999; m.idNext = 9999999; m.hlNext = 9999999; m.hkkNext = 9999999; m.nadeNext = 9999999; m.tsNext = 0;
+			m.WsForget(); m.Settle();
+			if (m.body) m.body.snap = true;
+		}
+		let s = Hand().squad;
+		if (s) { s.Off("the test"); s.roundNext = level.maptime + 100000; s.fightTic = 0; s.holdNext = level.maptime + 100000; s.doorTic = -9999; s.lately = 0; s.moved = p.pos.xy; s.movedTic = level.maptime; s.anchor = p.pos.xy; s.fallen = null; }
+	}
+
+	// ---- this map's places: every area one can come to from yours, by its gates; its middle, and its gates
+	bool Fits(Actor a, Vector3 p) { return RSQCO_Tac.Straight(a, p, p); }
+	void Points(PlayerPawn p)
+	{
+		if (ptMap == level.MapName) return;
+		ptMap = level.MapName; ptI = 0; ptJ = 0; ptN = 0;
+		ptX.Clear(); ptY.Clear(); ptZ.Clear(); ptA.Clear(); areas.Clear();
+		int a0 = RSQCO_Tac.AreaAt(p.pos);
+		if (a0 < 0) { Console.Printf("NEXT %d you stand in no area at %.0f %.0f", scene, p.pos.x, p.pos.y); return; }
+		areas.Push(a0);
+		for (int i = 0; i < areas.Size() && areas.Size() < 300; i++)
+		{
+			Vector3 c; int n;
+			[c, n] = RSQCO_Tac.AreaInfo(areas[i]);
+			AddPoint(p, c);
+			for (int k = 0; k < n && k < 40; k++)
+			{
+				Vector3 q; double yaw, wide; int kind, a, b;
+				[q, yaw, wide, kind, a, b] = RSQCO_Tac.GateInfo(RSQCO_Tac.AreaGate(areas[i], k));
+				if (kind != RSQCO_Tac.DOOR && kind != RSQCO_Tac.LIFT) AddPoint(p, q);
+				int o = a == areas[i] ? b : a;
+				if (o >= 0 && areas.Find(o) == areas.Size()) areas.Push(o);
+			}
+		}
+		// and places all over the floor he knows: middles and gates alone were 23 on MAP01 and 7 on MAP07, and three scenes found nothing to play on
+		let hd = Hand();
+		if (hd != null && hd.tac != null) for (int i = 0; i < hd.tac.cx.Size(); i += max(hd.tac.cx.Size() / 150, 1)) AddPoint(p, hd.tac.Pos(i));
+		// (by the engine's map: the middles of the sectors, spread over the level)
+		if (RSQCO_Tac.ByEngine()) for (int i = 0; i < level.Sectors.Size(); i += max(level.Sectors.Size() / 150, 1))
+		{
+			Vector2 mid = level.Sectors[i].centerspot;
+			AddPoint(p, (mid, level.Sectors[i].floorplane.ZAtPoint(mid)));
+		}
+		ptN = ptX.Size();
+		Console.Printf("NEXT %d %s: %d areas, %d places to stand", scene, level.MapName, areas.Size(), ptN);
+	}
+	void AddPoint(PlayerPawn p, Vector3 q)
+	{
+		if (ptX.Size() >= 400 || !Fits(p, q)) return;
+		int a = RSQCO_Tac.AreaAt(q);
+		if (a < 0) return;
+		ptX.Push(q.x); ptY.Push(q.y); ptZ.Push(q.z); ptA.Push(a);
+	}
+	Vector3 Pt(int i) { return (ptX[i], ptY[i], ptZ[i]); }
+	// the next two of them that see one another over floor, this far apart. False: no more. ptI, ptJ go on from where they were
+	int pLook, pFar, pBlind;        // pairs of places looked at in this scene, those at the wrong distance, those that do not see one another
+	String Looked() { return String.Format("%d places on %s, %d pairs looked at: %d too near or far, %d without a line of sight%s", ptN, level.MapName, pLook, pFar, pBlind, ptI >= ptN ? "; that is all of them" : "; NOT ALL, time was up"); }
+	bool NextPair(double lo, double hi, bool apart)
+	{
+		for (int n = 0; n < 4000; n++)
+		{
+			ptJ++;
+			if (ptJ >= ptN) { ptJ = 0; ptI++; }
+			if (ptI >= ptN) return false;
+			if (ptI == ptJ || (apart && ptA[ptI] == ptA[ptJ])) continue;
+			Vector3 a = Pt(ptI), b = Pt(ptJ);
+			double far = (a.xy - b.xy).Length();
+			pLook++;
+			if (far < lo || far > hi || abs(a.z - b.z) > 72.0) { pFar++; continue; }
+			if (!RSQCO_Tac.Clear(a + (0, 0, 41.0), b + (0, 0, 41.0))) { pBlind++; continue; }
+			youAt = a; foeAt = b;
+			return true;
+		}
+		return false;
+	}
+	// so many of them about foeAt
+	void Crowd(class<Actor> c, int n, PlayerPawn p)
+	{
+		Make(c, foeAt, p);
+		for (int k = 0; k < 8 && made.Size() < n; k++)
+		{
+			double a = k * 45.0;
+			Vector3 q = foeAt + (cos(a) * 56.0, sin(a) * 56.0, 0);
+			if (RSQCO_Tac.Straight(p, foeAt, q)) Make(c, q, p);
+		}
+	}
+
+	// ==== the round of them
+	static const String MAPS[] = { "", "MAP11", "MAP07", "MAP07", "MAP11", "MAP11", "MAP15", "MAP15" };
+	void Next(int n)
+	{
+		scene = n; stage = 0; tries = 0; mark = 0; cntA = 0; cntB = 0; cntC = 0; was = 0; was2 = 0; tk = 0; keep = 0; keep2 = 0; who1 = null; ptI = 0; ptJ = 0; pLook = 0; pFar = 0; pBlind = 0;
+		t0 = -1;
+		if (n > TT_LAST) Set("rsqco_squad", 3);
+		if (n > TT_LAST) { Console.Printf("NEXT DONE: %d passed, %d failed, %d tics", passed, failed, began); return; }
+		if (!(level.MapName ~== MAPS[n])) level.ChangeLevel(MAPS[n], 0, CHANGELEVEL_NOINTERMISSION);
+	}
+	override void WorldTick()
+	{
+		played++;
+		if (Ask1() == 0) return;
+		let p = players[0].mo;
+		if (p == null) return;
+		if (scene == 0)
+		{
+			Set("rsqco_on", 1); Set("rsqco_debug", 1); Set("rsqco_brain", 1); Set("rsqco_tactics", 1); Set("rsqco_cover", 1); Set("rsqco_chart", 1); Set("rsqco_knows", 1);
+			Set("rsqco_squad", 3); Set("rsqco_n_flankevery", 4); Set("rsqco_n_cutoff", 100); Set("rsqco_n_hunthead", 1); Set("rsqco_mapmind", 0); Set("rsqco_hookkick", 0);
+			Next(1);
+			return;
+		}
+		if (scene > TT_LAST) { Worst(p); return; }
+		began++;
+		if (began > TT_MOST) { Told(false, "the whole of it has taken too long"); Next(TT_LAST + 1); return; }
+		if (!(level.MapName ~== MAPS[scene])) return;
+		p.player.cheats |= CF_GODMODE;
+		if (level.maptime == 2) ClearAll();
+		// MAP07 begins behind a wall that goes down when its line is used (special 23, tag 1): you use it, as a player does, or nobody ever gets out
+		if (level.maptime == 70 && level.MapName ~== "MAP07")
+		{
+			for (int i = 0; i < level.Lines.Size(); i++)
+			{
+				Line l = level.Lines[i];
+				if (l.special == 0 || (l.v1.p - p.pos.xy).Length() > 160.0) continue;
+				Console.Printf("NEXT %d you use line %d, special %d: %d", scene, i, l.special, l.Activate(p, 0, SPAC_Use));
+				break;
+			}
+		}
+		let h = Hand();
+		if (t0 < 0)
+		{
+			// the map must be there, and all of them
+			bool all = h != null && h.marine != null && h.squad != null && h.mates.Size() == (scene == 7 ? 0 : 2);
+			if (scene == 7) Set("rsqco_squad", 1);
+			mark++;
+			// (and all of the floor felt, or 40 s of it: what is near is known after a second or two, but the scenes look all over the map)
+			if (level.maptime > 90 && all && h.TacReady() && (h.tac == null || (h.tac.Done() && h.tac.cx.Size() > 400) || level.maptime > 1400))
+			{
+				if (scene == 1 && h.tac == null) Told(true, String.Format("%s is known by the engine, tic %d", level.MapName, level.maptime));
+				else if (scene == 1) Told(true, String.Format("%s is known, tic %d: %d squares%s, %d rooms, %d gates", level.MapName, level.maptime, h.tac.cx.Size(), h.tac.Done() ? ", all of it" : "", h.tac.nAreas, h.tac.gA.Size()));
+				t0 = level.maptime; mark = 0;
+				Console.Printf("NEXT ===== scene %d begins, %s, tic %d", scene, level.MapName, level.maptime);
+				Points(p);
+			}
+			else if (mark > 1700) { Told(false, String.Format("not ready after 20 s: marines %d, TacOn %d, Ready %d", all, h != null && h.TacOn(), RSQCO_Tac.Ready())); Next(scene + 1); }
+			return;
+		}
+		int k = level.maptime - t0;
+		if (k % 70 == 0) Console.Printf("NEXT %d tic %d: stage %d, foes %d, job %d, round %d door %d%s", scene, k, stage, h.squad.nFoes, h.squad.job, h.squad.roundOn, h.squad.doorOn, Where());
+		switch (scene)
+		{
+		case 1: One(h, h.marine, p, k); break;
+		case 2: Two(h, h.squad, p, k); break;
+		case 3: Three(h, h.squad, p, k); break;
+		case 4: Four(h, h.squad, p, k); break;
+		case 5: Five(h, h.squad, p, k); break;
+		case 6: Six(h, h.squad, p, k); break;
+		case 7: Seven(h, h.marine, p, k); break;
+		}
+	}
+	String Where()
+	{
+		String t = "";
+		Array<RSQCO_Marine> men;
+		Men(men);
+		for (int i = 0; i < men.Size(); i++) t = t .. String.Format(" | %d: part %d cover %d%s at %d %d, shots %d", men[i].mate, men[i].sqRole, men[i].tsOn, men[i].TsHides() ? "h" : "", int(men[i].pos.x), int(men[i].pos.y), men[i].nShots);
+		return t;
+	}
+
+	// ---- 1: where nobody has been
+	// of all the places, how many fall out for which reason
+	String Why(RSQCO_Handler h, RSQCO_Marine m)
+	{
+		int been = 0, plain = 0, none = 0, near1 = 0;
+		for (int i = 0; i < ptN; i++)
+		{
+			if (h.chart == null || h.chart.Known(Pt(i))) been++;
+			else if (m.CanWalkTo(Pt(i))) plain++;
+			else { int d = RSQCO_Tac.FarBy(m.pos, Pt(i)); if (d < 0) none++; else if (d < 500) near1++; }
+		}
+		return String.Format("%d places: %d somebody has been at, %d he walks straight to, %d no way by the gates, %d under 500 off", ptN, been, plain, none, near1);
+	}
+	int FarPoint(RSQCO_Handler h, RSQCO_Marine m, double most)
+	{
+		int best = -1; double top = 0;
+		for (int i = 0; i < ptN; i++)
+		{
+			Vector3 q = Pt(i);
+			if (h.chart == null || h.chart.Known(q) || m.CanWalkTo(q)) continue;
+			int d = RSQCO_Tac.FarBy(m.pos, q);
+			if (d < 500 || d > most || d <= top) continue;
+			top = d; best = i;
+		}
+		return best;
+	}
+	void One(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (stage == 0)
+		{
+			int i = FarPoint(h, m, tries == 0 ? 3000.0 : keep - 1.0);
+			if (i < 0 || tries >= 4) { Told(false, String.Format("no place he could be sent to that nobody has been at, %d tried; %s", tries, Why(h, m))); stage = 2; mark = k; return; }
+			tries++;
+			foeAt = Pt(i); keep = RSQCO_Tac.FarBy(m.pos, foeAt);
+			m.orderTic = 0; was = m.nMwThere;
+			m.Order(RSQCO_Marine.O_GO, foeAt);
+			Console.Printf("NEXT 1 tic %d: sent to %.0f %.0f %.0f, about %.0f on foot", k, foeAt.x, foeAt.y, foeAt.z, keep);
+			stage = 1; mark = k; cntA = 0;
+		}
+		else if (stage == 1)
+		{
+			if (m.mwEng && m.mwState == 2) cntA++;
+			if ((m.pos.xy - foeAt.xy).Length() < 72.0 && abs(m.pos.z - foeAt.z) < 48.0)
+			{
+				Told(cntA > 0, String.Format("he went where nobody had been, about %.0f, in %d tics, %d of them by the engine's way", keep, k - mark, cntA));
+				stage = 2; mark = k;
+			}
+			else if (!m.sent || !m.staying) { Console.Printf("NEXT 1 tic %d: he gave that one up, %.0f from it", k, (m.pos.xy - foeAt.xy).Length()); stage = 0; }
+			else if (k > 1100) { Told(false, String.Format("he never got there: %.0f from it after %d tics", (m.pos.xy - foeAt.xy).Length(), k - mark)); stage = 2; mark = k; }
+		}
+		else if (stage == 2)
+		{
+			if (k < mark + 20) return;
+			Set("rsqco_knows", 0);
+			m.orderTic = 0;
+			if (m.staying) { m.Order(RSQCO_Marine.O_COME, m.pos); return; }
+			int i = FarPoint(h, m, 5000.0);
+			if (i < 0) { Told(false, String.Format("no place left that nobody has been at; %s", Why(h, m))); stage = 4; return; }
+			foeAt = Pt(i);
+			m.orderTic = 0;
+			m.Order(RSQCO_Marine.O_GO, foeAt);
+			stage = 3; mark = k;
+		}
+		else if (stage == 3)
+		{
+			if (m.refused || !m.sent) { Told(true, String.Format("Knows The Level off: he shakes his head at a place nobody has been, after %d tics", k - mark)); stage = 4; }
+			else if (k > mark + 260) { Told(false, "Knows The Level off: he went all the same"); stage = 4; }
+		}
+		else { Set("rsqco_knows", 1); m.orderTic = 0; m.Order(RSQCO_Marine.O_COME, m.pos); Next(2); }
+	}
+
+	// ---- 2: cover
+	// a place for you and one for them, where the engine has cover for him to fight from. One pair a tic
+	bool CoverPair(RSQCO_Handler h, PlayerPawn p)
+	{
+		if (!NextPair(280.0, 750.0, false)) return false;
+		if (made.Size() == 0 || made[0] == null) { made.Clear(); Make("DoomImp", foeAt, p); }
+		if (made.Size() == 0 || made[0] == null) return true;
+		Put(made[0], foeAt, 0);
+		Still();
+		RSQCO_Tac.SpotFoe(made[0]);
+		RSQCO_Tac.SpotLane(youAt, 56.0);
+		bool ok; Vector3 q, o; int c;
+		[ok, q, c, o] = RSQCO_Tac.FindSpot(h.marine, youAt, 384.0, RSQCO_Tac.COVERED | RSQCO_Tac.SEES | RSQCO_Tac.NOHURT, foeAt, 160.0, 750.0, 0, 48.0);
+		if (ok) mark = 1;
+		return true;
+	}
+	void Two(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		Array<RSQCO_Marine> men;
+		Men(men);
+		if (stage == 0)
+		{
+			mark = 0;
+			if (!CoverPair(h, p) || k > 900) { Told(false, String.Format("no two places with cover between, %d tics, %s; searches for cover %d", k, Looked(), h.tac != null ? h.tac.nSpot : -1)); Next(3); return; }
+			if (mark == 0) return;
+			Fresh(p, youAt, YawOf(youAt, foeAt));
+			Crowd("DoomImp", 4, p);
+			Console.Printf("NEXT 2 tic %d: you at %.0f %.0f, %d of them at %.0f %.0f", k, youAt.x, youAt.y, made.Size(), foeAt.x, foeAt.y);
+			stage = 1; mark = k; was = s.nTsSpot;
+			for (int i = 0; i < men.Size(); i++) { was2 += men[i].nTsHide + men[i].nTsLoadHid; tk += men[i].nShots; }
+			return;
+		}
+		Still();
+		if (stage == 1)
+		{
+			int on = 0, behind = 0;
+			for (int i = 0; i < men.Size(); i++)
+			{
+				if (!men[i].tsOn || !men[i].tsThere) continue;
+				on++;
+				if (RSQCO_Tac.CoverAt(men[i].tsAt, foeAt) != RSQCO_Tac.OPEN || !RSQCO_Tac.Clear(foeAt + (0, 0, 41.0), men[i].tsAt + (0, 0, 24.0))) cntB++;
+				cntA++;
+				if (men[i].TsHides()) behind++;
+			}
+			keep = max(keep, on); keep2 = max(keep2, behind);
+			if (k < mark + 560) return;
+			int hid = 0, shots = 0;
+			for (int i = 0; i < men.Size(); i++) { hid += men[i].nTsHide + men[i].nTsLoadHid; shots += men[i].nShots; }
+			hid -= was2; shots -= tk;
+			Told(s.nTsSpot > was && keep >= 1 && cntB * 10 > cntA * 7, String.Format("%d spots taken, up to %d of %d at one; behind something %d of %d tics", s.nTsSpot - was, int(keep), men.Size(), cntB, cntA));
+			Told(hid > 0 && shots > 5, String.Format("back behind it %d times, never more than %d at once; %d shots", hid, int(keep2), shots));
+			// and now one of them stands beside him
+			for (int i = 0; i < men.Size() && who1 == null; i++) if (men[i].tsOn && men[i].tsThere) who1 = men[i];
+			if (who1 == null) { Told(false, "nobody is at a spot to be driven off"); Next(3); return; }
+			youAt = who1.tsAt;
+			for (int a = 0; a < 8; a++)
+			{
+				Vector3 q = who1.pos + (cos(a * 45.0) * 90.0, sin(a * 45.0) * 90.0, 0);
+				if (made.Size() > 0 && made[0] != null && RSQCO_Tac.Straight(p, who1.pos, q)) { Put(made[0], q, 0); break; }
+			}
+			stage = 2; mark = k;
+			return;
+		}
+		if (who1 == null || !who1.tsOn || (who1.tsAt.xy - youAt.xy).Length() > 40.0) { Told(who1 != null, String.Format("one came to his spot: he had left it %d tics later", k - mark)); Next(3); }
+		else if (k > mark + 210) { Told(false, "one stands on him and he keeps his spot"); Next(3); }
+	}
+
+	// ---- 3: what the engine is told
+	RSQCO_Marine WithSpot(int but)
+	{
+		Array<RSQCO_Marine> men;
+		Men(men);
+		for (int i = 0; i < men.Size(); i++) if (men[i].tsOn && men[i].mate != but) return men[i];
+		return null;
+	}
+	void Three(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (stage == 0)
+		{
+			mark = 0;
+			if (!CoverPair(h, p) || k > 900) { Told(false, String.Format("no place for it; %s", Looked())); Next(4); return; }
+			if (mark == 0) return;
+			Fresh(p, youAt, YawOf(youAt, foeAt));
+			Crowd("DoomImp", 3, p);
+			stage = 1; mark = k;
+			return;
+		}
+		if (stage < 4) Still();
+		if (stage == 1)
+		{
+			cntA = max(cntA, RSQCO_Tac.ThreatAt(foeAt));
+			let m = WithSpot(-1);
+			if (k < mark + 60 || (m == null && k < mark + 250)) return;
+			Told(cntA > 0, String.Format("their ground is known to be dangerous: %d of 1000", cntA));
+			if (m == null) { Told(false, "nobody took a spot, so no claim to look at"); stage = 3; mark = k; return; }
+			Actor by = RSQCO_Tac.ClaimedBy(m.tsAt, 64.0);
+			youAt = m.tsAt;
+			m.orderTic = 0; m.Order(RSQCO_Marine.O_STAY, m.pos);
+			Actor after = RSQCO_Tac.ClaimedBy(youAt, 64.0);
+			Told(by == m && after != m, "his spot was claimed, and an order let it go");
+			m.orderTic = 0; m.Order(RSQCO_Marine.O_COME, m.pos);
+			stage = 2; mark = k;
+		}
+		else if (stage == 2)
+		{
+			let m = WithSpot(0);                                 // (not Rip: his going DOWN is more than this)
+			if (m == null && k < mark + 250) return;
+			if (m == null) Told(false, "no other one took a spot");
+			else
+			{
+				youAt = m.tsAt;
+				m.GoDown(made.Size() > 0 ? made[0] : null);
+				Actor after = RSQCO_Tac.ClaimedBy(youAt, 48.0);
+				Told(after != m && !m.tsOn && m.height > 40.0, "DOWN, his spot is anybody's");
+			}
+			stage = 3; mark = k;
+		}
+		else if (stage == 3)
+		{
+			// Squad Tactics off, in the middle of it
+			if (k == mark + 5) Set("rsqco_tactics", 0);
+			if (k < mark + 20) return;
+			Array<RSQCO_Marine> men;
+			Men(men);
+			int still1 = 0;
+			for (int i = 0; i < men.Size(); i++) if (men[i].tsOn || men[i].sqRole != 0 || men[i].tsLow || men[i].mwWhy >= RSQCO_Marine.MW_ROUND) still1++;
+			Told(!h.TacOn() && still1 == 0, String.Format("Squad Tactics off: nobody asks for the map, %d of them still at it", still1));
+			Set("rsqco_tactics", 1);
+			Fresh(p, p.pos, p.angle);
+			stage = 4; mark = k;
+		}
+		else
+		{
+			// where a man was hit, once the threats have faded
+			if (k < mark + 60) return;
+			let m = h.marine;
+			if (cntC == 0)
+			{
+				was = RSQCO_Tac.ThreatAt(m.pos);
+				let a = Make("DoomImp", foeAt, p);
+				if (a != null) { a.target = null; m.DamageMobj(a, a, 15, 'None'); a.Destroy(); }
+				cntC = 1; youAt = m.pos; mark = k - 60 + 20;         // (dangers are reckoned every ninth tic: 5 was too soon)
+				return;
+			}
+			int now1 = RSQCO_Tac.ThreatAt(youAt);
+			Told(now1 > was, String.Format("where he was hit is remembered: %d before, %d after", was, now1));
+			Next(4);
+		}
+	}
+
+	// ---- 4: by another gate
+	void Four(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (stage == 0)
+		{
+			// (one place after another, till the engine has another gate for it)
+			if (tk == 0)
+			{
+				bool got = false;
+				for (int n = 0; n < 20 && !got; n++)
+				{
+					if (!NextPair(260.0, 800.0, true)) break;
+					Vector3 c; int gates;
+					[c, gates] = RSQCO_Tac.AreaInfo(ptA[ptJ]);
+					got = gates >= 2;
+				}
+				if (ptI >= ptN || k > 700) { Told(false, String.Format("no room that is seen from outside and has another gate, %d asked; %s", tries, Looked())); Next(5); return; }
+				if (!got) return;
+				Put(p, youAt, YawOf(youAt, foeAt)); Put(h.marine, youAt, 0);
+				tk = RSQCO_Tac.AskFlank(h.marine, foeAt, youAt, 0, 67.0, 160.0) + 1;
+				tries++; mark = k;
+				return;
+			}
+			int st = RSQCO_Tac.FlankState(tk - 1);
+			if (st == RSQCO_Tac.WORKING && k < mark + 140) return;
+			double len = 100000.0;
+			if (st == RSQCO_Tac.FOUND) { int w, g; Vector3 q; [w, g, q] = RSQCO_Tac.FlankInfo(tk - 1); if (!RSQCO_Tac.WayPartial(w)) len = RSQCO_Tac.WayLength(w); }
+			RSQCO_Tac.DropFlank(tk - 1);
+			tk = 0;
+			if (len > 1700.0 || len < 200.0) return;
+			keep = youAt.x; keep2 = youAt.y; cntC = int(len);
+			Fresh(p, youAt, YawOf(youAt, foeAt));
+			Crowd("DoomImp", 4, p);
+			s.roundNext = 0;
+			was = s.nTsFlank; was2 = s.nTsOpen;
+			Console.Printf("NEXT 4 tic %d: you at %.0f %.0f, %d of them in area %d at %.0f %.0f; another gate is %d on foot", k, youAt.x, youAt.y, made.Size(), RSQCO_Tac.AreaAt(foeAt), foeAt.x, foeAt.y, cntC);
+			stage = 1; mark = k;
+			return;
+		}
+		Still();
+		if (stage == 1)
+		{
+			s.roundNext = min(s.roundNext, level.maptime);
+			if (s.nTsFlank > was && s.lastOut != null) { who1 = s.lastOut; cntA = who1.nShots; stage = 2; mark = k; Told(s.tsByGate, String.Format("marine %d goes in by gate %d", who1.mate, s.tsGate)); }
+			else if (k > mark + 260) { Console.Printf("NEXT 4 tic %d: nobody went from there", k); if (++cntB >= 3) { Told(false, "nobody ever went by another gate"); Next(5); } else stage = 0; }
+			return;
+		}
+		if (who1 == null) { Told(false, "he is gone"); Next(5); return; }
+		if (stage == 2 && who1.sqRole == RSQCO_Marine.SQ_SIDE)
+		{
+			Told(who1.nShots - cntA <= 1, String.Format("he is there after %d tics, %d shots on the way", k - mark, who1.nShots - cntA));
+			stage = 3; mark = k; cntA = who1.nShots;
+		}
+		else if (stage == 2 && (k > mark + 800 || who1.sqRole == 0)) { Told(false, String.Format("he did not get there: part %d after %d tics", who1.sqRole, k - mark)); Next(5); }
+		else if (stage == 3 && s.nTsOpen > was2 && cntB < 100) { cntB = 100; mark = k; Told(true, "all there: they open up"); }
+		else if (stage == 3 && cntB >= 100 && (who1.nShots > cntA || k > mark + 175)) { Told(who1.nShots > cntA, String.Format("...and he shoots from there: %d shots", who1.nShots - cntA)); Next(5); }
+		else if (stage == 3 && k > mark + 350) { Told(false, "they never opened up"); Next(5); }
+	}
+
+	// ---- 5: lost
+	void Five(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (stage == 0)
+		{
+			for (int n = 0; n < 20; n++)
+			{
+				if (!NextPair(240.0, 800.0, false) || k > 900) { Told(false, String.Format("no room with two ways out; %s", Looked())); Next(6); return; }
+				Vector3 c; int gates;
+				[c, gates] = RSQCO_Tac.AreaInfo(ptA[ptJ]);
+				if (gates < 2) continue;
+				// and somewhere else for it to go, out of your sight
+				int away1 = -1;
+				for (int i = 0; i < ptN && away1 < 0; i++)
+				{
+					Vector3 q = Pt(i);
+					double f = (q.xy - youAt.xy).Length();
+					if (f > 500.0 && f < 1200.0 && ptA[i] != ptA[ptJ] && ptA[i] != ptA[ptI] && !RSQCO_Tac.AreaSees(ptA[ptI], ptA[i])) away1 = i;
+				}
+				if (away1 < 0) continue;
+				cntC = away1;
+				Fresh(p, youAt, YawOf(youAt, foeAt));
+				Make("DoomImp", foeAt, p);
+				s.doorTic = level.maptime + 100000;                 // (no door of yours meanwhile)
+				was = s.nTsWatch; tk = ptA[ptJ];
+				stage = 1; mark = k;
+				return;
+			}
+			return;
+		}
+		Still();
+		if (stage == 1)
+		{
+			if (k < mark + 100) return;
+			if (s.nFoes == 0) { Told(false, "they never saw it"); Next(6); return; }
+			if (made.Size() > 0 && made[0] != null) Put(made[0], Pt(cntC), 0);
+			Console.Printf("NEXT 5 tic %d: it was at %.0f %.0f in area %d, and is gone", k, foeAt.x, foeAt.y, tk);
+			stage = 2; mark = k;
+			return;
+		}
+		Array<RSQCO_Marine> men;
+		Men(men);
+		int on = 0, same = 0, wrong = 0, look = 0;
+		for (int i = 0; i < men.Size(); i++)
+		{
+			let m = men[i];
+			if (m.sqRole != RSQCO_Marine.SQ_WATCH) continue;
+			on++;
+			Vector3 q; double yaw, wide; int kind, a, b;
+			[q, yaw, wide, kind, a, b] = RSQCO_Tac.GateInfo(m.tsLookGate);
+			// (by the place, not the numbers: the rooms may have been worked out anew since, and are numbered anew then)
+			int room = RSQCO_Tac.AreaAt(foeAt), n1; Vector3 c1; bool his = false;
+			[c1, n1] = RSQCO_Tac.AreaInfo(room);
+			for (int j = 0; j < n1 && !his; j++) { Vector3 q1; double y1, w1; int k1, a1, b1; [q1, y1, w1, k1, a1, b1] = RSQCO_Tac.GateInfo(RSQCO_Tac.AreaGate(room, j)); his = (q1.xy - m.tsLook.xy).Length() < 96.0; }
+			if (!his) wrong++;
+			for (int j = i + 1; j < men.Size(); j++) if (men[j].sqRole == RSQCO_Marine.SQ_WATCH && men[j].tsLookGate == m.tsLookGate) same++;
+			if (m.sqThere && abs(m.DeltaAngle(m.angle, YawOf(m.pos, m.tsLook))) < 25.0) look++;
+		}
+		cntA = max(cntA, on); cntB = max(cntB, look);
+		if (on > 0 && look == on && k > mark + 70) { Told(same == 0 && wrong == 0, String.Format("%d of them, each with his gun on a way out of its room; %d on the same one, %d on another room's", on, same, wrong)); Next(6); }
+		else if (k > mark + 330) { Told(false, String.Format("after %d tics: at most %d went to watch, %d stood and looked at one", k - mark, cntA, cntB)); Next(6); }
+	}
+
+	// ---- 6: a door, and the room's others
+	void Six(RSQCO_Handler h, RSQCO_Squad s, PlayerPawn p, int k)
+	{
+		if (stage == 0)
+		{
+			// the next gate that leads into a room with three ways in or more, with room before it for you
+			for (int n = 0; n < 60; n++)
+			{
+				if (ptI >= areas.Size() || tries >= 10 || k > 2400) { Told(false, String.Format("at %d gates nobody went to another one; %d of them were taken as doors; %d more left out, no room before them", tries, cntA, cntC)); Next(7); return; }
+				Vector3 c; int gates;
+				[c, gates] = RSQCO_Tac.AreaInfo(areas[ptI]);
+				if (gates < 3 || ptJ >= gates) { ptI++; ptJ = 0; continue; }
+				int g = RSQCO_Tac.AreaGate(areas[ptI], ptJ);
+				ptJ++;
+				Vector3 q; double yaw, wide; int kind, a, b;
+				[q, yaw, wide, kind, a, b] = RSQCO_Tac.GateInfo(g);
+				if (wide > 144.0 || (kind != RSQCO_Tac.DOOR && kind != RSQCO_Tac.WALK)) continue;
+				if (b != areas[ptI]) yaw += 180.0;              // (into the room)
+				Vector3 at1 = q - (cos(yaw) * 88.0, sin(yaw) * 88.0, 0);
+				if (!Fits(p, at1) || RSQCO_Tac.AreaAt(at1) == areas[ptI]) continue;
+				// (an opening counts as a door only from a place wider than it, squad.zs DoorAhead: ten times he stood in a passage, and nothing could come of it)
+				if (kind == RSQCO_Tac.WALK && h.marine != null && h.marine.WsOpen(at1.xy, at1.z, yaw + 90.0, 128.0) + h.marine.WsOpen(at1.xy, at1.z, yaw - 90.0, 128.0) < 176.0) { cntC++; continue; }
+				tries++;
+				Fresh(p, at1, yaw);
+				was = s.nTsGate; was2 = s.nStack;
+				Console.Printf("NEXT 6 tic %d: before gate %d, %.0f wide, kind %d, at %.0f %.0f; the room has %d", k, g, wide, kind, q.x, q.y, gates);
+				stage = 1; mark = k;
+				return;
+			}
+			return;
+		}
+		if (stage == 1)
+		{
+			if (s.doorOn && cntB != tries) { cntB = tries; cntA++; }
+			if (s.nTsGate > was) { stage = 2; mark = k; return; }
+			if (k > mark + 220) stage = 0;                     // (the floor about a new place takes some 130 tics to feel out: squad.zs FD_ASK. 60 was too short for any door)
+			return;
+		}
+		Array<RSQCO_Marine> men;
+		Men(men);
+		RSQCO_Marine m = null;
+		for (int i = 0; i < men.Size(); i++) if (men[i].sqRole == RSQCO_Marine.SQ_GATE) m = men[i];
+		if (m != null && m.sqThere) { Told(true, String.Format("marine %d is at another gate after %d tics, %.0f from you; %d stacks with a nod", m.mate, k - mark, m.Distance2D(p), s.nStack - was2)); Next(7); }
+		else if (m == null || k > mark + 420) { Console.Printf("NEXT 6 tic %d: he did not get to it", k); stage = 0; }
+	}
+
+	// ---- 7: the hunt
+	Array<double> goX, goY, goZ; int goI;
+	void Seven(RSQCO_Handler h, RSQCO_Marine m, PlayerPawn p, int k)
+	{
+		if (k > 1900)
+		{
+			Told(false, String.Format("in %d hunts: by another gate %d times, there %d, no other way %d", tries, m.nCutGate - was, m.nCutThere - was2, m.nCutNone));
+			if (m.duelOn) m.HuntAsk(false);
+			Next(8);
+			return;
+		}
+		if (stage == 0)
+		{
+			if (k < 40) { was = m.nCutGate; was2 = m.nCutThere; return; }
+			if (tk == 0)
+			{
+				// you walk a long way through the map: that is your trail
+				if (ptN == 0) { Told(false, "nowhere to walk to"); Next(8); return; }
+				Vector3 q = Pt(random[RSQTT](0, ptN - 1));
+				int d = RSQCO_Tac.FarBy(p.pos, q);
+				if (d < 1200 || d > 4000) return;
+				tk = RSQCO_Tac.AskWay(p, q, 0, 0, 67.0, 160.0) + 1;
+				mark = k;
+				return;
+			}
+			int st = RSQCO_Tac.WayState(tk - 1);
+			if (st == RSQCO_Tac.WORKING && k < mark + 140) return;
+			goX.Clear(); goY.Clear(); goZ.Clear(); goI = 0;
+			if (st == RSQCO_Tac.FOUND && !RSQCO_Tac.WayPartial(tk - 1))
+			{
+				bool plain = true;
+				for (int i = 0; i < RSQCO_Tac.WaySteps(tk - 1); i++)
+				{
+					Vector3 q; int kind, ln;
+					[q, kind, ln] = RSQCO_Tac.WayStep(tk - 1, i);
+					if (kind == RSQCO_Tac.LIFT || kind == RSQCO_Tac.TELE) plain = false;
+					goX.Push(q.x); goY.Push(q.y); goZ.Push(q.z);
+				}
+				if (!plain) goX.Clear();
+			}
+			RSQCO_Tac.DropWay(tk - 1);
+			tk = 0;
+			if (goX.Size() > 1) { stage = 1; h.tx.Clear(); h.ty.Clear(); h.tz.Clear(); h.tk.Clear(); h.tl.Clear(); h.tbase = 0; h.hasPrev = false; m.at = 0; }
+			return;
+		}
+		if (stage == 1)
+		{
+			// (15 a tic; through a shut door as if it were open: it is only a trail)
+			if (goI < goX.Size())
+			{
+				Vector2 d = (goX[goI], goY[goI]) - p.pos.xy;
+				double left = d.Length();
+				if (left < 16.0) { goI++; return; }
+				Vector2 q = p.pos.xy + d / left * 15.0;
+				p.angle = atan2(d.y, d.x);
+				p.SetOrigin((q, RSQCO_Marine.FloorAt(q)), true);
+				return;
+			}
+			m.MwDrop(); m.Settle(); m.foe = null; m.staying = false;
+			m.HuntAsk(false);
+			tries++;
+			Console.Printf("NEXT 7 tic %d: a trail of %d crumbs, hunting %d", k, h.tx.Size(), m.hunting);
+			stage = m.hunting ? 2 : 0; mark = k; cntA = 0;
+			return;
+		}
+		if (!m.duelOn || (k > mark + 420 && m.cuStep < 9)) { if (m.duelOn) m.HuntAsk(false); stage = 0; return; }      // (another trail)
+		// you stand still, and his eyes are not let come to it, so that the whole of it is seen
+		m.rvGauge = min(m.rvGauge, 50.0);
+		if (!m.rvHas) m.rvNote = 0;
+		m.cuNext = 0;
+		if (m.cuStep >= 9 && cntA == 0)
+		{
+			cntA = 1; cntB = 0;
+			double near = 100000.0;
+			for (int i = 0; i < h.tx.Size(); i++) near = min(near, ((h.tx[i], h.ty[i]) - m.cuAt.xy).Length());
+			double off = (m.cuAt.xy - p.pos.xy).Length();
+			Told(near < 8.0 && off > 64.0, String.Format("he was given a place on your trail, %.0f from you, and goes round to another gate of it", off));
+		}
+		if (m.cuStep != cntB) { cntB = m.cuStep; Console.Printf("NEXT 7 tic %d: cut-off step %d, %.0f from you", k, cntB, m.Distance2D(p)); }
+		if (m.cuStep == 11 && m.nCutThere > was2)
+		{
+			Told(true, String.Format("he waited there and comes in; by a gate %d times in %d hunts", m.nCutGate - was, tries));
+			m.HuntAsk(false);
+			Next(8);
+		}
+	}
+
+	// ==== AFTER THE SCENES, THE WORST OF IT: MAP15, then ABAND10, every monster awake and after you. On each three stretches of 15 s: the new thinking (rsqco_tac) OFF, ON, OFF.
+	// What else the machine is doing is in all three, so the difference is ours. "whole" is all the things of the map in a tic, from this handler to the last thinker.
+	static const String WMAPS[] = { "MAP15", "ABAND10" };
+	const WS_AT = 385; const WS_LONG = 525;
+	// NO TIC OF PLAY FOR TEN SECONDS (a story text that waits for a button, 2026-12-28 12:05): it is said, and the runner ends the game
+	ui double uiSince; ui int uiSeen; ui bool uiSaid;
+	int played;
+	override void UiTick()
+	{
+		if (rsqtt == 0) return;
+		double t = MSTimeF();
+		if (played != uiSeen || uiSince == 0) { uiSeen = played; uiSince = t; return; }
+		if (!uiSaid && t > uiSince + 10000.0) { uiSaid = true; Console.Printf("NEXT STUCK: no tic of play for 10 s, scene %d, %s", scene, level.MapName); }
+	}
+	int wm; bool wmGo, wmEnd;
+	RSQTT_End last;
+	double wt0; Array<double> wAll;
+	void Stretch(String word)
+	{
+		let h = Hand();
+		int n = wAll.Size();
+		if (n == 0 || h == null) return;
+		// (sorted: a machine with something else to do makes single tics long, the middle one hardly)
+		for (int i = 1; i < n; i++) { double v = wAll[i]; int k = i - 1; while (k >= 0 && wAll[k] > v) { wAll[k + 1] = wAll[k]; k--; } wAll[k + 1] = v; }
+		double sum = 0;
+		for (int i = 0; i < n; i++) sum += wAll[i];
+		Console.Printf("NEXT MS %s %s: whole mean %.2f, middle %.2f, 95 of 100 under %.2f, worst %.2f; Companion's own mean %.3f, worst %.2f; %d tics", level.MapName, word, sum / n, wAll[n / 2], wAll[n * 95 / 100], wAll[n - 1], h.ownMs / n, h.ownMost, n);
+	}
+	void Fresh0() { wAll.Clear(); let h = Hand(); if (h != null) { h.ownMs = 0; h.ownMost = 0; h.ownNow = 0; } }
+	void Worst(PlayerPawn p)
+	{
+		if (wmEnd) return;
+		if (Ask1() == 2) { wmEnd = true; Console.Printf("NEXT END (the scenes only, no timing)"); return; }
+		if (!wmGo) { wmGo = true; Set("rsqco_tac", 1); level.ChangeLevel(WMAPS[wm], 0, CHANGELEVEL_NOINTERMISSION); return; }
+		if (!(level.MapName ~== WMAPS[wm])) return;
+		p.player.cheats |= CF_GODMODE;
+		int t = level.maptime;
+		if (last == null) { last = RSQTT_End(new("RSQTT_End")); last.ChangeStatNum(Thinker.MAX_STATNUM); last.by = self; }
+		if (t == 175)
+		{
+			let wi = ThinkerIterator.Create("Actor");
+			Actor w; int up = 0;
+			while ((w = Actor(wi.Next())) != null)
+			{
+				if (!w.bIsMonster || w.bFriendly || w.health <= 0 || w.bDormant || w.SeeState == null) continue;
+				w.target = p; w.LastHeard = p; w.SetState(w.SeeState); up++;
+			}
+			Console.Printf("NEXT WORST %s: %d awake at once", level.MapName, up);
+		}
+		int k = t - WS_AT;
+		if (k == -35) Set("rsqco_tac", 0);
+		if (k == 0) Fresh0();
+		if (k == WS_LONG) { Stretch("OFF before"); Set("rsqco_tac", 1); }
+		if (k == WS_LONG + 35) Fresh0();
+		if (k == WS_LONG * 2 + 35) { Stretch("ON"); Set("rsqco_tac", 0); }
+		if (k == WS_LONG * 2 + 70) Fresh0();
+		if (k == WS_LONG * 3 + 70)
+		{
+			Stretch("OFF after");
+			Set("rsqco_tac", 1);
+			let h = Hand();
+			if (h != null) h.Totals("WORST");
+			wm++; wmGo = false;
+			if (wm >= 2) { wmEnd = true; Console.Printf("NEXT END"); }
+			return;
+		}
+		wt0 = MSTimeF();
+	}
+}
+
+// the last thing of a tic
+class RSQTT_End : Thinker
+{
+	RSQTT_Tac by;
+	override void Tick() { if (by != null && by.wt0 > 0) { by.wAll.Push(MSTimeF() - by.wt0); by.wt0 = 0; } }
+}

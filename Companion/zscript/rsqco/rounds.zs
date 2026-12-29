@@ -41,7 +41,7 @@ extend class RSQCO_Marine
 	{
 		RSQCO_Gun g = Gun();
 		if (g == null || g.shot == RSQCO_Gun.S_MELEE || level.maptime < loadUntil) return -1;
-		if (g.mag > 0) return roundsOf == g ? rounds : g.mag + fitMore;
+		if (g.mag > 0) return clamp(roundsOf == g ? rounds : g.mag + fitMore, 0, 99);       // (two figures: 200 in a Vulcanette, or 100 in the Vanilla set's chaingun, ended the game's script)
 		class<Ammo> at = AmmoOf(g);
 		return (at == null || g == own || g == Sidearm()) ? -1 : min(CountInv(at), 99);
 	}

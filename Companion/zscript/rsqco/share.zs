@@ -153,6 +153,7 @@ extend class RSQCO_Marine
 		{
 			Inventory inv = Inventory(shFly);
 			if (now > shFlyEnd || inv == null || inv.owner != null) shFly = null;
+			else if (EhCatch(shFly)) { nCaught++; shFly = null; }                   // (into your shut hand: enginehands.zs)
 			else if (shFly.Distance2D(leader) < leader.radius + shFly.radius + 8.0 && shFly.pos.z < leader.pos.z + leader.height && shFly.pos.z + shFly.height > leader.pos.z)
 			{
 				inv.Touch(leader);

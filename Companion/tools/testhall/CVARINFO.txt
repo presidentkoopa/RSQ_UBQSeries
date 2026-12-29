@@ -1,0 +1,2 @@
+// TEST ONLY
+server int rsqth = 0;        // the stages of notes/TEST_PLAN.md. 1: stage 1; 2: the speed; 3: cover on and off, eight pairs; 4: the engine's map and the script's, eight pairs; 101 to 110: that scene alone

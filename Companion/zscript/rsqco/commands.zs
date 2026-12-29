@@ -64,7 +64,7 @@ class RSQCO_CmdGo : RSQCO_Command
 			yaw = ap.x; pit = ap.y;
 		}
 		FLineTraceData tr;
-		if (!pmo.LineTrace(yaw, 1600, pit, TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) return false;
+		if (!pmo.LineTrace(yaw, RSQCO_Marine.MW_POINT, pit, TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) return false;
 		Vector3 to = tr.HitLocation;
 		if (tr.HitType == TRACE_HitWall) to.xy -= (cos(yaw), sin(yaw)) * 32.0;
 		him.Order(RSQCO_Marine.O_GO, to);
@@ -151,7 +151,7 @@ class RSQCO_Mark : Actor
 	States
 	{
 	Spawn:
-		RQCM ABCD 3 Bright;
+		RQMK ABCD 3 Bright;             // (TEXTURES.txt: the RQCM pictures by a name no other pack has)
 		Loop;
 	}
 }

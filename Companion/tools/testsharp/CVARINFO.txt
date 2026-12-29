@@ -1,0 +1,2 @@
+// TEST ONLY
+server int rsqts = 0;        // 1: the scenes begin, and go on by themselves, then the timing; 2: the timing only

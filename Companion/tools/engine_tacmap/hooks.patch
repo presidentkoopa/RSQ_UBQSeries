@@ -1,0 +1,1207 @@
+diff --git a/mobile/Android_src.mk b/mobile/Android_src.mk
+index 33407252..90795ee2 100644
+--- a/mobile/Android_src.mk
++++ b/mobile/Android_src.mk
+@@ -294,6 +294,10 @@ PCH_SOURCES = \
+ 	playsim/p_blast.cpp \
+ 	playsim/p_trails.cpp \
+ 	playsim/p_vrslots.cpp \
++	playsim/p_tacmap.cpp \
++	playsim/p_tacpath.cpp \
++	playsim/p_tacspots.cpp \
++	playsim/p_tacbridge.cpp \
+ 	playsim/p_vrtorso.cpp \
+ 	playsim/p_vrgear.cpp \
+ 	playsim/p_vrgrab.cpp \
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index cebd9a44..bca80571 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -941,6 +941,7 @@ set (PCH_SOURCES
+ 	playsim/p_blast.cpp
+ 	playsim/p_trails.cpp
+ 	playsim/p_vrslots.cpp
++	playsim/p_tacbridge.cpp
+ 	playsim/p_vrtorso.cpp
+ 	playsim/p_vrgear.cpp
+ 	playsim/p_vrgrab.cpp
+@@ -1403,6 +1404,10 @@ set( GAME_SOURCES
+ 	common/thirdparty/stb/stb_sprintf.c
+ 	common/utility/zstring.cpp
+ 	common/utility/findfile.cpp
++	# [TACMAP] the part that knows no engine, so no precompiled engine headers either: tools/tacmap builds it alone
++	playsim/p_tacmap.cpp
++	playsim/p_tacpath.cpp
++	playsim/p_tacspots.cpp
+ 	common/thirdparty/math/asin.c
+ 	common/thirdparty/math/atan.c
+ 	common/thirdparty/math/const.c
+diff --git a/src/d_net.cpp b/src/d_net.cpp
+index 072e3d88..a0c85173 100644
+--- a/src/d_net.cpp
++++ b/src/d_net.cpp
+@@ -2519,9 +2519,10 @@ void NetUpdate(int tics)
+ // 107: 2026-12-28. Mods made for Zandronum: CLIENTSIDE scripts live apart from the shared world, their own script functions, and EVENT
+ // scripts on a frag, at the start of a level and when somebody leaves (p_zandronum.cpp).
+ // 108: 2026-12-28. What a hand did that a VRGESTURE lump has a name for rides in the command (d_protocol.h, vrgesture_t).
++// 111: 2026-12-29. The level map ([TACMAP], p_tacmap.h) and two shared settings that use it: sv_tacfoes and sv_tacbots (p_enemy.cpp).
+ // 110: 2026-12-29. Shared settings more: laser_look, how a player's laser sight looks to the others (p_lasersight.cpp); the hands' new grab, blows
+ // and kick. (108 and 109 were taken by branches.)
+-static constexpr int NetRevision = 110;
++static constexpr int NetRevision = 111;
+ 
+ size_t Net_SetEngineInfo(uint8_t*& stream)
+ {
+diff --git a/src/p_saveg.cpp b/src/p_saveg.cpp
+index f0639f2c..d234e43f 100644
+--- a/src/p_saveg.cpp
++++ b/src/p_saveg.cpp
+@@ -55,6 +55,8 @@
+ #include "p_vrslots.h"
+ #include "p_vrgunseat.h"
+ 
++void TacMap_Serialize(FSerializer &arc, FLevelLocals *Level);	// [TACMAP] playsim/p_tacbridge.cpp
++
+ EXTERN_CVAR(Bool, save_formatted)
+ 
+ //==========================================================================
+@@ -1061,6 +1063,7 @@ void FLevelLocals::Serialize(FSerializer &arc, bool hubload)
+ 	canvasTextureInfo.Serialize(arc);
+ 	SerializePlayers(arc, hubload);
+ 	VRGunSeat_Serialize(arc);	// every player's gun seats: a late joiner must have them
++	TacMap_Serialize(arc, this);	// [TACMAP] who holds which spot, what ground is dangerous (p_tacbridge.cpp)
+ 	SerializeSounds(arc);
+ 	arc("sndseqlisthead", SequenceListHead);
+ 
+diff --git a/src/p_setup.cpp b/src/p_setup.cpp
+index f723fcc0..fc4ab31b 100644
+--- a/src/p_setup.cpp
++++ b/src/p_setup.cpp
+@@ -286,6 +286,7 @@ void P_BspGridReset();	// [MAPGRID] p_maputl.cpp
+ 
+ namespace EdgeGlow { void Reset(); }	// hw_edgeglow.h
+ namespace LightField { void Reset(); }	// hw_lightfield.h
++void TacMap_Reset();	// [TACMAP] p_tacbridge.cpp
+ namespace SceneLights { void Reset(); }	// hw_scenelights.h
+ namespace Beams { void Reset(); }		// hw_beams.h
+ namespace LaserSight { void Reset(); }	// p_lasersight.h
+@@ -306,6 +307,7 @@ void FLevelLocals::ClearLevelData(bool fullgc)
+ 	if (this == primaryLevel) { BeamOutlines::Reset(); FloorMats::Reset(); }		// (these hold places in it)
+ 	if (this == primaryLevel) { Shockwave_Reset(); Volumes_Reset(); Blast_Reset(); }	// [SHOCKWAVE], [VOLUMES], [BLAST]
+ 	if (this == primaryLevel) Trails_Reset();	// [TRAILS]
++	if (this == primaryLevel) TacMap_Reset();	// [TACMAP] and what was worked out about its floor
+ 	{ extern bool ShotHapticsScriptOff; ShotHapticsScriptOff = false; }	// the pack that asked asks again on the next map
+ 	VR_SuppressSticks(false);
+ 	{
+diff --git a/src/p_tick.cpp b/src/p_tick.cpp
+index edacbf17..c7cfa86f 100644
+--- a/src/p_tick.cpp
++++ b/src/p_tick.cpp
+@@ -220,6 +220,7 @@ static void P_ResetInterpolation(FLevelLocals *Level)
+ //
+ void P_BspGridUpdate(FLevelLocals *Level);	// p_maputl.cpp
+ void PerfLap(int n);	// dthinker.cpp
++void TacMap_Tick(FLevelLocals *Level);	// playsim/p_tacbridge.cpp
+ namespace LaserSight { void Tick(FLevelLocals *Level); }	// p_lasersight.h
+ void P_Ticker (void)
+ {
+@@ -320,6 +321,10 @@ void P_Ticker (void)
+ 		VRGesture_Tick(Level);	// and what the hands did that a loaded file has a name for (p_vrgesture.h)
+ 		PerfLap(3);
+ 
++		// [TACMAP] what fighters know of the level: a tic's share of it, if anybody wants it. Here so that whatever a script asks this
++		// tic is answered from one state, and never in prediction (that does not come through here).
++		if (Level == primaryLevel) TacMap_Tick(Level);
++
+ 		// [ZZ] call the WorldTick hook
+ 		Level->localEventManager->WorldTick();
+ 		PerfLap(4);
+diff --git a/src/playsim/bots/b_bot.h b/src/playsim/bots/b_bot.h
+index 1a9e6da1..9aa1ef51 100644
+--- a/src/playsim/bots/b_bot.h
++++ b/src/playsim/bots/b_bot.h
+@@ -34,6 +34,7 @@
+ #include "a_pickups.h"
+ #include "a_weapons.h"
+ #include "stats.h"
++#include "p_tacwalk.h"
+ 
+ #define FORWARDWALK		0x1900
+ #define FORWARDRUN		0x3200
+@@ -191,6 +192,7 @@ public:
+ 	void Clear ();
+ 	void Serialize(FSerializer &arc);
+ 	void Tick ();
++	void OnDestroy () override;	// [TACMAP]
+ 
+ 	//(b_think.cpp)
+ 	void WhatToGet (AActor *item);
+@@ -252,6 +254,28 @@ private:
+ 	void NewChaseDir (usercmd_t *cmd);
+ 	void TurnToAng ();
+ 	void Pitch (AActor *target);
++
++	// [TACMAP] The way to `dest` over the map of the level, when sv_tacbots is on (b_move.cpp). NOT SAVED: tickets do not outlive a load,
++	// and all machines of a netgame load together, so each bot starts with none on every one of them.
++	bool FollowWay (usercmd_t *cmd);
++	void ForgetWay ();
++	void Drive (const DVector2 &speed);
++	void FinishDrive (usercmd_t *cmd);
++	bool WorkLine (int line, usercmd_t *cmd);
++
++	Tac::Walker	TacWay;
++	int			TacTic = -1;		// when he last thought: a gap means another level or a load
++	bool		TacClear = false;	// he can walk straight to dest
++	int			TacLook = 0;		// ...and when to see to that again
++	int			TacFails = 0;		// ways that came to nothing since he last got a step further
++	int			TacStep = 0;
++	int			TacNoJump = 0;		// until then he asks for ways without jumps: he has fallen short
++	int			TacBack = 0;		// until then he steps back, for a run-up
++	int			TacBacks = 0;
++	int			TacStuck = 0;		// tics he has pushed and not moved
++	bool		TacFace = false;	// he must look where he is told: he is about to press something
++	bool		TacDrive = false;	// TacPush is set
++	DVector2	TacPush = { 0, 0 };	// what he wants added to his speed
+ };
+ 
+ 
+diff --git a/src/playsim/bots/b_move.cpp b/src/playsim/bots/b_move.cpp
+index 7fa0e0bc..93040e75 100644
+--- a/src/playsim/bots/b_move.cpp
++++ b/src/playsim/bots/b_move.cpp
+@@ -36,6 +36,11 @@
+ #include "p_spec.h"
+ #include "p_checkposition.h"
+ #include "actorinlines.h"
++#include "g_levellocals.h"
++#include "p_tacbridge.h"
++
++EXTERN_CVAR (Int, sv_tacbots)
++EXTERN_CVAR (Bool, vr_momentum)
+ 
+ static FRandom pr_botopendoor ("BotOpenDoor");
+ static FRandom pr_bottrywalk ("BotTryWalk");
+@@ -49,6 +54,8 @@ extern dirtype_t diags[4];
+ //which can be a weapon/enemy/item whatever.
+ void DBot::Roam (usercmd_t *cmd)
+ {
++	if (sv_tacbots > 0 && FollowWay (cmd))	// [TACMAP]
++		return;
+ 
+ 	if (Reachable(dest))
+ 	{ // Straight towards it.
+@@ -73,6 +80,365 @@ void DBot::Roam (usercmd_t *cmd)
+ 	}
+ }
+ 
++//==========================================================================
++//
++// [TACMAP] A bot that knows the way (p_tacmap.h).
++//
++// Roam had him walk at the thing he wants and turn at random where he could not. With the map of the level he asks for a way and
++// follows it: round corners, through doors he opens, on lifts he calls and waits for, over gaps and up ledges by a jump with a
++// run-up. While there is no map, no answer or no way, Roam does what it always did.
++//
++// He walks where he likes and looks where he likes: his legs get a push in any direction (Drive), forward and sideways as his
++// view happens to be, so he can keep his gun on an enemy while he goes for the armour.
++//
++// WHY IT STAYS IN SYNC: see Think. Nothing here reads a clock, the screen or this machine's player, and nothing is changed but his
++// own fields and cmd.
++//
++//==========================================================================
++
++#define BOTSPEED	(16.)		// about what a player makes running
++#define BOTTHRUST	(1.5625)	// what a full push adds to it in a tic
++#define BOTTHRUST_NOMOMENTUM	(BOTTHRUST * 8)	// ...and when MovePlayer lets nobody glide
++#define BOTREACH	(16.)
++
++//Alone and without vr_momentum, PlayerPawn.MovePlayer stops everybody dead each tic and pushes him eight times as hard, bots too.
++//vr_momentum is this machine's own setting, but it is only asked when there is no other machine, there as here.
++static bool BotGlides (player_t *player)
++{
++	return multiplayer || vr_momentum || player->keepmomentum;
++}
++
++void DBot::ForgetWay ()
++{
++	Tac::Map *map = TacMap_Get (Level);
++	if (map != nullptr)
++		Tac::WalkDrop (*map, TacWay);
++	TacWay = Tac::Walker ();
++	TacClear = false;
++	TacLook = TacFails = TacStep = TacNoJump = TacBack = TacBacks = TacStuck = 0;
++}
++
++//A bot that is taken out of the game must not keep his tickets: there are only so many.
++void DBot::OnDestroy ()
++{
++	if (Level != nullptr)
++		ForgetWay ();
++	Super::OnDestroy ();
++}
++
++//He wants to go this fast that way (units a tic).
++//What he has already is taken into account, or he would swing round every corner like a boat.
++void DBot::Drive (const DVector2 &speed)
++{
++	TacPush = BotGlides (player) ? speed - player->mo->Vel.XY () : speed * (BOTTHRUST / BOTTHRUST_NOMOMENTUM);
++	TacDrive = true;
++}
++
++//Once it is known where he looks: his push as forward and sideways.
++void DBot::FinishDrive (usercmd_t *cmd)
++{
++	if (!TacDrive)
++		return;
++	const double len = TacPush.Length ();
++	if (len < 0.05)
++		return;
++	//PlayerPawn.MovePlayer turns him by cmd->yaw once more before it pushes him.
++	const DAngle rel = TacPush.Angle () - player->mo->Angles.Yaw - DAngle::fromDeg (cmd->yaw * (360 / 65536.));
++	const double hard = min (1., len / BOTTHRUST) * FORWARDRUN;
++	cmd->forwardmove = (short)(rel.Cos () * hard);
++	cmd->sidemove = (short)clamp<double> (-rel.Sin () * hard, -SIDERUN, SIDERUN);
++}
++
++//Go to a line that works something and press it, or walk over it if that is how it is worked.
++//False: it is not near.
++bool DBot::WorkLine (int num, usercmd_t *cmd)
++{
++	if (num < 0 || num >= (int)Level->lines.Size ())
++		return false;
++	line_t *line = &Level->lines[num];
++	AActor *mo = player->mo;
++	const DVector2 pos = mo->Pos ().XY ();
++	if (line->backsector != nullptr && (line->activation & (SPAC_Use | SPAC_UseThrough | SPAC_Push)))
++	{
++		//The map keeps one line a door. An ordinary one can be worked from either face, and a thick one only from the near one.
++		auto off = [&] (line_t *l) { return (l->v1->fPos () + l->Delta () * 0.5 - pos).LengthSquared (); };
++		line_t *near1 = line;
++		for (line_t *o : line->backsector->Lines)
++			if (o->special == line->special && o->args[0] == line->args[0] && o->activation == line->activation && o->backsector == line->backsector && off (o) < off (near1))
++				near1 = o;
++		line = near1;
++	}
++	const DVector2 a = line->v1->fPos (), d = line->Delta ();
++	const double len2 = d.LengthSquared ();
++	if (len2 <= 0)
++		return false;
++	const double t = clamp<double> (((pos - a) | d) / len2, 0.1, 0.9);
++	const DVector2 to = a + d * t - pos;
++	const double dist = to.Length ();
++	if (dist > 384)
++		return false;
++
++	if (!(line->activation & (SPAC_Use | SPAC_UseThrough | SPAC_Push)))
++	{
++		if (!(line->activation & (SPAC_Cross | SPAC_AnyCross)))
++			return false;
++		//Over it and a little further.
++		Drive ((dist > 1 ? to.Unit () : d.Rotated90CCW ().Unit ()) * BOTSPEED);
++		return true;
++	}
++	if (dist > 1)
++		Angle = to.Angle ();
++	TacFace = true;
++	//What is worked by pushing alone wants him against it.
++	const bool push = !(line->activation & (SPAC_Use | SPAC_UseThrough));
++	if (push)
++		Drive (dist > 1 ? to.Unit () * BOTSPEED : DVector2 (0, 0));
++	else
++		Drive (dist > mo->radius + 16 ? to.Unit () * min (BOTSPEED, dist * 0.25 + 2) : DVector2 (0, 0));
++	//The use key works when it goes down, so it has to come up in between. Not while the thing is moving: a second
++	//press would send a door back, but then he is not told to work it.
++	if (dist < 64 && absangle (mo->Angles.Yaw, Angle) < DAngle::fromDeg (30.) && (Level->maptime & 7) == 0)
++		cmd->buttons |= BT_USE;
++	return true;
++}
++
++//True: his legs are taken care of. False: there is no way (yet), go on as ever.
++bool DBot::FollowWay (usercmd_t *cmd)
++{
++	using namespace Tac;
++	Tac::Map *map = TacMap_Get (Level);
++	AActor *mo = player->mo;
++	if (map == nullptr || dest == nullptr || dest == mo || mo->waterlevel >= 2 || (mo->flags & (MF_NOGRAVITY | MF_NOCLIP)) ||
++		mo->Sector->PortalGroup != dest->Sector->PortalGroup)
++	{
++		return false;
++	}
++
++	const int now = Level->maptime;
++	const V3 pos = { mo->X (), mo->Y (), mo->Z () };
++	const V3 to = { dest->X (), dest->Y (), dest->player != nullptr ? dest->floorz : dest->Z () };
++	const bool ground = mo->Z () <= mo->floorz + 2 || (mo->flags2 & MF2_ONMOBJ);
++
++	//How high and how far he jumps: up v*v/2g less the half step the engine's tics take off it, and then he still steps up.
++	Body body = TacMap_BodyOf (mo);
++	const double jumpz = Level->IsJumpingAllowed () ? mo->FloatVar (NAME_JumpZ) : 0;
++	const double gravity = max (0.1, mo->GetGravity ());
++	const double air = jumpz > 0 ? 2 * jumpz / gravity : 0;
++	body.climb = body.jump = 0;
++	if (jumpz > 0 && now >= TacNoJump)
++	{
++		body.climb = clamp (jumpz * jumpz / (2 * gravity) - jumpz / 2 + body.step - 2, 0., CLIMB);
++		if (body.climb <= body.step) body.climb = 0;
++		body.jump = clamp (air * BOTSPEED * 0.5, 0., GAP);
++	}
++
++	//He looks at an enemy he can see, else where he goes.
++	const bool watching = enemy && enemy->health > 0 && P_CheckSight (mo, enemy, 0);
++	if (watching && !(cmd->buttons & BT_ATTACK))
++		Angle = mo->AngleTo (enemy);
++
++	//Nothing in between: straight at it.
++	if (now >= TacLook)
++	{
++		Body flat = body;
++		flat.climb = flat.jump = 0;
++		TacClear = Flat (pos, to) < 1024 && fabs (to.z - pos.z) < 256 && map->Straight (pos, to, flat, true);
++		TacLook = now + 4 + (Level->PlayerNum (player) & 3);
++	}
++	if (TacClear)
++	{
++		WalkDrop (*map, TacWay);
++		TacFails = 0;
++		const DVector2 d (to.x - pos.x, to.y - pos.y);
++		if (!watching && d.LengthSquared () > 1)
++			Angle = d.Angle ();
++		//Not into somebody he only wants to be with, or to hit.
++		const double off = d.Length () - ((dest->flags & MF_SPECIAL) ? 0 : mo->radius + dest->radius + 32);
++		//Somebody not on the map stands in between: Roam finds a way round him.
++		TacStuck = ground && off > 8 && mo->Vel.XY ().LengthSquared () < 1 ? TacStuck + 1 : 0;
++		if (TacStuck > 12)
++		{
++			if (TacStuck > 40)
++				TacStuck = 0;
++			return false;
++		}
++		Drive (off > 0 ? d.Unit () * BOTSPEED : DVector2 (0, 0));
++		return true;
++	}
++
++	Query q;
++	q.from = pos;
++	q.to = to;
++	q.body = body;
++	q.mood = MOOD_SAFE;
++	q.who = TacMap_NumberOf (mo);
++	if (!deathmatch || teamplay)
++	{	//With friends about, not all of them by the same door.
++		q.team = 1 + (teamplay ? player->userinfo.GetTeam () : 0);
++		q.mood |= MOOD_APART;
++	}
++	if (!(dest->flags & MF_SPECIAL))
++		q.near1 = mo->radius + dest->radius + 16;
++
++	//The last way is for something else, far from what he wants now.
++	if (TacWay.asked >= 0 && Flat (TacWay.goal, to) > 512)
++	{
++		WalkDrop (*map, TacWay);
++		TacWay = Walker ();
++		TacFails = 0;
++	}
++	const int state = WalkAsk (*map, TacWay, q, now);
++	const Way *way = state == WAY_FOUND ? map->GetWay (TacWay.ticket) : nullptr;
++	if (way == nullptr)
++	{
++		//Nobody gets there. He leaves it: ThinkForMove looks for something else when t_roam has run out, and not for the same thing.
++		if (state == WAY_NOWAY && TacWay.wait > TICRATE && (dest->flags & MF_SPECIAL))
++			t_roam = 0;
++		return false;
++	}
++
++	auto giveUp = [&] ()
++	{
++		WalkDrop (*map, TacWay);
++		TacWay = Walker ();
++		TacBack = TacBacks = TacStuck = 0;
++		if (++TacFails >= 3)
++		{
++			TacFails = 0;
++			t_roam = 0;		//something else, then
++		}
++		return false;
++	};
++
++	const Aim aim = WalkAim (*map, TacWay, *way, pos, BOTREACH, body.step, now);
++	if (TacWay.step != TacStep)
++	{
++		TacStep = TacWay.step;
++		TacFails = TacBack = TacBacks = TacStuck = 0;
++	}
++	if (aim.over)
++	{
++		//As near as the way goes. If that is not there, it is out of his reach.
++		const bool there = Flat (pos, to) < 64 + q.near1;
++		if (way->partial || !there)
++			TacFails = 2;
++		return giveUp ();
++	}
++	if (WalkLate (TacWay, aim, pos, 6, now))
++	{
++		if (aim.kind == LK_JUMP || aim.kind == LK_CLIMB)
++			TacNoJump = now + 30*TICRATE;
++		return giveUp ();
++	}
++	//A long way is not given up because it is long.
++	if (t_roam < TICRATE)
++		t_roam = TICRATE;
++
++	const V3 ahead = WalkAhead (aim, pos, 64);
++	DVector2 dir (ahead.x - pos.x, ahead.y - pos.y);
++	const double off = dir.Length ();
++	dir = off > 0.01 ? dir / off : DVector2 (0, 0);
++	if (!watching && off > 1)
++		Angle = dir.Angle ();
++
++	//A door or a lift is in the way.
++	const Ahead mover = WalkMover (*map, aim, pos, body);
++	if (mover.state != AH_CLEAR)
++	{
++		//On a lift that is down and is to take him up he waits first: most go back up by themselves.
++		const bool rides = aim.kind == LK_LIFT && aim.at.z > pos.z && now - TacWay.since < 4*TICRATE;
++		if (mover.state == AH_SHUT && !rides && WorkLine (mover.line, cmd))
++			return true;
++		if (mover.mover == MV_LIFT)
++			Drive (DVector2 (0, 0));	//It comes. Not a step further, there may be a pit.
++		else
++			Drive (dir * (BOTSPEED / 2));	//Up to the door: it opens, or what opens it is there.
++		return true;
++	}
++
++	const DVector2 vel = mo->Vel.XY ();
++	const double along = vel | dir;
++	auto standAt = [&] (double far1) { return map->StandAt (pos.x + dir.X * far1, pos.y + dir.Y * far1, pos.z, body.radius, body.height, body.step, true); };
++
++	//Back for a run-up.
++	if (now < TacBack)
++	{
++		const Map::Stand behind = standAt (-40);
++		if (behind.ok && behind.z >= pos.z - body.step)
++		{
++			Drive (dir * -8.);
++			return true;
++		}
++		TacBack = 0;	//Not off the other side.
++	}
++	if (!ground)
++	{	//In the air. There is little to be done but to lean the right way.
++		Drive (dir * BOTSPEED);
++		return true;
++	}
++	if ((aim.kind == LK_CLIMB || aim.kind == LK_JUMP) && jumpz > 0)
++	{
++		bool jump = false, back = false;
++		const double up = aim.at.z - pos.z - body.step;
++		if (up > 0)
++		{
++			//He has to be high enough when he gets to the ledge, not before and not after: how many tics is that?
++			int tics = 0;
++			for (double z = 0, v = jumpz; z < up && v > 0 && tics < 35; ++tics) { z += v; v -= gravity; }
++			const double pace = max (along, 1.);
++			jump = along >= 4 && !standAt (pace * (tics + 1)).ok;
++			back = along < 4 && !standAt (6).ok;
++		}
++		else if (aim.kind == LK_JUMP)
++		{
++			//As late as he can. Under him is the highest floor his whole width touches, so he may go on until the last of it is past.
++			const Map::Stand s = standAt (max (along, 2.) * 1.3);
++			const bool edge = !s.ok || s.z < pos.z - body.step;
++			const double wide = max (0., Flat (aim.from, aim.at) - body.radius * 2);
++			const bool fast = along * air >= wide;
++			jump = edge && fast;
++			back = edge && !fast;
++		}
++		if (back)
++		{
++			if (++TacBacks > 4)
++			{
++				TacNoJump = now + 30*TICRATE;
++				return giveUp ();
++			}
++			TacBack = now + 14;
++			Drive (dir * -8.);
++			return true;
++		}
++		if (jump)
++			cmd->buttons |= BT_JUMP;
++		Drive (dir * BOTSPEED);
++		return true;
++	}
++
++	//Slower into a sharp corner, and where something other than walking comes next (but a jump: that wants speed).
++	double speed = BOTSPEED;
++	const double left = Flat (pos, aim.at);
++	if (!aim.last && left < 96)
++	{
++		const DVector2 in (aim.at.x - aim.from.x, aim.at.y - aim.from.y), out (aim.after.x - aim.at.x, aim.after.y - aim.at.y);
++		const double both = in.Length () * out.Length ();
++		const bool sharp = both > 1 && (in | out) < 0.7 * both;
++		if (sharp || (aim.afterKind != LK_WALK && aim.afterKind != LK_DROP && aim.afterKind != LK_JUMP && aim.afterKind != LK_CLIMB))
++			speed = clamp (left * 0.25, 4., BOTSPEED);
++	}
++	//Pushing and not moving: something stands there that is not on the map. A few tics of the old way get him round it.
++	TacStuck = vel.LengthSquared () < 1 && !(mo->Vel.Z) ? TacStuck + 1 : TacStuck > 12 ? TacStuck : 0;
++	if (TacStuck > 12)
++	{
++		if (++TacStuck > 60)
++			TacStuck = 0;
++		return false;
++	}
++	Drive (dir * speed);
++	return true;
++}
++
+ bool DBot::Move (usercmd_t *cmd)
+ {
+ 	double tryx, tryy;
+@@ -331,7 +697,7 @@ void DBot::TurnToAng ()
+ 	{
+ 		if (GetBotInfo(player->ReadyWeapon).flags & BIF_BOT_EXPLOSIVE)
+ 		{
+-			if (t_roam && !missile)
++			if (t_roam && !missile && !TacFace)
+ 			{ //Keep angle that where when shot where decided.
+ 				return;
+ 			}
+diff --git a/src/playsim/bots/b_think.cpp b/src/playsim/bots/b_think.cpp
+index 66106ee7..85d20512 100644
+--- a/src/playsim/bots/b_think.cpp
++++ b/src/playsim/bots/b_think.cpp
+@@ -34,6 +34,9 @@
+ #include "d_event.h"
+ #include "d_player.h"
+ #include "actorinlines.h"
++#include "p_tacbridge.h"
++
++EXTERN_CVAR (Int, sv_tacbots)
+ 
+ static FRandom pr_botmove ("BotMove");
+ 
+@@ -45,6 +48,22 @@ void DBot::Think ()
+ 
+ 	memset (cmd, 0, sizeof(*cmd));
+ 
++	// [TACMAP] A bot is a thinker like any other: EVERY machine of a netgame runs all of them, each tic, and nobody sends his command to
++	// the others. So all he goes by must be the same everywhere. The map of the level promises that (p_tacmap.h), ready or not on the same
++	// tic; the rest is his own state, the level's tics and the server's sv_tacbots. All he does with it goes into cmd.
++	TacDrive = TacFace = false;
++	if (sv_tacbots > 0)
++	{
++		TacMap_Want (Level);
++		if (Level->maptime != TacTic + 1 || player->mo->health <= 0) ForgetWay ();
++		TacTic = Level->maptime;
++	}
++	else if (TacTic >= 0)
++	{	// turned off in the middle of it
++		ForgetWay ();
++		TacTic = -1;
++	}
++
+ 	if (enemy && enemy->health <= 0)
+ 		enemy = nullptr;
+ 
+@@ -67,6 +86,7 @@ void DBot::Think ()
+ 			cmd->pitch = -32767;
+ 		actor->Angles.Yaw = oldyaw + DAngle::fromDeg(cmd->yaw * (360 / 65536.f));
+ 		actor->Angles.Pitch = oldpitch - DAngle::fromDeg(cmd->pitch * (360 / 65536.f));
++		FinishDrive (cmd);
+ 	}
+ 
+ 	if (t_active)	t_active--;
+diff --git a/src/playsim/p_enemy.cpp b/src/playsim/p_enemy.cpp
+index cbaa7e11..ab1f05ae 100644
+--- a/src/playsim/p_enemy.cpp
++++ b/src/playsim/p_enemy.cpp
+@@ -40,6 +40,8 @@
+ #include "p_local.h"
+ #include "p_maputl.h"
+ #include "p_spec.h"
++#include "p_tacbridge.h"
++#include "p_tacwalk.h"
+ #include "shadowinlines.h"
+ #include "teaminfo.h"
+ #include "vm.h"
+@@ -74,6 +76,10 @@ static FRandom pr_enemystrafe("EnemyStrafe");
+ CVAR(Bool, nomonsterinterpolation, false, CVAR_GLOBALCONFIG|CVAR_ARCHIVE)
+ CVAR(Int, sv_dropstyle, 0, CVAR_SERVERINFO | CVAR_ARCHIVE);
+ 
++// [TACMAP] Who of the engine's own uses the map of the level (p_tacmap.h). The host's word goes for everybody: it changes the game.
++CVAR(Int, sv_tacfoes, 0, CVAR_SERVERINFO | CVAR_ARCHIVE)	// monsters. 0: as ever. 1: they find their way to you. 2: and fight together
++CVAR(Int, sv_tacbots, 0, CVAR_SERVERINFO | CVAR_ARCHIVE)	// bots (bots/b_move.cpp). 1: they find their way. 0: the old wandering, and old demos with bots in them
++
+ //
+ // P_NewChaseDir related LUT.
+ //
+@@ -2348,6 +2354,543 @@ nosee:
+ 	return 0;
+ }
+ 
++//=============================================================================
++//
++// [TACMAP] Monsters that know the level (p_tacmap.h).
++//
++// sv_tacfoes 0, as it comes: monsters walk straight at you and turn at random when they cannot, as ever. Nothing below runs.
++//            1: one whose straight walk is blocked asks for a way and follows it.
++//            2: also, those that shoot fight together: some shoot from cover while others come in by another door.
++//
++// THE WALKING IS THE ENGINE'S OWN. This only picks which of the eight directions; P_SmartMove takes the step, opens the doors and
++// says no at a ledge, so a mod's monster is stopped by what always stopped him. Attacks are not touched either: movecount runs down
++// as it does when he wanders, and A_DoChase decides.
++//
++// What is known of each monster is kept here in a list by his number and not in AActor: at most TACFOES of them are in it, those
++// nearest to a player. The list is a thinker, so that it comes and goes with the level. NOTHING OF IT IS SAVED: way tickets do not
++// outlive a load, and he who has none asks again. Every machine of a netgame loads together, so all of them forget together.
++//
++// In sync, because only monsters' states and tics drive it, which every machine runs; the list is a plain array in the order the
++// monsters thought in; and where dice are thrown they are the game's.
++//
++//=============================================================================
++
++enum
++{
++	TACFOES = 24,				// so many of them may hold tickets at once
++	TACFOE_TEAM = 0x466f65,		// their number for claims and threats. Not one a script would pick by chance
++	TACFOE_SQUAD = 4,			// to a squad
++	TACFOE_PLACES = 8,			// ...and two squads to a player
++	TACFOE_PICK = 17,			// tics from one choosing of the nearest to the next
++	TACFOE_FORGET = 140,		// tics without a step before he loses his place
++};
++
++enum ETacCannot { TACNO_DOORS = 1, TACNO_LIFTS = 2 };	// what he turned out not to be able to work
++enum ETacMode { TACM_NONE, TACM_COVER, TACM_FLANK, TACM_PRESS };
++
++struct FTacFoe
++{
++	int Who = 0;
++	double Dist = 0;			// to the nearest player, when he last took a step
++	int Seen = 0;				// ...and when that was
++	Tac::Walker Walk;
++	bool Clear = true;			// he can walk straight to his target
++	int LookAgain = 0;			// when to find that out again
++	int GiveWay = 0;			// until then he walks the old way: something that is not on the map stands in his
++	int Blocked = 0;
++	int Cannot = 0, CannotUntil = 0;
++
++	// fighting together
++	bool Shooter = false;		// he shoots, and at a player
++	int Target = 0;				// that player's number
++	Tac::V3 At, TargetAt;
++	int Health = 0;
++	int Place = -1;				// 0 to 7 of those about his target, -1 none
++	int Mode = TACM_NONE, ModeUntil = 0;
++	int Flank = Tac::NONE;
++	Tac::Spot Spot;
++	Tac::V3 SpotFor;			// where his target was when he chose it
++	int SpotUntil = 0;
++};
++
++class DTacFoes : public DThinker
++{
++	DECLARE_CLASS(DTacFoes, DThinker)
++public:
++	static const int DEFAULT_STAT = STAT_ACTORMOVER;	// after all monsters
++	void Construct() {}
++	void Tick() override;
++	void OnDestroy() override;
++	bool Chase(AActor *actor);
++	static DTacFoes *Get(FLevelLocals *Level);
++
++private:
++	struct Near { int Who; double Dist; int Seen; };
++	std::vector<Near> Nearest;	// this round's, nearest first, at most TACFOES; of two as near the one who thought first
++	std::vector<FTacFoe> Foes;
++	int Asks = 0;				// questions left this tic
++	int Spots = 0;
++
++	void Note(int who, double dist, int seen);
++	FTacFoe *Find(int who);
++	void Forget(Tac::Map *map, FTacFoe &f);
++	void LeaveSquad(Tac::Map *map, FTacFoe &f);
++	void Pick(Tac::Map *map);
++	void Squads(Tac::Map *map);
++	bool Fight(Tac::Map *map, FTacFoe &f, AActor *actor, const Tac::Body &body, bool &moved);
++	int GoTo(Tac::Map *map, FTacFoe &f, AActor *actor, const Tac::Query &q);
++	void NewGoal(Tac::Map *map, FTacFoe &f);
++	int Follow(Tac::Map *map, FTacFoe &f, AActor *actor, Tac::Walker &w, const Tac::Way &way, const Tac::Body &body);
++	bool Step(FTacFoe &f, AActor *actor, const DVector2 &to);
++	void Stand(AActor *actor, bool face);
++
++	static DTacFoes *Current;	// the one found last. Only a short cut: OnDestroy clears it
++};
++
++IMPLEMENT_CLASS(DTacFoes, false, false)
++
++DTacFoes *DTacFoes::Current = nullptr;
++
++DTacFoes *DTacFoes::Get(FLevelLocals *Level)
++{
++	if (Current != nullptr && Current->Level == Level) return Current;
++	auto it = Level->GetThinkerIterator<DTacFoes>(NAME_None, DEFAULT_STAT);	// one that came with a saved game
++	Current = it.Next();
++	if (Current == nullptr) Current = Level->CreateThinker<DTacFoes>();
++	return Current;
++}
++
++void DTacFoes::OnDestroy()
++{
++	if (Current == this) Current = nullptr;
++	Super::OnDestroy();
++}
++
++static Tac::V3 TacPos(AActor *a)
++{
++	return { a->X(), a->Y(), a->Z() };
++}
++
++// Where one has to walk to get at him: a flying one's own height is nowhere to stand.
++static Tac::V3 TacFeet(AActor *a)
++{
++	return { a->X(), a->Y(), a->player != nullptr && a->Z() < a->floorz + 128 ? a->floorz : min<double>(a->Z(), a->floorz + 24) };
++}
++
++void DTacFoes::Forget(Tac::Map *map, FTacFoe &f)
++{
++	if (map != nullptr)
++	{
++		Tac::WalkDrop(*map, f.Walk);
++		LeaveSquad(map, f);
++	}
++	f.Walk = Tac::Walker();
++}
++
++// He means to go somewhere else than he did: what he asked for is no use to him, and he need not wait to ask again.
++void DTacFoes::NewGoal(Tac::Map *map, FTacFoe &f)
++{
++	Tac::WalkDrop(*map, f.Walk);
++	f.Walk = Tac::Walker();
++}
++
++void DTacFoes::LeaveSquad(Tac::Map *map, FTacFoe &f)
++{
++	if (f.Mode != TACM_NONE) NewGoal(map, f);
++	if (f.Place >= 0) map->Release(TACFOE_TEAM, f.Who);
++	if (f.Flank != Tac::NONE) map->DropFlank(f.Flank);
++	f.Flank = Tac::NONE;
++	f.Place = -1;
++	f.Mode = TACM_NONE;
++	f.Spot = Tac::Spot();
++}
++
++FTacFoe *DTacFoes::Find(int who)
++{
++	for (auto &f : Foes) if (f.Who == who) return &f;
++	return nullptr;
++}
++
++void DTacFoes::Note(int who, double dist, int seen)
++{
++	for (auto it = Nearest.begin(); it != Nearest.end(); ++it)
++	{
++		if (it->Who == who) { Nearest.erase(it); break; }
++	}
++	size_t at = Nearest.size();
++	while (at > 0 && Nearest[at - 1].Dist > dist) --at;
++	if (at >= TACFOES) return;
++	Nearest.insert(Nearest.begin() + at, { who, dist, seen });
++	if (Nearest.size() > TACFOES) Nearest.pop_back();
++}
++
++// The nearest take their places in the list, the others lose theirs and what they held.
++void DTacFoes::Pick(Tac::Map *map)
++{
++	const int now = Level->maptime;
++	size_t keep = 0;
++	for (size_t i = 0; i < Foes.size(); ++i)
++	{
++		bool in = false;
++		for (auto &n : Nearest) if (n.Who == Foes[i].Who) { in = true; break; }
++		if (!in) { Forget(map, Foes[i]); continue; }
++		if (keep != i) Foes[keep] = std::move(Foes[i]);
++		++keep;
++	}
++	Foes.resize(keep);
++	for (auto &n : Nearest)
++	{
++		if (Find(n.Who) != nullptr) continue;
++		FTacFoe f;
++		f.Who = n.Who; f.Dist = n.Dist; f.Seen = n.Seen;
++		Foes.push_back(f);
++	}
++	// The next round starts with those who are in it, or one who is shooting just now would lose his way for it.
++	Nearest.clear();
++	for (auto &f : Foes) if (now - f.Seen < TACFOE_FORGET) Note(f.Who, f.Dist, f.Seen);
++}
++
++// Who fights with whom. Those who have a place keep it, the free ones go to the next in the list.
++void DTacFoes::Squads(Tac::Map *map)
++{
++	struct About { int Target; unsigned Taken; };
++	std::vector<About> about;
++	auto of = [&](int target) -> About &
++	{
++		for (auto &a : about) if (a.Target == target) return a;
++		about.push_back({ target, 0 });
++		return about.back();
++	};
++	const int now = Level->maptime;
++	for (auto &f : Foes)
++	{
++		if (f.Place < 0) continue;
++		const double d = Tac::Flat(f.At, f.TargetAt);
++		About &a = of(f.Target);
++		if (sv_tacfoes < 2 || !f.Shooter || d > 1536 || now - f.Seen >= TACFOE_FORGET || (a.Taken & (1u << f.Place))) LeaveSquad(map, f);
++		else a.Taken |= 1u << f.Place;
++	}
++	if (sv_tacfoes < 2) return;
++	for (auto &f : Foes)
++	{
++		if (f.Place >= 0 || !f.Shooter || now - f.Seen >= TACFOE_PICK * 2 || Tac::Flat(f.At, f.TargetAt) > 1280) continue;
++		About &a = of(f.Target);
++		for (int p = 0; p < TACFOE_PLACES; ++p)
++		{
++			if (a.Taken & (1u << p)) continue;
++			a.Taken |= 1u << p;
++			f.Place = p; f.Mode = TACM_NONE;
++			break;
++		}
++	}
++	// The ground about him is under fire: whoever plans a way at them reckons with it.
++	for (auto &a : about)
++	{
++		if (!a.Taken) continue;
++		for (auto &f : Foes)
++		{
++			if (f.Place < 0 || f.Target != a.Target) continue;
++			map->AddThreat(TACFOE_TEAM, f.TargetAt, 768, 250, TACFOE_PICK * 2);
++			break;
++		}
++	}
++}
++
++void DTacFoes::Tick()
++{
++	Super::Tick();
++	Tac::Map *map = TacMap_Get(Level);
++	if (sv_tacfoes <= 0)
++	{	// turned off in the middle of it
++		for (auto &f : Foes) Forget(map, f);
++		Destroy();
++		return;
++	}
++	TacMap_Want(Level);
++	Asks = 2; Spots = 1;
++	if (Level->maptime % TACFOE_PICK == 0)
++	{
++		Pick(map);
++		if (map != nullptr) Squads(map);
++	}
++}
++
++// He stays where he is on purpose. movecount goes on running, for an attack waits for it.
++void DTacFoes::Stand(AActor *actor, bool face)
++{
++	actor->movedir = DI_NODIR;
++	if (--actor->movecount < 0) actor->movecount = pr_trywalk() & 15;
++	if (face && actor->target != nullptr) A_FaceTarget(actor);
++}
++
++// One step of his own towards there. False: he had better walk the old way for a while.
++bool DTacFoes::Step(FTacFoe &f, AActor *actor, const DVector2 &to)
++{
++	const DVector2 delta = to - actor->Pos().XY();
++	if (delta.LengthSquared() < 1) { Stand(actor, false); return true; }
++	const double angle = delta.Angle().Normalized360().Degrees();
++	const int best = int(angle / 45 + 0.5) & 7;
++	const int side = deltaangle(DAngle::fromDeg(best * 45.), DAngle::fromDeg(angle)) >= nullAngle ? 1 : 7;
++	int dirs[4], n = 0;
++	// The way he goes already, if it is nearly right: he would turn left and right at every step otherwise.
++	if (actor->movedir < 8 && absangle(DAngle::fromDeg(actor->movedir * 45.), DAngle::fromDeg(angle)) <= DAngle::fromDeg(30.)) dirs[n++] = actor->movedir;
++	for (int d : { best, (best + side) & 7, (best + 8 - side) & 7 })
++	{
++		if (n == 0 || dirs[0] != d) dirs[n++] = d;
++	}
++	for (int i = 0; i < n; ++i)
++	{
++		actor->movedir = dirs[i];
++		if (!P_SmartMove(actor)) continue;
++		if (--actor->movecount < 0) actor->movecount = pr_trywalk() & 15;
++		f.Blocked = 0;
++		return true;
++	}
++	// Somebody stands there, as a rule one of his own, or a door has only begun to open. He waits a little.
++	if (++f.Blocked < 4) { Stand(actor, false); return true; }
++	f.Blocked = 0;
++	f.GiveWay = Level->maptime + 20;
++	return false;
++}
++
++// On along his way. 1: he has done his moving. 2: somebody is in the way, he goes round him the old way and then on. 0: he is at the end
++// of it. -1: it does not work.
++int DTacFoes::Follow(Tac::Map *map, FTacFoe &f, AActor *actor, Tac::Walker &w, const Tac::Way &way, const Tac::Body &body)
++{
++	const int now = Level->maptime;
++	const Tac::V3 pos = TacPos(actor);
++	const double reach = max(16., actor->Speed * 0.8 + 4);
++	const Tac::Aim aim = Tac::WalkAim(*map, w, way, pos, reach, body.step, now);
++	if (aim.over) return 0;
++
++	auto cannot = [&](int what)
++	{
++		f.Cannot |= what; f.CannotUntil = now + 20 * TICRATE;
++		f.GiveWay = now + 10;
++		return -1;
++	};
++	const Tac::Ahead ahead = Tac::WalkMover(*map, aim, pos, body);
++	// (a lift that waits at the bottom before it goes up again is not at rest: it still has its thinker, and he is on it or beside it)
++	const bool waits = ahead.mover == Tac::MV_LIFT && ahead.sector >= 0 && ahead.sector < (int)Level->sectors.Size() && Level->sectors[ahead.sector].floordata != nullptr;
++	if (ahead.state == Tac::AH_MOVING || (ahead.state == Tac::AH_SHUT && waits)) { Stand(actor, false); return Tac::WalkLate(w, aim, pos, 0.5, now) ? cannot(ahead.mover == Tac::MV_LIFT ? TACNO_LIFTS : TACNO_DOORS) : 1; }
++	if (ahead.state == Tac::AH_SHUT)
++	{
++		// A lift is worked by walking over a line or by a switch, and he looks for neither. A door he walks up to, and P_Move uses it.
++		if (ahead.mover == Tac::MV_LIFT) return cannot(TACNO_LIFTS);
++		line_t *line = ahead.line >= 0 && ahead.line < (int)Level->lines.Size() ? &Level->lines[ahead.line] : nullptr;
++		if (line == nullptr || actor->flags6 & MF6_NOTRIGGER ||
++			!(((actor->flags4 & MF4_CANUSEWALLS) && P_TestActivateLine(line, actor, 0, SPAC_Use)) ||
++			((actor->flags2 & MF2_PUSHWALL) && P_TestActivateLine(line, actor, 0, SPAC_Push)))) return cannot(TACNO_DOORS);
++	}
++	// He takes a step every few tics only, how few his states say: reckoned as one in four, and WalkLate allows three times that.
++	if (Tac::WalkLate(w, aim, pos, actor->Speed / 4, now)) { f.GiveWay = now + TICRATE; return -1; }
++	const Tac::V3 to = Tac::WalkAhead(aim, pos, max(64., reach * 2));
++	return Step(f, actor, DVector2(to.x, to.y)) ? 1 : 2;
++}
++
++// To a place, by a way that is asked for. 1: he has moved. 0: he has to wait for the answer (or for whoever stands in his way). -1: he does
++// not get there, or no nearer than he is.
++int DTacFoes::GoTo(Tac::Map *map, FTacFoe &f, AActor *actor, const Tac::Query &q)
++{
++	const int state = Tac::WalkAsk(*map, f.Walk, q, Level->maptime, &Asks);
++	const Tac::Way *way = state == Tac::WAY_FOUND ? map->GetWay(f.Walk.ticket) : nullptr;
++	if (way == nullptr) return state == Tac::WAY_NOWAY && f.Walk.wait > TICRATE ? -1 : 0;
++	const int did = Follow(map, f, actor, f.Walk, *way, q.body);
++	if (did > 0) return did == 1 ? 1 : 0;
++	Tac::WalkDrop(*map, f.Walk);
++	if (did == 0)
++	{	// As near as he gets by it, and still no straight walk. Off with him the old way before he asks the same again.
++		f.GiveWay = Level->maptime + TICRATE;
++		f.LookAgain = Level->maptime;
++	}
++	return -1;
++}
++
++// Together. True: this was his turn; false: let him go for his target as at 1.
++bool DTacFoes::Fight(Tac::Map *map, FTacFoe &f, AActor *actor, const Tac::Body &body, bool &moved)
++{
++	const int now = Level->maptime;
++	const Tac::V3 pos = f.At, to = f.TargetAt;
++	moved = false;
++
++	if (f.Mode == TACM_NONE || now >= f.ModeUntil)
++	{
++		if (f.Flank != Tac::NONE) { map->DropFlank(f.Flank); f.Flank = Tac::NONE; }
++		const bool wasCover = f.Mode == TACM_COVER;
++		f.Spot = Tac::Spot();
++		if (wasCover)
++		{	// He has shot from there long enough. Forward a little, then another place: while he moves the others shoot.
++			map->Release(TACFOE_TEAM, f.Who);
++			f.Mode = TACM_PRESS; f.ModeUntil = now + 2 * TICRATE;
++			NewGoal(map, f);
++		}
++		else
++		{
++			f.Mode = TACM_COVER; f.ModeUntil = now + 8 * TICRATE;
++			if (f.Place % TACFOE_SQUAD >= 2 && Asks > 0)
++			{	// Two of the four come in by another way than the one their first man faces him from.
++				Tac::V3 front = pos;
++				for (auto &o : Foes) if (o.Place == f.Place - f.Place % TACFOE_SQUAD && o.Target == f.Target) { front = o.At; break; }
++				--Asks;
++				f.Flank = map->AskFlank(pos, to, front, body, TACFOE_TEAM, f.Who);
++				if (f.Flank != Tac::NONE)
++				{
++					NewGoal(map, f);
++					f.Mode = TACM_FLANK; f.ModeUntil = now + 25 * TICRATE;
++				}
++			}
++		}
++	}
++
++	if (f.Mode == TACM_PRESS) return false;
++
++	if (f.Mode == TACM_FLANK)
++	{
++		const Tac::FlankPlan *plan = map->GetFlank(f.Flank);
++		if (plan != nullptr && plan->state == Tac::WAY_WORKING) return false;
++		int did = -1;
++		if (plan != nullptr && plan->ok && !plan->way.steps.empty())
++		{
++			if (f.Walk.since == 0) Tac::WalkStart(*map, f.Walk, plan->way, pos, body, now);
++			did = Follow(map, f, actor, f.Walk, plan->way, body);
++		}
++		if (did > 0) { moved = did == 1; return true; }
++		map->DropFlank(f.Flank); f.Flank = Tac::NONE;
++		f.Walk = Tac::Walker();
++		// He is in: at him. Or there was no such way: then he shoots from cover like the others.
++		f.Mode = did == 0 ? TACM_PRESS : TACM_COVER;
++		f.ModeUntil = now + (did == 0 ? 6 : 8) * TICRATE;
++		return false;
++	}
++
++	// COVER
++	if (f.Spot.ok && Tac::Flat(f.SpotFor, to) > 256) { f.Spot = Tac::Spot(); f.SpotUntil = 0; }
++	if (!f.Spot.ok)
++	{
++		if (now < f.SpotUntil || Spots <= 0) return false;
++		--Spots;
++		Tac::SpotQuery q;
++		q.around = pos; q.furthest = 512; q.body = body; q.self = pos;
++		q.want = Tac::SP_COVER | Tac::SP_SEES | Tac::SP_FREE | Tac::SP_NOHURT;
++		q.foes.push_back(to);
++		q.aim = to; q.aimLo = 160; q.aimHi = 1280;
++		q.team = TACFOE_TEAM; q.who = f.Who;
++		const Tac::Spot spot = map->FindSpot(q);
++		if (!spot.ok || !map->ClaimSpot(TACFOE_TEAM, f.Who, spot.at, 10 * TICRATE))
++		{	// nothing to hide behind here
++			f.Mode = TACM_PRESS; f.ModeUntil = now + 3 * TICRATE;
++			return false;
++		}
++		f.Spot = spot; f.SpotFor = to;
++		NewGoal(map, f);
++	}
++	// Round a corner he shows himself two seconds and hides two. Two at a time do it in turn.
++	const bool out = (f.Spot.cover & Tac::CV_CORNER) && (((now / (2 * TICRATE)) + f.Place) & 1);
++	const Tac::V3 &there = out ? f.Spot.peek : f.Spot.at;
++	const double off = Tac::Flat(pos, there);
++	if (off <= max(12., actor->Speed)) { Stand(actor, true); moved = true; return true; }
++	if (off < 256 && map->Straight(pos, there, body, true))
++	{
++		moved = Step(f, actor, DVector2(there.x, there.y));
++		return true;
++	}
++	Tac::Query q;
++	q.from = pos; q.to = there; q.body = body; q.team = TACFOE_TEAM; q.who = f.Who;
++	q.mood = Tac::MOOD_SAFE | Tac::MOOD_APART;
++	const int did = GoTo(map, f, actor, q);
++	moved = did > 0;
++	if (did >= 0) return true;
++	map->Release(TACFOE_TEAM, f.Who);
++	f.Spot = Tac::Spot();
++	f.Mode = TACM_PRESS; f.ModeUntil = now + 3 * TICRATE;
++	NewGoal(map, f);
++	return false;
++}
++
++// He is about to take a step after his target. True: he has taken it (or stands where he is on purpose).
++bool DTacFoes::Chase(AActor *actor)
++{
++	AActor *target = actor->target;
++	// Left as they are: who flies or swims, who walks a path the mapper laid, who is afraid, who strafes, and the bosses.
++	if (target == nullptr || actor->player != nullptr || actor->Speed <= 0 || actor->radius > 64 ||
++		(actor->flags & (MF_FLOAT | MF_NOGRAVITY | MF_NOCLIP)) || (actor->flags4 & MF4_FRIGHTENED) || (target->flags8 & MF8_FRIGHTENING) ||
++		(actor->flags2 & (MF2_BOSS | MF2_DORMANT | MF2_CANTLEAVEFLOORPIC | MF2_BLASTED)) || actor->strafecount ||
++		(actor->goal != nullptr && (actor->goal == target || (actor->flags5 & MF5_CHASEGOAL))) ||
++		(target->player != nullptr && (target->player->cheats & CF_FRIGHTENING)) ||
++		actor->Sector->PortalGroup != target->Sector->PortalGroup)
++	{
++		return false;
++	}
++
++	double dist = 1e30;
++	for (unsigned i = 0; i < MAXPLAYERS; ++i)
++	{
++		if (!Level->PlayerInGame(i)) continue;
++		AActor *mo = Level->Players[i]->mo;
++		if (mo != nullptr && mo->health > 0) dist = min(dist, actor->Distance2D(mo));
++	}
++	const int who = TacMap_NumberOf(actor), now = Level->maptime;
++	if (who == 0) return false;		// something of this machine's own only
++	Note(who, dist, now);
++	FTacFoe *f = Find(who);
++	if (f == nullptr) return false;
++	f->Seen = now; f->Dist = dist;
++
++	Tac::Map *map = TacMap_Get(Level);
++	if (map == nullptr) return false;
++
++	const Tac::V3 pos = TacPos(actor), to = TacFeet(target);
++	const int lost = f->Health - actor->health;
++	f->Health = actor->health;
++	f->At = pos; f->TargetAt = to;
++	f->Shooter = target->player != nullptr && actor->MissileState != nullptr && !(actor->flags & MF_FRIENDLY);
++	const int number = TacMap_NumberOf(target);
++	if (f->Target != number)
++	{
++		LeaveSquad(map, *f);
++		f->Target = number;
++	}
++	if (now >= f->CannotUntil) f->Cannot = 0;
++	if (now < f->GiveWay) return false;
++
++	Tac::Body body = TacMap_BodyOf(actor);
++	body.climb = body.jump = 0;
++	if (!(actor->flags & MF_DROPOFF)) body.drop = min(body.drop, actor->MaxDropOffHeight);	// P_TryMove stops him at more
++	if (f->Cannot & TACNO_DOORS) body.doors = false;
++	if (f->Cannot & TACNO_LIFTS) body.lifts = false;
++
++	if (sv_tacfoes >= 2 && f->Place >= 0)
++	{
++		if (lost > 0)
++		{	// Hit. That is bad ground, and he has been seen there.
++			map->AddHurt(TACFOE_TEAM, pos, lost);
++			if (f->Mode == TACM_COVER && f->Spot.ok) { f->Spot = Tac::Spot(); f->SpotUntil = now + 10; }
++		}
++		bool moved = false;
++		if (Fight(map, *f, actor, body, moved)) return moved;
++		if (now < f->GiveWay) return false;
++	}
++
++	if (now >= f->LookAgain)
++	{
++		f->Clear = Tac::Flat(pos, to) < 2048 && map->Straight(pos, to, body, true);
++		f->LookAgain = now + 8 + (who & 3);		// not all of them on the same tic
++	}
++	if (f->Clear)
++	{	// nothing in the way: as ever
++		if (f->Mode != TACM_FLANK) Tac::WalkDrop(*map, f->Walk);
++		return false;
++	}
++	if (f->Mode == TACM_FLANK) return false;	// his way round is being worked out
++
++	Tac::Query q;
++	q.from = pos; q.to = to; q.body = body; q.who = who;
++	q.mood = Tac::MOOD_WIDE;
++	q.near1 = actor->radius + target->radius;
++	if (sv_tacfoes >= 2 && !(actor->flags & MF_FRIENDLY)) { q.team = TACFOE_TEAM; q.mood |= Tac::MOOD_APART; }
++	return GoTo(map, *f, actor, q) > 0;
++}
++
+ //=============================================================================
+ //
+ // A_Chase
+@@ -2684,7 +3227,12 @@ void A_DoChase (AActor *actor, bool fastchase, FState *meleestate, FState *missi
+ 		FTextureID oldFloor = actor->floorpic;
+ 
+ 		// chase towards player
+-		if ((--actor->movecount < 0 && !(flags & CHF_NORANDOMTURN)) || (!P_SmartMove(actor) && !(flags & CHF_STOPIFBLOCKED)))
++		// [TACMAP] or, when that is turned on and there is something in the way, along a way that was found for him. A monster whose states
++		// forbid him to turn by himself is left alone.
++		if (sv_tacfoes > 0 && !actor->IsClientSide() && !fastchase && !(flags & (CHF_NORANDOMTURN | CHF_STOPIFBLOCKED)) && DTacFoes::Get(actor->Level)->Chase(actor))
++		{
++		}
++		else if ((--actor->movecount < 0 && !(flags & CHF_NORANDOMTURN)) || (!P_SmartMove(actor) && !(flags & CHF_STOPIFBLOCKED)))
+ 		{
+ 			P_NewChaseDir(actor);
+ 		}
+diff --git a/wadsrc/static/zscript.txt b/wadsrc/static/zscript.txt
+index a4fa3ea7..d3756e14 100644
+--- a/wadsrc/static/zscript.txt
++++ b/wadsrc/static/zscript.txt
+@@ -333,6 +333,8 @@ version "5.0.0"
+ #include "zscript/aircone.zs"	// [AIRCONE] cones of light in the air
+ #include "zscript/smoke.zs"		// [SMOKE] smoke and ground mist
+ #include "zscript/lightfield.zs"	// [LIGHTFIELD] standing light on every surface
++#include "zscript/tacmap.zs"	// [TACMAP] the level as somebody who fights in it knows it
++#include "zscript/actors/shared/tacfoe.zs"	// [TACMAP] the same for a monster moved by its own script
+ #include "zscript/blast.zs"	// [BLAST] for mods that light explosions themselves
+ #include "zscript/rs_headcrouch.zs"
+ #include "zscript/rs_twohand.zs"

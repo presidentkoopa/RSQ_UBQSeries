@@ -139,8 +139,7 @@ extend class RSQCO_Marine
 		mxDone = false; mxCounted = false; mxStroked = false;
 		mxNth = 0;
 		mxEnd = level.maptime + MX_LONGEST;
-		Sound snd = "skeleton/swing";
-		if (MeleeHasPack()) snd = "rsqml/swing";
+		Sound snd = MeleeSnd("swing", "skeleton/swing");
 		A_StartSound(snd, CHAN_AUTO);
 		MxStand(v);
 		return true;
@@ -182,14 +181,10 @@ extend class RSQCO_Marine
 			if (!last) { mxDone = true; mlTic = now + ML_EVERY; }               // dead before the run was over: no more blows
 		}
 		Sound snd = "skeleton/melee";
-		if (MeleeHasPack())
-		{
-			if (!run) snd = "rsqml/uppercut";                                   // (its SNDINFO: "the kick")
-			else if (nth == 0) snd = "rsqml/jab1";
-			else if (nth == 2) snd = "rsqml/jab3";
-			else if (Gun().muzzle < 25.0) snd = "rsqml/whip";                   // a pistol's whip, a long gun's butt
-			else snd = "rsqml/buttshove";
-		}
+		if (!run) snd = MeleeSnd("uppercut", "skeleton/melee");                 // (its SNDINFO: "the kick")
+		else if (nth == 0) snd = MeleeSnd("jab1", "skeleton/melee");
+		else if (nth == 2) snd = MeleeSnd("jab3", "skeleton/melee");
+		else snd = MeleeSnd(Gun().muzzle < 25.0 ? "whip" : "buttshove", "skeleton/melee");      // a pistol's whip, a long gun's butt
 		A_StartSound(snd, CHAN_WEAPON);
 		if (mxWhat == MX_ROUND) nMxRound++;
 		else if (run) { if (last) nMxRun++; }
@@ -230,10 +225,11 @@ extend class RSQCO_Marine
 		if ((cvFight != null && !cvFight.GetBool()) || holdFire || level.MapName.Left(5) ~== "RSQAR" || HallNoGuns()) return false;
 		Actor v = null;
 		double near = 0;
-		let it = BlockThingsIterator.Create(self, 192.0);
-		for (int n = 0; n < 500 && it.Next(); n++)
+		Array<Actor> about;
+		hand.MobsBy(self, 192.0, about);                        // (handler.zs)
+		for (int n = 0; n < about.Size(); n++)
 		{
-			Actor mo = it.thing;
+			Actor mo = about[n];
 			if (mo == null || mo.target == null || mo == ucAir || !MeleeNear(mo, ML_REACH)) continue;      // (asleep: he does not start it)
 			if (abs(DeltaAngle(body.chestYaw, AngleTo(mo))) < MX_BACK || TandemHeld(mo)) continue;
 			double far = Distance2D(mo);
@@ -344,10 +340,11 @@ extend class RSQCO_Marine
 		}
 		if (((now + born) & 3) != 3 || now < bkNext || now < shieldUntil || !BkWanted() || !MxFree()) return false;
 		Actor v = null;
-		let it = BlockThingsIterator.Create(self, 192.0);
-		for (int n = 0; n < 500 && v == null && it.Next(); n++)
+		Array<Actor> about;
+		hand.MobsBy(self, 192.0, about);                        // (handler.zs)
+		for (int n = 0; n < about.Size() && v == null; n++)
 		{
-			Actor mo = it.thing;
+			Actor mo = about[n];
 			if (mo == null || mo.target != self || mo.MeleeState == null || !Hostile(mo)) continue;
 			int clawTics = ClawIn(mo);
 			if (clawTics < BK_LATE || clawTics > BK_EARLY) continue;
@@ -386,7 +383,7 @@ extend class RSQCO_Marine
 		body.Bend(1.0);                                                                                           // it goes through him into his knees
 		Sound snd = "misc/chat2";
 		if (bkShield) snd = "ssq/block";
-		else if (MeleeHasPack()) snd = "rsqml/guard";
+		else snd = MeleeSnd("guard", "misc/chat2");
 		A_StartSound(snd, CHAN_BODY, CHANF_OVERLAP);
 		int through = (source.bBoss || source.Mass >= BK_HEAVY) ? damage / 2 : 0;
 		Say(String.Format("BLOCK %s %s: %d of %d comes through", bkClip, source.GetClassName(), through, damage));

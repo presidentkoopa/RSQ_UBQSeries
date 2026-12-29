@@ -35,6 +35,7 @@ extend class RSQCO_Marine
 	int bmHeld;                     // tics your fist has been held out at him
 	int bmNext;                     // no new one before this tic
 	int nBump, nHung;
+	int bmWith, bmRest;             // the hand that met it; until when it is drawn there
 	transient CVar cvBump;
 	transient RSQCO_Hands bmHands;
 
@@ -75,28 +76,30 @@ extend class RSQCO_Marine
 			angle += clamp(DeltaAngle(angle, wantYaw), -25.0, 25.0);
 			double clipAt = body.ShotAt();
 			Actor mine = body.part[RSQCO_Body.P_HAND_L];
+			if (mine != null && now < bmRest) EhRest(bmWith, mine.pos, "fist");      // (your hand stays on his: enginehands.zs)
 			if (!bmDone && mine != null && clipAt >= BUMP_HELD && clipAt < BUMP_BACK)
 			{
 				for (int h = 0; h < 2; h++)
 				{
-					if (!bmHands.shut[h]) continue;
+					if (!bmHands.HisGrip(leader, h) || bmHands.Busy(leader, h)) continue;
 					Vector3 fist = h == 0 ? leader.AttackPos : leader.OffhandPos;
 					if ((fist.xy - mine.pos.xy).Length() > BUMP_TOUCH || abs(fist.z - (pos.z + height * 0.65)) > BUMP_TALL) continue;
-					bmDone = true;
+					bmDone = true; bmWith = h; bmRest = now + 8;
 					nBump++;
 					A_StartSound("misc/chat2", CHAN_AUTO);                      // Doom's own small knock
-					body.shotT = BUMP_BACK;                                     // and his arm comes back
+					if (hand == null || bmHands.ehHold == null) body.shotT = BUMP_BACK;      // and his arm comes back (with your hand drawn on it, a moment later: below)
 					Say(String.Format("BUMP met, with your %s hand: %d so far", h == 0 ? "gun" : "other", nBump));
 					break;
 				}
 			}
+			if (bmDone && now == bmRest && clipAt < BUMP_BACK) body.shotT = BUMP_BACK;
 			return true;
 		}
 
 		if (now < bmNext || !BumpOn() || foe != null || isDown || !OnFloor() || body.shotOn) { bmHeld = 0; return false; }
 		bool asked = false;
 		for (int h = 0; h < 2; h++)
-			if (bmHands.shut[h] && BumpAsked(leader, h == 0 ? leader.AttackPos : leader.OffhandPos)) asked = true;
+			if (bmHands.HisGrip(leader, h) && !bmHands.Busy(leader, h) && BumpAsked(leader, h == 0 ? leader.AttackPos : leader.OffhandPos)) asked = true;
 		if (!asked) { bmHeld = 0; return false; }
 		bmHeld++;
 		if (bmHeld < BUMP_HOLD || !CheckSight(leader)) return false;

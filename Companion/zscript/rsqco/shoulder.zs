@@ -15,19 +15,21 @@ extend class RSQCO_Marine
 
 	bool shoOn;
 	int shoNext, nShoulder;
+	transient Vector3 shoAt; transient int shoWith;
 	transient CVar cvShoulder;
 	transient RSQCO_Hands shoHands;
 
 	bool ShoulderHand(int h)
 	{
-		if (!shoHands.shut[h]) return false;
+		if (!shoHands.HisGrip(leader, h)) return false;
+		if (shoHands.Busy(leader, h)) return false;                     // (it carries something: enginehands.zs)
 		if (!shoHands.Bare(leader.player, h)) return false;             // (the hand signs' own test: hands.zs)
 		Vector3 fist = h == 0 ? leader.AttackPos : leader.OffhandPos;
 		if (abs(fist.z - (pos.z + height * SHO_AT)) > SHO_TALL) return false;
 		for (int s = -1; s <= 1; s += 2)
 		{
 			Vector2 there = pos.xy + (cos(angle + 90 * s), sin(angle + 90 * s)) * SHO_SIDE;
-			if ((fist.xy - there).Length() <= SHO_REACH) return true;
+			if ((fist.xy - there).Length() <= SHO_REACH) { shoAt = (there, pos.z + height * SHO_AT); shoWith = h; return true; }
 		}
 		return false;
 	}
@@ -50,6 +52,7 @@ extend class RSQCO_Marine
 			else Say("SHOULDER let go: he goes on");
 		}
 		if (!held) return false;
+		EhRest(shoWith, shoAt, "relax");                        // (your drawn hand lies on it)
 		vel.xy = (0, 0);
 		foe = null; hadFoe = false;
 		nextShot = max(nextShot, now + 10);

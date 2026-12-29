@@ -51,14 +51,14 @@ extend class RSQCO_Marine
 		if (leader == null || leader.health <= 0 || isDown || holdFire || NotYours() || !CallOn()) return;
 		if (level.MapName.Left(5) ~== "RSQAR") return;          // the break room: no fight there
 		for (int i = clSaid.Size() - 1; i >= 0; i--) if (clSaid[i] == null || now - clWhen[i] > CALL_AGAIN) { clSaid.Delete(i); clWhen.Delete(i); }
-		let it = BlockThingsIterator.Create(leader, CALL_FAR);
+		if (hand == null) return;
+		Array<Actor> about;
+		hand.MobsBy(leader, CALL_FAR, about);                   // (handler.zs)
 		Actor best = null;
 		double near = CALL_FAR;
-		int looked = 0;
-		while (it.Next() && looked < 4000)
+		for (int n = 0; n < about.Size(); n++)
 		{
-			looked++;
-			Actor mo = it.thing;
+			Actor mo = about[n];
 			if (mo == null || mo.target != leader || !Hostile(mo)) continue;
 			double far = leader.Distance3D(mo);
 			if (far >= near || abs(leader.DeltaAngle(leader.angle, leader.AngleTo(mo))) < CALL_OFF) continue;

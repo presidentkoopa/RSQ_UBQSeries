@@ -44,10 +44,18 @@ class RSQCO_Series play
 	static Service Ask(String name)
 	{
 		let it = ServiceIterator.Find(name);
-		Service s;
-		while (s = it.Next()) if (s.GetClassName() == name) return s;
-		return null;
+		// (RSQ Melee and RSQ Distance Grab are part of RS Engine now, as RAM_ and RAB_ with the old name behind it. The mod's own first, if it is loaded)
+		Service s, engine = null;
+		while (s = it.Next())
+		{
+			String n = s.GetClassName();
+			if (n ~== name) return s;
+			if (n.Left(4) ~== "RAM_" || n.Left(4) ~== "RAB_") engine = s;
+		}
+		return engine;
 	}
+	// the same mod as a part of the engine, by one setting of it: "" there is no such thing
+	static clearscope String InEngine(int i) { return i == M_MELEE ? "rah_melee" : i == M_GRAB ? "rah_grab" : i == M_AVATAR ? "vr_avatar" : ""; }
 
 	static RSQCO_Series Read(bool say)
 	{
@@ -56,9 +64,11 @@ class RSQCO_Series play
 		for (int i = 0; i < M_COUNT; i++)
 		{
 			o.has[i] = CVar.FindCVar(Probe(i)) != null;
+			bool engine = false;
+			if (!o.has[i] && InEngine(i) != "" && CVar.FindCVar(InEngine(i)) != null) { o.has[i] = true; engine = true; }
 			if (!o.has[i]) continue;
 			o.count++;
-			list = list .. (list == "" ? "" : ", ") .. ModName(i);
+			list = list .. (list == "" ? "" : ", ") .. ModName(i) .. (engine ? " (the engine's)" : "");
 		}
 		if (o.has[M_GRAPPLE]) o.grapple = Ask("RSQGR_Service");
 		if (o.has[M_SLOWMO]) o.slowmo = Ask("RSQSM_Service");

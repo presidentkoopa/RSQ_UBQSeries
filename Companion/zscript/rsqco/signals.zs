@@ -104,6 +104,8 @@ extend class RSQCO_Marine
 	int sgRlEnd[2];                 // you are loading it until then
 	int sgRlKeys;
 	bool sgRlWas;
+	int sgRlTic;                    // when this was last read of your hands
+	transient Weapon sgRlOf[2]; transient State sgRlReady[2], sgRlPart[2];      // two states of each gun, looked up by name once and not every tic
 	// ---- the big one, and what he calls
 	int sgBigTic;
 	Actor sgRestOn; int sgRestFor, sgRestEnd;
@@ -143,7 +145,9 @@ extend class RSQCO_Marine
 		{
 			if (sgRet != 0) SgLeave(0, "he has other things to see to");
 			sgSeeEnd = 0; sgSnapEnd = 0; sgYouEnd = 0; sgOverBy = 0; sgOverEnd = 0; sgNodEnd = 0; sgBigTic = 0; sgPeak = 0;
-			sgRestOn = null; sgRlWas = false; sgRlEnd[0] = 0; sgRlEnd[1] = 0;
+			sgRestOn = null; sgRlWas = false;
+			if (duelOn && BrainOn() && leader != null && leader.player != null && leader.health > 0) SgReloads();      // (against you he hears it: sharp.zs)
+			else { sgRlEnd[0] = 0; sgRlEnd[1] = 0; }
 			return;
 		}
 		int now = level.maptime;
@@ -195,6 +199,7 @@ extend class RSQCO_Marine
 			if (!all && i != bnAsk && i != (bnAsk + n - 1) % n) continue;       // (the two it has just asked about)
 			Actor mo = bnWho[i];
 			if (mo == null || bnSeeHim[i] == 0 || !Hostile(mo) || sgKnown.Find(mo) != sgKnown.Size()) continue;
+			if (!MxMayTake(mo)) continue;                                       // (he has not made it out yet: sharpmind.zs)
 			sgKnown.Push(mo);
 			double far = Distance2D(mo);
 			if (far < near) { near = far; best = mo; }
@@ -207,7 +212,7 @@ extend class RSQCO_Marine
 			if (bnHurtBy != null && (bnHurtBy != sgSee || now >= sgSeeNext))
 			{
 				if (BnSeesHim(bnHurtBy)) SgNotice(bnHurtBy, bnHurtBy.pos);
-				else if (sgSees && now >= sgSnapEnd + SG_SEE_EVERY) SgSnap(SG_GLANCE, 0.9);
+				else if (sgSees && now >= sgSnapEnd + SG_SEE_EVERY) { if (LxMay(LX_HURT)) SgSnap(SG_GLANCE, 0.9); }      // (one of them at a time: sharpalive.zs)
 			}
 		}
 	}
@@ -319,6 +324,7 @@ extend class RSQCO_Marine
 		bool back = sgStare >= SG_STARE && now >= sgBackNext;
 		if (!back && now < sgYouNext) return;
 		if (hot && (Distance2D(foe) < SH_BUSY || RetreatOn())) return;          // (something is on him)
+		if (!back && !LxMay(LX_LOOK)) { sgYouNext = now + 35 + mate * 9; return; }      // (another of them is looking at you: sharpalive.zs)
 		int tics = hot ? SG_GLANCE : (back && gap <= SG_FACE) ? random[rsqcolook](70, 105) : 35;
 		sgYouHot = hot; sgYouBack = back;
 		sgYouFrom = now;
@@ -386,8 +392,23 @@ extend class RSQCO_Marine
 	private void SgReloads()
 	{
 		int now = level.maptime;
+		// (your hands are the same for all of them: Rip has read them. While he does not, a man who is DOWN for one, each reads for himself)
+		RSQCO_Marine r = null;
+		if (mate > 0 && hand != null) r = hand.marine;
+		if (r != null && r.leader == leader && r.sgRlTic > 0 && r.sgRlTic >= now - 1) { sgRlEnd[0] = r.sgRlEnd[0]; sgRlEnd[1] = r.sgRlEnd[1]; }
+		else SgHands();
+		// one glance at your hands, and then the monsters
+		bool cover = YouReload() && BnCover();
+		if (cover && !sgRlWas && sgSees && now >= sgSnapEnd && Distance2D(leader) >= SG_NEAR && !RetreatOn() && LxMay(LX_LOAD)) SgSnap(7, 0.6);
+		sgRlWas = cover;
+	}
+	private void SgHands()
+	{
+		int now = level.maptime;
 		let pl = leader.player;
 		int keys = pl.cmd.buttons;
+		if (mate > 0 && sgRlTic < now - 1) { sgRlGun[0] = null; sgRlGun[1] = null; sgRlKeys = keys; }      // (what he remembers of them is old: begin again)
+		sgRlTic = now;
 		int fresh = keys & ~sgRlKeys;
 		sgRlKeys = keys;
 		if ((keys & BT_ATTACK) != 0) { sgRlPull[0] = now; sgShotTic = now; }
@@ -413,13 +434,14 @@ extend class RSQCO_Marine
 			int pulled = sgRlPull[h];
 			if (other != null && other.Ammo1 != null && other.Ammo1 == w.Ammo1) pulled = max(pulled, sgRlPull[1 - h]);
 			// (a big gun's shot goes off half a second after the trigger: so the gun has to be standing ready as well)
+			if (sgRlOf[h] != w) { sgRlOf[h] = w; sgRlReady[h] = w.FindState("Ready"); sgRlPart[h] = w.FindState("PartMag"); }
 			let gs = pl.FindPSprite(h == 0 ? PSP_WEAPON : PSP_OFFHANDWEAPON);
-			bool resting = gs != null && gs.CurState != null && w.InStateSequence(gs.CurState, w.FindState("Ready")) && !(pulled > 0 && now <= pulled + 12);
+			bool resting = gs != null && gs.CurState != null && w.InStateSequence(gs.CurState, sgRlReady[h]) && !(pulled > 0 && now <= pulled + 12);
 			bool took = (less1 && more2) || (less2 && more1) || (less1 && resting);
 			if (took) sgRlEnd[h] = now + SG_RL_HAND;
 			int asks = h == 0 ? (BT_RELOAD | BT_MAINHANDRELOAD) : BT_OFFHANDRELOAD;
 			if ((fresh & asks) != 0 && one > 0 && w.FindState("Reload") != null) sgRlEnd[h] = max(sgRlEnd[h], now + SG_RL_ASK);
-			State ms = w.FindState("PartMag");
+			State ms = sgRlPart[h];
 			if (ms != null)
 			{
 				bool drawn = false;
@@ -440,10 +462,6 @@ extend class RSQCO_Marine
 			// its own trigger pulled with the magazine in: you are done
 			if (sgRlPull[h] == now && sgRlOut[h] == 0 && !took) sgRlEnd[h] = 0;
 		}
-		// one glance at your hands, and then the monsters
-		bool cover = YouReload() && BnCover();
-		if (cover && !sgRlWas && sgSees && now >= sgSnapEnd && Distance2D(leader) >= SG_NEAR && !RetreatOn()) SgSnap(7, 0.6);
-		sgRlWas = cover;
 	}
 	// (brain.zs YouReload)
 	bool SgLoading() { return level.maptime < sgRlEnd[0] || level.maptime < sgRlEnd[1]; }
@@ -728,6 +746,7 @@ extend class RSQCO_Marine
 		if (sgRet == SG_FOLLOW) post2 = SgBehind();
 		bool first = sgRet == SG_CALL || sgRet == SG_RUN || (sgRet == SG_FOLLOW && sgStuck < 8 && (post2.xy - pos.xy).Length() > 48.0);
 		if (early != first) return false;
+		if (!early && TsRipRear()) return true;                 // (where he waits for you and where he covers you from: behind something, if there is anything. tacsquad.zs)
 		int now = level.maptime;
 		if (ackTics > 0 && early) ackTics--;
 		Vector3 goal = pos;

@@ -162,7 +162,7 @@ extend class RSQCO_Marine
 		sbMove = SB_NONE;
 		sbTic = now + SB_EVERY;
 		Actor v = sbAt;
-		if (cvSaberDmg == null) cvSaberDmg = CVar.FindCVar("ubqs_damage");
+		if (cvSaberDmg == null && !multiplayer) cvSaberDmg = CVar.FindCVar("ubqs_damage");
 		int dmg0 = int(cvSaberDmg != null ? cvSaberDmg.GetFloat() : 30.0);                  // RSQ Saber's own cut
 		LevelBare();                // (his bare hands have a level of their own: levels.zs)
 		Actor by = HitBy();         // (you or him: hall.zs)

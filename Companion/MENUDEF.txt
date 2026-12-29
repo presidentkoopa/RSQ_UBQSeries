@@ -47,8 +47,12 @@ OptionMenu "RSQCO_Options"
 	Option "Outfit", "rsqco_outfit", "RSQCO_Outfit"
 	// tip: How he fights. Rookie: slow and careful. Veteran: quick and steady. Maniac: goes right in. Guardian: stays by you.
 	Option "His Character", "rsqco_person", "RSQCO_Person"
+	// tip: Aim, reactions, footwork, hearing, barrels. Lower is a weaker partner and an easier rival. 0 is the marine he was before.
+	Slider "How Sharp He Is", "rsqco_sharp", 0, 100, 10, 0
 	// tip: How many marines go with you, Rip among them. Each fights as part of the team.
 	Option "Squad Size", "rsqco_squad", "RSQCO_Squad"
+	// tip: Against Me with a Squad Size of 2 or 3: who fights you and who stays with you. Take the order again to end it.
+	Option "Against Me Teams", "rsqco_sides", "RSQCO_Sides"
 	StaticText " "
 	StaticText "Fighting", "gold"
 	// tip: He fights beside you, never shoots through you, and leaves your kills to you. Off: he only follows.
@@ -96,7 +100,7 @@ OptionMenu "RSQCO_Test"
 	Option "Kills Are Yours", "rsqco_credit", "OnOff"
 	// tip: He throws you a stimpack when you are badly hurt, and ammo when your gun is nearly dry.
 	Option "He Shares", "rsqco_share", "OnOff"
-	// tip: He shoots what you launch or kick into the air, and leaves what you hold in a headlock.
+	// tip: He shoots what you launch or kick into the air, and leaves the one you hold.
 	Option "Tandems", "rsqco_tandem", "OnOff"
 	// tip: With RSQ SlowMo: time slows for a moment when he dives from a rocket and you can see him.
 	Option "Dive Slows Time", "rsqco_slowmo", "OnOff"
@@ -125,7 +129,7 @@ OptionMenu "RSQCO_Test"
 	// tip: He stops a claw or a bite he sees coming with his left arm.
 	Option "Blocks Claws", "rsqco_block", "OnOff"
 	// tip: Now and then he takes a light monster round the neck and holds it for your shot.
-	Option "Headlock", "rsqco_headlock", "OnOff"
+	Option "Monster Grab", "rsqco_headlock", "OnOff"
 	// tip: With RSQ Melee: he knocks a light monster into the air and leaves that shot to you. Needs Every Toy.
 	Option "Uppercut", "rsqco_upper", "OnOff", "rsqco_toys"
 	StaticText " "
@@ -138,7 +142,7 @@ OptionMenu "RSQCO_Test"
 	Option "Saw Throw", "rsqco_sawthrow", "OnOff"
 	// tip: The least time between two throws of his saw.
 	Slider "Seconds Between Saws", "rsqco_n_sawevery", 1, 60, 1, 0
-	// tip: With RSQ Grenade: he throws them at a crowd, or where you point with Frag Out. Never at your feet.
+	// tip: With RSQ Grenade, or a pack that gives him its own: he throws them at a crowd, or where you point with Frag Out. Never at your feet.
 	Option "Grenades", "rsqco_nades", "OnOff"
 	// tip: How many grenades he begins a game with.
 	Slider "Grenades At Start", "rsqco_n_nadestart", 0, 10, 1, 0
@@ -236,8 +240,18 @@ OptionMenu "RSQCO_Test"
 	Option "Calls A Retreat", "rsqco_retreat", "OnOff", "rsqco_brain"
 	// tip: One goes round the monsters while the rest hold them. They move, reload and take doors in turn. Rip alone does it with you.
 	Option "Squad Tactics", "rsqco_tactics", "OnOff", "rsqco_brain"
+	// tip: In a fight each has a spot behind something. He steps out to shoot and back to load, and moves on when they come round it.
+	Option "Fights From Cover", "rsqco_cover", "OnOff", "rsqco_tactics"
 	// tip: He waves, looks about, sits down, holds up a hand for a high five, and salutes when the map is clear.
 	Option "Between Fights", "rsqco_idle", "OnOff"
+	// tip: They work out rooms, ways in and cover as you play, and fight by it. Off: less work for a slow machine.
+	Option "Reads The Level", "rsqco_tac", "OnOff", "rsqco_tactics"
+	// tip: On RS Engine the engine itself can work out the level for them. Off: he does it alone, as on other engines.
+	Option "Level Map By The Engine", "rsqco_tacengine", "OnOff", "rsqco_tac"
+	// tip: He learns the way round every room you walk through. He can go where you point without a straight way, and take short cuts.
+	Option "Learns The Map", "rsqco_chart", "OnOff"
+	// tip: On: he knows every room from the start. Off: only where one of you has been.
+	Option "Knows The Level", "rsqco_knows", "OnOff", "rsqco_tactics"
 	// tip: When you are lost he goes to a door you have not opened and looks at it, then at you.
 	Option "Remembers The Map", "rsqco_mapmind", "OnOff"
 	// tip: He may look at the wall of a secret nobody has found.
@@ -362,6 +376,14 @@ OptionValue "RSQCO_Squad"
 	1, "Rip"
 	2, "Two"
 	3, "Three"
+}
+
+OptionValue "RSQCO_Sides"
+{
+	0, "Rip Alone"
+	1, "All Of Them"
+	2, "One With You"
+	3, "Two With You"
 }
 
 OptionValue "RSQCO_Lamp"

@@ -56,14 +56,14 @@ extend class RSQCO_Marine
 		if (!ShieldOn() || SawAway()) return false;                     // (the disc that is thrown is not on his arm: sawthrow.zs)
 		if (cvBash == null) cvBash = CVar.FindCVar("rsqco_bash");
 		if (cvBash != null && !cvBash.GetBool()) return false;
-		if (cvSsqBash == null) cvSsqBash = CVar.FindCVar("ssq_bash");
+		if (cvSsqBash == null && !multiplayer) cvSsqBash = CVar.FindCVar("ssq_bash");
 		return cvSsqBash == null || cvSsqBash.GetBool();
 	}
 
 	// how hard, RSQ ShieldSaw's way: map units a second along the shield's face
 	double BashEff()
 	{
-		if (cvMetre == null) cvMetre = CVar.FindCVar("vr_vunits_per_meter");
+		if (cvMetre == null && !multiplayer) cvMetre = CVar.FindCVar("vr_vunits_per_meter");
 		double units = cvMetre != null ? cvMetre.GetFloat() : 34.0;
 		if (units < 1.0) units = 34.0;
 		return BA_MPS * BA_RATE * units;
@@ -95,9 +95,9 @@ extend class RSQCO_Marine
 		if (baForBlade) sbRow++; else mlRow++;
 		double yaw = AngleTo(v);
 		double eff = BashEff();
-		if (cvSsqBashDmg == null) cvSsqBashDmg = CVar.FindCVar("ssq_bash_damage");
-		if (cvSsqKnock == null) cvSsqKnock = CVar.FindCVar("ssq_bash_knock");
-		if (cvSsqLift == null) cvSsqLift = CVar.FindCVar("ssq_bash_lift");
+		if (cvSsqBashDmg == null && !multiplayer) cvSsqBashDmg = CVar.FindCVar("ssq_bash_damage");
+		if (cvSsqKnock == null && !multiplayer) cvSsqKnock = CVar.FindCVar("ssq_bash_knock");
+		if (cvSsqLift == null && !multiplayer) cvSsqLift = CVar.FindCVar("ssq_bash_lift");
 		int dmg = int(clamp(10.0 + 0.15 * eff, 10.0, 40.0) * (cvSsqBashDmg != null ? cvSsqBashDmg.GetFloat() : 1.0));
 		if (Spares(v) && dmg >= v.health) dmg = max(v.health - 1, 0);       // rule 3
 		Actor by = HitBy();         // (you or him: hall.zs)

@@ -51,6 +51,8 @@ extend class RSQCO_Marine
 	int bnAct;                      // the move he is in (BnMoves), -1 none
 	int bnCoverTic;
 	int bnTookTic; Actor bnTook;    // since when he is on the monster he is on
+	int bnSenseTic;                 // when he last looked round
+	transient Weapon bnRlOf; transient State bnRlState;      // your gun's Reload state, looked up once a gun
 	// what each kind of monster has really done to you, for packs whose monsters are not Doom's
 	Array<String> bnKind; Array<double> bnDealt, bnAwake;
 	transient CVar cvBrain;
@@ -87,7 +89,7 @@ extend class RSQCO_Marine
 	{
 		if (v == null) return false;
 		if (!BrainOn()) return v.bBoss || HisLately(v);
-		if (leader == null || v == leader) return false;                        // (you, in a duel: his gun's butt and his saw ask this too, and would have left you on your last point)
+		if (leader == null || v == leader || SdHostile(v)) return false;                        // (you, in a duel: his gun's butt and his saw ask this too, and would have left you on your last point)
 		if (v.bBoss) return true;                                               // the big one is yours, whatever happens
 		if (v == rvOwn) return false;                                           // its kind put you DOWN once: this one is his (rival.zs)
 		if (BnBand() >= 2 || BnCover()) return false;
@@ -159,7 +161,7 @@ extend class RSQCO_Marine
 			bnAsk = (bnAsk + 1) % bnWho.Size();
 			Actor mo = bnWho[bnAsk];
 			if (mo == null) continue;
-			bnSeeYou[bnAsk] = leader.CheckSight(mo) ? 1 : 0;
+			bnSeeYou[bnAsk] = YouSee1(mo) ? 1 : 0;
 			bnSeeHim[bnAsk] = CheckSight(mo) ? 1 : 0;
 		}
 		if (foe != bnTook) { bnTook = foe; bnTookTic = now; }
@@ -167,6 +169,8 @@ extend class RSQCO_Marine
 		if (((now + born) % BN_SENSE) == 0) BnSenses();
 	}
 
+	// (whom you see is the same for all of them: Rip has looked)
+	private bool YouSee1(Actor mo) { return mate > 0 && hand != null && hand.marine != null && hand.marine.leader == leader ? hand.marine.BnSeesYou(mo) : leader.CheckSight(mo); }
 	private void BnSenses()
 	{
 		int now = level.maptime;
@@ -177,19 +181,18 @@ extend class RSQCO_Marine
 			if (mo != null && Hostile(mo) && mo.target != null && mo.Distance2D(leader) < BN_FAR * 1.3) continue;
 			bnWho.Delete(i); bnClaim.Delete(i); bnPts.Delete(i); bnSeeYou.Delete(i); bnSeeHim.Delete(i);
 		}
-		let it = BlockThingsIterator.Create(leader, BN_FAR);
-		int looked = 0;
-		while (it.Next() && looked < 4000 && bnWho.Size() < BN_MOST)
+		Array<Actor> about;
+		if (hand != null) hand.MobsBy(leader, BN_FAR, about);                   // (one list for all of them: handler.zs. It was a walk past every thing in reach)
+		for (int i = 0; i < about.Size() && bnWho.Size() < BN_MOST; i++)
 		{
-			looked++;
-			Actor mo = it.thing;
-			if (mo == null || mo == leader || !mo.bIsMonster || !Hostile(mo) || mo.target == null || mo.Distance2D(leader) > BN_FAR) continue;
+			Actor mo = about[i];
+			if (mo == null || mo == leader || mo.target == null || !Hostile(mo) || mo.Distance2D(leader) > BN_FAR) continue;
 			if (bnWho.Find(mo) != bnWho.Size()) continue;
 			bnWho.Push(mo); bnClaim.Push(0); bnPts.Push(0);
-			bnSeeYou.Push(leader.CheckSight(mo) ? 1 : 0); bnSeeHim.Push(CheckSight(mo) ? 1 : 0);
+			bnSeeYou.Push(YouSee1(mo) ? 1 : 0); bnSeeHim.Push(CheckSight(mo) ? 1 : 0);
 		}
 		// ---- where your guns point: the controllers in the headset (RSQ Saber's reading of the engine: the angle is 90 short, the pitch turned over)
-		bool vr = leader.player != null && leader.player.PlayInVR && leader.OverrideAttackPosDir;
+		bool vr = RSQCO_Hands.InVR(leader);
 		double gunA = vr ? leader.AttackAngle + 90.0 : leader.angle;
 		double offA = vr && leader.player.OffhandWeapon != null ? leader.OffhandAngle + 90.0 : gunA;
 		double pace = leader.vel.xy.Length();
@@ -199,11 +202,23 @@ extend class RSQCO_Marine
 		int behind = 0;
 		bnNear = 0;
 		for (int k = 0; k < 8; k++) { bnTopA[k] = 0; bnTopB[k] = 0; }
+		// (whose a monster is, and how bad for you, is reckoned from where YOU stand: Rip has done it, a few tics ago at the most. The others take his word)
+		RSQCO_Marine rip = null;
+		if (mate > 0 && hand != null) rip = hand.marine;
+		if (rip != null && (rip.leader != leader || rip.bnSenseTic == 0 || now > rip.bnSenseTic + BN_SENSE)) rip = null;
 		for (int i = 0; i < bnWho.Size(); i++)
 		{
 			Actor mo = bnWho[i];
 			double far = max(mo.Distance2D(leader), 1.0);
 			double bear = leader.AngleTo(mo);
+			double p = -1.0;
+			if (rip != null)
+			{
+				int j = rip.bnWho.Find(mo);
+				if (j < rip.bnWho.Size()) { bnClaim[i] = rip.bnClaim[j]; p = rip.bnPts[j]; }
+			}
+			if (p < 0)
+			{
 			double half = atan2(mo.radius, far);                                // (half its own width, as you see it)
 			// whose is it
 			double c = bnClaim[i];
@@ -216,11 +231,12 @@ extend class RSQCO_Marine
 			if (bnSeeYou[i] == 0) c = min(c, 0.3);                              // (through a wall it is nobody's)
 			bnClaim[i] = clamp(c, 0.0, 1.0);
 			// how bad is it
-			double p = BnPoints(mo);
-			bnPts[i] = p;
+			p = BnPoints(mo);
 			int k = bnKind.Find(mo.GetClassName() .. "");
 			if (k == bnKind.Size() && k < 60) { bnKind.Push(mo.GetClassName() .. ""); bnDealt.Push(0); bnAwake.Push(0); }
 			if (k < bnKind.Size() && mo.target == leader && bnSeeYou[i] != 0) bnAwake[k] += BN_SENSE / 35.0;
+			}
+			bnPts[i] = p;
 			bool atYou = mo.target == leader, atHim = mo.target == self;
 			double w = (atYou || atHim) ? 1.0 : 0.1;                            // (at another monster)
 			if (bnSeeYou[i] == 0 && bnSeeHim[i] == 0) w *= 0.4;
@@ -258,7 +274,8 @@ extend class RSQCO_Marine
 		for (int i = 0; i < all && i < BN_LAST; i++) bnKill.Push(i < mine ? 1 : 0);
 		while (bnKill.Size() > BN_LAST) bnKill.Delete(0);
 		if (mine > 0 && CheckSight(leader) && BnOff(self) < 60.0) bnShownTic = now;
-		if ((now + born) % 315 < BN_SENSE && bnWho.Size() > 0)
+		bnSenseTic = now;
+		if ((now + born) % 315 < BN_SENSE && bnWho.Size() > 0 && hand != null && hand.Debug())
 			Say(String.Format("BRAIN danger %d (his %d), %d awake, %d%% behind you, his share %d%%, cover %d", bnDanger, bnHisDanger, bnWho.Size(), bnBehind * 100, BnHisShare() * 100, BnCover()));
 	}
 	double bnTopA[8], bnTopB[8];    // the eight worst of this look: for you, for him
@@ -304,7 +321,7 @@ extend class RSQCO_Marine
 		if (BnOff(mo) > 60.0) s += 15.0;
 		s += 15.0 * clamp((1024.0 - far) / 768.0, 0.0, 1.0);
 		if (mo == bnHurtBy && now <= bnHurtTic + BN_AVENGE) s += 30.0;
-		s += PeWorth(mo) + LrWorth(mo) + DrWorth(mo) + MateWorth(mo);                                  // (who he is: people.zs; what hurts you most: learn.zs)
+		s += PeWorth(mo) + LrWorth(mo) + DrWorth(mo) + MateWorth(mo) + KxWorth(mo);                                  // (who he is: people.zs; what hurts you most: learn.zs)
 		// yours: he keeps off it, less so as it gets worse. A tough one you are on he helps with (his own share of it: Spares)
 		double keepOff = band == 0 ? 60.0 : band == 1 ? 40.0 : band == 2 ? 10.0 : 0.0;
 		if (mo.SpawnHealth() >= 300 && band >= 1) keepOff *= 0.4;
@@ -318,7 +335,7 @@ extend class RSQCO_Marine
 	bool BnSwap(Actor to, double good)
 	{
 		if (foe == null || to == foe || !Hostile(foe) || foeSeen < level.maptime - 35) return true;
-		if (to is "Archvile" || good >= 200.0 || to == bnHurtBy) return true;
+		if (to is "Archvile" || good >= 200.0 || to == bnHurtBy || KxFirst(to)) return true;
 		if (level.maptime < bnTookTic + 18) return false;
 		return good > BnWorth(foe) || Distance3D(to) < Distance3D(foe) * 0.7;
 	}
@@ -332,8 +349,8 @@ extend class RSQCO_Marine
 		let w = leader.player.ReadyWeapon;
 		let ps = leader.player.FindPSprite(PSP_WEAPON);
 		if (ps == null || ps.CurState == null) return false;
-		let rs = w.FindState("Reload");
-		return rs != null && w.InStateSequence(ps.CurState, rs);
+		if (w != bnRlOf) { bnRlOf = w; bnRlState = w.FindState("Reload"); }     // (asked for every monster at every choice)
+		return bnRlState != null && w.InStateSequence(ps.CurState, bnRlState);
 	}
 	bool BnCover()
 	{
@@ -425,13 +442,15 @@ extend class RSQCO_Marine
 		bnAct = -1;
 		if (was >= 0 && BnMoveTick(was)) { bnAct = was; return true; }
 		int asked = was >= 0 ? 1 << was : 0;                                    // (a bit for each)
+		double good[9];                                                         // (reckoned once: it was done over for each of the nine, 45 times on a tic with nothing to do)
+		for (int m = 0; m < BNM_COUNT; m++) good[m] = BnMoveWorth(m);
 		for (int n = 0; n < BNM_COUNT; n++)
 		{
 			int best = -1; double top = 0;
 			for (int m = 0; m < BNM_COUNT; m++)
 			{
 				if ((asked & (1 << m)) != 0) continue;
-				double w = BnMoveWorth(m);
+				double w = good[m];
 				if (w > top) { top = w; best = m; }
 			}
 			if (best < 0) break;

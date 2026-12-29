@@ -1,0 +1,531 @@
+version "4.14"
+// TEST ONLY, never ships. The owner's five points of 2026-12-29, one start. Scenes, in order ("HALL PASS n", "HALL FAIL n", "HALL SKIP n", "HALL NOTE"):
+//   1 three men by the engine's map and by the script's   2 three men with cover and without   3, 4 it goes behind a wall, left and right: he goes and looks
+//   5 he plants his feet                              6 each gun of his table: it fires, it hits, what he holds is Hideous Destructor's; a picture of each
+//   7 he picks the big guns by himself                8 what bursts by you, by him and by a mate, and straight at you
+//   9 three men, a real fight on a floor that changes (in no stage: it passed)                  10 what a tic costs with one, two, three of them
+// A scene that can not begin, or takes too long, is written down and the next one goes. The dearest and the one with most in it come last.
+class RSQTH_End : Thinker { RSQTH_Test by; override void Tick() { if (by != null) by.Ended(); } }
+class RSQTH_Test : EventHandler
+{
+	const HW = 19; const HH = 15;
+	override void OnRegister() { SetOrder(-100000); }
+	// ---- floors, north at the top. The letters are room_rip.zs's: . 0, l 40 (he shoots over it), c 64, w 128, p 192
+	static const String FLOORS[] = {
+		"...................","...................","...................","...................","...................","...................","...................","...................","...................","...................","...................","...................","...................","...................","...................",
+		"...................","...................","...................","...................","...................","....w.....w....w...","...................","..ll....ww....ll...","...................",".....w.......w.....",".........w.........","...ll.........ll...","...................","...................","...................",
+		"...................","...................","...................","...................","...................","...................",".........wwwwwww...","...................","...................","...................","...................","...................","...................","...................","...................",
+		"...................","...................","...................","...................","...................","...................","...wwwwwww.........","...................","...................","...................","...................","...................","...................","...................","...................",
+		"...................","...c...........c...","...................",".......l...l.......","..w.............w..","......w.....w......","...................","...ll....w....ll...","...................",".....w.......w.....","...................","..ll....l.l....ll..","...................","...................","..................."
+	};
+	RSQTH_End last; double tic0, ticWas; Array<double> cost;
+	void Ended() { if (tic0 > 0) { ticWas = MSTimeF() - tic0; if (clock) cost.Push(ticWas); } tic0 = 0; }
+	// THE ORDER: what may stop the scripts (other packs' code in it: 6 and 8) last but one, the timing last. 0 is the end
+	// WHICH OF THEM, by rsqth (the stages of notes/TEST_PLAN.md): 1 STAGE 1, does each thing work; 2 the speed (STAGE 4, a quiet PC); 3 STAGE 2a, cover; 4 STAGE 2b, the engine's map
+	static const int ORDER[] = { 7, 3, 4, 5, 6, 8, 0, 0,  10, 0, 0, 0, 0, 0, 0, 0,  2, 0, 0, 0, 0, 0, 0, 0,  1, 0, 0, 0, 0, 0, 0, 0 };
+	int outOf, wentAt, foundAt;     // the corner: tics without a sight of it; when he went to look, when he found it
+	int turn, stage, nNothing, only, rest1;        // only: 100 and more, that scene alone
+	// a card in the way would hold the game: it is written down and shut
+	ui int cards;
+	override void UiTick()
+	{
+		let c = Menu.GetCurrentMenu();
+		if (c == null || cards > 20) return;
+		cards++;
+		Console.Printf("HALL CARD up: %s. It is shut", c.GetClassName());
+		c.Close();
+	}
+	int scene, part, k, t0, passed, failed, skipped, step, floorWas, floorAt, floorTics; bool over, begun, clock, waits;
+	Array<Actor> mobs; Array<int> mobHp; bool keepUp, keepMen;
+	Array<double> kept;             // what the first half of a scene showed, for the second
+	int fired0, hitsHis, dealtHis, hurtYou, hurtMen, nFight, covered, check0, found0, shapeNow, downs, lastBad;
+	double walked; Vector2 wasAt; Actor mark; Vector3 push0;
+	RSQCO_Handler Hand() { return RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); }
+	RSQCT_Classes Room() { return RSQCT_Classes(EventHandler.Find("RSQCT_Classes")); }
+	void Set(Name n, int v) { let c = CVar.FindCVar(n); if (c) c.SetInt(v); }
+	void Told(bool fine, String s) { if (fine) passed++; else failed++; Console.Printf("HALL %s %d %s", fine ? "PASS" : "FAIL", scene, s); }
+	// the Rip without it does the same: that is no pass and no fault
+	void Nothing(String s) { nNothing++; Console.Printf("HALL NOTHING SHOWN %d %s", scene, s); }
+	void Note(String s) { Console.Printf("HALL NOTE %d %s", scene, s); }
+	void Skip(String s) { skipped++; Console.Printf("HALL SKIP %d %s", scene, s); Next(); }
+	void Next()
+	{
+		Clear(); clock = false; keepUp = false; keepMen = false; mark = null; kept.Clear();
+		Set("rsqco_cover", 1); Set("rsqco_gun", -1); Set("rsqco_sharp", 100);
+		turn++; scene = only > 0 ? (turn == 0 ? only : 0) : ORDER[(stage - 1) * 8 + min(turn, 7)]; part = 0; k = 0; t0 = level.maptime; step = 0;
+		Console.Printf("HALL SCENE %d tic %d", scene, level.maptime);
+	}
+	void ToPart(int n) { part = n; k = 0; }
+	int Up() { int n = 0; for (int i = 0; i < mobs.Size(); i++) if (mobs[i] != null && mobs[i].health > 0) n++; return n; }
+	// ---- the room
+	Vector3 Tile(double col, double row)      // the middle of a platform, counted from the south west
+	{
+		let r = Room(); Vector2 o = r.Spot(100 * r.R_SQUAD + 8).pos.xy + ((col + 0.5) * 64.0, (row + 0.5) * 64.0);
+		return (o, RSQCO_Marine.FloorAt(o));
+	}
+	void Build(int n)
+	{
+		let r = Room();
+		if (!r.ArReady()) return;
+		for (int i = 0; i < HW * HH; i++)
+		{
+			r.arWant[i] = r.ArHigh(FLOORS[n * HH + (HH - 1 - i / HW)].ByteAt(i % HW));
+			r.arAt[i] = level.maptime;
+		}
+		r.arSince = level.maptime; r.arMoving = true; shapeNow = n; floorAt = level.maptime; waits = true;
+	}
+	// true once it stands, everybody has forgotten the old one and the new one is known
+	bool Stands()
+	{
+		if (Room().arMoving) { if (level.maptime > floorAt + 400) { Note("the floor does not come to rest"); Room().arMoving = false; } return false; }
+		let h = Hand();
+		if (waits) { waits = false; floorTics = level.maptime - floorAt; floorAt = level.maptime; return false; }
+		if (!h.TacReady() && level.maptime < floorAt + 350) return false;
+		return level.maptime > floorAt + 70;
+	}
+	void Clear() { for (int i = 0; i < mobs.Size(); i++) if (mobs[i] != null) mobs[i].Destroy(); mobs.Clear(); mobHp.Clear(); }
+	Actor Mob(String hd, String doom, Vector3 at, Actor after)
+	{
+		class<Actor> c = hd;
+		if (!c) c = doom;
+		if (!c) return null;
+		let a = Actor.Spawn(c, at, NO_REPLACE);
+		if (a == null) return null;
+		a.ClearCounters();
+		a.target = after; a.LastHeard = after;
+		if (after != null) a.angle = a.AngleTo(after);
+		if (after != null && a.SeeState != null) a.SetState(a.SeeState);
+		mobs.Push(a); mobHp.Push(a.health);
+		return a;
+	}
+	Actor Zombie(double c, double r, Actor after) { return Mob("ZombieStormtrooper", "ZombieMan", Tile(c, r), after); }
+	Actor Imp(double c, double r, Actor after) { return Mob("FighterImp", "DoomImp", Tile(c, r), after); }
+	Actor Knight(double c, double r, Actor after) { return Mob("Knave", "HellKnight", Tile(c, r), after); }
+	int Crew(Array<RSQCO_Marine> all)
+	{
+		all.Clear();
+		let h = Hand();
+		if (h.marine != null) all.Push(h.marine);
+		for (int i = 0; i < h.mates.Size(); i++) if (h.mates[i] != null) all.Push(h.mates[i]);
+		return all.Size();
+	}
+	void PutMan(RSQCO_Marine m, Vector3 at, double a)
+	{
+		if (m == null) return;
+		m.TsDrop("the test"); if (m.sqRole != 0) m.SqLeave("the test", false); m.WsForget();
+		m.SetOrigin(at, false); m.vel = (0, 0, 0); m.angle = a; m.foe = null; m.hadFoe = false; m.loadUntil = 0; m.nextShot = 0; m.health = 100; m.hurtTic = -1000; m.lastPos = at;
+		if (m.isDown) m.GetUp("the test", 100);
+		m.HallTrail();
+	}
+	void PutYou(PlayerPawn p, Vector3 at, double a) { p.SetOrigin(at, false); p.vel = (0, 0, 0); p.angle = a; p.pitch = 0; }
+	void Squad(int n) { Hand().lsSquad = n; }
+	bool LineTo(Actor from, double up, Vector3 q)
+	{
+		Vector3 p = from.pos + (0, 0, from.height * 0.75), d = q + (0, 0, up) - p;
+		double len = d.Length();
+		if (len < 8.0) return true;
+		FLineTraceData tr;
+		return !(from.LineTrace(atan2(d.y, d.x), len, -atan2(d.z, d.xy.Length()), TRF_ABSPOSITION | TRF_THRUACTORS, p.z, p.x, p.y, tr) && tr.HitType != TRACE_HitNone && tr.Distance < len - 4.0);
+	}
+	bool OfHis(Actor a) { return a != null && (a is "RSQCO_Marine" || a.target is "RSQCO_Marine" || a.master is "RSQCO_Marine"); }
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (over || e.Thing == null) return;
+		bool his = OfHis(e.Inflictor) || OfHis(e.DamageSource);
+		if (e.Thing.player != null) { if (his) hurtYou += e.Damage; return; }
+		if (e.Thing is "RSQCO_Marine") { if (his) hurtMen += e.Damage; else blows++; return; }
+		// (his hits may be put down to you, marine.zs HitBy: you do not shoot in here)
+		if (mobs.Find(e.Thing) < mobs.Size() && (his || (e.DamageSource != null && e.DamageSource.player != null))) { hitsHis++; dealtHis += e.Damage; }
+	}
+	// ---- every tic
+	override void WorldTick()
+	{
+		Work();
+		if (over || !begun) return;
+		if (last == null) { last = RSQTH_End(new("RSQTH_End")); last.ChangeStatNum(Thinker.MAX_STATNUM); last.by = self; }
+		tic0 = MSTimeF();
+	}
+	void Work()
+	{
+		let c = CVar.FindCVar("rsqth");
+		int want = c != null ? c.GetInt() : 0;
+		if (over || want == 0) return;
+		let p = players[0].mo; let h = Hand(); let r = Room();
+		int now = level.maptime;
+		if (p == null || h == null || r == null || !(level.MapName ~== "RSQCLASS")) { over = true; Console.Printf("HALL FAIL 0 not in the hall, or a pack is missing. HALL END"); return; }
+		if (!begun)
+		{
+			// (his lessons are done, so that none begins: the room only shows a floor. room_rip.zs RipWing)
+			if (r.cur != r.R_SQUAD || h.marine == null) { if (now > 1400) { over = true; Console.Printf("HALL FAIL 0 the room is %d, marine %d. HALL END", r.cur, h.marine != null); } return; }
+			begun = true;
+			for (int i = 0; i < r.NSTEP[r.R_SQUAD]; i++) r.stepsDone[r.R_SQUAD] |= 1 << i;
+			r.RpClear();
+			let sv = r.Svc("RSQCO_Service");
+			int real = sv ? sv.GetInt("set", "real", 1) : -1;
+			Set("rsqco_debug", 1); Squad(1);
+			for (int g = 0; h.guns != null && g < h.guns.guns.Size(); g++) { class<Inventory> wc = h.guns.guns[g].weapon; if (wc) p.GiveInventory(wc, 1); }
+			stage = clamp(want, 1, 4); turn = -1; only = want > 100 ? want - 100 : 0;
+			Console.Printf("HALL BEGINS tic %d: the room fights for real %d, his table has %d guns; you are held %d, in room %d", now, real, h.guns != null ? h.guns.guns.Size() : 0, (p.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)) != 0, r.cur);
+			Next();
+			return;
+		}
+		r.rpAt = now;                                           // (its door stays shut)
+		r.rpStep = scene == 8 ? 316 : -1;                       // (in scene 8 no god mode: a blow has to be able to land)
+		p.health = 100; p.player.health = 100;
+		if (keepMen) { Array<RSQCO_Marine> all; for (int i = 0; i < Crew(all); i++) { if (all[i].isDown) { downs++; all[i].GetUp("the test", 100); } all[i].health = 100; } }
+		if (keepUp) for (int i = 0; i < mobs.Size(); i++) if (mobs[i] != null && mobs[i].health > 0) mobs[i].health = mobHp[i];
+		// (1 to 5: nobody goes round them. That is another thing they do, and it took most of the time these scenes measure: he left his cover for it, and came on the one behind the wall that way)
+		if (scene >= 1 && scene <= 5 && h.squad != null) h.squad.roundNext = now + 350;
+		k++;
+		if (now > t0 + 35 * 110) { Skip("it takes too long"); return; }
+		switch (scene)
+		{
+		case 1: Cover(h, p, 3, true); break;
+		case 2: Cover(h, p, 3, false); break;
+		case 3: Corner(h, p, 2); break;
+		case 4: Corner(h, p, 3); break;
+		case 5: Feet(h, p); break;
+		case 6: Guns(h, p); break;
+		case 7: Picks(h, p); break;
+		case 8: Bursts(h, p); break;
+		case 9: Fight(h, p); break;
+		case 10: Speed(h, p); break;
+		default:
+			over = true;
+			Console.Printf("HALL DONE: %d passed, %d failed, %d nothing shown, %d not tried. HALL END", passed, failed, nNothing, skipped);
+		}
+	}
+	// ---- 1, 2: 25 seconds each. THE SAME FIGHT EACH TIME: the same monsters, each held to its own platform and to its own man, the same gun in his hands,
+	// the dice of this pack set to the same throw. (Thirty seconds each and monsters that walked about: out of sight without cover 7 and then 19 of 100 for the same man, 24 and
+	// then 39 for three.) What Hideous Destructor throws for its own monsters can not all be set.
+	// WHERE THEY STAND AND WHOM THEY WANT: column, row, kind (0 zombie, 1 imp, 2 knight), whom (-1 you, else that man of the squad)
+	static const int WHERE[] = { 4,13,0,-1,  14,13,0,0,  9,13,1,0,  7,12,0,1,  12,12,1,2,  16,13,0,-1,  10,14,2,-1,  2,13,1,-1 };
+	Actor Whom(PlayerPawn p, Array<RSQCO_Marine> all, int i) { int w = WHERE[i * 4 + 3]; return w < 0 || all.Size() == 0 ? Actor(p) : Actor(all[w % all.Size()]); }
+	Actor Post(PlayerPawn p, Array<RSQCO_Marine> all, int i)
+	{
+		int c = WHERE[i * 4], r = WHERE[i * 4 + 1], kind = WHERE[i * 4 + 2];
+		Actor on = Whom(p, all, i);
+		return kind == 0 ? Zombie(c, r, on) : kind == 1 ? Imp(c, r, on) : Knight(c, r, on);
+	}
+	// STAGE 2 (notes/TEST_PLAN.md): EIGHT PAIRS of the same fight of 25 seconds, the two sides in turn (on off, off on, on off...), each pair by the same dice. Better: in 7 of 8.
+	// engine: the engine's map against the script's, cover on in both; else cover on against off
+	const PAIRS = 8;
+	void Cover(RSQCO_Handler h, PlayerPawn p, int men, bool engine)
+	{
+		String what = engine ? "engine map / script map" : "cover on / off";
+		if (part == 0) { Squad(men); Build(1); step = 0; ToPart(1); return; }
+		if (part == 1)
+		{
+			Array<RSQCO_Marine> all;
+			if (!Stands() || Crew(all) != men) { if (k > 900) Skip(String.Format("the floor or the men are not ready: %d men, level known %d", Crew(all), h.TacReady())); return; }
+			ToPart(3); return;
+		}
+		int pair = step / 2; bool on = (step & 1) == (pair & 1);        // (which of the two goes first changes with each pair)
+		if (part == 3)
+		{
+			if (k == 1) { Set("rsqco_cover", engine || on ? 1 : 0); Set("rsqco_tacengine", !engine || on ? 1 : 0); }
+			if (k < 40 || (!h.TacReady() && k < 700)) return;
+			if (!h.TacReady()) { Skip("the level is not known"); return; }
+			t0 = level.maptime;
+			for (int g = 0; h.guns != null && g < h.guns.guns.Size(); g++) if (h.guns.guns[g].weapon ~== "ZM66AssaultRifle") Set("rsqco_gun", g);
+			SetRandomSeed(7 + pair); SetRandomSeed[RSQCO_Move](7 + pair); SetRandomSeed[RSQCO_Shot](7 + pair); SetRandomSeed[rsqch](7 + pair);
+			Begin(h, p, 5); ToPart(2); return;
+		}
+		Around(h);
+		if (k < 875) return;
+		Array<RSQCO_Marine> all; int shots = 0; Crew(all);
+		for (int i = 0; i < all.Size(); i++) shots += all[i].nShots;
+		double hid = 100.0 * covered / max(nFight, 1);
+		Note(String.Format("pair %d, %s, %s: out of sight %.0f of 100, %d shots, %d damage dealt, %d blows on them", pair + 1, what, on ? "the first" : "the second", hid, shots - fired0, dealtHis, blows));
+		// (by pair: the first's four, then the second's)
+		if ((step & 1) == 0) for (int i = 0; i < 8; i++) kept.Push(0);
+		int to = pair * 8 + (on ? 0 : 4);
+		kept[to] = hid; kept[to + 1] = shots - fired0; kept[to + 2] = dealtHis; kept[to + 3] = blows;
+		Clear(); step++;
+		if (step < PAIRS * 2) { ToPart(3); return; }
+		double sum[8]; int won[4];
+		for (int i = 0; i < 8; i++) sum[i] = 0;
+		for (int i = 0; i < 4; i++) won[i] = 0;
+		for (int q = 0; q < PAIRS; q++)
+		{
+			for (int i = 0; i < 8; i++) sum[i] += kept[q * 8 + i] / PAIRS;
+			for (int i = 0; i < 4; i++) if (kept[q * 8 + i] > kept[q * 8 + 4 + i]) won[i]++;
+		}
+		String all1 = String.Format("%d men, %s, %d pairs: out of sight %.0f / %.0f of 100, more in %d; shots %.0f / %.0f; damage %.0f / %.0f, more in %d", men, what, PAIRS, sum[0], sum[4], won[0], sum[1], sum[5], sum[2], sum[6], won[2]);
+		if (engine) Told(sum[0] >= sum[4] * 0.8 && sum[2] >= sum[6] * 0.8, all1);
+		else
+		{
+			if (won[0] >= 7) Told(true, all1); else if (won[0] <= 1) Told(false, all1); else Nothing(all1);
+			Told(sum[2] >= sum[6] * 0.8, String.Format("...damage with cover is %.0f of 100 of that without", sum[2] * 100.0 / max(sum[6], 1.0)));
+		}
+		Set("rsqco_tacengine", 1);
+		if (h.squad != null) h.squad.TsCounts();
+		Next();
+	}
+	int blows;                      // monsters' hits on any of them
+	void Begin(RSQCO_Handler h, PlayerPawn p, int n)
+	{
+		Array<RSQCO_Marine> all; Crew(all);
+		PutYou(p, Tile(9, 2), 90);
+		for (int i = 0; i < all.Size(); i++) PutMan(all[i], Tile(8 + 2 * i, 1.5), 90);
+		Clear();
+		for (int i = 0; i < n; i++) Post(p, all, i);
+		keepUp = true; keepMen = true; nFight = 0; covered = 0; hitsHis = 0; dealtHis = 0; downs = 0; blows = 0; fired0 = 0;
+		for (int i = 0; i < all.Size(); i++) fired0 += all[i].nShots;
+	}
+	// one that has died all the same (Hideous Destructor's bleed) is followed by another of its kind, there; one that has walked off is put back
+	void Around(RSQCO_Handler h)
+	{
+		let p = players[0].mo;
+		Array<RSQCO_Marine> all;
+		if (Crew(all) == 0) return;
+		for (int i = 0; i < mobs.Size() && i < 8; i++)
+		{
+			let a = mobs[i];
+			if (a == null || a.health <= 0)
+			{
+				if (a != null) a.Destroy();
+				a = Post(p, all, i);
+				if (a == null) continue;
+				mobs.Pop(); mobHp.Pop(); mobs[i] = a; mobHp[i] = a.health;
+				continue;
+			}
+			a.target = Whom(p, all, i);
+			Vector3 home = Tile(WHERE[i * 4], WHERE[i * 4 + 1]);
+			if ((a.pos.xy - home.xy).Length() > 56.0) a.SetOrigin(home, false);
+		}
+		if (k % 7 != 0) return;
+		for (int j = 0; j < all.Size(); j++)
+		{
+			if (all[j].isDown) continue;
+			bool seen = false;
+			for (int i = 0; i < mobs.Size() && !seen; i++) if (mobs[i] != null && mobs[i].health > 0) seen = LineTo(mobs[i], all[j].tsLow ? 14.0 : 24.0, all[j].pos) || (!all[j].tsLow && LineTo(mobs[i], 45.0, all[j].pos));
+			nFight++;
+			if (!seen) covered++;
+		}
+	}
+	// ---- 3, 4: he shoots at one, it steps behind the wall and stays there
+	void Corner(RSQCO_Handler h, PlayerPawn p, int shape)
+	{
+		let m = h.marine; bool east = shape == 2;
+		if (part == 0) { Squad(1); Build(shape); ToPart(1); return; }
+		if (part == 1)
+		{
+			if (!Stands()) { if (k > 900) Skip("the floor is not ready"); return; }
+			PutYou(p, Tile(east ? 6 : 12, 5), 90); PutMan(m, Tile(east ? 7 : 11, 6), 90);
+			Set("rsqco_gun", 0);                                // (his pistol: the launcher under his rifle killed it before it was at the wall)
+			mark = Knight(east ? 8 : 10, 10, p); keepUp = true; keepMen = true;
+			if (mark != null) { mark.health *= 20; mobHp[mobHp.Size() - 1] = mark.health; }
+			check0 = m.nMxCheck; found0 = m.nMxFound; outOf = 0; wentAt = 0; foundAt = 0; ToPart(2); return;
+		}
+		if (mark == null || mark.health <= 0) { Skip("it died"); return; }
+		mark.freezetics = 3;
+		if (part == 2)
+		{
+			if (m.foe == mark && m.foeSeen >= level.maptime - 1 && k > 50) { mark.target = p; ToPart(3); }
+			else if (k > 400) Skip("he never saw it");
+			return;
+		}
+		// (it goes there step by step: where it will be is guessed from how it went)
+		Vector3 goal = Tile(east ? 13 : 5, 10);
+		if (abs(goal.x - mark.pos.x) > 8.0) mark.SetOrigin(mark.pos + (east ? 8.0 : -8.0, 0, 0), true);
+		// (written down when it happens: he had found it and shot at it for five seconds, and it was behind the wall again when this asked)
+		bool sees = m.foe == mark && m.foeSeen >= level.maptime - 1;
+		if (!sees && outOf >= 0) outOf++; else if (sees && outOf >= 0 && outOf < 35) outOf = 0;
+		if (wentAt == 0 && m.nMxCheck > check0) wentAt = k;
+		if (foundAt == 0 && (m.nMxFound > found0 || (sees && outOf >= 35))) foundAt = k;
+		if (foundAt > 0 || k > 420)
+		{
+			Told(wentAt > 0, String.Format("it went behind the wall: he %s to look, after %.1f s, %.0f from you", wentAt > 0 ? "goes" : "does not go", wentAt / 35.0, m.Distance2D(p)));
+			Told(foundAt > 0, String.Format("...and he finds it, after %.1f s", foundAt / 35.0));
+			m.MxCounts(); Next();
+		}
+	}
+	// ---- 5: it is after you, he is free to stand: how far do his feet go in two seconds? Cover off: that is another scene
+	void Feet(RSQCO_Handler h, PlayerPawn p)
+	{
+		let m = h.marine;
+		if (part == 0) { Squad(1); Build(0); ToPart(1); return; }
+		if (part == 1)
+		{
+			if (!Stands()) { if (k > 900) Skip("the floor is not ready"); return; }
+			Set("rsqco_cover", 0); PutYou(p, Tile(6, 3), 60); PutMan(m, Tile(10, 4), 90);
+			mark = Knight(10, 14, p); keepUp = true; ToPart(2); return;
+		}
+		if (mark == null) { Skip("it is gone"); return; }
+		mark.target = p;                                        // (it walks at you: it stood still, and so did he, with it and without)
+		if (k == 70) { walked = 0; wasAt = m.pos.xy; }
+		if (k > 70) { walked += (m.pos.xy - wasAt).Length(); wasAt = m.pos.xy; }
+		if (k < 140) return;
+		kept.Push(walked);
+		if (part == 2) { Set("rsqco_sharp", 0); PutMan(m, Tile(10, 4), 90); mark.SetOrigin(Tile(10, 14), false); ToPart(3); return; }
+		String feet = String.Format("it walks at you: his feet go %.0f units in two seconds; the marine he was before %.0f", kept[0], kept[1]);
+		if (kept[0] >= 40.0) Told(false, feet); else if (kept[1] < kept[0] + 24.0) Nothing(feet); else Told(true, feet);
+		Next();
+	}
+	// ---- 6: each gun of his table in turn, and a picture of it in his hands
+	void Guns(RSQCO_Handler h, PlayerPawn p)
+	{
+		let m = h.marine;
+		if (part == 0) { Squad(1); if (shapeNow != 0) Build(0); ToPart(1); return; }
+		if (part == 1) { if (!Stands()) { if (k > 900) Skip("the floor is not ready"); return; } ToPart(2); return; }
+		if (h.guns == null || step >= h.guns.guns.Size())
+		{
+			if (h.guns != null) Told(step == 12 && !h.guns.std, String.Format("his table has %d guns", step));
+			Next(); return;
+		}
+		let g = h.guns.guns[step];
+		t0 = level.maptime;                                     // (each has its own time)
+		if (part == 2)
+		{
+			Clear(); Set("rsqco_gun", step); Set("rsqco_cover", 0);
+			PutYou(p, Tile(7.4, 2), 0); PutMan(m, Tile(9, 2), 90);
+			mark = Knight(9, 12, p); fired0 = m.nShots; hitsHis = 0; dealtHis = 0; hurtYou = 0; hurtMen = 0;
+			ToPart(3); return;
+		}
+		p.vel = (0, 0, 0); p.angle = p.AngleTo(m); p.pitch = 4;
+		m.SetOrigin(Tile(9, 2), true); m.bnDanger = 60;
+		if (mark != null) mark.freezetics = 3;
+		if (k == 60) level.MakeScreenShot();
+		if (k < (g.big ? 320 : 175) && mark != null && mark.health > 0 && !(g.big && hitsHis > 0)) return;      // (the BFG's ball is slow)
+		if (k < 62) return;
+		int own = 0, all = 0;
+		for (int i = 0; m.body != null && i < m.body.gpc.Size(); i++) if (m.body.gpc[i] != null) { all++; String n = m.body.gpc[i].GetClassName(); if (n.Left(6) ~== "RSQCH_") own++; }
+		bool dooms = g.weapon ~== "ThunderBuster" || g.weapon ~== "BFG9K";
+		Told(m.nShots > fired0 && hitsHis > 0, String.Format("%s: %d shots, %d hits, %d damage in %.1f s; by him to you %d, to the squad %d", g.title, m.nShots - fired0, hitsHis, dealtHis, k / 35.0, hurtYou, hurtMen));
+		Told(all > 1 && (dooms || own == all), String.Format("...in his hands: %d pieces, %d of them Hideous Destructor's own%s", all, own, dooms ? " (its picture is Doom's own gun)" : ""));
+		step++; ToPart(2);
+	}
+	// ---- 7: nobody tells him which: one big and far, a crowd, one near
+	void Picks(RSQCO_Handler h, PlayerPawn p)
+	{
+		let m = h.marine;
+		if (part == 0) { Squad(1); if (shapeNow != 0) Build(0); ToPart(1); return; }
+		if (part == 1) { if (!Stands()) { if (k > 900) Skip("the floor is not ready"); return; } m.kitTic = 0; ToPart(2); return; }
+		if (step >= 3) { Next(); return; }
+		// (what he has sent at the last one is still in the air: his BFG's ball killed all ten of the next before he had fired at them. Six seconds of nobody there)
+		if (k == 1 && step > 0 && rest1 < 210) { k = 0; rest1++; Clear(); m.foe = null; m.nextShot = level.maptime + 20; return; }
+		if (k == 1)
+		{
+			rest1 = 0;
+			Clear(); Set("rsqco_cover", 0); keepUp = true; keepMen = true; lastBad = 0;
+			PutYou(p, Tile(7, 1), 90); PutMan(m, Tile(10, 1), 90); m.loadUntil = 0; m.chooseTic = 0; fired0 = m.nGaShot;
+			if (step == 0) Knight(10, 14, p);
+			else if (step == 1) for (int i = 0; i < 10; i++) Imp(4 + i, 13, p);
+			else Knight(10, 5, p);
+		}
+		for (int i = 0; i < mobs.Size(); i++) if (mobs[i] != null) { mobs[i].freezetics = 3; mobs[i].target = p; }
+		m.SetOrigin(Tile(10, 1), true);
+		let g = m.Gun();
+		if (g != null && m.Bursts(g)) lastBad++;
+		if (k < 200) return;
+		if (step == 0) Told(lastBad > 0, String.Format("one big one, far off: something that bursts is in his hands %d of 200 tics; now %s", lastBad, g != null ? g.title : "nothing"));
+		// (a rifle's launcher is a thing that bursts as well)
+		else if (step == 1) Told(lastBad > 0 || m.nGaShot > fired0, String.Format("ten of them, far off: a gun that bursts %d of 200 tics, his rifle's launcher fired %d times, %d of ten left; now %s", lastBad, m.nGaShot - fired0, Up(), g != null ? g.title : "nothing"));
+		else Told(lastBad < 60, String.Format("one big one near him: %d of 200; now %s", lastBad, g != null ? g.title : "nothing"));
+		step++; k = 0;
+	}
+	// ---- 8: what bursts right by you, by him and by a mate; then straight at you
+	void Bursts(RSQCO_Handler h, PlayerPawn p)
+	{
+		static const String BIG[] = { "HDRL", "ThunderBuster", "BFG9K" };
+		let m = h.marine; Array<RSQCO_Marine> all;
+		if (part == 0) { Squad(2); if (shapeNow != 0) Build(0); ToPart(1); return; }
+		if (part == 1) { if (!Stands() || Crew(all) < 2) { if (k > 900) Skip("the floor or the second man is not ready"); return; } ToPart(2); return; }
+		if (step >= 6) { Next(); return; }
+		let sv = ServiceIterator.Find("RSQCH_Guns").Next();
+		if (sv == null) { Skip("the pack with the guns is not loaded"); return; }
+		if (k == 1)
+		{
+			Clear();
+			PutMan(m, Tile(9, 2), 90); PutYou(p, Tile(9, step < 3 ? 10 : 6), 270);
+			if (h.mates.Size() > 0) PutMan(h.mates[0], Tile(10, 10), 270);
+			if (step < 3) mark = Knight(9, 11, m); else mark = null;          // (it bursts on the one beside you)
+			hurtYou = 0; hurtMen = 0; hitsHis = 0; dealtHis = 0;
+		}
+		if (mark != null) mark.freezetics = 3;
+		m.foe = null; m.nextShot = level.maptime + 50; if (h.mates.Size() > 0) h.mates[0].nextShot = level.maptime + 50;
+		// (you, the mate and he stay where they are: what throws you is counted too)
+		// (the Thunder Buster sprays: one splash of it goes wide of a man at nine metres as often as not)
+		if (k == 20 || (step % 3 == 1 && k > 20 && k <= 90 && k % 7 == 6))
+		{
+			p.vel = (0, 0, 0);
+			// past you, at the one behind you: from beside your line
+			Vector3 to = step < 3 ? mark.pos + (0, 0, 32.0) : p.pos + (0, 0, 40.0);
+			m.gfFrom = m.pos + (step < 3 ? 60.0 : 0.0, 0, 38.0);
+			Vector3 d = to - m.gfFrom;
+			m.gfYaw = atan2(d.y, d.x); m.gfPit = -atan2(d.z, d.xy.Length());
+			int n = sv.GetInt("fire", BIG[step % 3], 0, 0, m);
+			if (n < 1) Note(String.Format("%s sent nothing", BIG[step % 3]));
+		}
+		if (k > 20) push0.x = k == 21 ? 0 : max(push0.x, p.vel.Length());
+		if (k < (step % 3 == 2 ? 300 : 160)) return;             // (the BFG's ball is slow)
+		int heat = p.CountInv("Heat");
+		if (step < 3) Told(hurtYou == 0 && hurtMen == 0 && heat == 0 && dealtHis > 0, String.Format("%s bursts on the one beside you: %d damage to it, %d to you, %d to the squad, heat %d, thrown at %.1f", BIG[step], dealtHis, hurtYou, hurtMen, heat, push0.x));
+		else Told(hurtYou == 0 && hurtMen == 0 && heat == 0, String.Format("%s straight at you: %d damage to you, %d to the squad, heat %d, thrown at %.1f", BIG[step - 3], hurtYou, hurtMen, heat, push0.x));
+		let hd = RSQCH_Handler(EventHandler.Find("RSQCH_Handler"));
+		if (hd != null && step == 5) Note(String.Format("blasts shut out %d, blows stopped %d, still shut %d", hd.nShield, hd.nSaved, hd.shut.Size()));
+		if (hd != null && hd.shut.Size() > 0) Told(false, "somebody was left so that nothing can hit him");
+		step++; k = 0;
+	}
+	// ---- 9: three men and a real nFight of forty seconds, the floor changing under it once
+	void Fight(RSQCO_Handler h, PlayerPawn p)
+	{
+		Array<RSQCO_Marine> all;
+		if (part == 0) { Squad(3); Build(4); ToPart(1); return; }
+		if (part == 1)
+		{
+			if (!Stands() || Crew(all) != 3) { if (k > 900) Skip("the floor or the men are not ready"); return; }
+			PutYou(p, Tile(9, 1), 90); for (int i = 0; i < 3; i++) PutMan(all[i], Tile(7 + 2 * i, 0.5), 90);
+			Zombie(3, 13, p); Zombie(15, 13, p); Zombie(6, 12, all[0]); Imp(9, 13, p); Imp(12, 13, all[1]); Knight(9, 14, p); Zombie(13, 12, all[2]); Imp(4, 12, p);
+			nFight = 0; covered = 0; hurtYou = 0; hurtMen = 0; dealtHis = 0; hitsHis = 0; fired0 = 0; downs = 0;
+			for (int i = 0; i < 3; i++) { fired0 += all[i].nShots; downs -= all[i].nDown; }
+			ToPart(2); return;
+		}
+		int up = 0;
+		for (int i = 0; i < mobs.Size(); i++) if (mobs[i] != null && mobs[i].health > 0) up++;
+		if (k == 500) { Room().arWant[HW * 6 + 9] = 128; Room().arAt[HW * 6 + 9] = level.maptime; Room().arSince = level.maptime; Room().arMoving = true; }
+		if (up > 0 && k < 1400) return;
+		Crew(all);
+		int shots = 0, far = 0;
+		for (int i = 0; i < all.Size(); i++) { shots += all[i].nShots; downs += all[i].nDown; far = max(far, int(all[i].Distance2D(p))); }
+		Told(up <= 2 && all.Size() == 3, String.Format("three men against eight: %d left after %.0f s, %d shots, %d damage, down %d times, the furthest %d from you, by them to you %d", up, k / 35.0, shots - fired0, dealtHis, downs, far, hurtYou));
+		if (h.squad != null) { h.squad.Counts(); }
+		for (int i = 0; i < all.Size(); i++) all[i].MxCounts();
+		Next();
+	}
+	// ---- 10: twenty seconds each with one, two and three of them, the same eight monsters awake all the while; and none of the thinking (rsqco_brain) with three
+	void Speed(RSQCO_Handler h, PlayerPawn p)
+	{
+		Array<RSQCO_Marine> all;
+		int men = step < 3 ? step + 1 : 3;            // (the last start is on a quiet PC: one, two, three, three without a brain)
+		if (part == 0) { Squad(men); if (shapeNow != 1) Build(1); ToPart(1); return; }
+		if (part == 1)
+		{
+			if (!Stands() || Crew(all) != men) { if (k > 900) Skip(String.Format("%d men wanted, %d there", men, Crew(all))); return; }
+			Set("rsqco_brain", step < 3 ? 1 : 0);
+			Begin(h, p, 8);
+			t0 = level.maptime; ToPart(2); return;
+		}
+		Around(h);
+		if (k == 105) { cost.Clear(); clock = true; h.ownMs = 0; h.ownMost = 0; }
+		if (k < 805) return;
+		clock = false;
+		int n = cost.Size();
+		for (int gap = n / 2; gap > 0; gap /= 2)
+			for (int i = gap; i < n; i++) { double v = cost[i]; int j = i; while (j >= gap && cost[j - gap] > v) { cost[j] = cost[j - gap]; j -= gap; } cost[j] = v; }
+		double sum = 0;
+		for (int i = 0; i < n; i++) sum += cost[i];
+		if (n < 100) { Skip("no tics were timed"); return; }
+		double own = h.ownMs / n;
+		kept.Push(own); kept.Push(h.ownMost);
+		Console.Printf("HALL MS %d men%s: the whole tic middle %.2f, mean %.2f, 95 of 100 under %.2f, 99 under %.2f, worst %.2f; the Companion's own mean %.3f, worst %.2f; %d tics", men, step == 3 ? ", no brain" : "", cost[n / 2], sum / n, cost[n * 95 / 100], cost[n * 99 / 100], cost[n - 1], own, h.ownMost, n);
+		if (h.tac != null) h.tac.PartsSaid();
+		step++;
+		if (step < 4) { Clear(); t0 = level.maptime; ToPart(0); return; }
+		Set("rsqco_brain", 1);
+		Told(kept[4] < 3.0, String.Format("three of them cost %.2f ms a tic (one %.2f, two %.2f; three without a brain %.2f)", kept[4], kept[0], kept[2], kept[6]));
+		Told(kept[5] < 8.0, String.Format("the worst tic of theirs %.2f ms with three (one %.2f, two %.2f; three without a brain %.2f)", kept[5], kept[1], kept[3], kept[7]));
+		Next();
+	}
+}

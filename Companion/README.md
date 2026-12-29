@@ -48,7 +48,7 @@ He covers you while you reload, leaves you your kills, takes orders from your ha
 
 **[Download RSQ_Companion.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Companion.pk3)**. It needs no other mod. Single player.
 
-**What "(new)" means on this page:** he can do it in his newest version, but that is **not in the download yet**. Everything without the mark is in the download. The whole list is under [What is new](#what-is-new).
+**"(new)" on this page** marks what came with the release of December 29, 2026. The whole list is under [What is new](#what-is-new). If this one gives you trouble, [the release before it](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/c32bd7b457d5e3bb07b73d523d4a522af5d88926/pk3/RSQ_Companion.pk3) is still here.
 
 **Update these with it, if you use them.** Each was changed for him: [RSQ SlowMo](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_SlowMo.pk3),
 [RSQ Gun Bonsai VR](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3),
@@ -355,7 +355,7 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 - **All of Doom's own guns** with no weapon pack: pistol, both shotguns, chaingun, rocket launcher, plasma rifle, BFG and chainsaw, each looking like itself.
 - **Guns from mods that never heard of him.** He works out what kind of gun it is and fires it as Doom's gun of that kind. It looks like the nearest of Doom's.
 - **A second way to fire,** where a weapon pack's table has one.
-- **Hideous Destructor,** on RS Engine with an add-on: twelve of its guns with its own bullets, and its frag grenade. None of it hurts you.
+- **Hideous Destructor,** on RS Engine with an add-on that is not in the download: twelve of its guns with its own bullets, and its frag grenade. None of it hurts you.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -436,7 +436,7 @@ are his, and monsters turn on him.
 
 <a name="what-is-new"></a><img src="../design/readme_art/heads/companion/what-is-new.gif" alt="What is new" height="44">
 
-**The download does not have these yet.** They are on the branch [`companion-engine-hands`](https://github.com/presidentkoopa/RSQ_UBQSeries/tree/companion-engine-hands/Companion), as source. Nobody has worn any of it in a headset yet.
+**These came with the release of December 29, 2026.** Nobody has worn any of it in a headset yet, and the tests that saw it ran on RS Engine. On QuestZDoom 17.3 it loads without errors, but no game has been played with it there.
 "Shown" means that an automatic test saw it happen in a running game.
 
 | What | State |
@@ -454,7 +454,7 @@ are his, and monsters turn on him.
 | 1 v 1: loading out of your sight, leaps | Shown |
 | Team fights | Play from start to end. With one on your side a round can drag on |
 | All of Doom's guns, guns from other mods | Shown |
-| Hideous Destructor's guns | All twelve fire and hit, and none hurts you |
+| Hideous Destructor's guns (the add-on is not in the download) | All twelve fire and hit, and none hurts you |
 | RS Engine's own hands: he takes health or ammo you hold out, you catch what he throws, and your hand rests on his in a fist bump | Built, not played |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -519,15 +519,15 @@ His hint is a place on your trail 5 to 10 seconds old, and off by up to 256 unit
 - **His own map** (`mapway.zs`) also keeps where you have both walked: walks, drops, ledges, jumps, lifts and teleporters. A way that fails him is left alone for a while.
 - **Work is counted in pieces, never by the clock,** so that every machine in a netgame would come to the same answer. Netgames have not been tried.
 
-TacMap knows nothing of him, so other mods can ask it too. Its code is on his branch: [`tools/engine_tacmap`](https://github.com/presidentkoopa/RSQ_UBQSeries/tree/companion-engine-hands/Companion/tools/engine_tacmap).
+TacMap knows nothing of him, so other mods can ask it too. A copy of its code: [`tools/engine_tacmap`](tools/engine_tacmap).
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
 <a name="every-feature-and-its-state"></a><img src="../design/readme_art/heads/companion/every-feature-and-its-state.gif" alt="Every feature and its state">
 
-What is in the download. What came after it is under [What is new](#what-is-new). The work order is `notes/WORK_ORDER.md`; every launch and its result is in `notes/TO_TEST.md`.
+What he had before the release of December 29, 2026. What came with it is under [What is new](#what-is-new). The work order is `notes/WORK_ORDER.md`; every launch and its result is in `notes/TO_TEST.md`.
 
-| Area | In the download | Not started |
+| Area | Built | Not started |
 |---|---|---|
 | Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, three guns at a time, levelling in Gun Bonsai VR, his own level, his screen, the health bar, his rounds on his gun, a gun held out to him, resetting his upgrades | |
 | Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up, five characters, learning, highs and lows, a squad of up to three |  |
@@ -641,19 +641,19 @@ These were changed for him, each by the owner's word:
 
 <a name="tested-and-not-tested"></a><img src="../design/readme_art/heads/companion/tested-and-not-tested.gif" alt="Tested and not tested">
 
-**The download** ran on the test rig, feature by feature: `notes/TO_TEST.md`.
+**Everything without a (new)** ran on the test rig, feature by feature: `notes/TO_TEST.md`.
 
-**The new version against the download's.** Eight fights of one minute each, on MAP11 with every monster awake. One map, one gun, Rip alone. He has changed since, and this has not been run again.
+**This release against the one before it.** Eight fights of one minute each, on MAP11 with every monster awake. One map, one gun, Rip alone. He has changed since, and this has not been run again.
 
-| | Download | New |
+| | Before | This release |
 |---|---|---|
 | His kills | 57 | 70 |
 | Times he went DOWN | 9 | 3 |
 | Damage he took | 813 | 676 |
 
-**His cost, new version:** three marines together take about 0.8 ms of a tic's 28.6 on RS Engine, 3.4 at the worst, on a PC busy with other work.
+**His cost, this release:** three marines together take about 0.8 ms of a tic's 28.6 on RS Engine, 3.4 at the worst, on a PC busy with other work.
 
-**Not tested, new version:** the headset, whole maps from start to end, saving in the middle of a fight, two players, and a game on QuestZDoom 17.3, where its scripts load without errors.
+**Not tested, this release:** the headset, whole maps from start to end, saving in the middle of a fight, two players, and a game on QuestZDoom 17.3, where its scripts load without errors.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -670,7 +670,6 @@ These were changed for him, each by the owner's word:
 
 <a name="planned"></a><img src="../design/readme_art/heads/companion/planned.gif" alt="Planned" height="44">
 
-- **The new version in the download,** once it has been played in the headset.
 - **Any weapon pack** that carries his table, as they come.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -682,7 +681,7 @@ These were changed for him, each by the owner's word:
 - `python3 Companion/tools/nameclash.py` finds two members of one name before the engine does.
 - `HANDOFF.md`: the one page of where things stand. `notes/WORK_ORDER.md`: the list. `notes/TO_TEST.md`: every launch and
   what it showed. `notes/LEVELLING_PLAN.md`, `notes/SERIES.md`, `notes/ARCADE_GAMES.md`: the long reads.
-- For somebody who builds bots: [the handoff for a co-op bot designer](https://github.com/presidentkoopa/RSQ_UBQSeries/blob/companion-engine-hands/Companion/notes/HANDOFF_BOT_DESIGNER.md), on the branch with his newest work.
+- For somebody who builds bots: [the handoff for a co-op bot designer](notes/HANDOFF_BOT_DESIGNER.md).
 - **Art:** nothing is invented. His body is RSQ Avatar's, his tools are each mod's own, and the
   order pictures and sounds are the series' own.
 

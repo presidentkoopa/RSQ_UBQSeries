@@ -32,7 +32,7 @@ extend class RSQCO_Marine
 
 	RSQCO_Habits lr;
 	transient CVar cvLearn;
-	String lrWorstKind;
+	String lrWorstKind; Name lrWorstIs;      // (the same twice: a name is a number, and is asked for every monster at every choice)
 
 	private bool LrOn()
 	{
@@ -72,6 +72,7 @@ extend class RSQCO_Marine
 			for (int i = 0; i < bnKind.Size(); i++) if (bnDealt[i] >= 60.0 && (best < 0 || bnDealt[i] > bnDealt[best])) best = i;
 			String was = lrWorstKind;
 			lrWorstKind = best >= 0 ? bnKind[best] : "";
+			lrWorstIs = lrWorstKind;
 			if (lrWorstKind != was) Say(String.Format("LEARN what hurts you most: %s", lrWorstKind));
 		}
 	}
@@ -102,6 +103,6 @@ extend class RSQCO_Marine
 	double LrWorth(Actor mo)
 	{
 		if (lrWorstKind == "" || !LrOn()) return 0;
-		return (mo.GetClassName() .. "") == lrWorstKind ? LR_WORST : 0;
+		return mo.GetClassName() == lrWorstIs ? LR_WORST : 0;
 	}
 }

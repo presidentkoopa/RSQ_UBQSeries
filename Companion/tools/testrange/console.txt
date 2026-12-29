@@ -1,0 +1,3 @@
+// TEST ONLY. A SHOOTING RANGE: doom2.wad, -warp 15 -skill 4, RSQ Companion (the present one or the new one: it asks for nothing only the new one has), this folder.
+// "RANGE END" is the end of it; 21000 tics, 10 min, at the very most, 3 to 5 in truth. The log is log-range.txt beside the engine.
+logfile range; wait 40; rsqtr 1; wait 21000; quit

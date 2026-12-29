@@ -48,7 +48,7 @@ extend class RSQCO_Marine
 		double far = d.Length();
 		if (far < 1.0) return;
 		mid.xy += (d / far) * min(v.radius + 2.0, far * 0.5);
-		static const String RING[] = { "RQCMA0", "RQCMB0", "RQCMC0", "RQCMD0" };
+		static const String RING[] = { "RQMKA0", "RQMKB0", "RQMKC0", "RQMKD0" };
 		static const String CORE[] = { "RQCNA0", "RQCNB0", "RQCNC0", "RQCND0" };
 		int f = (level.maptime / 3) & 3;
 		OwedPart(RING[f], mid, STYLE_AddShaded);
