@@ -1,3 +1,5 @@
+(Order, engine and what counts as a pass: `notes/TEST_PLAN.md`. This page is only how each scene is started.)
+
 # TEST ONLY, NOT COMPILED, NOT RUN: how each is started and what counts as a pass
 
 Nothing is started before the owner says so. First of all the compilers: both engines read the Companion, then CompanionHD (RS Engine only), then this folder, with no error.

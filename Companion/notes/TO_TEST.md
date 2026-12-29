@@ -1,3 +1,5 @@
+**OLD: results only. The plan is `TEST_PLAN.md`.**
+
 # THE SHARPER RIP, 2026-12-28 (branch `companion-sharper`). RUN: passed against the present one. PACK HANDED TO AIR TRAFFIC CONTROL
 
 Eight plain fights of one minute, MAP11, present / new: kills 57 / 70, down 9 / 3, damage he took 813 / 676. The whole tic, quiet PC: 0.35 / 0.43 ms in the middle, worst 2.43 / 2.20.
