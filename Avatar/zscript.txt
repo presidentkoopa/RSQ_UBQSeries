@@ -44,6 +44,8 @@ version "4.14"
 #include "zscript/rsqav/gear_data.zs"  // RSQAV_GearSeats: where gear sits on each body (GENERATED, RS_Forge2)
 #include "zscript/rsqav/gear_list.zs"  // RSQAV_GearItem: what a set says is worn (GENERATED, RS_Forge2)
 #include "zscript/rsqav/handler.zs"    // RSQAV_Handler: the tic
+#include "zscript/rsqav/enginemounts_data.zs" // RSQAV_EngineMounts: where a gun sits in each holster, on RS Engine's bodies (GENERATED, RS_Forge2)
+#include "zscript/rsqav/enginebody.zs"  // what is left to do here while RS Engine's own body is worn: the holsters on it
 #include "zscript/rsqav/gestures.zs"   // the rest of the handler: what the body does without a button
 #include "zscript/rsqav/gear.zs"        // gear on the body: tanks, cannons, blades
 #include "zscript/rsqav/kick.zs"        // the quick kick, with the body's own leg

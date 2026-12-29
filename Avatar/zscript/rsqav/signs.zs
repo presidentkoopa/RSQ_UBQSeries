@@ -166,6 +166,9 @@ extend class RSQAV_Handler
 {
 	int Doing(String what, int r)
 	{
+		// (RS Engine's body is worn: it answers, asked for the first of several by the same name)
+		let me = players[consoleplayer].mo;
+		if (EhService(me)) return ehBody ? ehBody.GetInt(what, "", r) : 0;
 		if (what == "hand") return geBare[r] | geGrip[r] << 1 | geTrig[r] << 2;
 		if (what == "sign") return geSign[r];
 		if (what == "touch") return geFlat[r] > 0.4 || geFeel[r];

@@ -679,7 +679,7 @@ class RSQAV_Handler : EventHandler
 		{
 			DropAll();
 			PawnInMirrors(pmo, false);
-			if (!multiplayer && pmo != null && pmo.player != null && EngineBody(pmo)) NoGlove(pmo);
+			if (pmo != null && pmo.player != null && EngineBody(pmo)) { if (!multiplayer) NoGlove(pmo); EngineHolsters(p, pmo); }
 			return;
 		}
 		if (arm[0] == null)
@@ -806,6 +806,7 @@ class RSQAV_Handler : EventHandler
 	bool, Vector3 PinOrigin(PlayerPawn pmo)
 	{
 		if (!cvReady) FindCVars();
+		if (EngineBody(pmo)) { bool ok; Vector3 o; [ok, o] = EngineOrigin(pmo); return ok, o; }
 		if (!Live(pmo)) return false, (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
 		return true, frOrigin;
@@ -1502,6 +1503,7 @@ class RSQAV_Handler : EventHandler
 	bool HolstersOn(PlayerPawn pmo)
 	{
 		if (!cvReady) FindCVars();
+		if (EngineBody(pmo)) return EngineHolstersOn(pmo);
 		if (!B(cvHolsters, true) || !B(cvTorso, true) || !B(cvLegs, true) || !Live(pmo) || !RSQAV_Own.Legs(pmo.player)) return false;
 		let rig = RSQTR_Rig.Get();
 		return rig && !rig.Seated();
@@ -1509,6 +1511,7 @@ class RSQAV_Handler : EventHandler
 	// where a hand takes hold of holster m now, in the map; false when it is not worn
 	bool, Vector3 WornGrip(PlayerPawn pmo, int m)
 	{
+		if (m >= 0 && EngineBody(pmo)) { bool ok; Vector3 g; if (EngineHolstersOn(pmo)) [ok, g] = EngineGrip(pmo, m); return ok, g; }
 		if (m < 0 || level.maptime + 1 - wornTic[m] > 2 || !HolstersOn(pmo)) return false, (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
 		Vector3 v = frNeck + wornRel[m];
@@ -1517,6 +1520,7 @@ class RSQAV_Handler : EventHandler
 	// how far the body has stepped back from under the eyes (SolveFrame), map units along the floor: what hangs on the belt goes with it
 	Vector3 LookShift(PlayerPawn pmo)
 	{
+		if (EngineBody(pmo)) return EngineLookShift(pmo);
 		if (!Live(pmo)) return (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
 		return (-cos(bodyYaw) * frLookBack, -sin(bodyYaw) * frLookBack, 0);
