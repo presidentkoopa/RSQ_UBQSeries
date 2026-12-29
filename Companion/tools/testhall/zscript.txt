@@ -3,7 +3,7 @@ version "4.14"
 //   1 cover, one man, against the same without       2 the same with three men          3, 4 it goes behind a wall, left and right: he goes and looks
 //   5 he plants his feet                              6 each gun of his table: it fires, it hits, what he holds is Hideous Destructor's; a picture of each
 //   7 he picks the big guns by himself                8 what bursts by you, by him and by a mate, and straight at you
-//   9 three men, a real fight on a floor that changes 10 what a tic costs with one, two, three of them
+//   9 three men, a real fight on a floor that changes (played after 5; then 7, 6, 8) 10 what a tic costs with one, two, three of them
 // A scene that can not begin, or takes too long, is written down and the next one goes. The dearest and the one with most in it come last.
 class RSQTH_End : Thinker { RSQTH_Test by; override void Tick() { if (by != null) by.Ended(); } }
 class RSQTH_Test : EventHandler
@@ -20,6 +20,19 @@ class RSQTH_Test : EventHandler
 	};
 	RSQTH_End last; double tic0, ticWas; Array<double> cost;
 	void Ended() { if (tic0 > 0) { ticWas = MSTimeF() - tic0; if (clock) cost.Push(ticWas); } tic0 = 0; }
+	// THE ORDER: what may stop the scripts (other packs' code in it: 6 and 8) last but one, the timing last. 0 is the end
+	static const int ORDER[] = { 1, 2, 3, 4, 5, 9, 7, 6, 8, 10, 0 };
+	int turn;
+	// a card in the way would hold the game: it is written down and shut
+	ui int cards;
+	override void UiTick()
+	{
+		let c = Menu.GetCurrentMenu();
+		if (c == null || cards > 20) return;
+		cards++;
+		Console.Printf("HALL CARD up: %s. It is shut", c.GetClassName());
+		c.Close();
+	}
 	int scene, part, k, t0, passed, failed, skipped, step, floorWas, floorAt, floorTics; bool over, begun, clock, waits;
 	Array<Actor> mobs; Array<int> mobHp; bool keepUp, keepMen;
 	Array<double> kept;             // what the first half of a scene showed, for the second
@@ -35,7 +48,7 @@ class RSQTH_Test : EventHandler
 	{
 		Clear(); clock = false; keepUp = false; keepMen = false; mark = null; kept.Clear();
 		Set("rsqco_cover", 1); Set("rsqco_gun", -1); Set("rsqco_sharp", 100);
-		scene++; part = 0; k = 0; t0 = level.maptime; step = 0;
+		turn++; scene = ORDER[min(turn, 10)]; part = 0; k = 0; t0 = level.maptime; step = 0;
 		Console.Printf("HALL SCENE %d tic %d", scene, level.maptime);
 	}
 	void ToPart(int n) { part = n; k = 0; }
@@ -146,8 +159,8 @@ class RSQTH_Test : EventHandler
 			int real = sv ? sv.GetInt("set", "real", 1) : -1;
 			Set("rsqco_debug", 1); Squad(1);
 			for (int g = 0; h.guns != null && g < h.guns.guns.Size(); g++) { class<Inventory> wc = h.guns.guns[g].weapon; if (wc) p.GiveInventory(wc, 1); }
-			scene = want == 2 ? 9 : 0;
-			Console.Printf("HALL BEGINS tic %d: the room fights for real %d, his table has %d guns", now, real, h.guns != null ? h.guns.guns.Size() : 0);
+			turn = want == 2 ? 8 : -1;
+			Console.Printf("HALL BEGINS tic %d: the room fights for real %d, his table has %d guns; you are held %d, in room %d", now, real, h.guns != null ? h.guns.guns.Size() : 0, (p.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)) != 0, r.cur);
 			Next();
 			return;
 		}
@@ -216,11 +229,12 @@ class RSQTH_Test : EventHandler
 	void Around(RSQCO_Handler h)
 	{
 		let p = players[0].mo; Vector3 south = Tile(0, 8);
-		Array<RSQCO_Marine> all; Crew(all);
+		Array<RSQCO_Marine> all;
+		if (Crew(all) == 0) return;
 		for (int i = 0; i < mobs.Size(); i++)
 		{
 			let a = mobs[i];
-			Vector3 at = Tile(3 + 3 * i, 13);
+			Vector3 at = Tile(2 + (i * 2) % 16, 13);
 			if (a == null || a.health <= 0)
 			{
 				if (a != null) a.Destroy();
@@ -316,7 +330,7 @@ class RSQTH_Test : EventHandler
 		m.SetOrigin(Tile(9, 2), true); m.bnDanger = 60;
 		if (mark != null) mark.freezetics = 3;
 		if (k == 60) level.MakeScreenShot();
-		if (k < 175 && mark != null && mark.health > 0) return;
+		if (k < (g.big ? 320 : 175) && mark != null && mark.health > 0 && !(g.big && hitsHis > 0)) return;      // (the BFG's ball is slow)
 		if (k < 62) return;
 		int own = 0, all = 0;
 		for (int i = 0; m.body != null && i < m.body.gpc.Size(); i++) if (m.body.gpc[i] != null) { all++; String n = m.body.gpc[i].GetClassName(); if (n.Left(6) ~== "RSQCH_") own++; }
@@ -383,7 +397,7 @@ class RSQTH_Test : EventHandler
 			if (n < 1) Note(String.Format("%s sent nothing", BIG[step % 3]));
 		}
 		if (k > 20) push0.x = k == 21 ? 0 : max(push0.x, p.vel.Length());
-		if (k < 160) return;
+		if (k < (step % 3 == 2 ? 300 : 160)) return;             // (the BFG's ball is slow)
 		int heat = p.CountInv("Heat");
 		if (step < 3) Told(hurtYou == 0 && hurtMen == 0 && heat == 0 && dealtHis > 0, String.Format("%s bursts on the one beside you: %d damage to it, %d to you, %d to the squad, heat %d, thrown at %.1f", BIG[step], dealtHis, hurtYou, hurtMen, heat, push0.x));
 		else Told(hurtYou == 0 && hurtMen == 0 && heat == 0, String.Format("%s straight at you: %d damage to you, %d to the squad, heat %d, thrown at %.1f", BIG[step - 3], hurtYou, hurtMen, heat, push0.x));
