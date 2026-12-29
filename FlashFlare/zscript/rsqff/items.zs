@@ -95,7 +95,7 @@ class RSQFF_Held : Weapon
 		int n = player.mo.PlayerNumber();
 		bool lit = RSQFF_Handler.IsLit(n);
 		let hc = RSQFF_CvKeep.Get("rsqff_hand", player);
-		bool hand = !hc || hc.GetBool();
+		bool hand = (!hc || hc.GetBool()) && !RSQFF_Torch.EngineBody(player);     // (torch.zs: RS Engine's own body holds it itself)
 		psp.Frame = (hand ? 0 : 2) + (lit ? 1 : 0);
 		let em = player.FindPSprite(EMBER);
 		if (lit && !em) A_Overlay(EMBER, "Ember");
@@ -108,10 +108,10 @@ class RSQFF_Held : Weapon
 		QFFB A -1;
 		Stop;
 	Select:
-		QFFH A 1 A_Raise(24);
+		QFFH A 1 { RSQFF_Torch.Bare(player, invoker); A_Raise(24); }
 		Loop;
 	Deselect:
-		QFFH A 1 A_Lower(24);
+		QFFH A 1 { RSQFF_Torch.Bare(player, invoker); A_Lower(24); }
 		Loop;
 	Ready:
 		QFFH A 1 A_RSQFFReady;

@@ -1,4 +1,4 @@
 GameInfo
 {
-	AddEventHandlers = "RSQTR_Carry", "RSQTR_HandSync", "RSQTR_GCopy", "RSQTR_Loadout", "RSQTR_Rig", "RSQTR_Cig", "RSQTR_CigKeep", "RSQTR_Keyring", "RSQTR_Mirror", "RSQAV_WallMirror", "RSQAV_Handler", "RSQTR_MirrorBody"
+	AddEventHandlers = "RSQTR_Carry", "RSQTR_HandSync", "RSQTR_GCopy", "RSQTR_Loadout", "RSQTR_Rig", "RSQTR_Cig", "RSQTR_CigKeep", "RSQTR_Keyring", "RSQTR_Mirror", "RSQAV_WallMirror", "RSQAV_Handler", "RSQAV_CarryOver", "RSQTR_MirrorBody"
 }

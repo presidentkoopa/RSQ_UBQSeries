@@ -91,9 +91,20 @@ class RSQPG_Gun : Weapon
 		Name q = String.Format("PGK%c", 65 + i / 26); ps.Sprite = GetSpriteIndex(q); ps.Frame = i % 26;
 	}
 	static Vector3 Tall(PlayerPawn p, Vector3 v) { return (v.x, v.y, v.z * RSQPG_Geo.Ps(p)); }
+	// ON RS ENGINE, ITS OWN BODY WORN (2026-12-29): the engine draws that body's hand and closes its fingers round what is held, so no hand is drawn here at all. The one that
+	// answers "worn" then is the engine's own service, and it is known by its name; QuestZDoom 17.3 has nothing of that name, so there the answer is always no.
+	static bool EngineBody(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let it = ServiceIterator.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSA_RSQ_BodyWorn') return s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		return false;
+	}
 	// whose body is worn (RSQ Avatar, asked by name): 0 none, 1 the Slayer, 2 Doomguy
 	static int Body(PlayerPawn p)
 	{
+		if (EngineBody(p.player)) return 0;
 		let it = ServiceIterator.Find("RSQ_BodyWorn"); Service s; bool worn = false;
 		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p) == 1;
 		if (!worn) return 0;

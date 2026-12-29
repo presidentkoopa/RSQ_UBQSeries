@@ -1404,14 +1404,16 @@ class UBQS_ForceHand : Weapon
 		UBFG A 4;
 		Goto ReadyFG;
 	}
+	// (RS Engine's own body worn: always Our Hand. The engine knows where that one's fingers are and puts the body's there; Ermac's it does not know, and there would be two hands)
+	static bool Original(Actor a) { return UBQS_Data.I(a, "ubqs_fhand_mesh", 0) == 1 && !UBQS_SaberBase.EngineBody(a.player); }
 	action State A_UBFHPick(StateLabel fg)
 	{
-		return UBQS_Data.I(self, "ubqs_fhand_mesh", 0) == 1 ? null : ResolveState(fg);
+		return UBQS_ForceHand.Original(self) ? null : ResolveState(fg);
 	}
 	// OUR HAND: ready, and nothing else -- no frame changes
 	action State A_UBFHReadyFG()
 	{
-		if (UBQS_Data.I(self, "ubqs_fhand_mesh", 0) == 1) return ResolveState("ReadyOrig");
+		if (UBQS_ForceHand.Original(self)) return ResolveState("ReadyOrig");
 		A_WeaponReady();
 		return null;
 	}
@@ -1419,7 +1421,7 @@ class UBQS_ForceHand : Weapon
 	// a clenched FIST while you hold something in a grip
 	action State A_UBFHReady(bool ready = true)
 	{
-		if (ready && UBQS_Data.I(self, "ubqs_fhand_mesh", 0) != 1) return ResolveState("ReadyFG");
+		if (ready && !UBQS_ForceHand.Original(self)) return ResolveState("ReadyFG");
 		if (ready) A_WeaponReady();
 		let f = UBQS_Force(FindInventory("UBQS_Force"));
 		let psp = player.FindPSprite(PSP_OFFHANDWEAPON);

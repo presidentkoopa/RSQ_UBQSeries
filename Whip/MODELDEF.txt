@@ -159,6 +159,20 @@ Model RSQWP_WhipWeapon
 	FrameIndex WHPD A 1 0
 }
 
+// the handle alone (WHPN): RS Engine's own body holds it with its own hand (weapon.zs EngineBody). Never asked for on QuestZDoom 17.3
+Model RSQWP_WhipWeapon
+{
+	Path "models/rsqwp"
+	Model 0 "rsqwp_chandle.md3"
+	SurfaceSkin 0 0 "rsqwp_chandle.png"
+	SurfaceSkin 0 1 "rsqwp_chandle.png"
+	SurfaceSkin 0 2 "rsqwp_chandle.png"
+	SurfaceSkin 0 3 "rsqwp_chandle.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex WHPN A 0 0
+}
+
 Model RSQWP_Stowed
 {
 	Path "models/rsqwp"

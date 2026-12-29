@@ -107,7 +107,7 @@ OptionValue "RSQTR_Swap"
 
 OptionMenu "RSQTR_Options"
 {
-	Class "RSQTR_TipMenu"
+	Class "RSQAV_BodyMenu"      // on RS Engine's own body: its page in the place of the rows that body has there (zscript/rsqav/carryover.zs)
 	Title "RSQ AVATAR"
 	// tip: Wear the body. Off: nothing of it is drawn.
 	Option "Body", "rsqav_enable", "OnOff"
@@ -157,7 +157,7 @@ OptionMenu "RSQTR_Options"
 // ---- Test and Debug: the rarer switches, the profiles, every number ---------------------------------
 OptionMenu "RSQTR_Test"
 {
-	Class "RSQTR_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
+	Class "RSQAV_BodyMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ AVATAR: TEST AND DEBUG"
 	// 2026-12-24 (the owner: his options like the rest of the series, design/MENU_STANDARD.md): off the front page, each at its default
 	StaticText "Hands", "Gold"

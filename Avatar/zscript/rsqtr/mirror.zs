@@ -96,6 +96,10 @@ class RSQTR_MirrorView play
 	double wk;
 	Vector3 anchor, bF, bL, wO, wN, wRt, wUp;
 
+	// RS Engine draws its own body here, holsters, hands and guns with it (enginemirror.zs): which of its copies this view is, and whether it stood here last tic
+	int slot;
+	bool engineOn;
+
 	Vector3 WebMap(Vector3 v)
 	{
 		Vector3 d = v - anchor;
@@ -226,6 +230,8 @@ class RSQTR_MirrorView play
 		// THE BODY IN THIS MIRROR IS RSQ AVATAR'S OWN (2026-12-21). A piece kept out of your own view (its cull, or the head and
 		// collar, which only mirrors show) is still a piece of the body: the copy IS the mirror, so it is always drawn.
 		let av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		int eng = RSQTR_EngineMirror.Show(self, pmo);
+		engineOn = eng != 0;
 		for (int i = 0; i < RSQAV_Handler.P_COUNT; i++)
 		{
 			// the chest's two holsters hang off the middle of the torso and a copy's mesh is not turned inside out: seen from the front each wears the other's
@@ -240,7 +246,9 @@ class RSQTR_MirrorView play
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			mMark[r] = Copy(mMark[r], rig.marker[r]);
-			mIcon[r] = Copy(mIcon[r], rig.icon[r]);
+			// (a gun on a bone of the engine's body is on the engine's copy of it)
+			let ic = RSQTR_Icon(rig.icon[r]);
+			mIcon[r] = Copy(mIcon[r], engineOn && ic && ic.hung ? null : rig.icon[r]);
 		}
 		Actor src[NEXTRA];
 		int ns = 0;
@@ -279,7 +287,7 @@ class RSQTR_MirrorView play
 		// what the hands hold, as models (Held above)
 		bool model[2];
 		int nh = 0;
-		let mb = web ? null : RSQTR_MirrorBody(RSQTR_CvKeep.Handler("RSQTR_MirrorBody"));
+		let mb = web || engineOn ? null : RSQTR_MirrorBody(RSQTR_CvKeep.Handler("RSQTR_MirrorBody"));
 		for (int i = 0; mb && i < mb.shows.Size(); i++)
 		{
 			let s = mb.shows[i];
@@ -294,6 +302,8 @@ class RSQTR_MirrorView play
 		for (int h = 0; h < 2; h++)
 		{
 			Weapon hw = (pmo.player && !web && !model[h]) ? (h == 0 ? pmo.player.ReadyWeapon : pmo.player.OffhandWeapon) : null;
+			// (the engine has a model of it in the hand already, or there is only a hand there, and the body has its own)
+			if (engineOn && hw && ((eng & (h == 0 ? RSQTR_EngineMirror.MAIN : RSQTR_EngineMirror.OFF)) || RSQAV_Own.OnlyAHand(hw))) hw = null;
 			class<Actor> hc = null;
 			if (hw) hc = hw.GetClass();
 			if (mGun[h] && (mGunCls[h] != hc || mGun[h].bDestroyed)) { if (!mGun[h].bDestroyed) mGun[h].Destroy(); mGun[h] = null; }
@@ -309,7 +319,15 @@ class RSQTR_MirrorView play
 				}
 			}
 			if (mGun[h]) { RSQTR_Carry.Put(mGun[h], Map(RSQTR_Body.Hand(pmo, h)) - (0, 0, 6)); mGun[h].bINVISIBLE = false; }
-			if (meshHands)
+			bool lit = litHand == 3 || litHand == h + 1;
+			// the engine's body has its hands: only a place that is being shown gets its sphere
+			if (engineOn && !lit)
+			{
+				if (mHandM[h]) mHandM[h].bINVISIBLE = true;
+				if (mHand[h]) mHand[h].bINVISIBLE = true;
+				continue;
+			}
+			if (meshHands && !engineOn)
 			{
 				// the hand, posed where the controller is (unseen: your own is there), then reflected; a lit hand (Show On
 				// My Body's hands) is drawn solid
@@ -332,7 +350,6 @@ class RSQTR_MirrorView play
 			if (!mHand[h]) mHand[h] = Actor.Spawn("RSQTR_Marker", head);
 			if (!mHand[h]) continue;
 			RSQTR_Carry.Put(mHand[h], Map(RSQTR_Body.Hand(pmo, h)));
-			bool lit = litHand == 3 || litHand == h + 1;
 			double s = 0.035 * RSQTR_Body.Upm() * (web ? wk : 1.0) * (lit ? 2.5 : 1.0);
 			mHand[h].Scale = (s, s);
 			mHand[h].frame = RSQTR_Rig.MarkerFrame(true, 1);
@@ -365,6 +382,7 @@ class RSQTR_MirrorView play
 
 	void Hide()
 	{
+		if (engineOn) { RSQTR_EngineMirror.Hide(slot); engineOn = false; }
 		for (int i = 0; i < RSQAV_Handler.P_COUNT; i++)
 		{
 			if (mAv[i]) mAv[i].bINVISIBLE = true;
@@ -442,7 +460,7 @@ class RSQTR_Mirror : EventHandler
 		let pmo = p.mo;
 		Vector3 c = (t[0].ToDouble(), t[1].ToDouble(), t[2].ToDouble());
 		double yaw = t[3].ToDouble(), tilt = t[4].ToDouble(), top = t[5].ToDouble(), bottom = t[6].ToDouble();
-		if (!webView) webView = new("RSQTR_MirrorView");
+		if (!webView) { webView = new("RSQTR_MirrorView"); webView.slot = 2; }
 		let v = webView;
 		v.web = true;
 		double by = rig.BodyYaw(pmo);
@@ -473,7 +491,8 @@ class RSQTR_Mirror : EventHandler
 		for (int r = 0; r < RSQTR_Region.N; r++)
 		{
 			Vector3 q = v.WebMap(rig.RegionAt(pmo, r));
-			bool item = v.mIcon[r] && !v.mIcon[r].bINVISIBLE;   // the copy shows what that place holds
+			let hung = RSQTR_Icon(rig.icon[r]);
+			bool item = (v.mIcon[r] && !v.mIcon[r].bINVISIBLE) || (v.engineOn && hung && hung.hung && !hung.bINVISIBLE);   // the copy shows what that place holds
 			ans = ans .. String.Format(" %.3f %.3f %.3f %d", q.x, q.y, q.z, item ? 1 : 0);
 		}
 		return ans;
@@ -530,7 +549,7 @@ class RSQTR_Mirror : EventHandler
 		{
 			// view 0: the front only; 1: the back only; 2: both, front left, back right
 			bool show = view == 2 || view == i;
-			if (!views[i]) views[i] = new("RSQTR_MirrorView");
+			if (!views[i]) { views[i] = new("RSQTR_MirrorView"); views[i].slot = i; }
 			let v = views[i];
 			if (!show) { v.Hide(); continue; }
 			v.yaw = aYaw;

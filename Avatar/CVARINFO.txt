@@ -218,3 +218,6 @@ nosave noarchive float rsqav_bench_p = 0;
 nosave noarchive float rsqav_bench_r = 0;
 nosave noarchive int   rsqav_bench_f = 0;       // hand pose: 0 open, 1 relax, 2 grip, 3 fist, 4 point
 nosave noarchive float rsqav_bench_d = 50;      // map units in front of you
+
+// what of these settings was carried over to RS Engine's own body, and what stood there before (zscript/rsqav/carryover.zs). Not a setting
+nosave string rsqav_carry = "";
