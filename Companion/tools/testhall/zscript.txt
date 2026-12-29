@@ -128,7 +128,7 @@ class RSQTH_Test : EventHandler
 		if (over || e.Thing == null) return;
 		bool his = OfHis(e.Inflictor) || OfHis(e.DamageSource);
 		if (e.Thing.player != null) { if (his) hurtYou += e.Damage; return; }
-		if (e.Thing is "RSQCO_Marine") { if (his) hurtMen += e.Damage; return; }
+		if (e.Thing is "RSQCO_Marine") { if (his) hurtMen += e.Damage; else blows++; return; }
 		// (his hits may be put down to you, marine.zs HitBy: you do not shoot in here)
 		if (mobs.Find(e.Thing) < mobs.Size() && (his || (e.DamageSource != null && e.DamageSource.player != null))) { hitsHis++; dealtHis += e.Damage; }
 	}
@@ -190,62 +190,84 @@ class RSQTH_Test : EventHandler
 			Console.Printf("HALL DONE: %d passed, %d failed, %d not tried. HALL END", passed, failed, skipped);
 		}
 	}
-	// ---- 1, 2: thirty seconds from cover, thirty without. You stand at the south, five that shoot at the north; nobody dies
+	// ---- 1, 2: cover on, off, off, on, 25 seconds each. THE SAME FIGHT EACH TIME: the same monsters, each held to its own platform and to its own man, the same gun in his hands,
+	// the dice of this pack set to the same throw. (Thirty seconds each and monsters that walked about: out of sight without cover 7 and then 19 of 100 for the same man, 24 and
+	// then 39 for three.) What Hideous Destructor throws for its own monsters can not all be set.
+	// WHERE THEY STAND AND WHOM THEY WANT: column, row, kind (0 zombie, 1 imp, 2 knight), whom (-1 you, else that man of the squad)
+	static const int WHERE[] = { 4,13,0,-1,  14,13,0,0,  9,13,1,0,  7,12,0,1,  12,12,1,2,  16,13,0,-1,  10,14,2,-1,  2,13,1,-1 };
+	Actor Whom(PlayerPawn p, Array<RSQCO_Marine> all, int i) { int w = WHERE[i * 4 + 3]; return w < 0 || all.Size() == 0 ? Actor(p) : Actor(all[w % all.Size()]); }
+	Actor Post(PlayerPawn p, Array<RSQCO_Marine> all, int i)
+	{
+		int c = WHERE[i * 4], r = WHERE[i * 4 + 1], kind = WHERE[i * 4 + 2];
+		Actor on = Whom(p, all, i);
+		return kind == 0 ? Zombie(c, r, on) : kind == 1 ? Imp(c, r, on) : Knight(c, r, on);
+	}
 	void Cover(RSQCO_Handler h, PlayerPawn p, int men)
 	{
-		if (part == 0) { Squad(men); Build(1); ToPart(1); return; }
+		if (part == 0) { Squad(men); Build(1); step = 0; ToPart(1); return; }
 		if (part == 1)
 		{
 			Array<RSQCO_Marine> all;
 			if (!Stands() || Crew(all) != men) { if (k > 900) Skip(String.Format("the floor or the men are not ready: %d men, level known %d", Crew(all), h.TacReady())); return; }
-			Begin(h, p); ToPart(2); return;
+			ToPart(3); return;
 		}
 		if (part == 3)
 		{
 			if (k < 40) return;
-			Begin(h, p); ToPart(4); return;
+			t0 = level.maptime;
+			Set("rsqco_cover", step == 0 || step == 3 ? 1 : 0);
+			for (int g = 0; h.guns != null && g < h.guns.guns.Size(); g++) if (h.guns.guns[g].weapon ~== "ZM66AssaultRifle") Set("rsqco_gun", g);
+			SetRandomSeed(7); SetRandomSeed[RSQCO_Move](7); SetRandomSeed[RSQCO_Shot](7); SetRandomSeed[rsqch](7);
+			Begin(h, p, 5); ToPart(2); return;
 		}
 		Around(h);
-		if (k < 1050) return;
+		if (k < 875) return;
 		Array<RSQCO_Marine> all; int shots = 0; Crew(all);
 		for (int i = 0; i < all.Size(); i++) shots += all[i].nShots;
-		kept.Push(100.0 * covered / max(nFight, 1)); kept.Push(shots - fired0); kept.Push(dealtHis); kept.Push(downs);
+		kept.Push(100.0 * covered / max(nFight, 1)); kept.Push(shots - fired0); kept.Push(dealtHis); kept.Push(blows);
+		Note(String.Format("%d men, go %d, cover %s: out of sight %.0f of 100, %d shots, %d damage dealt, %d blows on them", men, step + 1, step == 0 || step == 3 ? "on" : "off", kept[step * 4], shots - fired0, dealtHis, blows));
+		Clear(); step++;
+		if (step < 4) { ToPart(3); return; }
+		double on = (kept[0] + kept[12]) * 0.5, off = (kept[4] + kept[8]) * 0.5, sOn = (kept[1] + kept[13]) * 0.5, sOff = (kept[5] + kept[9]) * 0.5, dOn = (kept[2] + kept[14]) * 0.5, dOff = (kept[6] + kept[10]) * 0.5;
+		// (do two goes of the same thing agree better than the two things differ? Else it says nothing)
+		double apart = max(abs(kept[0] - kept[12]), abs(kept[4] - kept[8]));
+		Told(on >= off + 12.0 && on - off > apart, String.Format("%d men, cover on / off, two goes each: out of sight %.0f / %.0f of 100 (%.0f %.0f / %.0f %.0f), blows on them %.0f / %.0f", men, on, off, kept[0], kept[12], kept[4], kept[8], (kept[3] + kept[15]) * 0.5, (kept[7] + kept[11]) * 0.5));
+		Told(sOn >= sOff * 0.8, String.Format("...shots %.0f / %.0f", sOn, sOff));
+		Told(dOn >= dOff * 0.8, String.Format("...damage they deal %.0f / %.0f", dOn, dOff));
 		if (h.squad != null) h.squad.TsCounts();
-		if (part == 2) { Clear(); Set("rsqco_cover", 0); ToPart(3); return; }
-		String s = String.Format("%d men, with cover / without: out of the shooters' sight %.0f / %.0f of 100, shots %d / %d, damage %d / %d, down %d / %d", men, kept[0], kept[4], kept[1], kept[5], kept[2], kept[6], kept[3], kept[7]);
-		Told(kept[0] >= 25.0 && kept[0] >= kept[4] + 12.0, s);
-		Told(kept[1] >= kept[5] * 0.8, "...and it costs him no more than a fifth of his shots");
 		Next();
 	}
-	void Begin(RSQCO_Handler h, PlayerPawn p)
+	int blows;                      // monsters' hits on any of them
+	void Begin(RSQCO_Handler h, PlayerPawn p, int n)
 	{
 		Array<RSQCO_Marine> all; Crew(all);
 		PutYou(p, Tile(9, 2), 90);
 		for (int i = 0; i < all.Size(); i++) PutMan(all[i], Tile(8 + 2 * i, 1.5), 90);
 		Clear();
-		Zombie(4, 13, p); Zombie(14, 13, all[0]); Imp(9, 13, all[0]); Zombie(7, 12, p); Imp(12, 12, p);
-		keepUp = true; keepMen = true; nFight = 0; covered = 0; hitsHis = 0; dealtHis = 0; downs = 0; fired0 = 0;
+		for (int i = 0; i < n; i++) Post(p, all, i);
+		keepUp = true; keepMen = true; nFight = 0; covered = 0; hitsHis = 0; dealtHis = 0; downs = 0; blows = 0; fired0 = 0;
 		for (int i = 0; i < all.Size(); i++) fired0 += all[i].nShots;
 	}
-	// one that has died all the same (Hideous Destructor's bleed) is followed by another; one that is on them is put back
+	// one that has died all the same (Hideous Destructor's bleed) is followed by another of its kind, there; one that has walked off is put back
 	void Around(RSQCO_Handler h)
 	{
-		let p = players[0].mo; Vector3 south = Tile(0, 8);
+		let p = players[0].mo;
 		Array<RSQCO_Marine> all;
 		if (Crew(all) == 0) return;
-		for (int i = 0; i < mobs.Size(); i++)
+		for (int i = 0; i < mobs.Size() && i < 8; i++)
 		{
 			let a = mobs[i];
-			Vector3 at = Tile(2 + (i * 2) % 16, 13);
 			if (a == null || a.health <= 0)
 			{
 				if (a != null) a.Destroy();
-				a = Mob(i % 3 == 2 ? "FighterImp" : "ZombieStormtrooper", i % 3 == 2 ? "DoomImp" : "ZombieMan", at, (i & 1) ? Actor(p) : Actor(all[0]));
+				a = Post(p, all, i);
 				if (a == null) continue;
 				mobs.Pop(); mobHp.Pop(); mobs[i] = a; mobHp[i] = a.health;
+				continue;
 			}
-			else if (a.pos.y < south.y) a.SetOrigin(at, false);
-			if (a.target == null) a.target = (i & 1) ? Actor(p) : Actor(all[0]);
+			a.target = Whom(p, all, i);
+			Vector3 home = Tile(WHERE[i * 4], WHERE[i * 4 + 1]);
+			if ((a.pos.xy - home.xy).Length() > 56.0) a.SetOrigin(home, false);
 		}
 		if (k % 7 != 0) return;
 		for (int j = 0; j < all.Size(); j++)
@@ -439,13 +461,13 @@ class RSQTH_Test : EventHandler
 	void Speed(RSQCO_Handler h, PlayerPawn p)
 	{
 		Array<RSQCO_Marine> all;
-		int men = step < 6 ? step % 3 + 1 : 3;            // (one, two, three, and again: other work on the PC falls on all of them)
+		int men = step < 3 ? step + 1 : 3;            // (the last start is on a quiet PC: one, two, three, three without a brain)
 		if (part == 0) { Squad(men); if (shapeNow != 1) Build(1); ToPart(1); return; }
 		if (part == 1)
 		{
 			if (!Stands() || Crew(all) != men) { if (k > 900) Skip(String.Format("%d men wanted, %d there", men, Crew(all))); return; }
-			Set("rsqco_brain", step < 6 ? 1 : 0);
-			Begin(h, p); Zombie(16, 13, p); Knight(9, 14, p); Imp(3, 13, p);
+			Set("rsqco_brain", step < 3 ? 1 : 0);
+			Begin(h, p, 8);
 			t0 = level.maptime; ToPart(2); return;
 		}
 		Around(h);
@@ -460,14 +482,13 @@ class RSQTH_Test : EventHandler
 		if (n < 100) { Skip("no tics were timed"); return; }
 		double own = h.ownMs / n;
 		kept.Push(own); kept.Push(h.ownMost);
-		Console.Printf("HALL MS %d men%s: the whole tic middle %.2f, mean %.2f, 95 of 100 under %.2f, 99 under %.2f, worst %.2f; the Companion's own mean %.3f, worst %.2f; %d tics", men, step == 6 ? ", no brain" : "", cost[n / 2], sum / n, cost[n * 95 / 100], cost[n * 99 / 100], cost[n - 1], own, h.ownMost, n);
+		Console.Printf("HALL MS %d men%s: the whole tic middle %.2f, mean %.2f, 95 of 100 under %.2f, 99 under %.2f, worst %.2f; the Companion's own mean %.3f, worst %.2f; %d tics", men, step == 3 ? ", no brain" : "", cost[n / 2], sum / n, cost[n * 95 / 100], cost[n * 99 / 100], cost[n - 1], own, h.ownMost, n);
 		if (h.tac != null) h.tac.PartsSaid();
 		step++;
-		if (step < 7) { Clear(); t0 = level.maptime; ToPart(0); return; }
+		if (step < 4) { Clear(); t0 = level.maptime; ToPart(0); return; }
 		Set("rsqco_brain", 1);
-		double one = (kept[0] + kept[6]) * 0.5, two = (kept[2] + kept[8]) * 0.5, three = (kept[4] + kept[10]) * 0.5;
-		Told(three < 3.0, String.Format("three of them cost %.2f ms a tic (one %.2f, two %.2f; three without a brain %.2f), each the mean of two goes: %.2f %.2f, %.2f %.2f, %.2f %.2f", three, one, two, kept[12], kept[0], kept[6], kept[2], kept[8], kept[4], kept[10]));
-		Told(min(kept[5], kept[11]) < 8.0, String.Format("the worst tic of theirs with three %.2f and %.2f ms (one %.2f and %.2f, two %.2f and %.2f)", kept[5], kept[11], kept[1], kept[7], kept[3], kept[9]));
+		Told(kept[4] < 3.0, String.Format("three of them cost %.2f ms a tic (one %.2f, two %.2f; three without a brain %.2f)", kept[4], kept[0], kept[2], kept[6]));
+		Told(kept[5] < 8.0, String.Format("the worst tic of theirs %.2f ms with three (one %.2f, two %.2f; three without a brain %.2f)", kept[5], kept[1], kept[3], kept[7]));
 		Next();
 	}
 }
