@@ -845,6 +845,7 @@ class RSQCO_Marine : Actor
 
 	// THE GUN FOR THE JOB. Quake 3 gives every gun a weight by the fight (notes/PARTNER_AI_SOURCES.md); these are that idea
 	// with Doom's guns told apart by their own numbers, not their names. THE SCORES ARE THIS LANE'S.
+	const CROWD_BURST = 4;          // so many together, and it is worth a rocket. THIS LANE'S
 	double Worth(RSQCO_Gun g, double far, int hp, bool boss)
 	{
 		if (GaTwo(g)) return GaWorth(g, far, hp, boss);                      // (two ways to fire: the better of them. sharpguns.zs)
@@ -857,7 +858,9 @@ class RSQCO_Marine : Actor
 				if (g.big && !duelOn && level.maptime < bigNext) return 0;                       // (it charges on his back: Shoot)
 				if (g.big) return boss || hp >= 500 || bnWho.Size() >= 9 ? 95.0 : 0.0;
 				if (g.missile ~== "BFGBall") return (boss || hp >= 500) ? 95.0 : 0.0;          // the big one is for the big ones
-				return hp >= 150 ? 85.0 : hp >= 60 ? 40.0 : 5.0;
+				// (a crowd is worth it as one big one is: it was small fry each by itself, and he shot ten of them one after the other)
+				if (hp >= 150 || (KxOn() && GaCrowdAt(g) >= CROWD_BURST)) return 85.0;
+				return hp >= 60 ? 40.0 : 5.0;
 			}
 			return hp >= 100 ? 75.0 : 55.0;                                                // plasma: a hard hitter at any range
 		}

@@ -568,7 +568,7 @@ extend class RSQCO_Marine
 
 	// ------------------------------------------------------------------------------------------------ G: the second way to fire
 	const GA_EVERY = 12;            // tics he keeps to one way
-	RSQCO_Gun gaFor; Actor gaFoe; int gaNext, gaAmong, gaAmongTic; Actor gaAmongOf;
+	RSQCO_Gun gaFor; Actor gaFoe; int gaNext, gaAmong, gaAmongTic; Actor gaAmongOf; double gaAmongR;
 	bool gaOn, gaAsk;
 	Array<String> gaKind; Array<int> gaSeen;      // the second kinds of ammo, as last counted in your pockets
 	transient RSQCO_Guns gaTold;                  // the table his guns are out of
@@ -591,9 +591,13 @@ extend class RSQCO_Marine
 	}
 
 	// how many of them stand about the one he fights (counted at most every GA_EVERY tics)
-	private int GaCrowdAt()
+	// (within the inner part of what g's burst reaches: by a hand grenade's 160 what was left after the first shot into ten of them was "no crowd", and he went over to single rounds.
+	// The game of 2026-12-29 08:20)
+	int GaCrowdAt(RSQCO_Gun g)
 	{
-		if (gaAmongOf != foe || level.maptime >= gaAmongTic + GA_EVERY) { gaAmongOf = foe; gaAmongTic = level.maptime; gaAmong = NadeCrowd(foe); }
+		if (foe == null) return 0;
+		double far = max(NADE_CROWD_R, g != null ? g.burst * 0.8 : 0.0);
+		if (gaAmongOf != foe || gaAmongR != far || level.maptime >= gaAmongTic + GA_EVERY) { gaAmongOf = foe; gaAmongR = far; gaAmongTic = level.maptime; gaAmong = NadeCrowd(foe, far); }
 		return gaAmong;
 	}
 	private bool GaRange(RSQCO_Gun o, double far) { return (o.gaNear <= 0 || far <= o.gaNear) && (o.gaFar <= 0 || far >= o.gaFar); }
@@ -603,7 +607,7 @@ extend class RSQCO_Marine
 		if (!GaRange(o, far)) return false;
 		if (o.gaCrowd <= 0 && o.gaBig <= 0) return true;
 		if (o.gaBig > 0 && (boss || hp >= o.gaBig)) return true;
-		return o.gaCrowd > 0 && GaCrowdAt() >= o.gaCrowd;
+		return o.gaCrowd > 0 && GaCrowdAt(o) >= o.gaCrowd;
 	}
 	// would it burst by you or by him? (marine.zs Shoot asks the same)
 	private bool GaBursts(RSQCO_Gun o)

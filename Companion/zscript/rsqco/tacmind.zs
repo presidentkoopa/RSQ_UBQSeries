@@ -1293,7 +1293,8 @@ class RSQCO_TacMind play
 		spAt = p; spPeek = p; spKind = kind;
 		if ((want & RSQCO_Tac.SEES) == 0) return SpotAsks();
 		Vector3 to = aim + (0, 0, 32.0);
-		if (Past(Flat(c)) && Ray(p + (0, 0, 41.0), to)) return SpotAsks();
+		// (seen by him he shoots at, and nothing to get behind: the last choice. tacengine.zs Find)
+		if (Past(Flat(c)) && Ray(p + (0, 0, 41.0), to)) { if (hides && (kind & RSQCO_Tac.LOW) == 0) hdBad += 4; return SpotAsks(); }
 		// a step or two to a side, and he sees past it
 		bool wide = abs(aim.x - p.x) > abs(aim.y - p.y);
 		for (int s = 0; s < 2; s++)

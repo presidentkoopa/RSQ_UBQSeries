@@ -193,14 +193,14 @@ extend class RSQCO_Marine
 		return far > NADE_SAFE_HIM && far < NADE_FAR && (lsCue != "" || (at.xy - leader.pos.xy).Length() > NADE_SAFE_YOU);
 	}
 
-	int NadeCrowd(Actor mid)
+	int NadeCrowd(Actor mid, double far = NADE_CROWD_R)
 	{
 		int n = 0;
-		let it = BlockThingsIterator.Create(mid, NADE_CROWD_R);
+		let it = BlockThingsIterator.Create(mid, far);
 		while (it.Next())
 		{
 			Actor mo = it.thing;
-			if (mo != null && Hostile(mo) && mid.Distance2D(mo) <= NADE_CROWD_R) n++;
+			if (mo != null && Hostile(mo) && mid.Distance2D(mo) <= far) n++;
 		}
 		return n;
 	}

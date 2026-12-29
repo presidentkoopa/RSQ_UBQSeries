@@ -133,8 +133,14 @@ class RSQCO_TacEng play
 			bad.Push(int(Got(6)) * 3 + int(Got(7)));
 		}
 		let r = RSQCO_Marine(who);
-		for (int i = 0; i < kind.Size(); i++)
+		// COVER IS WHAT HE CAN GET BEHIND. Hidden from the worst of them and in plain sight of the one he shoots at, with nothing to duck under and no step to a side: there one of three
+		// stood out all the fight (the game of 2026-12-29 08:20). So those come last, and count as bad
+		bool shoots = (want & RSQCO_Tac.COVERED) != 0 && (want & RSQCO_Tac.SEES) != 0;
+		if (shoots) for (int i = 0; i < kind.Size(); i++) if ((kind[i] & (RSQCO_Tac.LOW | RSQCO_Tac.CORNER)) == 0) bad[i] += 4;
+		for (int go = 0; go < 2 && !spOk; go++) for (int i = 0; i < kind.Size(); i++)
 		{
+			if (shoots && ((kind[i] & (RSQCO_Tac.LOW | RSQCO_Tac.CORNER)) == 0) != (go == 1)) continue;
+			if (!shoots && go == 1) break;
 			Vector3 p = (px[i], py[i], pz[i]);
 			if ((want & RSQCO_Tac.ASKS) != 0 && r != null && !r.LxLikes(p)) continue;
 			spOk = true; spAt = p; spPeek = (qx[i], qy[i], qz[i]); spKind = kind[i]; spBad = bad[i];
