@@ -513,7 +513,7 @@ extend class RSQCO_Marine
 			{
 				int r = MwStep(VX_RUN);
 				if (r == MW_THERE) there = true;
-				else if (r != MW_GOES) { VxCoverOver("the way there is none"); return false; }
+				else if (r != MW_GOES && r != MW_THINK) { VxCoverOver("the way there is none"); return false; }      // (MW_THINK: another way is being worked out)
 				// (what MwStep has set is what is done below for either way of going)
 				double fast = vel.xy.Length();
 				if (fast > 0.1 && !there) { sqDir = vel.xy / fast; sqFast = fast; }
@@ -661,8 +661,14 @@ extend class RSQCO_Marine
 			// one he can look at from here: round a corner of the room he would have stared at its wall. (A shut door is in its own way)
 			if (RSQCO_Tac.GateKind(g) != RSQCO_Tac.DOOR)
 			{
-				Vector2 q = p.xy - d / far * min(40.0, far * 0.5);
-				if (!RSQCO_Tac.Clear(pos + (0, 0, 41.0), (q, p.z + 41.0))) continue;
+				// (just before it, or a little further in: its middle may lie in the thick of the wall, and slantwise that is not seen. Of a room with four gaps he looked at one)
+				bool clear1 = false;
+				for (double in1 = 40.0; in1 <= 112.0 && !clear1; in1 += 36.0)
+				{
+					Vector2 q = p.xy - d / far * min(in1, far * 0.5);
+					clear1 = RSQCO_Tac.Clear(pos + (0, 0, 41.0), (q, p.z + 41.0));
+				}
+				if (!clear1) continue;
 			}
 			// (two halves of one opening are one)
 			bool same = false;

@@ -142,6 +142,7 @@ class RSQCO_TacEng play
 			if (shoots && ((kind[i] & (RSQCO_Tac.LOW | RSQCO_Tac.CORNER)) == 0) != (go == 1)) continue;
 			if (!shoots && go == 1) break;
 			Vector3 p = (px[i], py[i], pz[i]);
+			if ((want & RSQCO_Tac.DIRECT) != 0 && !Straight(who, about, p)) continue;
 			if ((want & RSQCO_Tac.ASKS) != 0 && r != null && !r.LxLikes(p)) continue;
 			spOk = true; spAt = p; spPeek = (qx[i], qy[i], qz[i]); spKind = kind[i]; spBad = bad[i];
 			break;

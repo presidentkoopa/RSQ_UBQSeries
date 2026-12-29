@@ -662,6 +662,8 @@ extend class RSQCO_Marine
 	double mwSeg;                   // how long the bit he is on is
 	int mwI, mwTic, mwClock, mwLast, mwStuck, mwAgain, mwHop, mwAim, mwTight, mwRest;
 	double mwLen;
+	int mwDoubt;                    // when he looks once more whether this bit of the way still goes
+	double mwDoubtFar;
 	bool mwMust, mwWas, mwWent;
 	Vector3 mwPost;
 	int mwNext, mwCan;
@@ -916,7 +918,13 @@ extend class RSQCO_Marine
 		bool slow = kind == RSQCO_Chart.LIFT || l != null || MwLift(mwI) >= 0;
 		if (now > mwClock + (slow ? 700 : 140) + int(max(RSQCO_Chart.CH_LONG, mwSeg) * 2.0 / max(pace, 1.0))) return MwFail("too long about it", true);
 		// has the ground changed since the engine found it: does this bit still go? (Asked once a second)
-		if (mwEng && ((now + born) % 35) == 0 && kind == RSQCO_Chart.WALK && l == null && MwLift(mwI) < 0 && OnFloor() && !RSQCO_Tac.Straight(self, pos, q)) return MwFail("the ground has changed", false);
+		// (he is a step off the line, for he was fighting while it was worked out, and a corner is in it: he slides round that. So one no is not enough: another look twelve tics on, and
+		// only if he comes no nearer. The game of 2026-12-29: he gave up the way to his cover five tics after he had set out)
+		if (mwEng && (((now + born) % 35) == 0 || now == mwDoubt) && kind == RSQCO_Chart.WALK && l == null && MwLift(mwI) < 0 && OnFloor() && !RSQCO_Tac.Straight(self, pos, q))
+		{
+			if (now != mwDoubt) { mwDoubt = now + 12; mwDoubtFar = far; }
+			else if (far > mwDoubtFar - 24.0) return MwFail("the ground has changed", false);
+		}
 
 		// ---- a teleporter: as he follows you through one (marine.zs Think, a jump in your trail)
 		if (kind == RSQCO_Chart.TELE)

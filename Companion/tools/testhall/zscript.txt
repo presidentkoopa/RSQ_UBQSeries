@@ -23,7 +23,8 @@ class RSQTH_Test : EventHandler
 	// THE ORDER: what may stop the scripts (other packs' code in it: 6 and 8) last but one, the timing last. 0 is the end
 	// WHICH OF THEM, by rsqth (the stages of notes/TEST_PLAN.md): 1 STAGE 1, does each thing work; 2 the speed (STAGE 4, a quiet PC); 3 STAGE 2a, cover; 4 STAGE 2b, the engine's map
 	static const int ORDER[] = { 7, 3, 4, 5, 6, 8, 0, 0,  10, 0, 0, 0, 0, 0, 0, 0,  2, 0, 0, 0, 0, 0, 0, 0,  1, 0, 0, 0, 0, 0, 0, 0 };
-	int turn, stage, nNothing;
+	int outOf, wentAt, foundAt;     // the corner: tics without a sight of it; when he went to look, when he found it
+	int turn, stage, nNothing, only, rest1;        // only: 100 and more, that scene alone
 	// a card in the way would hold the game: it is written down and shut
 	ui int cards;
 	override void UiTick()
@@ -51,7 +52,7 @@ class RSQTH_Test : EventHandler
 	{
 		Clear(); clock = false; keepUp = false; keepMen = false; mark = null; kept.Clear();
 		Set("rsqco_cover", 1); Set("rsqco_gun", -1); Set("rsqco_sharp", 100);
-		turn++; scene = ORDER[(stage - 1) * 8 + min(turn, 7)]; part = 0; k = 0; t0 = level.maptime; step = 0;
+		turn++; scene = only > 0 ? (turn == 0 ? only : 0) : ORDER[(stage - 1) * 8 + min(turn, 7)]; part = 0; k = 0; t0 = level.maptime; step = 0;
 		Console.Printf("HALL SCENE %d tic %d", scene, level.maptime);
 	}
 	void ToPart(int n) { part = n; k = 0; }
@@ -163,7 +164,7 @@ class RSQTH_Test : EventHandler
 			int real = sv ? sv.GetInt("set", "real", 1) : -1;
 			Set("rsqco_debug", 1); Squad(1);
 			for (int g = 0; h.guns != null && g < h.guns.guns.Size(); g++) { class<Inventory> wc = h.guns.guns[g].weapon; if (wc) p.GiveInventory(wc, 1); }
-			stage = clamp(want, 1, 4); turn = -1;
+			stage = clamp(want, 1, 4); turn = -1; only = want > 100 ? want - 100 : 0;
 			Console.Printf("HALL BEGINS tic %d: the room fights for real %d, his table has %d guns; you are held %d, in room %d", now, real, h.guns != null ? h.guns.guns.Size() : 0, (p.player.cheats & (CF_FROZEN | CF_TOTALLYFROZEN)) != 0, r.cur);
 			Next();
 			return;
@@ -315,7 +316,7 @@ class RSQTH_Test : EventHandler
 			Set("rsqco_gun", 0);                                // (his pistol: the launcher under his rifle killed it before it was at the wall)
 			mark = Knight(east ? 8 : 10, 10, p); keepUp = true; keepMen = true;
 			if (mark != null) { mark.health *= 20; mobHp[mobHp.Size() - 1] = mark.health; }
-			check0 = m.nMxCheck; found0 = m.nMxFound; ToPart(2); return;
+			check0 = m.nMxCheck; found0 = m.nMxFound; outOf = 0; wentAt = 0; foundAt = 0; ToPart(2); return;
 		}
 		if (mark == null || mark.health <= 0) { Skip("it died"); return; }
 		mark.freezetics = 3;
@@ -328,10 +329,15 @@ class RSQTH_Test : EventHandler
 		// (it goes there step by step: where it will be is guessed from how it went)
 		Vector3 goal = Tile(east ? 13 : 5, 10);
 		if (abs(goal.x - mark.pos.x) > 8.0) mark.SetOrigin(mark.pos + (east ? 8.0 : -8.0, 0, 0), true);
-		if (m.nMxFound > found0 || k > 420)
+		// (written down when it happens: he had found it and shot at it for five seconds, and it was behind the wall again when this asked)
+		bool sees = m.foe == mark && m.foeSeen >= level.maptime - 1;
+		if (!sees && outOf >= 0) outOf++; else if (sees && outOf >= 0 && outOf < 35) outOf = 0;
+		if (wentAt == 0 && m.nMxCheck > check0) wentAt = k;
+		if (foundAt == 0 && (m.nMxFound > found0 || (sees && outOf >= 35))) foundAt = k;
+		if (foundAt > 0 || k > 420)
 		{
-			Told(m.nMxCheck > check0, String.Format("it went behind the wall: he %s to look, after %.1f s, %.0f from you", m.nMxCheck > check0 ? "goes" : "does not go", k / 35.0, m.Distance2D(p)));
-			Told(m.nMxFound > found0 || (m.foe == mark && m.foeSeen >= level.maptime - 35), "...and he finds it");
+			Told(wentAt > 0, String.Format("it went behind the wall: he %s to look, after %.1f s, %.0f from you", wentAt > 0 ? "goes" : "does not go", wentAt / 35.0, m.Distance2D(p)));
+			Told(foundAt > 0, String.Format("...and he finds it, after %.1f s", foundAt / 35.0));
 			m.MxCounts(); Next();
 		}
 	}
@@ -397,8 +403,11 @@ class RSQTH_Test : EventHandler
 		if (part == 0) { Squad(1); if (shapeNow != 0) Build(0); ToPart(1); return; }
 		if (part == 1) { if (!Stands()) { if (k > 900) Skip("the floor is not ready"); return; } m.kitTic = 0; ToPart(2); return; }
 		if (step >= 3) { Next(); return; }
+		// (what he has sent at the last one is still in the air: his BFG's ball killed all ten of the next before he had fired at them. Six seconds of nobody there)
+		if (k == 1 && step > 0 && rest1 < 210) { k = 0; rest1++; Clear(); m.foe = null; m.nextShot = level.maptime + 20; return; }
 		if (k == 1)
 		{
+			rest1 = 0;
 			Clear(); Set("rsqco_cover", 0); keepUp = true; keepMen = true; lastBad = 0;
 			PutYou(p, Tile(7, 1), 90); PutMan(m, Tile(10, 1), 90); m.loadUntil = 0; m.chooseTic = 0; fired0 = m.nGaShot;
 			if (step == 0) Knight(10, 14, p);

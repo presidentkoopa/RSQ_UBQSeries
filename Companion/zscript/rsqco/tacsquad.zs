@@ -483,6 +483,7 @@ extend class RSQCO_Squad
 			bool ok = n == 1 && RSQCO_Tac.Straight(m, from, spot);
 			if (ok) { m.TsFree(); ok = m.TsClaim(spot, 350); if (!ok) m.TsFree(); }
 			// (none: he stands where he is, as he did. One who runs asks again when he is there)
+			if (!ok) Say(String.Format("no cover for marine %d to fall back to: %s", m.mate, n == 1 ? "it is taken, or no straight walk" : "none near"));
 			if (!ok) { m.tsNext = runs ? now : now + 105; if (!runs) m.tsBackLeg = 0; return; }
 			m.TsBackTake(spot, kind, stepTo);
 			nTsBack++;
@@ -505,7 +506,7 @@ extend class RSQCO_Squad
 		who.tsNext = now + 35;
 		if (onto == null) return;                               // (nobody to hide from just now)
 		// (not on the way itself: you come by there)
-		if (TsSpot(who, about, goes ? 176.0 : 144.0, RSQCO_Tac.COVERED | RSQCO_Tac.SEES | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT, onto.pos, 128.0, 1400.0, goes ? 28.0 : 0.0, true)) { tsBkBy = who; tsBkId = tsSkId; }
+		if (TsSpot(who, about, goes ? 176.0 : who == r ? 224.0 : 144.0, RSQCO_Tac.DIRECT | RSQCO_Tac.COVERED | RSQCO_Tac.SEES | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT, onto.pos, 128.0, 1400.0, goes ? 28.0 : 0.0, true)) { tsBkBy = who; tsBkId = tsSkId; }
 	}
 
 	// ------------------------------------------------------------------------------------------------ 2: by another gate

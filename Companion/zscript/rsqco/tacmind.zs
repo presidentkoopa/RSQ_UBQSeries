@@ -1075,6 +1075,7 @@ class RSQCO_TacMind play
 	// he himself is asked of it (sharpalive.zs LxLikes), when he wants to be
 	private bool SpotAsks()
 	{
+		if ((pWant & RSQCO_Tac.DIRECT) != 0 && !Clear(pAbout, spAt)) return false;
 		if ((pWant & RSQCO_Tac.ASKS) == 0) return true;
 		let r = RSQCO_Marine(pWho);
 		return r == null || r.LxLikes(spAt);
@@ -1402,7 +1403,7 @@ class RSQCO_Tac play
 	enum EStep { NOSTEP, WALK, DROP, CLIMB, JUMP, DOOR, LIFT, TELE }
 	enum ECover { OPEN = 0, LOW = 1, CORNER = 2, FULL = 4 }
 	// BESIDE: it need have no wall by it (hidden from what is outside an opening, and he sees the opening). ASKS: the marine who asks is asked himself of each that would do
-	enum ESpot { COVERED = 1, SEES = 2, HIDDEN = 4, FREE = 8, NOHURT = 16, BESIDE = 32, ASKS = 64 }
+	enum ESpot { COVERED = 1, SEES = 2, HIDDEN = 4, FREE = 8, NOHURT = 16, BESIDE = 32, ASKS = 64, DIRECT = 128 }      // DIRECT: a straight walk from the place it is asked about
 
 	private static RSQCO_TacMind Mind() { let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); return h != null ? h.tac : null; }
 	// the engine's, if it is that: null else (tacengine.zs)

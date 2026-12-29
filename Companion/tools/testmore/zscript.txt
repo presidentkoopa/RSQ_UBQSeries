@@ -272,7 +272,7 @@ class RSQTM_Test : EventHandler
 		if (h.marine == null) { if (k++ > 200) { over = true; SetBack(); Console.Printf("MORE FAIL %d he is gone. MORE END", scene); } return; }
 		if (!roomFree || (r.stepsDone[r.R_SQUAD] & (1 << 6)) != 0) r.rpAt = now;                  // (its door stays shut)
 		// (step 316: the room takes its god mode off you, so that a blow can land. Not in 5 to 7 and most of 13, where Hideous Destructor's zombies shoot at you)
-		if (!roomFree) r.rpStep = (scene >= 5 && scene <= 7) || (scene == 13 && step < 4) ? -1 : 316;
+		if (!roomFree) r.rpStep = (scene >= 5 && scene <= 7) || (scene == 10 && part == 6) || (scene == 13 && step < 4) ? -1 : 316;
 		if (scene != 12 && !h.lsReal) Serv("real", 1);          // (a game loaded in the middle of it: that is not saved)
 		p.health = 100; p.player.health = 100;
 		if (keepUp) for (int i = 0; i < mobs.Size(); i++) if (mobs[i] != null && mobs[i].health > 0) mobs[i].health = mobHp[i];
@@ -431,6 +431,7 @@ class RSQTM_Test : EventHandler
 		if (part == 2)
 		{
 			t0 = level.maptime; Sharp(step == 0 ? 100 : 0);
+			Set("rsqco_n_cutoff", 0);                           // (he cut you off by another gate and came to no room to search. That is another thing he does)
 			PutYou(p, Tile(17, 12), 200); PutMan(m, Tile(3, 2), 90); Serv("calm");
 			Lay(Tile(3, 2), Tile(3, 4)); Lay(Tile(3, 4), Tile(14, 4)); Lay(Tile(14, 4), Tile(14, 12)); Lay(Tile(14, 12), Tile(17, 12));
 			h.prevP = p.pos; h.hasPrev = true;
