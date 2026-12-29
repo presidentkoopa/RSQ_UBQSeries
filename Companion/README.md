@@ -60,7 +60,12 @@ He covers you while you reload, leaves you your kills, takes orders from your ha
 [RSQ Score](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Score.pk3),
 [RSQ Controls](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3).
 
-**Plays on QuestZDoom 17.3 and on RS Engine.** RS Engine has the brain built in: it works out the whole map for him **(new)**. On QuestZDoom he reads the map by himself, a piece at a time **(new)**. He is made for the headset, and runs on a flat screen too. Part of [DOOM ARCADE VR](../README.md). How to use all of it is right below, and in the game under **F1**.
+**Plays on QuestZDoom 17.3 and on RS Engine.** He is made for the headset, and runs on a flat screen too.
+
+**He studies the level (new).** When a map starts, he works out where he can walk, which rooms there are and the ways into them, where there is cover from a monster, and how to get around behind it. That is how he picks his cover, goes in by another door and keeps the squad from bunching up.
+On RS Engine a part of the engine called TacMap does this for him, the whole map at once. On QuestZDoom he does it himself, starting with what is near you. Either way, what to do with it is his decision. More under [How he reads a level](#how-he-reads-a-level).
+
+Part of [DOOM ARCADE VR](../README.md). How to use all of it is right below, and in the game under **F1**.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -134,7 +139,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 - **A weapon pack that offers him its guns** (today: Vanilla Doom VR) lets him carry that pack's guns, looking and firing as yours do. See [Weapon packs](#weapon-packs).
 - **The rest of the series is optional.** He finds each mod by name and uses it when it is there:
   Grapple, ShieldSaw, Grenade, Saber, Whip, Melee, SlowMo, Wheel, Gadgets, Gun Bonsai VR, Visual Rewards.
-- **On RS Engine (new)** the engine works out the map for him. See [How he reads a level](#how-he-reads-a-level).
+- **On RS Engine (new)** the engine studies the level for him: rooms, ways in, cover. See [How he reads a level](#how-he-reads-a-level).
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
