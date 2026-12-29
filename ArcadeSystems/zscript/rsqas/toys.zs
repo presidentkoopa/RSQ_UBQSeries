@@ -315,6 +315,14 @@ class RSQAS_Puppet play
 
 class RSQAS_Toy play
 {
+	// another mod's service. By its own name at once; only when no class has that name is the list of all of them walked, as it always was before (some 170 times the work)
+	static Service Svc(String n)
+	{
+		class<Service> c = n;
+		if (c) { let s = Service.Find(c); if (s) return s; }
+		let it = ServiceIterator.Find(n);
+		return it ? it.Next() : null;
+	}
 	RSQAS_Toys room;
 	Array<Actor> all;
 	RSQAS_Page page;
@@ -578,7 +586,7 @@ class RSQAS_BenchToy : RSQAS_Toy
 		if (gun) { gun.bSpecial = false; gun.bNoGravity = true; gun.bDropped = false; gun.vel = (0, 0, 0); gun.bNoInteraction = true; }          // GOLD-1 (code read 2026-12-24): the bench's own hand moves it; no hand of RSQ Distance Grab's takes it
 		Tell();
 	}
-	static Service Ask(String nm) { let it = ServiceIterator.Find(nm); return it ? it.Next() : null; }
+	static Service Ask(String nm) { return RSQAS_Toy.Svc(nm); }
 	Service Bench(out int bits)
 	{
 		let it = ServiceIterator.Find("ForgeBenchService");
@@ -707,6 +715,7 @@ class RSQAS_Toys : EventHandler
 	RSQAS_BagToy bagToy;
 	RSQAS_ToyHands hands;
 	bool up;
+	const SIDE_ROOMS = 0;       // 1: the bar, arena, lounge, bowling room, bathrooms and road are in the map (mkroom.py SIDE_ROOMS) and what stands in them is laid
 
 	override void OnRegister() { SetOrder(-5); }        // before RSQ Avatar's: a hand it draws on a thing is told where the thing is this tic
 	override void WorldLoaded(WorldEvent e) { if (!e.IsSaveGame) { toys.Clear(); bagToy = null; up = false; } }
@@ -716,9 +725,12 @@ class RSQAS_Toys : EventHandler
 		hands = new("RSQAS_ToyHands");
 		bagToy = new("RSQAS_BagToy");
 		// (THE PUNCHING BAG is out: he took it off the plan, 2026-12-24 07:24. Its class stays; Add(bagToy) here brings it back)
-		Add(new("RSQAS_BenchToy")); Add(new("RSQAS_CornerToy"));
-		static const String MORE[] = { "RSQAS_PassToy", "RSQAS_CraneToy", "RSQAS_BestiaryToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_BathToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_NutToy", "RSQAS_SoulToy", "RSQAS_PinkyToy", "RSQAS_CacoToy", "RSQAS_CheerToy", "RSQAS_StuckToy", "RSQAS_DanceToy", "RSQAS_ClutterToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
-		for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
+		// THE CLEAN ROOM (owner 2026-12-26: "keep the main room w holograms, and tunnels, otherwise, streamline that shit"; he picked the plan with only what a run uses).
+		// SIDE_ROOMS 0: the map is the main room and its halls (tools/arcade/mkroom.py SIDE_ROOMS, the same switch), and only CLEAN is laid. 1: all of it, as on 2026-12-25.
+		static const String CLEAN[] = { "RSQAS_CornerToy", "RSQAS_PassToy", "RSQAS_BestiaryToy", "RSQAS_AmbienceToy", "RSQAS_SecretToy", "RSQAS_StoneToy", "RSQAS_GadgetToy", "RSQAS_GunKioskToy", "RSQAS_SwitchToy" };
+		static const String MORE[] = { "RSQAS_BenchToy", "RSQAS_CraneToy", "RSQAS_ArenaToy", "RSQAS_HockeyToy", "RSQAS_PoolToy", "RSQAS_BowlToy", "RSQAS_SkiToy", "RSQAS_BarToy", "RSQAS_LoungeToy", "RSQAS_BathToy", "RSQAS_PokerToy", "RSQAS_WindowToy", "RSQAS_SmokeToy", "RSQAS_FanToy", "RSQAS_NutToy", "RSQAS_SoulToy", "RSQAS_PinkyToy", "RSQAS_CacoToy", "RSQAS_CheerToy", "RSQAS_StuckToy", "RSQAS_DanceToy", "RSQAS_ClutterToy", "RSQAS_OrderToy", "RSQAS_ChatterToy" };                 // (theirs are later files: by name)
+		for (int i = 0; i < CLEAN.Size(); i++) { class<RSQAS_Toy> c = CLEAN[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
+		if (SIDE_ROOMS) for (int i = 0; i < MORE.Size(); i++) { class<RSQAS_Toy> c = MORE[i]; if (c) { let t = RSQAS_Toy(new(c)); if (t) Add(t); } }
 		up = true;
 	}
 	// a room loaded from a save: what each had used up stays used up

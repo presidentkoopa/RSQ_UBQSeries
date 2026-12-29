@@ -18,3 +18,84 @@ Texture "RQPSK15", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
 Texture "RQPSK16", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
 Texture "RQPSK17", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
 Texture "RQPSK18", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK19", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK20", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK21", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK22", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK23", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK24", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK25", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK26", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK27", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK28", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK29", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK30", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK31", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK32", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK33", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+Texture "RQPSK34", 8, 8 { Patch "graphics/rsqas/poster/RQPSKIN.png", 0, 0 }
+// a poster's sunburst and its frame as one picture (routemap.zs Put): RQPM<pair><frame>, the sixteen pairs of colors by the four frames (cyan won, gold on offer, dim, white the one shown)
+Texture "RQPM00C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB00.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM00G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB00.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM00D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB00.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM01C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB01.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM01G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB01.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM01D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB01.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM02C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB02.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM02G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB02.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM02D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB02.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM03C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB03.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM03G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB03.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM03D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB03.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM04C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB04.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM04G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB04.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM04D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB04.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM05C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB05.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM05G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB05.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM05D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB05.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM06C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB06.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM06G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB06.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM06D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB06.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM07C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB07.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM07G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB07.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM07D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB07.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM08C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB08.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM08G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB08.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM08D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB08.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM09C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB09.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM09G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB09.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM09D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB09.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM10C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB10.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM10G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB10.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM10D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB10.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM11C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB11.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM11G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB11.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM11D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB11.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM12C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB12.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM12G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB12.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM12D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB12.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM13C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB13.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM13G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB13.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM13D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB13.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM14C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB14.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM14G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB14.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM14D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB14.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM15C", 256, 368 { Patch "graphics/rsqas/poster/RQPSB15.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFC.png", 0, 0 }
+Texture "RQPM15G", 256, 368 { Patch "graphics/rsqas/poster/RQPSB15.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFG.png", 0, 0 }
+Texture "RQPM15D", 256, 368 { Patch "graphics/rsqas/poster/RQPSB15.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFD.png", 0, 0 }
+Texture "RQPM00W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB00.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM01W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB01.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM02W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB02.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM03W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB03.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM04W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB04.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM05W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB05.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM06W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB06.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM07W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB07.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM08W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB08.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM09W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB09.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM10W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB10.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM11W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB11.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM12W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB12.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM13W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB13.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM14W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB14.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }
+Texture "RQPM15W", 256, 368 { Patch "graphics/rsqas/poster/RQPSB15.png", 0, 0 Patch "graphics/rsqas/poster/RQPSFW.png", 0, 0 }

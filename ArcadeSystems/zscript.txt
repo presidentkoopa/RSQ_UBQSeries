@@ -18,6 +18,7 @@ version "4.14"
 #include "zscript/rsqas/rollmenu.zs" // RSQAS_RollMenu: the same staff roll, opened from the title
 #include "zscript/rsqas/tally.zs"         // RSQAS_Tally: the end of a route: the tally, then the ranking
 #include "zscript/rsqas/routemap.zs"  // RSQAS_RouteMap: the board with all fifteen maps on the route's tree
+#include "zscript/rsqas/signfont.zs" // the lane boards' letters as rectangles (written by tools/arcade/sign_font.py)
 #include "zscript/rsqas/inkfont.zs"  // the posters' letters (written by tools/arcade/poster_art.py)
 #include "zscript/rsqas/poster.zs"  // RSQAS_Poster: a poster for any loaded map, put together on the spot; RSQAS_PosterInk paints its lines and words
 #include "zscript/rsqas/hologram.zs"  // RSQAS_Hologram: a map as a glowing model standing in the route room

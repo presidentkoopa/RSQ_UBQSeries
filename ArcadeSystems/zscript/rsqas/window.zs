@@ -350,8 +350,18 @@ class RSQAS_WindowToy : RSQAS_Toy
 		if (glide && at[i] < v[i] + 1) glide = false;   // (he has just come in at the other end)
 		car[i].SetOrigin(p, glide);
 		car[i].angle = way * 90 - way * turn;
-		if (!head[i]) return;
 		double half = LongOf(kindOf[i]) * 0.5, up = LampsAt(kindOf[i]);
+		// RENDER-8 (code read 2026-12-24): two of three cars on the road are behind the lounge's wall. Those are not drawn; they drive on
+		if (mo)
+		{
+			bool seen1 = Thru(mo.pos.xy, x, y - half - 44, y + half + 44);
+			car[i].bInvisible = !seen1;
+			if (head[i]) head[i].bInvisible = !seen1;
+			if (tail[i]) tail[i].bInvisible = !seen1;
+			double tip = y + way * (half + BEAMLONG);
+			if (beam[i]) beam[i].bInvisible = !Thru(mo.pos.xy, x, min(y, tip), max(y, tip));          // (its light on the road goes far ahead of it, and is seen before it is)
+		}
+		if (!head[i]) return;
 		Vector3 a = p + (0, way * (half + 2), up), b = p - (0, way * (half + 2), -up);
 		head[i].SetOrigin(a - (0, 0, 20), glide); tail[i].SetOrigin(b - (0, 0, 14), glide);       // (a picture stands on its foot)
 		beam[i].SetOrigin(p + (0, way * half, 0.8), glide); beam[i].angle = car[i].angle;
@@ -360,6 +370,19 @@ class RSQAS_WindowToy : RSQAS_Toy
 		Vector2 e = mo.pos.xy - (x, y);
 		double c = way * e.y / max(1.0, e.Length());
 		head[i].alpha = clamp(0.25 + c * 1.3, 0.0, 1.0); tail[i].alpha = clamp(0.25 - c * 1.3, 0.0, 0.9);
+	}
+	const BEAMLONG = 250.0;                              // (models/rsqas/road/beam.md3)
+	// can any of what lies along the road from y0 to y1, about x, be seen through the glass from p? Generous by 60 at each side: his head is not always over his feet
+	static bool Thru(Vector2 p, double x, double y0, double y1)
+	{
+		if (p.x > GLASSX - 140) return true;                   // (so near it a lean of the head shows far more of the road)
+		double lo = 99999, hi = -99999;
+		for (int s = -1; s < 2; s += 2)
+		{
+			double k = (GLASSX - p.x) / max(1.0, x + s * 58 - p.x), a = p.y + (y0 - p.y) * k, b = p.y + (y1 - p.y) * k;
+			lo = min(lo, a); hi = max(hi, b);
+		}
+		return hi > WY0 - 60 && lo < WY1 + 60;
 	}
 	// one of the near side goes by: its lamps' light comes along the wall with it, and fades. It keeps to one car until that one is past
 	void SweepBy()

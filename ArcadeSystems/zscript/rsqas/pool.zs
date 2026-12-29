@@ -117,7 +117,7 @@ class RSQAS_PoolToy : RSQAS_Toy
 	static double MouthX(int q) { return (q % 3 - 1) * 33.0; }
 	static double MouthY(int q) { return (q < 3 ? -1 : 1) * (q % 3 == 1 ? 17.3 : 16.4); }
 	double Gap2(int i, double x, double y) { return (bx[i] - x) * (bx[i] - x) + (by[i] - y) * (by[i] - y); }
-	Service Of(String n) { let it = ServiceIterator.Find(n); return it ? it.Next() : null; }
+	Service Of(String n) { return RSQAS_Toy.Svc(n); }
 
 	// ---- THE BALLS
 	void Lie(Actor g, Vector3 tip, Vector3 d)                       // the cue: its tip, and which way it points

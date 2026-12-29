@@ -23,7 +23,7 @@ class RSQAS_SwitchToy : RSQAS_Toy
 	bool thrown;
 	Array<Actor> tag;
 
-	static Service Of(String n) { let it = ServiceIterator.Find(n); return it.Next(); }
+	static Service Of(String n) { return RSQAS_Toy.Svc(n); }
 	static Service Ranker() { let s = Of("RSQMB_Service"); return s && s.GetInt("rank.tier") > 0 ? s : null; }
 	static CVar World()
 	{

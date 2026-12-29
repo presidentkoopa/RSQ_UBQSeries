@@ -378,7 +378,7 @@ class RSQAS_Handler : EventHandler
 	void Sign(out Array<Actor> into, String txt, double cx, double z, double size, String set, double fit)
 	{
 		txt = txt.MakeUpper();
-		Array<TextureID> tx; Array<double> wd;
+		Array<TextureID> tx; Array<double> wd; Array<int> cs;
 		double total = 0;
 		for (int i = 0; i < txt.Length(); i++)
 		{
@@ -390,7 +390,7 @@ class RSQAS_Handler : EventHandler
 				t = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQA%s%03d.png", set, ch), TexMan.Type_Any);
 				if (t.IsValid()) { int tw, th; [tw, th] = TexMan.GetSize(t); w = tw + 1; }
 			}
-			tx.Push(t); wd.Push(w); total += w;
+			tx.Push(t); wd.Push(w); cs.Push(ch); total += w;
 		}
 		if (total <= 0) return;
 		double scale = size / 28.0;
@@ -398,7 +398,22 @@ class RSQAS_Handler : EventHandler
 		double x = cx - total * scale * 0.5;
 		for (int i = 0; i < tx.Size(); i++)
 		{
-			if (tx[i].IsValid())
+			if (tx[i].IsValid() && inkTo)
+			{
+				// painted into the board's page: the letter's rectangles, its face and the shade under it, in the set's two colors (signfont.zs)
+				if (RSQAS_SignFont.Has(cs[i]))
+				{
+					int face = set == "G" ? 0x40FF80 : set == "R" ? 0xFF6030 : set == "Y" ? 0xFFD040 : 0xFFFFFF, shade = set == "G" ? 0x104221 : set == "R" ? 0x42180C : set == "Y" ? 0x423510 : 0x424242;
+					double dx = 1024 / inkWide * scale, dz = 640 / 80.0 * scale, px = (x - inkLeft) * 1024 / inkWide, pz = (144 - z) * 640 / 80.0;
+					int f = RSQAS_SignFont.FROM[cs[i] - 33], m = RSQAS_SignFont.MANY[cs[i] - 33];
+					for (int k = f; k < f + m; k++)
+					{
+						int r = RSQAS_SignFont.CUTS[k];
+						inkTo.Box(px + (r & 31) * dx, pz + ((r >> 5) & 31) * dz, (((r >> 10) & 31) + 1) * dx, (((r >> 15) & 31) + 1) * dz, (r >> 20) & 1 ? shade : face);
+					}
+				}
+			}
+			else if (tx[i].IsValid())
 			{
 				let g = Actor.Spawn("RSQAS_Glyph", (x, BOARD_Y, z), NO_REPLACE);
 				if (g)
@@ -411,15 +426,42 @@ class RSQAS_Handler : EventHandler
 			x += wd[i] * scale;
 		}
 	}
+	// A BOARD'S WORDS ARE ONE PICTURE (owner 2026-12-26: "these ones", of what the first painting had left; they were some eighty pictures, a letter each).
+	// Paints(k, ..): from here on Sign() paints into board k's page (poster.zs Text 6 + k: 0 the head's, 1 the left one, 2 the right one) and makes no letters;
+	// Hung() hangs the page's sheet in the board (64 to 144 up, `wide` across) and ends it. Words that type themselves in come in over a few tics; a board painted
+	// anew (the lane he stands in goes white) is whole at once. Only the figures while they race are letters still (Numbers). Without the painter: letters, as before.
+	RSQAS_InkPage inkTo; double inkLeft, inkWide;
+	bool Paints(int k, double cx, double wide)
+	{
+		let ink = RSQAS_PosterInk.Get();
+		inkTo = null;
+		if (!ink) return false;
+		inkTo = ink.Text(6 + k); inkLeft = cx - wide * 0.5; inkWide = wide;
+		inkTo.whole = !typeNext;
+		if (typeNext) inkTo.over = 24;
+		return true;
+	}
+	void Hung(out Array<Actor> into, int k)
+	{
+		if (!inkTo) return;
+		inkTo = null;
+		let page = new("RSQAS_Page");
+		page.mid = (inkLeft, BOARD_Y, 0); page.right = (1, 0); page.near = (0, -1); page.facing = 270; page.size = 1; page.eye = 0; page.stretch = level.pixelstretch;
+		let g = page.Sheet("RSQAS_SignSheet", k, (0, 64, 0.2), (inkWide, 64, 0.2), (0, 1, 0), 80 * page.stretch);
+		if (g) into.Push(g);
+	}
 
 	void Wipe(out Array<Actor> a) { for (int i = 0; i < a.Size(); i++) if (a[i]) a[i].Destroy(); a.Clear(); }
 
 	// one lane's board: the map's name big, its lump name. (Its third line, the figures, is Numbers'.)
-	void Board(out Array<Actor> into, double cx, String l1, String l2, String set)
+	void Board(out Array<Actor> into, double cx, String l1, String l2, String set, int k, String figures)
 	{
 		Wipe(into);
+		Paints(k, cx, 160);
 		Sign(into, l2, cx, 136, 16, set, BOARD_W);
 		Sign(into, l1, cx, 113, 10, "W", BOARD_W);
+		if (figures != "") Sign(into, figures, cx, 96, 11, set, BOARD_W);        // the figures, once they stand
+		Hung(into, k);
 	}
 
 	// a figures line with its first `locked` digits true and the rest racing
@@ -463,13 +505,17 @@ class RSQAS_Handler : EventHandler
 		Array<String> hw; uHead.Split(hw, " ");
 		// the narrow middle board (60 wide): the head's words one under another, the small line at the foot
 		double hz = 136;
+		Paints(0, 0, 64);
 		for (int i = 0; i < hw.Size(); i++) { Sign(signHead, hw[i], 0, hz, 11, "Y", 50); hz -= 14; }
 		Sign(signHead, uSub, 0, 84, 6, "W", 50);
+		Hung(signHead, 0);
 		signPick = uPick;
-		Board(signLeft, BOARD_LX, uLeft1, uLeft2, uPick == 0 ? "W" : "G");
-		Board(signRight, BOARD_RX, uRight1, uRight2, uPick == 1 ? "W" : "R");
 		if (type) { numLeft = uLeft3; numRight = uRight3; lockLeft = 0; lockRight = 0; numStart = level.maptime; }
-		Numbers();
+		// figures that still race are letters (Numbers); once every one stands they are painted on their board with the rest
+		bool race = lockLeft < Digits(numLeft) || lockRight < Digits(numRight);
+		Board(signLeft, BOARD_LX, uLeft1, uLeft2, uPick == 0 ? "W" : "G", 1, race ? "" : numLeft);
+		Board(signRight, BOARD_RX, uRight1, uRight2, uPick == 1 ? "W" : "R", 2, race ? "" : numRight);
+		if (race) Numbers(); else { Wipe(numL); Wipe(numR); }
 	}
 
 	// ---- what the two alcoves hold
@@ -826,7 +872,8 @@ class RSQAS_Handler : EventHandler
 			{
 				int age = level.maptime - numStart;
 				if (typing.Size() == 0 && age % LOCK_EVERY == 0) { if (lockLeft < dl) lockLeft++; if (lockRight < dr) lockRight++; }
-				if (age % RACE_EVERY == 0) Numbers();
+				if (lockLeft >= dl && lockRight >= dr) Signs(false);           // the last one stands: the boards are painted with their figures
+				else if (age % RACE_EVERY == 0) Numbers();
 			}
 		}
 		// A CONTINUE: he comes to before the stone (stone.zs), and it is the first thing he sees

@@ -17,7 +17,7 @@ class RSQAS_Fallen : EventHandler
 	const CARD = "rsqas_fallen";
 	const TAG = 9;
 	const REACH = 640.0;         // how much of the hall they can fill
-	const MOST = 180;           // bodies drawn, whatever the count
+	const MOST = 96;            // bodies drawn, whatever the count (it was 180; 68 fill the hall end to end. Owner 2026-12-26, of the count of the room: "Build it")
 	const STEP = 9.5;           // the hall's length one body takes
 	Array<Actor> all;
 	String told;                // a savegame carries it
@@ -103,6 +103,7 @@ class RSQAS_Fallen : EventHandler
 			double al = g[4].ToDouble();
 			if (al < 0.99) m.A_SetRenderStyle(al, STYLE_Translucent);
 			lie.Push(m);
+			RSQAS_Hologram.Rest(m);                      // it lies still for good: no tic of its own
 		}
 		Console.Printf("RSQAS hall %d: %d lie in it", tag, lie.Size());
 	}

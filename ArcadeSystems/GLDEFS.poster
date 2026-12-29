@@ -18,3 +18,23 @@ HardwareShader Texture "RQPSK15" { Shader "shaders/rsqas/poster.fp" Texture "ink
 HardwareShader Texture "RQPSK16" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC16" }
 HardwareShader Texture "RQPSK17" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC17" }
 HardwareShader Texture "RQPSK18" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC18" }
+HardwareShader Texture "RQPSK19" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC19" }
+HardwareShader Texture "RQPSK20" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC20" }
+// the holograms (hologram.zs)
+HardwareShader Texture "RQPSK21" { Shader "shaders/rsqas/holo.fp" Texture "ink" "RQPSC21" }
+HardwareShader Texture "RQPSK22" { Shader "shaders/rsqas/holo.fp" Texture "ink" "RQPSC22" }
+HardwareShader Texture "RQPSK23" { Shader "shaders/rsqas/holo.fp" Texture "ink" "RQPSC23" }
+// the radio's oscilloscope and meter (radio.zs)
+HardwareShader Texture "RQPSK24" { Shader "shaders/rsqas/radio.fp" Texture "ink" "RQPSC24" }
+// the cards' tapes, their words running (roomart.zs PaintedTape), and their counts (PaintedRows)
+HardwareShader Texture "RQPSK25" { Shader "shaders/rsqas/tape.fp" Texture "ink" "RQPSC25" }
+HardwareShader Texture "RQPSK26" { Shader "shaders/rsqas/tape.fp" Texture "ink" "RQPSC26" }
+HardwareShader Texture "RQPSK27" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC27" }
+HardwareShader Texture "RQPSK28" { Shader "shaders/rsqas/poster.fp" Texture "ink" "RQPSC28" }
+// the middle card's words and marks, and the lane boards' words, in their own colors
+HardwareShader Texture "RQPSK29" { Shader "shaders/rsqas/words.fp" Texture "ink" "RQPSC29" }
+HardwareShader Texture "RQPSK30" { Shader "shaders/rsqas/words.fp" Texture "ink" "RQPSC30" }
+HardwareShader Texture "RQPSK31" { Shader "shaders/rsqas/words.fp" Texture "ink" "RQPSC31" }
+HardwareShader Texture "RQPSK32" { Shader "shaders/rsqas/words.fp" Texture "ink" "RQPSC32" }
+HardwareShader Texture "RQPSK33" { Shader "shaders/rsqas/words.fp" Texture "ink" "RQPSC33" }
+HardwareShader Texture "RQPSK34" { Shader "shaders/rsqas/words.fp" Texture "ink" "RQPSC34" }

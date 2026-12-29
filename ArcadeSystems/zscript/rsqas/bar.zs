@@ -409,10 +409,9 @@ class RSQAS_BarToy : RSQAS_Toy
 	// ---- THE MONEY
 	Service Named(String n)
 	{
-		let it = ServiceIterator.Find(n);
-		Service s;
-		while (s = it.Next()) if (s.GetClassName() == n) return s;
-		return null;
+		class<Service> c = n;
+		if (!c) return null;
+		return Service.Find(c);
 	}
 	int Gold(PlayerPawn mo) { let b = Named("RS_ScoreService"); return b ? b.GetInt("gold", "", 0, 0, mo) : -1; }       // -1: there is none here
 	bool Spend(PlayerPawn mo, int n) { let b = Named("RS_ScoreService"); return b && b.GetInt("gold.spend", "bar", n, 0, mo) >= 0; }

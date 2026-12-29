@@ -61,7 +61,7 @@ class RSQAS_StoneToy : RSQAS_FloatToy
 	double lean, leaning, shownYaw;
 	bool gold;
 
-	Service Named(String n) { let it = ServiceIterator.Find(n); return it.Next(); }
+	Service Named(String n) { return RSQAS_Toy.Svc(n); }
 	static int Cost(int bought) { return PRICE << min(bought, 10); }
 
 	// the room is being left: the life boxes still lying there are his
