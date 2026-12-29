@@ -952,6 +952,7 @@ class RSQCO_Squad play
 extend class RSQCO_Handler
 {
 	transient RSQCO_Squad squad;
+	transient bool lsReal;          // ...and what is fought in there is no lesson but a fight as on any map (lessons.zs "real", hall.zs InHall)
 	transient int lsSquad;          // the hall's room SQUAD TACTICS wants so many of them, 0 as the setting says (lessons.zs)
 	// once a tic (WorldTick)
 	void SquadTick(PlayerPawn you)

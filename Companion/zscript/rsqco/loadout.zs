@@ -126,11 +126,25 @@ extend class RSQCO_Marine
 		return best != null ? best : Sidearm();
 	}
 
+	// YOU GAVE HIM NO HEAVY: where a pack sends his shots itself and sees to it that none of them hurts you (`fires`), he takes the one that fits of what you carry
+	private RSQCO_Gun OwnHeavy(double far, int hp, bool boss)
+	{
+		RSQCO_Gun best = null; double top = 0;
+		for (int i = 0; i < hand.guns.guns.Size(); i++)
+		{
+			let g = hand.guns.guns[i];
+			if (g.fires == "" || !Bursts(g) || !Owns(g) || !Loaded(g)) continue;
+			double w = Worth(g, far, hp, boss) + (g == held ? 8.0 : 0.0);
+			if (w > top) { top = w; best = g; }
+		}
+		return best;
+	}
+
 	// which of the three (marine.zs Choose)
 	RSQCO_Gun ChooseOfThree(double far, int hp, bool boss)
 	{
 		let m = MainGun();
-		RSQCO_Gun h = loHeavy != "" ? hand.guns.Find(loHeavy) : null;
+		RSQCO_Gun h = loHeavy != "" ? hand.guns.Find(loHeavy) : OwnHeavy(far, hp, boss);
 		if (h != null && (!Owns(h) || !Loaded(h))) h = null;
 		// (Shoot would hold it for as long as the monster is beside you, and he would stand there with it: his main has that one)
 		if (h != null && foe != null && !duelOn && leader != null && Bursts(h) && foe.Distance3D(leader) < BlastYou(h)) h = null;

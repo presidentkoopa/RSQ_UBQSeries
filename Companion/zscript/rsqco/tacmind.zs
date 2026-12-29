@@ -1209,15 +1209,18 @@ class RSQCO_TacMind play
 		}
 		return false;
 	}
-	// covered from every one of them? How; -1 no
+	// FROM HOW MANY OF THEM MAY HE BE SEEN THERE? Not from the first, which is the worst for him; of three to five one of the others, of six to eight two.
+	// (It had to hide him from all eight: MAP11, 2026-12-28, in cover 26 s of 415. Cover is where fewer can shoot at him than where he stands)
+	int Bare(int n) { return n < 3 ? 0 : n < 6 ? 1 : 2; }
+	// covered from them, but for so many? How; -1 no
 	private int Hides1(int c, int want)
 	{
 		Vector3 p = Pos(c);
-		int kind = 0;
+		int kind = 0, seen = 0, may = (want & RSQCO_Tac.HIDDEN) != 0 ? 0 : Bare(min(foX.Size(), 8));
 		for (int i = 0; i < foX.Size() && i < 8; i++)
 		{
 			int k = Cover(p, (foX[i], foY[i], foZ[i] + foE[i]));
-			if (k == RSQCO_Tac.OPEN || (k == RSQCO_Tac.LOW && (want & RSQCO_Tac.HIDDEN) != 0)) return -1;
+			if (k == RSQCO_Tac.OPEN || (k == RSQCO_Tac.LOW && (want & RSQCO_Tac.HIDDEN) != 0)) { if (i == 0 || ++seen > may) return -1; continue; }
 			if (k == RSQCO_Tac.LOW) kind = RSQCO_Tac.LOW; else if (kind == 0) kind = RSQCO_Tac.FULL;
 		}
 		return kind;
@@ -1427,6 +1430,7 @@ class RSQCO_Tac play
 		return n, m.spAt, m.spKind, m.spPeek;
 	}
 	static void StopSpot() { let m = Mind(); if (m != null) m.SpotStop(); }
+	static int MayBare(int n) { let m = Mind(); return m != null ? m.Bare(n) : 0; }
 	static int CoverAt(Vector3 p, Vector3 from) { let m = Mind(); return m != null ? m.Cover(p, from + (0, 0, 42.0)) : OPEN; }
 
 	static int AskFlank(Actor who, Vector3 target, Vector3 front, int team, double climb, double gap) { let m = Mind(); return m != null && who != null ? m.Flank(who, target, front, team, climb) : -1; }

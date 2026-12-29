@@ -311,6 +311,8 @@ extend class RSQCO_Marine
 		for (int i = 0; i < bnWho.Size(); i++) if (bnWho[i] != null && bnWho[i].target == self && Hostile(bnWho[i])) return false;
 		return true;
 	}
+	// is it as far off as his gun likes, or not much further?
+	bool KxFar() { double far = Distance2D(foe), ideal = IdealDist(Gun()); return far > ideal * 0.5 && far < ideal + 260.0; }
 	double KxSteady() { return KxPlants() && vel.xy.Length() < 1.0 ? 1.0 - 0.15 * kxHow : 1.0; }      // (marine.zs Shoot: his spread)
 
 	// ------------------------------------------------------------------------------------------------ 8: his mood

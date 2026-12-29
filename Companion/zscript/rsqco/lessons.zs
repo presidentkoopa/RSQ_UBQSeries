@@ -81,7 +81,7 @@ extend class RSQCO_Marine
 		if (w == "five") { fvNext = 0; fvQuiet = 100; fvPeak = max(fvPeak, 90); idSees = true; return 1; }
 		if (w == "sit") { rsStill = SIT_AFTER + 5; lastFoeTic = -SIT_AFTER * 2; return 1; }
 		if (w == "down") { let by = Actor(o); if (isDown || by == null) return 0; stOn = null; staying = false; GoDown(by); return isDown ? 1 : 0; }
-		if (hand != null && (w == "squad" || w == "plan" || w == "floor" || w == "mate.down" || w == "mate.up")) return LsSquadSet(w, v, Actor(o));
+		if (hand != null && (w == "squad" || w == "plan" || w == "floor" || w == "mate.down" || w == "mate.up" || w == "real")) return LsSquadSet(w, v, Actor(o));
 		if (w == "play") { duReal = false; duYou = DU_PRETEND; duHim = DU_PRETEND; return 1; }         // (a duel that hurts nobody, whatever Real Duel Damage says)
 		if (w == "duel.off") { if (duelOn) DuelOver("the room says so"); against = false; return 1; }
 		if (w == "at") { let a = Actor(o); if (a != null) HallPut(a.pos.xy); return 1; }
@@ -93,6 +93,9 @@ extend class RSQCO_Marine
 	{
 		int now = level.maptime;
 		if (w == "squad") { hand.lsSquad = v; return 1; }
+		// "real": from here on nothing in SQUAD TACTICS is a lesson. They choose where they stand, they can be hurt, they fight as on a map; 0 and it is the lesson again.
+		// (In the lessons no marine takes a place of his own, and none can be hit: notes/HANDOFF_SQUAD_AND_TRAINING_ROOM.md 5)
+		if (w == "real") { if (v == 0 || (AtHall() && (HallTactics() || hand.lsReal))) { hand.lsReal = v != 0; return 1; } return 0; }
 		if (w == "mate.up")
 		{
 			for (int i = 0; i < hand.mates.Size(); i++) if (hand.mates[i] != null && hand.mates[i].isDown) hand.mates[i].GetUp("the lesson", HEALTH_FULL);
@@ -112,6 +115,7 @@ extend class RSQCO_Marine
 		if (w == "floor")                                       // (the room has changed under them: what they had felt out of it is wrong)
 		{
 			sq.Off("the floor has moved");
+			hand.tac = null;                                    // (and the level's map: it had every square at its old height. Felt out again from where you stand, a second or two)
 			for (int i = -1; i < hand.mates.Size(); i++) { let m = i < 0 ? hand.marine : hand.mates[i]; if (m != null) { m.WsForget(); m.HallTrail(); } }
 			return 1;
 		}

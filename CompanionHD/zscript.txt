@@ -1,9 +1,11 @@
 version "4.14"
+#include "pieces.txt"
 // RSQ COMPANION IN HIDEOUS DESTRUCTOR: ITS GUNS IN HIS HANDS (the owner, 2026-12-28: "He should always use relevant wrapons").
 // RS Engine only. Load order: Hideous Destructor, RSQ_Companion, RS_HideousCompanion, then this. Neither is changed.
 //
 // RSQCOGUN.txt says which guns and how they look. He has the ones you carry; the pistol and the Hunter are his from the start. He never runs dry and he loads, as ever.
-// NOT HERE: launcher, Thunder Buster, BFG, grenades: what bursts or burns near you waits till these have been seen in play.
+// THE BIG THREE (the owner, 2026-12-29, of the list "he won't use the rocket launcher, Thunder Buster or BFG there"): he holds his fire where it would burst by you, as with any
+// launcher (Companion/zscript/rsqco/marine.zs BlastYou), and whatever of his bursts anyhow goes past you and the squad (Shield, below). Not here: grenades.
 
 class RSQCH_Guns : Service
 {
@@ -22,6 +24,41 @@ class RSQCH_Guns : Service
 		for (int i = 0; i < 10; i++) One(him, "HDB_00", 1.0, 6.0);
 		return 10;
 	}
+	// a rocket, as HDWeapon.A_FireHDGL sends it. It arms itself after three tics
+	static play int Rocket(RSQCO_Marine him)
+	{
+		let g = RocketGrenade(Actor.Spawn("RocketGrenade", him.gfFrom, ALLOW_REPLACE));
+		if (g == null) return 0;
+		g.angle = him.gfYaw; g.pitch = him.gfPit - 0.25;
+		g.target = him; g.master = him;
+		g.isrocket = true; g.primed = false;
+		return 1;
+	}
+	// one splash of the Thunder Buster's spray: ThunderZap looks along the shooter's own angle and pitch, so for its length they are his gun's. (Not the steady beam: what
+	// that heaps up goes off all at once, 420 units wide)
+	static play int Thunder(RSQCO_Marine him)
+	{
+		double a = him.angle, p = him.pitch;
+		him.angle = him.gfYaw; him.pitch = him.gfPit;
+		RSQCH_Handler.Shield(him);
+		ThunderBuster.ThunderZap(him, him.gfFrom.z - him.pos.z, true, 20);
+		RSQCH_Handler.Unshield();
+		him.angle = a; him.pitch = p;
+		return 1;
+	}
+	// the BFG's ball and its tail, as BFG9K.ShootBall
+	static play int Ball(RSQCO_Marine him)
+	{
+		Vector3 d = (cos(him.gfPit) * cos(him.gfYaw), cos(him.gfPit) * sin(him.gfYaw), -sin(him.gfPit));
+		him.A_StartSound("weapons/bfgfwoosh", CHAN_WEAPON, CHANF_OVERLAP);
+		let t = Actor.Spawn("BFGBallTail", him.gfFrom + d * 6.0, ALLOW_REPLACE);
+		if (t != null) { t.target = him; t.angle = him.gfYaw; t.pitch = him.gfPit; t.vel = d * 4.0; }
+		let b = Actor.Spawn("BFGBalle", him.gfFrom + d * 6.0, ALLOW_REPLACE);
+		if (b == null) return 0;
+		b.target = him; b.master = him; b.angle = him.gfYaw; b.pitch = him.gfPit;
+		b.vel = d * b.speed;
+		return 1;
+	}
 	override int GetInt(String request, String gun, int which, double d, Object o, Name n)
 	{
 		let him = RSQCO_Marine(o);
@@ -36,6 +73,9 @@ class RSQCH_Guns : Service
 		else if (gun ~== "Vulcanette") b = One(him, "HDB_426", 1.0, 0, "world/vulcfar");
 		else if (gun ~== "LiberatorRifle") b = One(him, "HDB_776");
 		else if (gun ~== "BossRifle") b = One(him, "HDB_776", 1.07);
+		else if (gun ~== "HDRL") return Rocket(him);
+		else if (gun ~== "ThunderBuster") return Thunder(him);
+		else if (gun ~== "BFG9K") return Ball(him);
 		return b != null ? 1 : 0;
 	}
 }
@@ -55,11 +95,57 @@ class RSQCH_Handler : EventHandler
 			&& (t.Results.HitActor.player || t.Results.HitActor is "RSQCO_Marine")) return TRACE_Skip;
 		return t.TraceCallback();
 	}
-	// he counts his kills, so that he leaves you yours (brain.zs): those of a bullet that flies he does not see himself
+	// WHAT BURSTS. Every blast of Hideous Destructor's goes through HDActor.HDBlast: what it hurts, throws, sets alight and cuts it first finds by a line that stops only at what can
+	// be shot. So for the length of a blast of HIS neither a player nor another of the squad can be (SCRHOOKS: before and after it; round the BFG ball's looking about too)
+	transient Array<Actor> shut;
+	int nShield, nSaved;            // blasts of his so shut out; blows of his that were still on their way to you
+	static RSQCO_Marine Whose(Actor a)
+	{
+		if (a == null) return null;
+		let m = RSQCO_Marine(a);
+		if (m == null) m = RSQCO_Marine(a.target);
+		if (m == null) m = RSQCO_Marine(a.master);
+		return m != null && !m.duelOn ? m : null;
+	}
+	static play void Shield(Actor by)
+	{
+		let o = RSQCH_Handler(EventHandler.Find("RSQCH_Handler"));
+		if (o == null || o.shut.Size() > 0 || Whose(by) == null) return;
+		for (int i = 0; i < MAXPLAYERS; i++) if (playeringame[i]) o.Shut1(players[i].mo);
+		let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		if (h != null)
+		{
+			o.Shut1(h.marine);
+			for (int i = 0; i < h.mates.Size(); i++) o.Shut1(h.mates[i]);
+		}
+		o.nShield++;
+	}
+	private play void Shut1(Actor a) { if (a != null && a.bShootable) { a.bShootable = false; shut.Push(a); } }
+	static play void Unshield()
+	{
+		let o = RSQCH_Handler(EventHandler.Find("RSQCH_Handler"));
+		if (o == null) return;
+		for (int i = 0; i < o.shut.Size(); i++) if (o.shut[i] != null) o.shut[i].bShootable = true;
+		o.shut.Clear();
+	}
+	// ...and what comes to you some other way (the BFG's rays, an arc): nothing of his is a blow to you
+	static play int NoBlow(HDPlayerPawn you, Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		if (Whose(source) != null || Whose(inflictor) != null)
+		{
+			let o = RSQCH_Handler(EventHandler.Find("RSQCH_Handler"));
+			if (o != null) o.nSaved++;
+			return 0;
+		}
+		return you.DamageMobj(inflictor, source, damage, mod, flags, angle);
+	}
+	// he counts his kills, so that he leaves you yours (brain.zs): those of what flies or bursts he does not see himself
 	override void WorldThingDied(WorldEvent e)
 	{
-		if (!e.Thing || !e.Thing.bIsMonster || !HDBulletActor(e.Inflictor)) return;
-		let him = RSQCO_Marine(e.Inflictor.target);
+		if (!e.Thing || !e.Thing.bIsMonster || e.Inflictor is "RSQCO_Marine") return;
+		RSQCO_Marine him = null;
+		if (e.Inflictor) him = Whose(e.Inflictor);
+		if (!him) him = RSQCO_Marine(e.Thing.target);
 		if (him && !him.duelOn) him.nKills++;
 	}
 }

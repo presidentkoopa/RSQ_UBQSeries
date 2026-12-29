@@ -1,0 +1,2 @@
+// TEST ONLY
+server int rsqth = 0;        // 1: it begins; 2: from the speed on only

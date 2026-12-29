@@ -73,6 +73,10 @@ extend class RSQCO_Marine
 	double haCol;
 	bool InHall()
 	{
+		return AtHall() && !(hand != null && hand.lsReal);      // (a real fight in SQUAD TACTICS: there it is as on any map. lessons.zs)
+	}
+	bool AtHall()
+	{
 		if (haIs == 0) haIs = level.MapName ~== "RSQCLASS" ? 1 : 2;
 		return haIs == 1;
 	}

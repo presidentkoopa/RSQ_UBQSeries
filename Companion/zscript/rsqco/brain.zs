@@ -159,7 +159,7 @@ extend class RSQCO_Marine
 			bnAsk = (bnAsk + 1) % bnWho.Size();
 			Actor mo = bnWho[bnAsk];
 			if (mo == null) continue;
-			bnSeeYou[bnAsk] = leader.CheckSight(mo) ? 1 : 0;
+			bnSeeYou[bnAsk] = YouSee1(mo) ? 1 : 0;
 			bnSeeHim[bnAsk] = CheckSight(mo) ? 1 : 0;
 		}
 		if (foe != bnTook) { bnTook = foe; bnTookTic = now; }
@@ -167,6 +167,8 @@ extend class RSQCO_Marine
 		if (((now + born) % BN_SENSE) == 0) BnSenses();
 	}
 
+	// (whom you see is the same for all of them: Rip has looked)
+	private bool YouSee1(Actor mo) { return mate > 0 && hand != null && hand.marine != null && hand.marine.leader == leader ? hand.marine.BnSeesYou(mo) : leader.CheckSight(mo); }
 	private void BnSenses()
 	{
 		int now = level.maptime;
@@ -186,7 +188,7 @@ extend class RSQCO_Marine
 			if (mo == null || mo == leader || !mo.bIsMonster || !Hostile(mo) || mo.target == null || mo.Distance2D(leader) > BN_FAR) continue;
 			if (bnWho.Find(mo) != bnWho.Size()) continue;
 			bnWho.Push(mo); bnClaim.Push(0); bnPts.Push(0);
-			bnSeeYou.Push(leader.CheckSight(mo) ? 1 : 0); bnSeeHim.Push(CheckSight(mo) ? 1 : 0);
+			bnSeeYou.Push(YouSee1(mo) ? 1 : 0); bnSeeHim.Push(CheckSight(mo) ? 1 : 0);
 		}
 		// ---- where your guns point: the controllers in the headset (RSQ Saber's reading of the engine: the angle is 90 short, the pitch turned over)
 		bool vr = leader.player != null && leader.player.PlayInVR && leader.OverrideAttackPosDir;

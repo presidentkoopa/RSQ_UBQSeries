@@ -47,6 +47,7 @@ class RSQCO_Gun
 	double reach;                                                      // melee, cm
 	int rate, mag, reload;
 	bool always;                                                       // his from the start, and never dry (a word of the table)
+	bool big;                                                          // the one for the big ones and for a crowd, no other: a BFG by another name (`big yes`)
 	String fires;                                                      // a Service of the pack's own that sends its shots (marine.zs GfFire); "" he does it as Doom does
 	String sndFire, sndCycle, sndReload, sndIdle;
 
@@ -180,6 +181,7 @@ class RSQCO_Guns
 				else if (p[1] == "melee" && n >= 5) { g.shot = RSQCO_Gun.S_MELEE; g.reach = p[2].ToDouble(); g.dmgLo = p[3].ToInt(); g.dmgHi = p[4].ToInt(); }
 			}
 			else if (w == "always") g.always = true;
+			else if (w == "big") g.big = true;
 			else if (w == "fires") g.fires = p[1];
 			else if (w == "rate") g.rate = max(1, p[1].ToInt());
 			else if (w == "mag")

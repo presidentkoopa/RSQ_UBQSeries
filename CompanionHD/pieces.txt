@@ -1,0 +1,26 @@
+// MADE BY tools/take_hd_guns.py. DO NOT EDIT BY HAND: run the tool again.
+class RSQCH_PistolBody : RSQCO_GunPiece {}
+class RSQCH_PistolSlide : RSQCO_GunPiece {}
+class RSQCH_PistolFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_RevolverBody : RSQCO_GunPiece {}
+class RSQCH_RevolverFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_SmgBody : RSQCO_GunPiece {}
+class RSQCH_SmgMag : RSQCO_GunPiece {}
+class RSQCH_SmgFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_Zm66Body : RSQCO_GunPiece {}
+class RSQCH_Zm66Mag : RSQCO_GunPiece {}
+class RSQCH_Zm66Flash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_SlayerBody : RSQCO_GunPiece {}
+class RSQCH_SlayerFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_LiberatorBody : RSQCO_GunPiece {}
+class RSQCH_LiberatorMag : RSQCO_GunPiece {}
+class RSQCH_LiberatorFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_BossBody : RSQCO_GunPiece {}
+class RSQCH_BossFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_VulcanetteBody : RSQCO_GunPiece {}
+class RSQCH_VulcanetteFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_LauncherBody : RSQCO_GunPiece {}
+class RSQCH_LauncherFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }
+class RSQCH_HunterBody : RSQCO_GunPiece {}
+class RSQCH_HunterPump : RSQCO_GunPiece {}
+class RSQCH_HunterFlash : RSQCO_GunPiece { Default { RenderStyle "Add"; +BRIGHT } }

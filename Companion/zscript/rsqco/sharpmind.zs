@@ -207,14 +207,26 @@ extend class RSQCO_Marine
 		}
 		return true;
 	}
+	// (tacsquad.zs TsWatchOne) he is off to look round the corner it went behind, or about to: a way out to watch is another man's
+	bool MxMayCheck()
+	{
+		if (mxGo != 0) return true;
+		if (!KxOn() || mxGoOff || !mxHidden || mxLostOf == null || foe != mxLostOf || mxStage < 2 || level.maptime > foeSeen + 120) return false;
+		if (hand != null) for (int i = -1; i < hand.mates.Size() && i < mate; i++)
+		{
+			RSQCO_Marine o = i < 0 ? hand.marine : hand.mates[i];
+			if (o != null && o != self && o.mate < mate && (o.mxGo != 0 || (o.mxHidden && !o.mxGoOff && o.foe == foe))) return false;
+		}
+		return true;
+	}
 	private double MxReach() { return min(Leash(), FM_LEASH); }
 
 	// a place to look round it from: one a tic. True: he has looked along a line
 	private bool MxCheckAsk()
 	{
 		int now = level.maptime;
-		if (mxGoOff || !mxEdgeOk || !mxHidden) return false;
-		if (mxGoAt == 0) mxGoAt = max(now, foeSeen + random[RSQCO_Move](50, 80));      // (ReGameDLL goes after 70 to 140 tics; he forgets it at FORGET)
+		if (mxGoOff || !mxHidden) return false;                     // (mxHidden: he does not see where it should be. That he found no edge is no reason to stay: the level knows one, below)
+		if (mxGoAt == 0) mxGoAt = max(now, foeSeen + random[RSQCO_Move](35, 60));      // (ReGameDLL goes after 70 to 140 tics; he forgets it at FORGET)
 		if (now < mxGoAt) return false;
 		if (mxGoTry == 0)
 		{
@@ -224,7 +236,21 @@ extend class RSQCO_Marine
 				RSQCO_Marine o = i < 0 ? hand.marine : hand.mates[i];
 				if (o != null && o != self && o.mxGo != 0) { mxGoAt = now + 18; return false; }
 			}
+			let p = SqPlan();
+			if (p != null && (p.tsOneTic == now || p.tsSkBy != null)) { mxGoAt = now + 2; return false; }      // (another's question first)
 			if (!KxOdds(0.9)) { mxGoOff = true; return false; }
+			// THE LEVEL KNOWS WHERE ONE SEES ROUND IT (tacmind.zs): the nearest square by him from which its place shows, with floor all the way. (Eight guesses along the
+			// line to the edge, below, found none in the start of 2026-12-28)
+			if (p != null && hand.TacReady())
+			{
+				Vector3 at = (mxGuess.xy, mxGuess.z - foe.height * 0.55);
+				if (p.TsSpot(self, pos, 288.0, RSQCO_Tac.SEES | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT, at, 96.0, 1000.0, 0.0))
+				{
+					Vector2 q = p.tsFAt.xy;
+					double w = (q - pos.xy).Length();
+					if (w >= 20.0 && w <= MX_FAR_GO && (q - leader.pos.xy).Length() <= MxReach() && !InYourFire(q) && RSQCO_Tac.Straight(self, pos, p.tsFAt)) { MxCheckGo(q); return true; }
+				}
+			}
 		}
 		if (mxGoWalk)
 		{
@@ -232,15 +258,12 @@ extend class RSQCO_Marine
 			mxGoWalk = false;
 			if (!MxCheckFit()) { mxGoOff = true; return false; }
 			if (!WsWalkRay(pos.xy, pos.z, mxGoMaybe)) return true;
-			mxGoOff = true;
-			mxGo = 1; mxGoTic = now; mxGoStuck = 0; mxGoTo = mxGoMaybe; mxGoFrom = pos.xy;
-			wsHas = false; wsStage = 0; wsEase = false;
-			nMxCheck++;
-			Say(String.Format("MIND he goes and looks, %.0f to walk, %.0f from you", (mxGoTo - pos.xy).Length(), (mxGoTo - leader.pos.xy).Length()));
+			MxCheckGo(mxGoMaybe);
 			return true;
 		}
 		int k = mxGoTry++;
 		if (k >= 8) { mxGoOff = true; return false; }
+		if (!mxEdgeOk) { mxGoOff = true; return false; }
 		// half way to the edge and further, straight or out to its open side
 		static const double PART[] = { 0.4, 0.6, 0.8, 1.0 };
 		Vector2 d = mxEdge.xy - pos.xy;
@@ -254,6 +277,15 @@ extend class RSQCO_Marine
 		if (s == null || s.damageamount > 0 || !WsWay(pos.xy, pos.z, p)) return false;
 		if (WsRay((p, FloorAt(p) + 38.0), mxGuess, false)) { mxGoMaybe = p; mxGoWalk = true; }
 		return true;
+	}
+	private void MxCheckGo(Vector2 to)
+	{
+		mxGoOff = true; mxGoWalk = false;
+		mxGo = 1; mxGoTic = level.maptime; mxGoStuck = 0; mxGoTo = to; mxGoFrom = pos.xy;
+		if (!mxEdgeOk) mxEdge = mxGuess;                        // (his gun on where it should be, as he comes round)
+		wsHas = false; wsStage = 0; wsEase = false;
+		nMxCheck++;
+		Say(String.Format("MIND he goes and looks, %.0f to walk, %.0f from you", (mxGoTo - pos.xy).Length(), (mxGoTo - leader.pos.xy).Length()));
 	}
 	private void MxCheckOver(String why)
 	{

@@ -59,6 +59,7 @@ extend class RSQCO_Squad
 
 	// what TsSpot found
 	Vector3 tsFAt, tsFStep; int tsFKind;
+	int tsOneTic;                   // the last tic one was found in one go: not two of them in one tic (sharpmind.zs)
 	// ---- 2
 	int tsTk, tsTic;                // the engine's ticket for another gate and one more, 0 none; since when
 	bool tsFirst;                   // it was asked before the floor near by was
@@ -133,25 +134,40 @@ extend class RSQCO_Squad
 		m.TsUp();
 		if ((want & (RSQCO_Tac.COVERED | RSQCO_Tac.HIDDEN)) != 0)
 		{
-			// (it takes eight: the eight nearest)
 			Array<Actor> all;
-			for (int i = 0; i < foes.Size(); i++) if (foes[i] != null && foes[i].health > 0) all.Push(foes[i]);
-			for (int n = 0; n < 8 && all.Size() > 0; n++)
-			{
-				int b = 0;
-				for (int i = 1; i < all.Size(); i++) if (all[i].Distance2D(m) < all[b].Distance2D(m)) b = i;
-				RSQCO_Tac.SpotFoe(all[b]);
-				all.Delete(b);
-			}
+			TsShooters(m, all);
+			for (int i = 0; i < all.Size(); i++) RSQCO_Tac.SpotFoe(all[i]);
 		}
 		if (m.leader != null) RSQCO_Tac.SpotLane(m.leader.pos, 56.0);
 		if (slow) { nTsAsk++; tsSkId = RSQCO_Tac.BeginSpot(m, about, furthest, want, aim, lo, hi, nearest); return tsSkId > 0; }       // (true: it is under way, TsSeekOn)
+		tsOneTic = level.maptime;
 		bool ok; Vector3 spot; int kind; Vector3 stepTo;
 		[ok, spot, kind, stepTo] = RSQCO_Tac.FindSpot(m, about, furthest, want, aim, lo, hi, TS_TEAM, nearest);
 		nTsAsk++;
 		if (!ok) return false;
 		tsFAt = spot; tsFKind = kind; tsFStep = stepTo;
 		return true;
+	}
+	// WHOM HE NEEDS COVER FROM: those that shoot, the worst for him first, eight at the most. A pinky walks round any wall, and one a map away hits nobody
+	const TS_SHOOT_FAR = 1536.0;
+	void TsShooters(RSQCO_Marine m, out Array<Actor> all)
+	{
+		all.Clear();
+		Array<double> bad;
+		for (int i = 0; i < foes.Size(); i++)
+		{
+			let mo = foes[i];
+			if (mo == null || mo.health <= 0 || mo.MissileState == null) continue;
+			double w = mo.Distance2D(m);
+			if (w > TS_SHOOT_FAR) continue;
+			if (mo.target == m) w -= 900.0; else if (mo.target == m.leader) w -= 300.0;
+			if (mo == m.foe) w -= 250.0;
+			int k = all.Size();
+			while (k > 0 && bad[k - 1] > w) k--;
+			if (k >= 8) continue;
+			all.Insert(k, mo); bad.Insert(k, w);
+			if (all.Size() > 8) { all.Pop(); bad.Pop(); }
+		}
 	}
 	private Actor TsNearest(Vector2 p)
 	{
@@ -168,7 +184,8 @@ extend class RSQCO_Squad
 
 	// ------------------------------------------------------------------------------------------------ 1: cover
 	// how far from you he may stand
-	private double TsReach(RSQCO_Marine r, RSQCO_Marine m) { return min(r.BnCover() ? 160.0 : r.BnBand() >= 2 ? 240.0 : 384.0, m.Leash()); }
+	// (160 and 240 where you need him near: there was hardly ever anything to stand behind so near you)
+	private double TsReach(RSQCO_Marine r, RSQCO_Marine m) { return min(r.BnCover() ? 208.0 : r.BnBand() >= 2 ? 304.0 : 384.0, m.Leash()); }
 
 	private void TsCover(RSQCO_Marine r, PlayerPawn you)
 	{
@@ -195,6 +212,7 @@ extend class RSQCO_Squad
 		}
 	}
 	// is his spot no good any more? "": it is
+	private Array<Actor> tsNow;
 	private String TsMoveOn(RSQCO_Marine r, RSQCO_Marine m, PlayerPawn you)
 	{
 		int now = level.maptime;
@@ -203,15 +221,19 @@ extend class RSQCO_Squad
 		if (m.tsLane > 8) return "you are in his line";
 		if (now < m.tsSince + TS_STAY) return "";
 		if ((m.tsAt.xy - you.pos.xy).Length() > TsReach(r, m) + 96.0) return "you have gone on";
-		for (int i = 0; i < foes.Size() && i < 4; i++)
+		// (as it was chosen: tacmind.zs Bare)
+		TsShooters(m, tsNow);
+		if (tsNow.Size() == 0) return "none of them shoots";
+		bool worst = false;
+		for (int i = 0; i < tsNow.Size() && i < 5; i++)
 		{
-			let mo = foes[i];
-			if (mo == null || RSQCO_Tac.CoverAt(m.tsAt, mo.pos) != RSQCO_Tac.OPEN) continue;
-			if (RSQCO_Tac.Clear(mo.pos + (0, 0, mo.height * 0.75), m.tsAt + (0, 0, 24.0))) bare++;
+			let mo = tsNow[i];
+			if (RSQCO_Tac.CoverAt(m.tsAt, mo.pos) != RSQCO_Tac.OPEN) continue;
+			if (RSQCO_Tac.Clear(mo.pos + (0, 0, mo.height * 0.75), m.tsAt + (0, 0, 24.0))) { bare++; if (i == 0) worst = true; }
 		}
-		m.tsBare = bare > 0 ? m.tsBare + 1 : 0;
+		m.tsBare = worst || bare > RSQCO_Tac.MayBare(tsNow.Size()) ? m.tsBare + 1 : 0;
 		if (m.tsBare >= 2) { nTsFlanked++; return "they have come round it"; }
-		if (m.tsThere && m.foeSeen < now - 140 && m.loadUntil < now) return "he sees none of them from there";
+		if (m.tsThere && m.foeSeen < now - 90 && m.loadUntil < now) return "he sees none of them from there";
 		return "";
 	}
 	private void TsSeek(RSQCO_Marine r, RSQCO_Marine m, PlayerPawn you, String why)
@@ -220,7 +242,8 @@ extend class RSQCO_Squad
 		m.tsNext = now + 70;
 		Actor on = m.foe != null && r.Hostile(m.foe) ? m.foe : TsNearest(m.pos.xy);
 		let g = m.Gun();
-		bool ok = on != null && g != null && g.shot != RSQCO_Gun.S_MELEE;
+		TsShooters(m, tsNow);
+		bool ok = on != null && g != null && g.shot != RSQCO_Gun.S_MELEE && tsNow.Size() > 0;
 		if (ok)
 		{
 			double ideal = m.IdealDist(g);
@@ -488,7 +511,7 @@ extend class RSQCO_Squad
 	}
 	private void TsWatchOne(RSQCO_Marine m, PlayerPawn you)
 	{
-		if (m == null || !m.SqFree() || (m.mwWhy != 0 && m.mwWhy != RSQCO_Marine.MW_COVER) || m.Distance2D(you) > 640.0) return;
+		if (m == null || m.MxMayCheck() || !m.SqFree() || (m.mwWhy != 0 && m.mwWhy != RSQCO_Marine.MW_COVER) || m.Distance2D(you) > 640.0) return;
 		int best = -1; double least = 100000.0;
 		Vector3 bestAt; bool bestSees = false;
 		for (int i = 0; i < tsGates.Size(); i++)
@@ -611,13 +634,17 @@ extend class RSQCO_Marine
 			return;
 		}
 		// you need him, another is on his way, or half of them are behind something: he shoots
-		bool needed = p.Moving(self) || BnCover() || foe == null || p.TsHidden(self) * 2 >= p.men.Size();
+		bool many = p.Moving(self) || p.TsHidden(self) * 2 >= p.men.Size();
+		bool needed = many || BnCover() || foe == null;
+		// BETWEEN TWO SHOTS OF A SLOW GUN HE IS BEHIND IT: he can not shoot now, and by the time he can he is out again. It costs no shot
+		int gapTo = nextShot - now, step = (tsKind & RSQCO_Tac.LOW) != 0 ? 5 : 4 + int((tsPeek.xy - tsAt.xy).Length() / FM_SPEED);
+		if (!many && gapTo >= step * 2 + 4) { if (!tsHide) { tsHide = true; nTsHide++; } tsTurn = nextShot - step; return; }
 		if (tsHide) { if (now >= tsTurn) { tsHide = false; tsTurn = now + random[RSQCO_Move](50, 90); } return; }
 		if (needed) return;
 		if (hurtTic >= now - 1 && tsTurn > now && now > tsSince + 18) tsTurn = now;      // (hit: down at once)
 		if (now < tsTurn) return;
 		tsHide = true; nTsHide++;
-		tsTurn = now + random[RSQCO_Move](14, 26);
+		tsTurn = now + (health < 45 ? random[RSQCO_Move](28, 44) : random[RSQCO_Move](14, 26));
 	}
 
 	// (marine.zs Think, after his part of the plan) true: his spot moved him this tic
@@ -627,17 +654,19 @@ extend class RSQCO_Marine
 		if (!tsOn || p == null || sqRole != 0) return false;
 		int now = level.maptime;
 		sqFast = 0;
+		// (a short way he goes with his gun on it, and shoots: at a run he looks where he runs)
+		double pace = foe != null && foeSeen >= now - 2 && (tsAt.xy - pos.xy).Length() < 176.0 ? FM_SPEED + 1.0 : SQ_PACE;
 		if (!tsThere)
 		{
 			if (mwWhy == MW_COVER)
 			{
-				int r = MwStep(SQ_PACE);
+				int r = MwStep(pace);
 				if (r == MW_NONE) { TsDrop("no way to it"); tsNext = now + 70; return false; }
 				sqFast = vel.xy.Length();
 				if (sqFast > 0.1) sqDir = vel.xy / sqFast;
 				if (r == MW_THERE) { MwDrop(); tsThere = true; }
 			}
-			else if (!SqWalk(SQ_PACE)) tsThere = true;
+			else if (!SqWalk(pace)) tsThere = true;
 			else if (sqStuck > 30) { TsDrop("something is in his way"); tsNext = now + 35; return false; }
 			if (tsThere) { wsThere = true; tsTurn = now + random[RSQCO_Move](50, 90); sqStuck = 0; }
 		}

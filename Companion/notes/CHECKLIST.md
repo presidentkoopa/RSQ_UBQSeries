@@ -27,6 +27,20 @@ In kills he led in four fights and trailed in four. One map, one gun, he alone. 
 
 Three fights of a minute with a chaingun and both shotguns in your pockets, before / now: kills 14 / 20, down 1 / 0, damage he took 244 / 52, you 3,963 / 4,209.
 
+## 0c. The five open points of 29 December (branch companion-five-points). WRITTEN AND COMPILED, NOT RUN
+
+| Test | You | You should see | Test scene (`tools/testhall`, room 31) |
+|---|---|---|---|
+| [ ] | [ ] | He fights from cover far more, and ducks behind it between two shots of a slow gun | 1, 2 |
+| [ ] | [ ] | It goes behind a wall: he goes and looks | 3, 4 |
+| [ ] | [ ] | It is after you and nothing is after him: he stands still and shoots | 5 |
+| [ ] | [ ] | Hideous Destructor: his guns look like the game's own | 6, with a picture of each |
+| [ ] | [ ] | ...he uses the rocket launcher, Thunder Buster and BFG once you carry them, by himself | 6, 7 |
+| [ ] | [ ] | ...and none of that hurts you | 8 |
+| [ ] | [ ] | Speed with one, two and three of them | 10 |
+
+Why he hardly used cover: a spot had to hide him from all eight nearest monsters, pinkies too. Now: from the worst for him, and all but one or two of the others that shoot.
+
 ## 1. Bugs found on the way
 
 | Test | You | What | State |

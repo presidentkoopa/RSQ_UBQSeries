@@ -848,6 +848,7 @@ class RSQCO_Marine : Actor
 			if (Bursts(g))
 			{
 				if (far < BlastHim(g) + 96.0) return 0;                                         // never near
+				if (g.big) return boss || hp >= 500 || bnWho.Size() >= 9 ? 95.0 : 0.0;
 				if (g.missile ~== "BFGBall") return (boss || hp >= 500) ? 95.0 : 0.0;          // the big one is for the big ones
 				return hp >= 150 ? 85.0 : hp >= 60 ? 40.0 : 5.0;
 			}
@@ -1261,7 +1262,9 @@ class RSQCO_Marine : Actor
 			if (foe == null) return;
 			if (Bursts(g) && ((!duelOn && foe.Distance3D(leader) < BlastYou(g)) || Distance3D(foe) < BlastHim(g) || KxTooNear(BlastYou(g)))) { nHeld++; nextShot = now + (KxOn() ? 4 : 10); KxHeld(Distance3D(foe) < BlastHim(g)); return; }      // (another gun, at once: sharp.zs)
 			class<Actor> mc = g.missile;
-			for (int i = 0; i < g.missiles; i++)
+			bool sent = GfFire(g, from, yaw, pit);                                       // (the pack sends it itself)
+			if (sent) hits = gfSent;
+			for (int i = 0; i < g.missiles && !sent; i++)
 			{
 				Actor mi = SpawnMissileXYZ(from, foe, mc, true, by);
 				KxSend(mi, from);                                                        // (ahead of it: sharp.zs)

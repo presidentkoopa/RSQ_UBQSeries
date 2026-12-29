@@ -110,7 +110,9 @@ extend class RSQCO_Handler
 	{
 		if (cvSquad == null) cvSquad = CVar.FindCVar("rsqco_squad");
 		int want = cvSquad != null ? clamp(cvSquad.GetInt(), 1, RSQCO_Marine.MT_MOST + 1) - 1 : 0;
-		if (marine != null && lsSquad > 0 && marine.HallTactics()) want = clamp(lsSquad, 1, RSQCO_Marine.MT_MOST + 1) - 1;
+		// (you have walked out of the room: a lesson again)
+		if (lsReal && pmo.CurSector != null && pmo.CurSector.GetTag(0) >= RSQCO_Marine.HA_ROOM && pmo.CurSector.GetTag(0) < RSQCO_Marine.HA_ROOM + RSQCO_Marine.HA_ROOMS && pmo.CurSector.GetTag(0) != RSQCO_Marine.HA_ROOM + RSQCO_Marine.HA_R_SQUAD) lsReal = false;
+		if (marine != null && lsSquad > 0 && (lsReal || marine.HallTactics())) want = clamp(lsSquad, 1, RSQCO_Marine.MT_MOST + 1) - 1;
 		if (marine == null || marine.HallHolds()) want = 0;
 		for (int i = mates.Size() - 1; i >= 0; i--)
 		{

@@ -852,6 +852,13 @@ extend class RSQCO_Marine
 		if (cover && !wsCovered) wsNext = min(wsNext, now);
 		wsCovered = cover;
 		if (wsHas && (cover || BnBand() >= 2) && (wsSpot - leader.pos.xy).Length() > WS_NEED + 16.0) { wsHas = false; wsStage = 0; wsNext = now; }      // (his place was a far one, and now you need him)
+		// ---- it is after you, nothing is after him, and he sees it: he plants his feet and shoots (sharp.zs KxPlants). (Only WsRoam knew of that, and every half second the
+		// choice below gave him another place to walk to: 268 units in two seconds, against 218 without)
+		if (!cover && BnBand() < 2 && foe != null && foeSeen == now && KxPlants() && gap > SPACE && gap < min(Leash(), FM_LEASH) && KxFar() && !InYourFire(pos.xy) && now >= loadUntil)
+		{
+			wsSpot = pos.xy; wsHas = true; wsThere = true; wsBent = false; wsStage = 0; wsNext = now + 5;
+			return WsGo((0, 0), 0);
+		}
 		// ---- the choice, a little of it each tic
 		if (wsStage == 0 && now >= wsNext) { WsBegin(); wsStage = 1; wsNext = now + WS_EVERY; }
 		else if (wsStage == 1)

@@ -314,6 +314,7 @@ extend class RSQCO_Marine
 			if (!lxSpotThere && (pos.xy - lxSpot.xy).Length() < 14.0) { lxSpotThere = true; nLxCover++; }
 			return;
 		}
+		if (lxSkId > 0) { LxSeekOn(); return; }
 		if (((now + born + mate * 9) % 27) != 17 || now < lxSpotNext || wsStill < LX_STOOD || lxGoes > 1.0) return;
 		bool late = lastFoeTic > 0 && now < lastFoeTic + LX_LATELY;
 		if (foe != null || (lxWho == null && !late) || tsOn || !SqFree() || InHall() || RetreatOn() || mwWhy != 0 || mxGo != 0 || body.shotOn || fvOn || idOn) return;      // (mxGo: he is off to look round a corner, sharpmind.zs)
@@ -342,9 +343,22 @@ extend class RSQCO_Marine
 		if (!any) return;
 		// ---- a spot against it, near you. (SpotFoe takes a monster and there is none to see: the eyes of one who would stand in that way are put in by hand)
 		if (hand.tac.foX.Size() == 0) { hand.tac.foX.Push(way.x); hand.tac.foY.Push(way.y); hand.tac.foZ.Push(way.z); hand.tac.foE.Push(42.0); }
-		if (!p.TsSpot(self, leader.pos, min(HOLD_OUT - 14.0, 176.0), RSQCO_Tac.COVERED | RSQCO_Tac.SEES | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT, way, 96.0, 1400.0, 60.0)) return;
-		Vector3 s = p.tsFAt, st = p.tsFStep;
+		// (over some tics, as the squad's own: in one go it was the dearest thing he did, several ms of one tic. LxSeekOn has the rest)
+		if (p.tsSkBy != null || !p.TsSpot(self, leader.pos, min(HOLD_OUT - 14.0, 176.0), RSQCO_Tac.COVERED | RSQCO_Tac.SEES | RSQCO_Tac.FREE | RSQCO_Tac.NOHURT, way, 96.0, 1400.0, 60.0, true)) { lxSpotNext = now + 27; return; }
+		lxSkId = p.tsSkId; lxSkWay = way;
+	}
+	int lxSkId; Vector3 lxSkWay;
+	private void LxSeekOn()
+	{
+		int now = level.maptime, n, kind; Vector3 s, st, way = lxSkWay;
+		if (foe != null || tsOn || sqRole != 0 || staying || wsStill < LX_STOOD || mxGo != 0) { lxSkId = 0; RSQCO_Tac.StopSpot(); return; }
+		[n, s, kind, st] = RSQCO_Tac.StepSpot(lxSkId);
+		if (n == 0) return;
+		lxSkId = 0;
+		if (n == -2) lxSpotNext = now + 27;                     // (another question came between: again, soon)
+		if (n != 1) return;
 		// not in your sight, nor in front of your gun, nor where you do not see each other; and a straight walk
+		lxSpotNext = now + 53;                                  // (what the ground offers is not where you like him: again when you have turned)
 		if (abs(DeltaAngle(leader.angle, atan2(s.y - leader.pos.y, s.x - leader.pos.x))) < 32.0) return;
 		if (WsInLine(s.xy, WS_LINE_OUT) >= 0 || WsCross(leader.pos.xy, pos.xy, s.xy) >= 4.0 || abs(s.z - leader.pos.z) > MaxStepHeight) return;
 		if (!RSQCO_Tac.Clear(s + (0, 0, 38.0), leader.pos + (0, 0, 38.0)) || !RSQCO_Tac.Straight(self, pos, s) || !TsClaim(s, LX_GUARD)) return;

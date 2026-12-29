@@ -1,0 +1,4 @@
+// TEST ONLY. THE WHOLE LIST OF 2026-12-29 IN ONE START, in his training room (RSQ Controls, map RSQCLASS, room 31: the floor of 19 by 15 platforms).
+// RS_Engine_SHARED_2, doom2.wad, -skill 4, +map RSQCLASS: Hideous Destructor, RS_HideousVR, RSQ_Controls, RSQ_Companion, RS_HideousCompanion, RSQ_Companion_HDGuns, this folder.
+// "HALL END" is the end of it, some eight minutes. The log is log-hall.txt beside the engine.
+logfile hall; wait 40; rsqct_goto 31; wait 40; rsqth 1; wait 24000; quit
