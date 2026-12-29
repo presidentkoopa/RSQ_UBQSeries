@@ -60,7 +60,7 @@ He covers you while you reload, leaves you your kills, takes orders from your ha
 [RSQ Score](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Score.pk3),
 [RSQ Controls](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Controls.pk3).
 
-Plays on QuestZDoom 17.3. It is made for the headset, and runs on a flat screen too. Part of [DOOM ARCADE VR](../README.md). How to use all of it is right below, and in the game under **F1**.
+**Plays on QuestZDoom 17.3 and on RS Engine.** RS Engine has the brain built in: it works out the whole map for him **(new)**. On QuestZDoom he reads the map by himself, a piece at a time **(new)**. He is made for the headset, and runs on a flat screen too. Part of [DOOM ARCADE VR](../README.md). How to use all of it is right below, and in the game under **F1**.
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -129,12 +129,12 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 
 <a name="what-you-need"></a><img src="../design/readme_art/heads/companion/what-you-need.gif" alt="What you need" height="44">
 
-- **QuestZDoom 17.3**, stock. The pack is script only.
+- **QuestZDoom 17.3**, stock, **or RS Engine**. The same pack runs on both, and it is script only.
 - **The pack alone** gives you a marine with Doom's shotgun. **(new)** He has all of Doom's own guns, as you pick them up.
 - **A weapon pack that offers him its guns** (today: Vanilla Doom VR) lets him carry that pack's guns, looking and firing as yours do. See [Weapon packs](#weapon-packs).
 - **The rest of the series is optional.** He finds each mod by name and uses it when it is there:
   Grapple, ShieldSaw, Grenade, Saber, Whip, Melee, SlowMo, Wheel, Gadgets, Gun Bonsai VR, Visual Rewards.
-- **RS Engine (new)** is optional too. The same pack runs on it, and there the engine works out the map for him.
+- **On RS Engine (new)** the engine works out the map for him. See [How he reads a level](#how-he-reads-a-level).
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
