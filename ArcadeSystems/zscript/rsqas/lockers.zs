@@ -11,7 +11,10 @@
 // KEPT BETWEEN SAVES: a line of text for each locker in the engine's ini (rsqas_locker1 to 4), as the route's card is: "<columns>x<rows>;<class>,<x>,<y>,<w>,<h>|..." So a new
 // game, a new route and a death leave them as they are; and an older save loaded after something was put away has it twice. A part whose set is not loaded keeps its squares, as a
 // dark shape, and is there again with the set.
-class RSQAS_PropLocker : RSQAS_Prop {}
+class RSQAS_PropLocker1 : RSQAS_Prop {}
+class RSQAS_PropLocker2 : RSQAS_Prop {}
+class RSQAS_PropLocker3 : RSQAS_Prop {}
+class RSQAS_PropLocker4 : RSQAS_Prop {}
 class RSQAS_PropLockerDoor1 : RSQAS_Prop { Default { +INTERPOLATEANGLES } }
 class RSQAS_PropLockerDoor2 : RSQAS_PropLockerDoor1 {}
 class RSQAS_PropLockerDoor3 : RSQAS_PropLockerDoor1 {}
@@ -57,7 +60,8 @@ class RSQAS_LockersToy : RSQAS_Toy
 		for (int i = 0; i < COUNT; i++)
 		{
 			swing[i] = 0; to[i] = 0;
-			Put("RSQAS_PropLocker", (DoorX(i), BACKY, 0));
+			static const class<Actor> BODY[] = { "RSQAS_PropLocker1", "RSQAS_PropLocker2", "RSQAS_PropLocker3", "RSQAS_PropLocker4" };          // (a light of its own for each)
+			Put(BODY[i], (DoorX(i), BACKY, 0));
 			static const class<Actor> DOORS[] = { "RSQAS_PropLockerDoor1", "RSQAS_PropLockerDoor2", "RSQAS_PropLockerDoor3", "RSQAS_PropLockerDoor4" };
 			door[i] = Put(DOORS[i], (DoorX(i) + WIDE / 2, FRONTY, 0));
 			Block(DoorX(i), BACKY + 6, 11, 62);
@@ -225,8 +229,8 @@ class RSQAS_LockersToy : RSQAS_Toy
 		if (cur >= 0) Shut(mo);
 		cur = i; page0 = 0; full = 0;
 		Write((DoorX(i), PLANEY, 0), 90);
-		Actor g = page.Flat("graphics/rsqas/lockers/grid.png", LEFT, GRIDTOP, 0, COLS * CELL, ROWS * CELL); if (g) panel.Push(g);
-		g = page.Flat("graphics/rsqas/lockers/tray.png", LEFT, TRAYTOP, 0, COLS * CELL, TRAYROWS * CELL); if (g) panel.Push(g);
+		Actor g = page.Flat("graphics/rsqas/lockers/grid" .. (i + 1) .. ".png", LEFT, GRIDTOP, 0, COLS * CELL, ROWS * CELL); if (g) panel.Push(g);
+		g = page.Flat("graphics/rsqas/lockers/tray" .. (i + 1) .. ".png", LEFT, TRAYTOP, 0, COLS * CELL, TRAYROWS * CELL); if (g) panel.Push(g);
 		Load(i);
 		for (int k = 0; k < kept.Size(); k++) Show(kept[k], false, sign);
 		Tray(mo);

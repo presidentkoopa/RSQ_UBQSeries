@@ -8,6 +8,12 @@ passed in RS_Engine with Vanilla Doom VR 0.99.4; **not seen in the game**, not c
 `partsize.txt`; one that is not there goes by its place on a gun. Parts cannot be turned: their packs' models do not follow an actor's pitch. Loads in RS_Engine; **not seen in the game**. Picture, drawn from the
 real models outside the game: `arcade_systems/renders/lockers_2026-12-29.png`.
 
+Each locker has a neon of its own: 1 green, 2 violet, 3 teal, 4 orange (HUE in `tools/arcade/lockers.py`).
+
+**Decided, not built** (owner, 2026-12-29): "if four players, they match to the players avatar skin": with several players a locker is a player's own, and its light is the color of the avatar he wears. It
+needs the break room to work with several players first: `RSQAS_Toys.WorldTick` stops at `multiplayer`, and so do the route, the memory card, the radio and the stone. Then: the light as a layer of its own on the
+locker's model, colored while the game runs, and what is in a locker sent from each player's own ini.
+
 ## Said by the owner, 2026-12-29
 - "maybe we just get the core of the system running and dress it up later"
 - No colors on parts, he thinks ("i don'tknow if i want to color parts").

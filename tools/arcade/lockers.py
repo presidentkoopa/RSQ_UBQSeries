@@ -9,6 +9,9 @@ W, D, H = 22.0, 13.0, 62.0                       # as lockers.zs has them
 COLS, ROWS, TRAY, CELL = 8, 10, 3, 2.5
 T = 512
 
+# a light of its own for each, out of the room's (owner 2026-12-29, of four amber ones: "fun they're all the same color,"): the tube, its hot middle, what it throws
+HUE = {0: ((232, 158, 58), (255, 232, 170), (255, 176, 78)), 1: ((52, 214, 84), (196, 255, 200), (70, 255, 110)), 2: ((142, 92, 255), (224, 208, 255), (150, 100, 255)), 3: ((38, 206, 214), (196, 252, 255), (50, 235, 245)), 4: ((255, 104, 34), (255, 214, 176), (255, 110, 44))}
+
 def skin(num):
     """THE SAME METAL AND LIGHT AS THE MACHINES BESIDE THEM (owner 2026-12-29: "ensure it visually belends in with the setting"): cut out of the gadget machine's own pictures (skin, glow, spill; shaders/rsqas/neon.fp),
     its door panel, its slate, its rust. The lines and the number are drawn anew, sharp, in its amber."""
@@ -22,7 +25,7 @@ def skin(num):
     put((700, 812, 868, 1012), (256, 0, 512, 256)); put((222, 680, 440, 960), (256, 384, 512, 512)); put((706, 682, 742, 792), (256, 256, 384, 384)); put((468, 700, 660, 780), (384, 256, 512, 384))
     a = np.asarray(im, float); a += np.asarray(Image.fromarray((rnd.random((T, T)) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.7)), float)[..., None] * .07 - 9; im = Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
     q = np.asarray(g).copy(); q[..., 0] = 0; q[..., 2] = 0; g = Image.fromarray(q)              # (its lines, drawn large, would be smears: only the slow swell of it stays)
-    d, e = ImageDraw.Draw(im), ImageDraw.Draw(g); AMBER, HOT, LIT = (232, 158, 58), (255, 232, 170), (255, 115, 0)
+    d, e = ImageDraw.Draw(im), ImageDraw.Draw(g); AMBER, HOT, LIT = *HUE[num][:2], (255, 115, 0)
     d.rectangle((0, 0, 255, 5), fill=(10, 8, 9)); d.rectangle((0, 506, 255, 511), fill=(10, 8, 9)); d.rectangle((0, 0, 4, 511), fill=(10, 8, 9)); d.rectangle((251, 0, 255, 511), fill=(10, 8, 9))
     def tube(f, *xy, **k):
         f(d)(xy, outline=AMBER, width=4, **k); f(e)(xy, outline=LIT, width=5, **k); f(d)((xy[0] + 1, xy[1] + 1, xy[2] - 1, xy[3] - 1), outline=HOT, width=1, **k)
@@ -32,10 +35,11 @@ def skin(num):
         for k in range(5): y = y0 + k * 12; d.rounded_rectangle((70, y, 186, y + 5), 2, fill=(6, 5, 6)); d.line((72, y + 7, 184, y + 7), fill=(70, 58, 52), width=1)
     if num:
         n = Image.open(A + 'graphics/rsqas/RQCY%03d.png' % (48 + num)).convert('RGBA'); n = n.resize((n.width * 6, n.height * 6), Image.NEAREST); box = n.getchannel('A').getbbox(); n = n.crop(box); x, y = 128 - n.width // 2, 92 - n.height // 2
-        im.paste(n, (x, y), n); m = n.getchannel('A').point(lambda v: 255 if v > 90 else 0); b = np.asarray(n.convert('L')); m = Image.fromarray(np.where((np.asarray(m) > 0) & (b > 90), 255, 0).astype('uint8')); e.bitmap((x, y), m, fill=LIT)
-    d.rectangle((488, 388, 511, 511), fill=(244, 188, 92)); e.rectangle((488, 388, 511, 511), fill=LIT)                                                                                      # NEON: all of it light
+        v = np.asarray(n, float); k = v[..., :3].max(2, keepdims=True) / 255; k = np.where(k > .82, 1.12, k); v[..., :3] = np.clip(k * np.array(AMBER) * 1.08 + (k > 1) * 26, 0, 255); n = Image.fromarray(v.astype('uint8'))
+        im.paste(n, (x, y), n); m = n.getchannel('A').point(lambda v: 255 if v > 90 else 0); b = np.asarray(n.convert('L')); m = Image.fromarray(np.where((np.asarray(m) > 0) & (b > 60), 255, 0).astype('uint8')); e.bitmap((x, y), m, fill=LIT)
+    d.rectangle((488, 388, 511, 511), fill=HOT if num == 0 else tuple(int(.7 * p + .3 * q) for p, q in zip(AMBER, HOT))); e.rectangle((488, 388, 511, 511), fill=LIT)                                                                                      # NEON: all of it light
     r = np.asarray(g)[..., 0] / 255.; r = Image.fromarray((r * 255).astype('uint8')); s = sum(np.asarray(r.filter(ImageFilter.GaussianBlur(v)), float) * w for v, w in ((7, .8), (22, 1.1), (60, 1.2))) / 255
-    s = np.clip(s[..., None] * np.array((255, 176, 78)) + np.array((14, 11, 9)), 0, 255).astype('uint8')
+    s = np.clip(s[..., None] * np.array(HUE[num][2]) + np.array((14, 11, 9)), 0, 255).astype('uint8')
     return im, g, Image.fromarray(s).resize((256, 256), Image.LANCZOS)
 
 FACE, DARK, METAL, EDGE, SIDE = (0, 0, 256, 512), (260, 4, 508, 252), (260, 260, 380, 380), (388, 260, 508, 380), (260, 388, 480, 508)
@@ -68,10 +72,10 @@ def md3(path, name, tris):
     h = struct.pack('<4si64siiiiiiiii', b'IDP3', 15, name.encode(), 0, 1, 0, 1, 0, 108, 108 + 56, 108 + 56, 108 + 56 + len(s))
     open(path, 'wb').write(h + fr + s); print(path, len(V), 'corners', len(I), 'triangles')
 
-def cells(rows, name):
+def cells(rows, name, num):
     k = 24; im = Image.new('RGBA', (COLS * k, rows * k), (9, 7, 8, 240)); d = ImageDraw.Draw(im)
     for y in range(rows):
-        for x in range(COLS): d.rectangle((x * k + 1, y * k + 1, x * k + k - 2, y * k + k - 2), fill=(24, 18, 17, 240), outline=(128, 86, 30, 255))
+        for x in range(COLS): d.rectangle((x * k + 1, y * k + 1, x * k + k - 2, y * k + k - 2), fill=(24, 18, 17, 240), outline=tuple(int(v * .5) for v in HUE[num][0]) + (255,))
     im.save(G + name)
 
 if __name__ == '__main__':
@@ -86,5 +90,5 @@ if __name__ == '__main__':
     md3(M + 'locker.md3', 'locker', b)
     q = []; box(q, (-W + .3, 0, 3.2), (-.3, .8, H - .4), SIDE, front=FACE); box(q, (-W + 1.6, .8, 32), (-W + 3.0, 2.4, 33), METAL); box(q, (-W + 1.6, .8, 40), (-W + 3.0, 2.4, 41), METAL); box(q, (-W + 1.7, 1.9, 32), (-W + 2.9, 2.7, 41), METAL)
     md3(M + 'locker_door.md3', 'door', q)
-    cells(ROWS, 'grid.png'); cells(TRAY, 'tray.png')
+    for n in (1, 2, 3, 4): cells(ROWS, 'grid%d.png' % n, n); cells(TRAY, 'tray%d.png' % n, n)
     for n, c in (('ok', (70, 230, 120, 110)), ('no', (240, 60, 50, 120)), ('dark', (4, 6, 9, 235))): Image.new('RGBA', (16, 16), c).save(G + n + '.png')

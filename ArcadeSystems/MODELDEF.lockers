@@ -1,10 +1,37 @@
 // Written by tools/arcade/lockers.py's side: the part lockers (zscript/rsqas/lockers.zs)
-Model RSQAS_PropLocker
+Model RSQAS_PropLocker1
 {
 	Scale 1 1 1.2
 	Path "models/rsqas"
 	Model 0 "locker.md3"
-	Skin 0 "locker0.jpg"
+	Skin 0 "locker1.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropLocker2
+{
+	Scale 1 1 1.2
+	Path "models/rsqas"
+	Model 0 "locker.md3"
+	Skin 0 "locker2.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropLocker3
+{
+	Scale 1 1 1.2
+	Path "models/rsqas"
+	Model 0 "locker.md3"
+	Skin 0 "locker3.jpg"
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_PropLocker4
+{
+	Scale 1 1 1.2
+	Path "models/rsqas"
+	Model 0 "locker.md3"
+	Skin 0 "locker4.jpg"
 	DONTCULLBACKFACES
 	FrameIndex BAL1 A 0 0
 }
