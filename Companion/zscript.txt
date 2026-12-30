@@ -66,6 +66,7 @@ version "4.14"
 #include "zscript/rsqco/takes.zs"     // ...a gun you hold out to him (after loadout.zs)
 #include "zscript/rsqco/rounds.zs"    // ...what is left in his gun, shown on it
 #include "zscript/rsqco/commands.zs"  // RSQCO_Command: his orders as things you carry, for RSQ Wheel's ITEMS ring and the inventory bar
+#include "zscript/rsqco/aim.zs"       // ...and three of them pick, point, trigger from the wheel (RSQCO_Aim)
 #include "zscript/rsqco/bar.zs"       // his health bar: RSQ Visual Rewards' own, asked by name (extends RSQCO_Marine)
 #include "zscript/rsqco/nades.zs"     // his grenades: with RSQ Grenade loaded he carries and throws its own (extends RSQCO_Marine)
 #include "zscript/rsqco/series.zs"    // RSQCO_Series: what of the series is loaded; RSQCO_Service: what he answers other mods

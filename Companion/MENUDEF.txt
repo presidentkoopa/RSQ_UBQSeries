@@ -59,7 +59,7 @@ OptionMenu "RSQCO_Options"
 	Option "He Fights", "rsqco_fight", "OnOff"
 	// tip: He weighs the fight: easy, he leaves you the kills; hard, he holds nothing back. Off: a fixed order.
 	Option "Thinks For Himself", "rsqco_brain", "OnOff"
-	// tip: You Give Him: hold a gun out to him and it is his. The order Use This: he uses the gun you use.
+	// tip: You Give Him: hold a gun out to him and it is his. The order Boom Brothers: he uses the gun you use.
 	Option "His Guns", "rsqco_guns", "RSQCO_Guns"
 	// tip: Off: he uses the shield, saw, grenades, hook and saber. On: his uppercut, whip and gadgets too.
 	Option "Every Toy", "rsqco_toys", "OnOff"

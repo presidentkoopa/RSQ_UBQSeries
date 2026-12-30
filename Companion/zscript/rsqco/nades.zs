@@ -36,22 +36,11 @@
 // WHERE IT GOES (NaLob): the whole way through the air is looked along, not only up to its top and down; with a ceiling in the way he throws flatter and harder, and if that
 // does not clear it either he does not throw. To where you will be in a second he throws none, nor over you.
 
-class RSQCO_CmdFrag : RSQCO_Command
+class RSQCO_CmdFrag : RSQCO_AimedCommand
 {
-	Default { Tag "Rip: Frag Out"; Inventory.Icon "RQCIFG"; }
-	override bool Give(RSQCO_Marine him)
+	Default { Tag "Rip: Frag Out!"; Inventory.Icon "RQCIFG"; }
+	override bool GiveAt(RSQCO_Marine him, PlayerPawn pmo, Vector3 from, double yaw, double pit)
 	{
-		let pmo = PlayerPawn(owner);
-		if (pmo == null || pmo.player == null) return false;
-		// the place your gun hand points at (your eyes, without a headset): the line GO WHERE I POINT reads (commands.zs)
-		Vector3 from = (pmo.pos.xy, pmo.player.viewz);
-		double yaw = pmo.angle, pit = pmo.pitch;
-		if (RSQCO_Hands.InVR(pmo))
-		{
-			from = pmo.AttackPos;
-			Vector3 ap = pmo.AttackDir(pmo, pmo.angle, pmo.pitch);
-			yaw = ap.x; pit = ap.y;
-		}
 		FLineTraceData tr;
 		if (!pmo.LineTrace(yaw, 1600, pit, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) return false;
 		Vector3 to = tr.HitLocation, along = tr.HitDir;

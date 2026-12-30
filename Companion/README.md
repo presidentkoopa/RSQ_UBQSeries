@@ -151,10 +151,11 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **Use on him twice**, quickly | His guns and levels, with RSQ Gun Bonsai VR |
 | **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there. **(new)** He finds the way round by himself, through doors and other rooms; if there is no way he shakes his head |
 | **A hand on his shoulder**, shut | He waits as long as you hold it |
-| **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he uses the gun you use, and changes when you change; again, and he has his own back), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
+| **Order items** you carry | Follow Me!, Wait here!, Go Where I Point, Sic 'em! (that monster is his, first and to the finish), Frag Out! (with RSQ Grenade), Hold Fire! / Fire At Will, Boom Brothers (he uses the gun you use, and changes when you change; again, and he has his own back), Duel, Hunt Me, Against Me. On the inventory bar, or bound to a key |
+| **Point with him**, in the headset | **(new)** Go Where I Point, Sic 'em! and Frag Out!: pick the order, and a mark shows where you point. Pull the trigger and he does it; that pull fires no shot. With RSQ Wheel 0.9 (RS Engine) it is the hand that picked the card; with an older wheel, a key or the inventory bar, either hand. Open the wheel again to call it off. On a flat screen without the wheel he goes at once where you look |
 | **RSQ Wheel** | His own wheel: ten tall cards, him acting out each order. Point at the sheet in the middle and pull the main hand's trigger to go from the weapons to it; the off hand's trigger goes back a wheel. RSQ Wheel > Button Opens can make it the first |
 | **Both fists up** | He strikes a pose for a photo. |
-| **1 v 1** | An order that starts a duel with him; again, and it is called off |
+| **Duel** | An order that starts a duel with him; again, and it is called off |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
 
@@ -291,7 +292,7 @@ Rip alone does what one man can of this, with you as the other. Squad Tactics, i
 
 <a name="against-you"></a><img src="../design/readme_art/heads/companion/against-you.gif" alt="Against you" height="44">
 
-**1 v 1.** Take the order and he walks off for three seconds, then fights you with his guns as he fights a monster.
+**Duel (1 v 1).** Take the order Duel and he walks off for three seconds, then fights you with his guns as he fights a monster.
 Real damage both ways, with a switch in the options. Lose and you go DOWN, and he gets you up. Win and he goes DOWN, and you
 pick him up. A monster that hurts either of you ends it, and he is your partner again. Beat him twice running and he comes nearer and shoots wilder. Lose three times running and he shows off.
 
@@ -337,7 +338,7 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 <a name="his-guns"></a><img src="../design/readme_art/heads/companion/his-guns.gif" alt="His guns" height="44">
 
 - **Three guns, not a locker.** A sidearm that is never dry, a main gun, and a heavy one for what is tough.
-- **Same gun as you (new).** Take the order Use This and he uses the gun you hold, and changes when you change, on every map. Take it again and he goes back to what he had.
+- **Same gun as you (new).** Take the order Boom Brothers and he uses the gun you hold, and changes when you change, on every map. Take it again and he goes back to what he had.
   You hold your fists, a saber or something he can't use? He stays with the last one. No rounds for it? He uses one of his own until he has some.
 - **You give them to him.** Hold a gun out to him (RSQ Distance Grab): he has the same one from then on, on every map, and yours stays yours.
   Until you do, his main gun is whichever of the guns you carry fits the monster. Want him to have every gun you carry? His Guns, All You Carry.
@@ -456,7 +457,8 @@ are his, and monsters turn on him.
 | 1 v 1: loading out of your sight, leaps | Shown |
 | Team fights | Play from start to end. With one on your side a round can drag on |
 | All of Doom's guns, guns from other mods | Shown |
-| Use This: he changes guns when you do | Built, not played |
+| Boom Brothers: he changes guns when you do | Run in a hidden game on RS Engine; not played in a headset |
+| Pick, point, trigger from the wheel | Run in a hidden game on RS Engine with a pretend headset; not played in a real one |
 | Hideous Destructor's guns (the add-on is not in the download) | All twelve fire and hit, and none hurts you |
 | RS Engine's own hands: he takes health or ammo you hold out, you catch what he throws, and your hand rests on his in a fist bump | Built, not played |
 
@@ -534,10 +536,10 @@ What he had before the release of December 29, 2026. What came with it is under 
 |---|---|---|
 | Guns and inventory | Any gun from the pack's table, firing by its numbers, inventory, gun choice, reload by hand, attachments, three guns at a time, levelling in Gun Bonsai VR, his own level, his screen, the health bar, his rounds on his gun, a gun held out to him, resetting his upgrades | |
 | Fighter | Fight movement, reaction time, tandems, butt, fist and boot, round and side kicks, runs of blows, slow-motion dive, 1 v 1, Hunt Me, Against Me, breaking up and making up, five characters, learning, highs and lows, a squad of up to three |  |
-| Partner | Laser, That One, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN, where he stands, covering a reload, the retreat, his helmet lamp, his camera on your wrist, a door not opened and a secret's wall | Barks (they need series sounds) |
+| Partner | Laser, Sic 'em!, calling a target, sharing ammo, stimpacks and grenades, the crawl when down, controller pulse, he gets you up when you go DOWN, where he stands, covering a reload, the retreat, his helmet lamp, his camera on your wrist, a door not opened and a secret's wall | Barks (they need series sounds) |
 | Between fights | Wave, look about, gun check, trust, the photo pose, the fist bump, the high five, the salute, sitting, his life in the lounge, air hockey and pool, sitting a map out |  |
 | Series toys | Hook after you, hook kick, shield, bash, saw throw, grenades, blade, bat a shot back, whip, uppercut and Air Combo, spring mine, holo decoy, a Monster Grab of his own |  |
-| Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, Use This |  |
+| Orders | Use, hand orders, a hand on his shoulder, the order items, his ring on the Wheel, Boom Brothers |  |
 | Moves | Captured throw, punch, kick, two cuts, whip crack, wave, flex, offer, uppercut, shove, high five, sitting, lying, a yawn, a drink, two dances and more |  |
 
 <p align="center"><img src="../design/readme_art/mods/companion_divider.png" alt=""></p>
@@ -548,7 +550,7 @@ What he had before the release of December 29, 2026. What came with it is under 
 2. **Never through you, never a friend.** His line of fire is checked against you every shot; with you in it he holds
    and sidesteps. A rocket is held while its blast would reach you or him.
 3. **Your kills stay yours.** A monster you hurt in the last five seconds, and any boss, is left on one point of health.
-   Not so for one you gave him with That One, nor one you threw into the air: those he finishes.
+   Not so for one you gave him with Sic 'em!, nor one you threw into the air: those he finishes.
 4. **A hit on a monster you cannot see does nothing**, unless it is coming at you.
 5. **Not your fight for you.** While you have hurt nothing for five seconds his time between shots is 2.5 times as long.
 

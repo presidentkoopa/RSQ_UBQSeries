@@ -165,6 +165,9 @@ class RSQCO_Service : Service
 		if (request == "set") return m.LsSet(stringArg, intArg, objectArg);
 		if (request == "offer") return m.Offered(Actor(objectArg), nameArg) ? 1 : 0;
 		if (request == "down") return m.isDown ? 1 : 0;
+		// (aim.zs: the wheel, of the order stringArg picked with hand intArg by the player objectArg. 1: he waits for that hand's trigger; 0: use it as ever)
+		if (request == "aim") { let a = RSQCO_Aim.Get(); return a != null && a.Begin(PlayerPawn(objectArg), stringArg, intArg) ? 1 : 0; }
+		if (request == "matching") return m.loMatch ? 1 : 0;     // (loadout.zs: Boom Brothers is on)
 		if (request == "staying") return m.staying ? 1 : 0;
 		if (request == "fighting") return m.foe != null ? 1 : 0;
 		if (request == "health") return m.health;

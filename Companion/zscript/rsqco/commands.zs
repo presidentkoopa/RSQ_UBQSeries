@@ -38,31 +38,21 @@ class RSQCO_Command : Inventory
 
 class RSQCO_CmdStay : RSQCO_Command
 {
-	Default { Tag "Rip: Stay Here"; Inventory.Icon "RQCIST"; }
+	Default { Tag "Rip: Wait here!"; Inventory.Icon "RQCIST"; }
 	override bool Give(RSQCO_Marine him) { him.Order(RSQCO_Marine.O_STAY, him.pos); return true; }
 }
 
 class RSQCO_CmdCome : RSQCO_Command
 {
-	Default { Tag "Rip: Come Along"; Inventory.Icon "RQCICM"; }
+	Default { Tag "Rip: Follow Me!"; Inventory.Icon "RQCICM"; }
 	override bool Give(RSQCO_Marine him) { him.Order(RSQCO_Marine.O_COME, him.pos); return true; }
 }
 
-class RSQCO_CmdGo : RSQCO_Command
+class RSQCO_CmdGo : RSQCO_AimedCommand
 {
 	Default { Tag "Rip: Go Where I Point"; Inventory.Icon "RQCIGO"; }
-	override bool Give(RSQCO_Marine him)
+	override bool GiveAt(RSQCO_Marine him, PlayerPawn pmo, Vector3 from, double yaw, double pit)
 	{
-		let pmo = PlayerPawn(owner);
-		if (pmo == null || pmo.player == null) return false;
-		Vector3 from = (pmo.pos.xy, pmo.player.viewz);
-		double yaw = pmo.angle, pit = pmo.pitch;
-		if (RSQCO_Hands.InVR(pmo))
-		{
-			from = pmo.AttackPos;
-			Vector3 ap = pmo.AttackDir(pmo, pmo.angle, pmo.pitch);
-			yaw = ap.x; pit = ap.y;
-		}
 		FLineTraceData tr;
 		if (!pmo.LineTrace(yaw, RSQCO_Marine.MW_POINT, pit, TRF_ABSPOSITION | TRF_THRUACTORS, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) return false;
 		Vector3 to = tr.HitLocation;
@@ -75,22 +65,12 @@ class RSQCO_CmdGo : RSQCO_Command
 // THAT ONE (work order C2: your pointing is his order). The monster your gun hand points at (your eyes, without a headset)
 // is his: he goes for it before anything else, and this one he may finish. It is the same line GO WHERE I POINT reads, and
 // the line RSQ LaserSight draws its beam on, so with a laser on your gun the dot is what you are telling him.
-class RSQCO_CmdThat : RSQCO_Command
+class RSQCO_CmdThat : RSQCO_AimedCommand
 {
-	Default { Tag "Rip: That One"; Inventory.Icon "RQCITG"; }
-	override bool Give(RSQCO_Marine him)
+	Default { Tag "Rip: Sic 'em!"; Inventory.Icon "RQCITG"; }
+	override bool GiveAt(RSQCO_Marine him, PlayerPawn pmo, Vector3 from, double yaw, double pit)
 	{
-		let pmo = PlayerPawn(owner);
-		if (pmo == null || pmo.player == null) return false;
 		if (him.NotYours()) { him.NoOrder(); return true; }      // (hunt.zs: he shoots no monster for you. It would have taken him off the hunt)
-		Vector3 from = (pmo.pos.xy, pmo.player.viewz);
-		double yaw = pmo.angle, pit = pmo.pitch;
-		if (RSQCO_Hands.InVR(pmo))
-		{
-			from = pmo.AttackPos;
-			Vector3 ap = pmo.AttackDir(pmo, pmo.angle, pmo.pitch);
-			yaw = ap.x; pit = ap.y;
-		}
 		FLineTraceData tr;
 		Actor v = null;
 		if (pmo.LineTrace(yaw, 2048, pit, TRF_ABSPOSITION, from.z, from.x, from.y, tr) && tr.HitType == TRACE_HitActor) v = tr.HitActor;
@@ -103,6 +83,16 @@ class RSQCO_CmdThat : RSQCO_Command
 		if (v == null || !him.Hostile(v)) { him.refused = true; him.ackTics = 30; him.Say("ORDER that one: nothing there to shoot"); return true; }
 		him.ThatOne(v);
 		return true;
+	}
+	// the mark on whoever is under the line, else where it ends
+	override bool, Vector3 MarkAt(RSQCO_Marine him, PlayerPawn pmo, Vector3 from, double yaw, double pit)
+	{
+		FLineTraceData tr;
+		Vector3 to = from;
+		if (!pmo.LineTrace(yaw, 2048, pit, TRF_ABSPOSITION, from.z, from.x, from.y, tr) || tr.HitType == TRACE_HitNone) return false, to;
+		if (tr.HitType == TRACE_HitActor && tr.HitActor != null && him.Hostile(tr.HitActor)) to = tr.HitActor.pos + (0, 0, tr.HitActor.height * 0.5);
+		else to = tr.HitLocation - tr.HitDir * 4.0;
+		return true, to;
 	}
 }
 
@@ -182,14 +172,14 @@ class RSQCO_MarkCentre : Actor
 
 class RSQCO_CmdFire : RSQCO_Command
 {
-	Default { Tag "Rip: Hold Fire"; Inventory.Icon "RQCIFR"; }
+	Default { Tag "Rip: Hold Fire!"; Inventory.Icon "RQCIFR"; }
 	override bool Give(RSQCO_Marine him)
 	{
 		if (him.against) { him.NoOrder(); return true; }         // (as Order, marine.zs)
 		him.holdFire = !him.holdFire;
 		him.ackTics = 30;
 		him.refused = false;
-		SetTag(him.holdFire ? "Rip: Fire At Will" : "Rip: Hold Fire");
+		SetTag(him.holdFire ? "Rip: Fire At Will" : "Rip: Hold Fire!");
 		him.Say(him.holdFire ? "ORDER hold fire" : "ORDER fire at will");
 		return true;
 	}
@@ -198,6 +188,6 @@ class RSQCO_CmdFire : RSQCO_Command
 // 1 v 1 (duel.zs). Taken again, it is called off.
 class RSQCO_CmdDuel : RSQCO_Command
 {
-	Default { Tag "Rip: 1 v 1"; Inventory.Icon "RQCIVS"; }
+	Default { Tag "Rip: Duel"; Inventory.Icon "RQCIVS"; }
 	override bool Give(RSQCO_Marine him) { if (him.broken || (him.NotYours() && !him.duelOn)) him.NoOrder(); else him.DuelAsk(); return true; }      // (broken: he takes no orders, so no round of his is called off)
 }

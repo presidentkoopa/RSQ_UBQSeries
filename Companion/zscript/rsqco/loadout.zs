@@ -33,7 +33,7 @@ class RSQCO_LoadoutKept : Inventory
 
 class RSQCO_CmdGun : RSQCO_Command
 {
-	Default { Tag "Rip: Use This"; Inventory.Icon "RQCIGN"; }
+	Default { Tag "Rip: Boom Brothers"; Inventory.Icon "RQCIGN"; }
 	override bool Give(RSQCO_Marine him) { him.TakeGun(); return true; }
 }
 
