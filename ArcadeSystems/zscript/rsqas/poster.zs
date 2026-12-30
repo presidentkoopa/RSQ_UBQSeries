@@ -15,11 +15,18 @@ class RSQAS_InkPage play
 {
 	Array<int> a, b, c;         // x | y << 16, width | height << 16, color
 	int gen;
+	int iw, ih, edge, most;     // its size in dots, the marks' rows, how many rectangles it takes
+	int markA, markB;           // a hologram's: its size in the room, its color (shaders/rsqas/holo.fp)
+	int over;                   // tics it is painted over, 0 as fast as it goes
+	bool whole;                 // all of it in one tic, whatever else is being painted: a page that stood and is painted anew, so that it is never seen half done
+	Array<int> top;             // colors for the top row, after the marks: numbers a shader reads (radio.fp)
+	static int Nibs(int r, int g, int b) { return (clamp(r, 0, 15) * 17 << 16) | (clamp(g, 0, 15) * 17 << 8) | clamp(b, 0, 15) * 17; }       // three numbers of 0..15 as one color
+	static RSQAS_InkPage Make(int w, int h, int e, int m) { let p = new("RSQAS_InkPage"); p.iw = w; p.ih = h; p.edge = e; p.most = m; return p; }
 	void Box(double x, double y, double w, double h, int col)
 	{
-		int x0 = clamp(int(round(x)), 0, RSQAS_PosterInk.INKW), y0 = clamp(int(round(y)), RSQAS_PosterInk.EDGE, RSQAS_PosterInk.INKH - RSQAS_PosterInk.EDGE);
-		int x1 = clamp(int(round(x + w)), 0, RSQAS_PosterInk.INKW), y1 = clamp(int(round(y + h)), RSQAS_PosterInk.EDGE, RSQAS_PosterInk.INKH - RSQAS_PosterInk.EDGE);
-		if (x1 <= x0 || y1 <= y0 || a.Size() >= RSQAS_PosterInk.MOST) return;
+		int x0 = clamp(int(round(x)), 0, iw), y0 = clamp(int(round(y)), edge, ih - edge);
+		int x1 = clamp(int(round(x + w)), 0, iw), y1 = clamp(int(round(y + h)), edge, ih - edge);
+		if (x1 <= x0 || y1 <= y0 || a.Size() >= most) return;
 		a.Push(x0 | (y0 << 16)); b.Push((x1 - x0) | ((y1 - y0) << 16)); c.Push(col);
 	}
 	// a line two dots thick, as the runs it is made of
@@ -34,21 +41,38 @@ class RSQAS_InkPage play
 			if (flat) Box(min(p, p + sx) - 1, q + sy * 0.5 - 1, abs(sx) + 2, 2, col); else Box(p + sx * 0.5 - 1, min(q, q + sy) - 1, 2, abs(sy) + 2, col);
 		}
 	}
+	// a line of any thickness: `wx` dots across when it stands upright, `wy` when it lies level (the two differ where the dots are not square)
+	void Thick(double x0, double y0, double x1, double y1, double wx, double wy, int col)
+	{
+		double dx = x1 - x0, dy = y1 - y0, vx = abs(dx) / wx, vy = abs(dy) / wy, l = sqrt(vx * vx + vy * vy);
+		if (l < 0.01) return;
+		bool flat = vx >= vy;
+		double half = flat ? wy * 0.5 * l / vx : wx * 0.5 * l / vy;
+		int n = min(int(min(abs(dx), abs(dy)) / 2) + 1, 400);
+		double sx = dx / n, sy = dy / n;
+		for (int i = 0; i < n; i++)
+		{
+			double p = x0 + sx * i, q = y0 + sy * i;
+			if (flat) Box(min(p, p + sx), q + sy * 0.5 - half, abs(sx), half * 2, col); else Box(p + sx * 0.5 - half, min(q, q + sy), half * 2, abs(sy), col);
+		}
+	}
 	// letters 16 dots wide; side: -1 from x on, 0 round it, 1 up to it
 	void Word(String s, double x, double y, int col, int side = 0)
 	{
 		int n = s.Length();
 		double left = side < 0 ? x : side > 0 ? x - n * 16 : x - n * 8;
-		for (int i = 0; i < n; i++)
+		for (int i = 0; i < n; i++) Sign(s.ByteAt(i), left + i * 16, y, 1, col);
+	}
+	// one letter, its top left corner given, each of its dots `k` of the page's
+	void Sign(int ch, double x, double y, double k, int col, double ky = 0)
+	{
+		if (ky <= 0) ky = k;
+		if (!RSQAS_InkFont.Has(ch)) return;
+		int f = RSQAS_InkFont.FROM[ch - 33], m = RSQAS_InkFont.MANY[ch - 33];
+		for (int i = f; i < f + m; i++)
 		{
-			int ch = s.ByteAt(i);
-			if (!RSQAS_InkFont.Has(ch)) continue;
-			int f = RSQAS_InkFont.FROM[ch - 33], m = RSQAS_InkFont.MANY[ch - 33];
-			for (int k = f; k < f + m; k++)
-			{
-				int r = RSQAS_InkFont.CUTS[k];
-				Box(left + i * 16 + (r & 15), y + ((r >> 4) & 15), ((r >> 8) & 15) + 1, ((r >> 12) & 15) + 1, col);
-			}
+			int r = RSQAS_InkFont.CUTS[i];
+			Box(x + (r & 15) * k, y + ((r >> 4) & 15) * ky, (((r >> 8) & 15) + 1) * k, (((r >> 12) & 15) + 1) * ky, col);
 		}
 	}
 }
@@ -61,6 +85,25 @@ class RSQAS_PosterInk : EventHandler
 	const FILLS = 240;          // rectangles a tic
 	const MOST = 900;           // and a poster
 	RSQAS_InkPage inkOf[CELLS];
+	// THE ROOM'S TWO CARDS (roomart.zs Drawing): a map's drawing was 142 to 334 pieces, each drawn by itself for each eye; it is one picture now, on two pages of its own
+	const CARDS = 2; const CARDW = 1024; const CARDH = 640;
+	RSQAS_InkPage cardOf[CARDS];
+	RSQAS_InkPage Card(int k) { let p = RSQAS_InkPage.Make(CARDW, CARDH, 11, 6000); p.gen = ++made; cardOf[k] = p; return p; }          // (11 rows: poster.fp hides so much at the top and the foot)
+	// THE HOLOGRAMS (hologram.zs): the left one, the right one, the route map's
+	const HOLOS = 3; const HOLOMOST = 12000;
+	RSQAS_InkPage holoOf[HOLOS];
+	RSQAS_InkPage Holo(int k) { let p = RSQAS_InkPage.Make(CARDW, CARDH, 11, HOLOMOST); p.gen = ++made; holoOf[k] = p; return p; }
+	// LIVE PAGES: nothing but numbers in the top row, written anew whenever their owner has new ones (every tic, if it likes), for a shader that draws from them.
+	// They are painted before everything else and are not counted against FILLS. 0: the radio's (radio.zs Wave)
+	const LIVES = 1;
+	RSQAS_InkPage liveOf[LIVES];
+	RSQAS_InkPage LivePage(int k) { if (!liveOf[k]) liveOf[k] = RSQAS_InkPage.Make(CARDW, CARDH, 11, 0); let p = liveOf[k]; p.gen = ++made; p.top.Clear(); return p; }
+	// WORDS PAINTED ONCE: 0 1 the two cards' tapes (roomart.zs; shaders/rsqas/tape.fp runs them), 2 3 their counts, 4 5 the middle card's STAGE with the route's
+	// places and its SEED, 6 7 8 the lane boards (handler.zs: the head's, the left one, the right one), 9 the route map board's name, seed and ways (routemap.zs;
+	// a page twice as wide, ANIMDEFS.poster)
+	const TEXTS = 10;
+	RSQAS_InkPage textOf[TEXTS];
+	RSQAS_InkPage Text(int k, int w = CARDW) { let p = RSQAS_InkPage.Make(w, CARDH, 11, 4000); p.gen = ++made; textOf[k] = p; return p; }
 	bool live[CELLS]; int freed[CELLS], made;
 
 	static RSQAS_PosterInk Get() { return RSQAS_PosterInk(EventHandler.Find("RSQAS_PosterInk")); }
@@ -71,15 +114,15 @@ class RSQAS_PosterInk : EventHandler
 		for (int i = 0; i < CELLS; i++) if (!live[i] && (k < 0 || freed[i] < freed[k])) k = i;
 		if (k < 0) return -1;
 		live[k] = true;
-		inkOf[k] = new("RSQAS_InkPage");
+		inkOf[k] = RSQAS_InkPage.Make(INKW, INKH, EDGE, MOST);
 		inkOf[k].gen = ++made;
 		return k;
 	}
 	void Give(int k) { if (k >= 0 && k < CELLS) { live[k] = false; freed[k] = ++made; } }
 	void GiveAll() { for (int i = 0; i < CELLS; i++) { if (live[i]) Give(i); inkOf[i] = null; } }
 
-	ui transient Canvas uCv[CELLS];
-	ui transient int uGen[CELLS], uAt[CELLS];
+	ui transient Canvas uCv[CELLS + CARDS + HOLOS + LIVES + TEXTS];
+	ui transient int uGen[CELLS + CARDS + HOLOS + LIVES + TEXTS], uAt[CELLS + CARDS + HOLOS + LIVES + TEXTS];
 	ui transient TextureID uWhite;
 	ui transient Shape2DTransform uXf;
 
@@ -96,10 +139,31 @@ class RSQAS_PosterInk : EventHandler
 			uXf = new("Shape2DTransform");
 			uXf.Scale((16, 16));
 		}
-		int left = FILLS;
-		for (int k = 0; k < CELLS && left > 0; k++)
+		for (int l = 0; l < LIVES; l++)
 		{
-			let s = inkOf[k];
+			int k = CELLS + CARDS + HOLOS + l;
+			let s = liveOf[l];
+			if (!s || uGen[k] == s.gen) continue;
+			if (!uCv[k]) uCv[k] = TexMan.GetCanvas(String.Format("RQPSC%02d", k));
+			let c = uCv[k];
+			if (!c) continue;
+			c.SetTransform(uXf);
+			Fill(c, 0, 0, CARDW, CARDH, 0xFF000000);
+			Fill(c, 0, 0, 48, 8, 0xFFFF00FF); Fill(c, 0, CARDH - 8, 48, CARDH, 0xFF00FF00);
+			for (int i = 0; i < s.top.Size() && i < 12; i++) Fill(c, 192 + 64 * i, 0, 240 + 64 * i, 8, 0xFF000000 | s.top[i]);
+			c.ClearTransform();
+			uGen[k] = s.gen;
+		}
+		int left = FILLS;
+		int all = CELLS + CARDS + HOLOS + LIVES + TEXTS;
+		for (int j = 0; j < all && left > 0; j++)
+		{
+			int k = (j + CELLS) % all;                           // the two cards and the holograms first: he stands before them
+			bool isCard = k >= CELLS;
+			RSQAS_InkPage s;
+			if (k >= CELLS + CARDS + HOLOS + LIVES) s = textOf[k - CELLS - CARDS - HOLOS - LIVES];
+			else if (k >= CELLS + CARDS + HOLOS) continue;       // (the live pages: above)
+			else if (k >= CELLS + CARDS) s = holoOf[k - CELLS - CARDS]; else if (isCard) s = cardOf[k - CELLS]; else s = inkOf[k];
 			if (!s || (uGen[k] == s.gen && uAt[k] >= s.a.Size())) continue;
 			if (!uCv[k]) uCv[k] = TexMan.GetCanvas(String.Format("RQPSC%02d", k));
 			let c = uCv[k];
@@ -107,11 +171,15 @@ class RSQAS_PosterInk : EventHandler
 			c.SetTransform(uXf);
 			if (uGen[k] != s.gen)
 			{
-				Fill(c, 0, 0, INKW, INKH, 0xFF000000);
-				Fill(c, 0, 0, 12, 4, 0xFFFF00FF); Fill(c, 0, INKH - 4, 12, INKH, 0xFF00FF00);
+				int w = isCard ? s.iw : INKW, h = isCard ? s.ih : INKH, mw = isCard ? s.iw * 48 / 1024 : 12, mh = isCard ? 8 : 4;       // (a mark reaches as far across a wide page)
+				Fill(c, 0, 0, w, h, 0xFF000000);
+				Fill(c, 0, 0, mw, mh, 0xFFFF00FF); Fill(c, 0, h - mh, mw, h, 0xFF00FF00);
+				if (s.markA) { Fill(c, 64, 0, 112, mh, 0xFF000000 | s.markA); Fill(c, 128, 0, 176, mh, 0xFF000000 | s.markB); }
+				for (int i = 0; isCard && i < s.top.Size() && i < 12; i++) { Fill(c, 192 + 64 * i, 0, 240 + 64 * i, mh, 0xFF000000 | s.top[i]); left--; }
 				uGen[k] = s.gen; uAt[k] = 0; left -= 3;
 			}
-			for (; uAt[k] < s.a.Size() && left > 0; left--)
+			int now = s.over > 0 ? s.a.Size() / s.over + 1 : FILLS;
+			for (; uAt[k] < s.a.Size() && (s.whole || (left > 0 && now > 0)); left--, now--)
 			{
 				int i = uAt[k]++, x = s.a[i] & 0xFFFF, y = s.a[i] >> 16;
 				Fill(c, x, y, x + (s.b[i] & 0xFFFF), y + (s.b[i] >> 16), 0xFF000000 | s.c[i]);
@@ -121,6 +189,9 @@ class RSQAS_PosterInk : EventHandler
 	}
 }
 
+class RSQAS_SignSheet : RSQAS_Glyph { Default { -WALLSPRITE } }                                         // the same with a lane board's page; it is in a save, as the boards' letters were
+class RSQAS_TextSheet : RSQAS_CardGlyph { Default { -WALLSPRITE } }                                     // models/rsqas/sheet.md3 with a page of painted words (MODELDEF.poster)
+class RSQAS_LiveSheet : RSQAS_CardGlyph { Default { -WALLSPRITE } }                                     // models/rsqas/sheet.md3 with a live page (MODELDEF.poster)
 class RSQAS_PosterSheet : RSQAS_CardGlyph { Default { -WALLSPRITE } }                                   // models/rsqas/sheet.md3 with one canvas each (MODELDEF.poster)
 class RSQAS_PosterShade : RSQAS_CardGlyph { Default { -BRIGHT RenderStyle "Translucent"; Alpha 0.5; } }     // the dark over the ones that are not for now
 

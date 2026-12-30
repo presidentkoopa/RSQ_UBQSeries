@@ -149,7 +149,7 @@ class RSQAS_HockeyToy : RSQAS_Toy
 		if (what == SK_BANK) return clamp(v + nat[n + 4], 0.05, 0.9);
 		return v;
 	}
-	Service Of(String n) { let it = ServiceIterator.Find(n); return it ? it.Next() : null; }
+	Service Of(String n) { return RSQAS_Toy.Svc(n); }
 	void Person(int s, RSQAS_Person p) { if (p) Stand(s, KindOf(p.kind), p); else Stand(s, s ? (There(0) ? 0 : 1) : Another()); }
 	void Stand(int s, int k, RSQAS_Person p = null)
 	{

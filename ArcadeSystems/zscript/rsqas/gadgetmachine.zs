@@ -53,7 +53,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 
 	static double SlotX(int i) { return 14.4 - (i % 4) * 9.6; }
 	static double SlotZ(int i) { return i < 4 ? 48.5 : i < 8 ? 36.5 : 24.5; }
-	static Service Of(String n) { let it = ServiceIterator.Find(n); return it.Next(); }
+	static Service Of(String n) { return RSQAS_Toy.Svc(n); }
 	bool Fits(int i, PlayerPawn mo) { let s = Of("RSQGA_Service"); return s && s.GetInt("room", WARE[i], 0, 0, mo) == 1; }
 
 	override void Lay()
@@ -61,7 +61,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		Put("RSQAS_PropVendor", (VMX, VMY, 0)); Put("RSQAS_PropVendorSign", (VMX, VMY, 0)); Put("RSQAS_PropVendorGlass", (VMX, VMY, 0));
 		for (int i = -1; i <= 1; i += 2) Block(VMX + i * 12, VMY, 12, TALLZ);
 		Write((VMX, VMY + FRONT, 0), 90); board = page;
-		shown = ""; tags.Clear(); rattle = 0;
+		shown = ""; tags.Clear(); rattle = 0; stands1 = 0;
 		at[0] = at[1] = -1; holds[0] = holds[1] = false;
 		have.Clear(); side = 0; turned = 0;
 		let s = Of("RSQGA_Service");
@@ -225,14 +225,23 @@ class RSQAS_GadgetToy : RSQAS_Toy
 		return 200;
 	}
 
+	int stands1;                                                // for how long nothing in it has moved
 	override void Step(RSQAS_ToyHands h)
 	{
 		let mo = h.mo;
+		// nothing in it moves and he is not at it: its prices are looked at, and no more
+		if (stands1 > 35 && shown != "?" && rattle <= 0 && quiet <= 0 && !sold.Size() && (mo.pos.xy - (VMX, VMY)).Length() > 200)
+		{
+			if (level.maptime % 9 == 4) Prices(mo);
+			return;
+		}
+		stands1 = rattle > 0 || sold.Size() ? 0 : stands1 + 1;
 		if (quiet > 0) quiet--;
 		if (rattle > 0) rattle--;
 		if (level.maptime % 9 == 4 || shown == "?") Prices(mo);
 		for (int i = 0; i < SLOTS; i++)
 		{
+			if (keyIn[i] > 0 || spin[i] > 0 || back[i] > 0) stands1 = 0;
 			if (keyIn[i] > 0) keyIn[i]--;
 			if (key[i]) key[i].SetOrigin(KeyAt(i), true);
 			double shake = rattle * 0.03 * sin(level.maptime * 140.0 + i * 77);
@@ -243,6 +252,7 @@ class RSQAS_GadgetToy : RSQAS_Toy
 			{
 				Vector3 to = Rest(i);
 				double y = min(to.y, item[i].pos.y + 0.35);
+				if (y < to.y) stands1 = 0;
 				if (rattle > 0 || y < to.y || item[i].pos != to) item[i].SetOrigin((to.x + shake, y, to.z), true);
 				if (rattle >= 0) item[i].angle = WAY[No12(i)] + shake * 14;
 			}

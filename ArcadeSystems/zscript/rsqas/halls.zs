@@ -223,20 +223,32 @@ class RSQAS_Halls : EventHandler
 		return far * (0.80 + 0.20 * sin(level.maptime * (360.0 / 105) - k * 52 + h * (h == 2 ? 45 : 180)));
 	}
 
-	void Light()
+	// RENDER-12 (code read 2026-12-24): some 370 pieces asked for a brightness each tic, and there are only 32 different ones
+	double sw[32];
+	void Swells() { for (int h = 0; h < 4; h++) for (int k = 0; k < 8; k++) sw[h * 8 + k] = Swell(k, h); }
+	double Lit1(int k, int h) { return k < 8 ? sw[h * 8 + k] : 0; }          // (from the eighth bay on it is dark: Swell)
+	// in the lounge and the bowling room the halls are out of sight
+	bool OutOfSight()
+	{
+		let mo = players[consoleplayer].mo;
+		return !multiplayer && mo && (mo.pos.x > 1180 || (mo.pos.x > 640 && mo.pos.y > 262));
+	}
+
+	void Light(int dt = 1)
 	{
 		if (!radio) radio = RSQAS_Radio(EventHandler.Find("RSQAS_Radio"));
+		Swells();
 		for (int i = 0; i < frames.Size(); i++)
 		{
-			spin[i] += pace[i]; if (spin[i] > 360) spin[i] -= 360; else if (spin[i] < -360) spin[i] += 360;
-			double w = Swell(frameHall[i] % 100 * 3 / 4, frameHall[i] / 100);
+			spin[i] += pace[i] * dt; if (spin[i] > 360) spin[i] -= 360; else if (spin[i] < -360) spin[i] += 360;
+			double w = Lit1(frameHall[i] % 100 * 3 / 4, frameHall[i] / 100);
 			if (frames[i]) { frames[i].roll = spin[i]; frames[i].LightLevel = int(30 + 150 * w); }       // (the steel in the tubes' own light)
 			if (neons[i]) { neons[i].roll = spin[i]; neons[i].alpha = min(1.0, 0.12 + w); }
 		}
-		for (int i = 0; i < rails.Size(); i++) if (rails[i]) { double w = Swell(railHall[i] % 100, railHall[i] / 100); rails[i].alpha = 0.8 * w; if (grates[i]) grates[i].LightLevel = int(24 + 150 * w); }
+		for (int i = 0; i < rails.Size(); i++) if (rails[i]) { double w = Lit1(railHall[i] % 100, railHall[i] / 100); rails[i].alpha = 0.8 * w; if (grates[i]) grates[i].LightLevel = int(24 + 150 * w); }
 		for (int i = 0; i < sec.Size(); i++)
 		{
-			double w = Swell(bayOf[i], hall[i]);
+			double w = Lit1(bayOf[i], hall[i]);
 			if (hall[i] == 3)
 			{
 				// the color the shader has there now (shaders/rsqas/rainbow.fp)
@@ -276,7 +288,8 @@ class RSQAS_Halls : EventHandler
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));
 			if (h && h.run && h.run.valid && h.run.board > 0) Turn(h.run.state == RSQAS_Run.NEXT || h.run.MayStop());
 		}
-		Light();
+		if (!OutOfSight()) Light();
+		else if (level.maptime % 8 == 0) Light(8);
 		Steps();
 		Hover1();
 	}

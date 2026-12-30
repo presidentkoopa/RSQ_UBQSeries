@@ -34,7 +34,7 @@ class RSQAS_CraneToy : RSQAS_Toy
 	static String RarName(int r) { return r == 0 ? "COMMON" : r == 1 ? "UNCOMMON" : r == 2 ? "RARE" : "EPIC"; }
 
 	// the others, by name
-	Service Of(String n) { let it = ServiceIterator.Find(n); return it.Next(); }
+	Service Of(String n) { return RSQAS_Toy.Svc(n); }
 	Service Bank() { return Of("RS_ScoreService"); }
 	Service Legends() { let s = Of("RSLD_KioskService"); return s && s.GetInt("ready") == 1 ? s : null; }
 	Service Levels() { let s = Of("RSQGB_Service"); return s && s.GetInt("expanded") == 1 ? s : null; }

@@ -46,7 +46,7 @@ class RSQAS_GunKioskToy : RSQAS_Toy
 	int cost[2], quiet;
 	Actor fill[2];
 
-	static Service Of(String n) { let it = ServiceIterator.Find(n); return it.Next(); }
+	static Service Of(String n) { return RSQAS_Toy.Svc(n); }
 	int Route() { return room && room.roomH && room.roomH.run ? room.roomH.run.seed : 0; }
 	// a half's middle along the page: his main hand's gun is on the side that hand is on
 	double Mid(int s)
@@ -228,6 +228,7 @@ class RSQAS_GunKioskToy : RSQAS_Toy
 	override void Step(RSQAS_ToyHands h)
 	{
 		let mo = h.mo;
+		if (mo.pos.x > KIX + 24) return;                         // (he is behind the wall it stands at)
 		if (quiet > 0) quiet--;
 		for (int s = 0; s < 2; s++)
 		{

@@ -29,6 +29,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOD = os.path.normpath(os.path.join(HERE, '..', '..', 'ArcadeSystems'))
 OUT = os.path.join(MOD, 'maps')
 COPIES = 13
+# THE CLEAN ROOM (owner 2026-12-26: "keep the main room w holograms, and tunnels, otherwise, streamline that shit"): False builds the main room, its four halls and the
+# keyboard room only, the east wall whole. True builds the bar, the arena, the lounge, the bowling room, the bathrooms and the road as well: the room as it was on
+# 2026-12-25, which is kept whole in D:\DOOMWORK\BreakRoom_OG_backup. zscript/rsqas/toys.zs SIDE_ROOMS is the same switch for what stands in them.
+SIDE_ROOMS = False
 HALL = (-448, -256, 448, 256)
 LANES = ((-400, -208), (208, 400))      # x from, x to; y 256 to 1088
 LANE_END = 1088
@@ -169,38 +173,39 @@ def build():
     # whole south side. Carpet, with a border of the neon tile; the white line round its walls; a corner of solid wall for the counter's closed end to run into.
     # The bar, the pool table, the booths and the rest are models (bar.zs, pool.zs, lounge.zs).
     trim, lip = 'RQXHWT', 'RQXHWS'
-    bx0, bx1, by0, by1, in0, in1, corner = 452, 1136, 36, 248, 40, 150, 488
-    # (the lounge begins at bx1, where its east wall was: room_lounge.py. Its cornice and the black over it are laid as the break room's are)
-    def B(ax, ay, bx, by, **k):
-        k = dict(dict(wall=low, side=lip, light=215), **k)
-        m.R(ax, ay, bx, by, **dict(k, ceil=192, ctex=trim, sidetop=lip))
-        for g, c in ((12, 204), (18, HIGH)):
-            for qx0, qy0, qx1, qy1 in ((corner + g, by0 + g, bx1, by1 - g), (bx0 + g, by0 + g, corner + g, in1 - g)):
-                cx0, cy0, cx1, cy1 = max(ax, qx0), max(ay, qy0), min(bx, qx1), min(by, qy1)
-                if cx0 < cx1 and cy0 < cy1:
-                    m.R(cx0, cy0, cx1, cy1, **dict(k, ceil=c, ctex=trim if c < HIGH else BLACK, sidetop=BLACK))
-    for g, tex in ((0, floor), (15, 'RQAC09'), (17, 'RQXCPT')):
-        B(corner + g, by0 + g, bx1, by1 - g, ftex=tex)
-        B(bx0 + (0 if g < 17 else -6), max(by0 + g, in0), corner + 30, in1 - g, ftex=tex)
-    B(bx0, by0, corner, in0, ftex=floor)
-    B(bx0 + 4, in1, corner, 180, ftex=floor)                                        # the poker machine stands in here (his plan, 2026-12-24)
-    B(bx1 - 4, by0, bx1, by1, ftex='RQXCPT'); B(bx1 - 6, by0 + 15, bx1 - 4, by1 - 15, ftex='RQAC09')         # the border closes across the way into the lounge
-    for ya, yb, c in ((by0, by0 + 12, 192), (by1 - 12, by1, 192), (by0 + 12, by0 + 18, 204), (by1 - 18, by1 - 12, 204)):         # the cornice's ends, seen from the lounge
-        m.R(bx1 - 4, ya, bx1, yb, ceil=c, ftex='RQXCPT', ctex=trim, wall=low, side=lip, sidetop=BLACK, light=215)
-    m.R(948, by1 - 15, 1097, by1, ceil=192, ftex='RQAC09', ctex=trim, wall=low, side=lip, sidetop=lip, light=215); m.R(950, by1 - 17, 1095, by1, ceil=192, ftex='RQXCPT', ctex=trim, wall=low, side=lip, sidetop=lip, light=215)
-    F(440, 120, 448, 136, ftex=floor, wall=trim)                                    # (a rib stood where the way in is)
-    m.R(446, in0, bx0, in1, ceil=128, ftex='RQXCPT', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)               # the way in
-    m.R(446, in0, 449, in1, ceil=128, ftex='RQAC09', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)                # the line of light he steps over
-    F(320, 52, x1 - 2, 138, ftex='RQAC09'); F(312, 54, x1 - 2, 136, ftex='RQXCPT')      # the carpet runs over from the pit
-    for a, b in ((corner, 980), (1065, bx1 - 6)):                              # (the door to the bowling room is between the last two)
-        m.strip(a, by1, b, by1 + 2, lip, room_wall=low, over=high)
-    for lx, ly, lz, c, r in ((560, 140, 90, 0xFF3C96, 120), (690, 140, 90, 0x28F6E0, 120), (880, 152, 60, 0xFFD090, 130), (910, 70, 80, 0xFF3C96, 110), (1066, 180, 90, 0xB0A0FF, 130)):
-        m.light(lx, ly, lz, c, r)
-    bath(m)                                                     # the two bathrooms, south of this room (room_bath.py)
-    arena(m)                                                    # PLACE YOUR BETS, behind the bar room's window (room_arena.py)
-    lounge(m)
-    bowling(m)
-    outside(m)
+    if SIDE_ROOMS:
+        bx0, bx1, by0, by1, in0, in1, corner = 452, 1136, 36, 248, 40, 150, 488
+        # (the lounge begins at bx1, where its east wall was: room_lounge.py. Its cornice and the black over it are laid as the break room's are)
+        def B(ax, ay, bx, by, **k):
+            k = dict(dict(wall=low, side=lip, light=215), **k)
+            m.R(ax, ay, bx, by, **dict(k, ceil=192, ctex=trim, sidetop=lip))
+            for g, c in ((12, 204), (18, HIGH)):
+                for qx0, qy0, qx1, qy1 in ((corner + g, by0 + g, bx1, by1 - g), (bx0 + g, by0 + g, corner + g, in1 - g)):
+                    cx0, cy0, cx1, cy1 = max(ax, qx0), max(ay, qy0), min(bx, qx1), min(by, qy1)
+                    if cx0 < cx1 and cy0 < cy1:
+                        m.R(cx0, cy0, cx1, cy1, **dict(k, ceil=c, ctex=trim if c < HIGH else BLACK, sidetop=BLACK))
+        for g, tex in ((0, floor), (15, 'RQAC09'), (17, 'RQXCPT')):
+            B(corner + g, by0 + g, bx1, by1 - g, ftex=tex)
+            B(bx0 + (0 if g < 17 else -6), max(by0 + g, in0), corner + 30, in1 - g, ftex=tex)
+        B(bx0, by0, corner, in0, ftex=floor)
+        B(bx0 + 4, in1, corner, 180, ftex=floor)                                        # the poker machine stands in here (his plan, 2026-12-24)
+        B(bx1 - 4, by0, bx1, by1, ftex='RQXCPT'); B(bx1 - 6, by0 + 15, bx1 - 4, by1 - 15, ftex='RQAC09')         # the border closes across the way into the lounge
+        for ya, yb, c in ((by0, by0 + 12, 192), (by1 - 12, by1, 192), (by0 + 12, by0 + 18, 204), (by1 - 18, by1 - 12, 204)):         # the cornice's ends, seen from the lounge
+            m.R(bx1 - 4, ya, bx1, yb, ceil=c, ftex='RQXCPT', ctex=trim, wall=low, side=lip, sidetop=BLACK, light=215)
+        m.R(948, by1 - 15, 1097, by1, ceil=192, ftex='RQAC09', ctex=trim, wall=low, side=lip, sidetop=lip, light=215); m.R(950, by1 - 17, 1095, by1, ceil=192, ftex='RQXCPT', ctex=trim, wall=low, side=lip, sidetop=lip, light=215)
+        F(440, 120, 448, 136, ftex=floor, wall=trim)                                    # (a rib stood where the way in is)
+        m.R(446, in0, bx0, in1, ceil=128, ftex='RQXCPT', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)               # the way in
+        m.R(446, in0, 449, in1, ceil=128, ftex='RQAC09', ctex=trim, wall=lip, side=lip, sidetop=high, light=255)                # the line of light he steps over
+        F(320, 52, x1 - 2, 138, ftex='RQAC09'); F(312, 54, x1 - 2, 136, ftex='RQXCPT')      # the carpet runs over from the pit
+        for a, b in ((corner, 980), (1065, bx1 - 6)):                              # (the door to the bowling room is between the last two)
+            m.strip(a, by1, b, by1 + 2, lip, room_wall=low, over=high)
+        for lx, ly, lz, c, r in ((560, 140, 90, 0xFF3C96, 120), (690, 140, 90, 0x28F6E0, 120), (880, 152, 60, 0xFFD090, 130), (910, 70, 80, 0xFF3C96, 110), (1066, 180, 90, 0xB0A0FF, 130)):
+            m.light(lx, ly, lz, c, r)
+        bath(m)                                                     # the two bathrooms, south of this room (room_bath.py)
+        arena(m)                                                    # PLACE YOUR BETS, behind the bar room's window (room_arena.py)
+        lounge(m)
+        bowling(m)
+        outside(m)
     m.tint = None
     # the players, on the stand, looking at the boards
     m.T(0, -128, 1, angle=90)

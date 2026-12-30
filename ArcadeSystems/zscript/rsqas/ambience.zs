@@ -44,7 +44,7 @@ class RSQAS_AmbienceToy : RSQAS_Toy
 	static double Speed(int i) { static const double T[] = { 1.0, 1.0, 0.967, 1.031, 1.0, 1.0, 0.94, 1.043, 1.055, 0.93 }; return T[i]; }
 	static double Reach(int i) { static const double T[] = { 0.0, 300.0, 300.0, 300.0, 820.0, 320.0, 320.0, 320.0, 300.0, 360.0 }; return T[i]; }
 	static String BedSound(int i) { return i == 0 ? "rsqas/room_tone" : i < 4 || i == 8 ? "rsqas/neon_buzz" : i == 4 ? "rsqas/arcade_far" : i == WINDOW ? "rsqas/crowd_glass" : "rsqas/fridge_hum"; }
-	static bool Wanted() { let c = CVar.FindCVar("rsqas_ambience"); return !c || c.GetBool(); }
+	static bool Wanted() { return rsqas_ambience; }
 
 	override void Lay() { lit = false; bed.Clear(); odd = null; }         // (the next Step lights it, if he wants it)
 	override void Wipe() { Hush(); Super.Wipe(); }
@@ -75,6 +75,7 @@ class RSQAS_AmbienceToy : RSQAS_Toy
 		for (int i = 0; i < bed.Size(); i++)
 		{
 			if (!bed[i]) continue;
+			if (!RSQAS_Toys.SIDE_ROOMS && i >= 6) continue;                  // the bar's fridges and star and the crowd behind its glass: not in the clean room
 			double far = Reach(i), d = (mo.pos.xy - bed[i].pos.xy).Length();
 			bool hears = far <= 0 || d < (live[i] ? far + 40 : far);
 			if (i == WINDOW) hears = InBar(mo.pos.xy) || (mo.pos.x > BARX1 && mo.pos.y < 430);          // (and from the lounge, which is open to the bar)

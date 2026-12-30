@@ -227,3 +227,204 @@ Model RSQAS_PosterSheet
 	DONTCULLBACKFACES
 	FrameIndex BAL1 S 0 0
 }
+Model RSQAS_PosterSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK19"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 T 0 0
+}
+Model RSQAS_PosterSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK20"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 U 0 0
+}
+// the holograms (hologram.zs): the sixteen sheets, a frame for each page and size
+Model RSQAS_HoloSheets
+{
+	Path "models/rsqas"
+	Model 0 "holo_wide.md3"
+	Skin 0 "RQPSK21"
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_HoloSheets
+{
+	Path "models/rsqas"
+	Model 0 "holo_half.md3"
+	Skin 0 "RQPSK21"
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_HoloSheets
+{
+	Path "models/rsqas"
+	Model 0 "holo_half.md3"
+	Skin 0 "RQPSK22"
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+Model RSQAS_HoloSheets
+{
+	Path "models/rsqas"
+	Model 0 "holo_wide.md3"
+	Skin 0 "RQPSK23"
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+// a sheet whose picture a shader draws from numbers written every tic (poster.zs LivePage): A the radio's oscilloscope and meter
+Model RSQAS_LiveSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK24"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+// sheets of painted words (poster.zs Text): A B the two cards' tapes, C D their counts
+Model RSQAS_TextSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK25"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_TextSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK26"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_TextSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK27"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+Model RSQAS_TextSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK28"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 D 0 0
+}
+// E F the middle card; RSQAS_SignSheet A B C the lane boards: the head's, the left one, the right one
+Model RSQAS_TextSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK29"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 E 0 0
+}
+Model RSQAS_TextSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK30"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 F 0 0
+}
+Model RSQAS_SignSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK31"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 A 0 0
+}
+Model RSQAS_SignSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK32"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 B 0 0
+}
+Model RSQAS_SignSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK33"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 C 0 0
+}
+// J the route map board's name, seed and ways
+Model RSQAS_TextSheet
+{
+	Path "models/rsqas"
+	Model 0 "sheet.md3"
+	Skin 0 "RQPSK34"
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	DONTCULLBACKFACES
+	FrameIndex BAL1 J 0 0
+}

@@ -18,6 +18,7 @@ class RSQAS_RouteMap play
 	const BOARD_H = 86.0;
 	const MIDZ = 40.25;         // the first poster's middle, over the board's foot
 	const REACHZ = 0.6;         // a hand this near a poster's edge is on it
+	const DECODOTS = 8.0;           // dots of the board's own page to a map unit
 	// how far before the sheet each layer stands. (A model must stand well before the picture it is drawn on: the engine draws a sprite as if it stood a
 	// little nearer than it does)
 	const T_WAY = 2.1; const T_BACK = 2.3; const T_INK = 4.5; const T_FRAME = 4.8; const T_BEAST = 5.0; const T_SHADE = 5.5;
@@ -27,6 +28,7 @@ class RSQAS_RouteMap play
 	bool done;
 	int from[15], to[15];       // each poster's pieces in `bits`, its frame first
 	int cell[15];               // and its canvas, -1 none
+	int pairOf[15];             // its pair of colors where its frame and sunburst are one picture (handboard.zs Show gives it the white frame), -1 where they are two
 	RSQAS_MapData data[15];     // and its map as read (for its hologram)
 
 	static double TileX(int r, int c)
@@ -57,13 +59,26 @@ class RSQAS_RouteMap play
 		p.mid = foot; p.near = d; p.right = (-d.y, d.x); p.facing = atan2(d.y, d.x); p.size = 1; p.eye = 0;
 		p.stretch = level.pixelstretch;
 		m.page = p; m.prev = prev;
-		for (int i = 0; i < 15; i++) m.cell[i] = -1;
+		for (int i = 0; i < 15; i++) { m.cell[i] = -1; m.pairOf[i] = -1; }
 		let ink = RSQAS_PosterInk.Get();
 		if (ink) ink.GiveAll();
 		m.bits.Push(p.Flat("graphics/rsqas/RQTBOARD.png", -BOARD_W * 0.5, BOARD_H, 0, BOARD_W, BOARD_H));
 		String seed = String.Format("SEED %06d", run.seed);
-		p.Text("ROUTE MAP", "A", 0.25, -91, BOARD_H - 2.6, 1.0, m.bits);
-		p.Text(seed, "A", 0.25, 91 - seed.Length() * 16 * 0.25, BOARD_H - 2.6, 1.0, m.bits);
+		// ITS NAME, ITS SEED AND THE WAYS ARE ONE SHEET (owner 2026-12-26: "these ones", of what the first painting had left): they were 38 pictures. Painted eight dots
+		// to a map unit, so a letter's dot is two; the sheet is 256 by 80, its top the board's. A way was a line of light laid on the board: here it is the color the
+		// two made together. Without the painter they are pieces, as they were
+		RSQAS_InkPage deco = ink ? ink.Text(9, 2048) : null;
+		if (deco)
+		{
+			String nm = "ROUTE MAP";
+			for (int i = 0; i < nm.Length(); i++) deco.Sign(nm.ByteAt(i), (128 - 91 + i * 4) * DECODOTS, 2.6 * DECODOTS, 2, 0xFFB030);
+			for (int i = 0; i < seed.Length(); i++) deco.Sign(seed.ByteAt(i), (128 + 91 - (seed.Length() - i) * 4) * DECODOTS, 2.6 * DECODOTS, 2, 0xFFB030);
+		}
+		else
+		{
+			p.Text("ROUTE MAP", "A", 0.25, -91, BOARD_H - 2.6, 1.0, m.bits);
+			p.Text(seed, "A", 0.25, 91 - seed.Length() * 16 * 0.25, BOARD_H - 2.6, 1.0, m.bits);
+		}
 		// the ways between the places, from side to side; the posters stand before them
 		for (int r = 0; r + 1 < RSQAS_Run.ROWS; r++)
 			for (int c = 0; c <= r; c++)
@@ -72,9 +87,16 @@ class RSQAS_RouteMap play
 					bool took = run.Took(r, c) && run.Took(r + 1, c + s);
 					bool offer = r + 1 == run.row && c == prev;
 					bool can = Open(run.row, prev, r + 1, c + s) && (r >= run.row ? Open(run.row, prev, r, c) : offer);
-					let g = p.Stroke(took ? 5 : offer ? 3 : 6, TileX(r, c) + TILE_W * 0.4, TileZ(r, c) + TILE_H * 0.5, TileX(r + 1, c + s) - TILE_W * 0.4, TileZ(r + 1, c + s) + TILE_H * 0.5, T_WAY, took || offer ? 0.9 : can ? 0.5 : 0.25);
+					double x0 = TileX(r, c) + TILE_W * 0.4, z0 = TileZ(r, c) + TILE_H * 0.5, x1 = TileX(r + 1, c + s) - TILE_W * 0.4, z1 = TileZ(r + 1, c + s) + TILE_H * 0.5, w = took || offer ? 0.9 : can ? 0.5 : 0.25;
+					if (deco) { deco.Thick((x0 + 128) * DECODOTS, (BOARD_H - z0) * DECODOTS, (x1 + 128) * DECODOTS, (BOARD_H - z1) * DECODOTS, w * DECODOTS, w * DECODOTS, took ? 0x3EC2DD : offer ? 0xFFE85F : 0x265669); continue; }
+					let g = p.Stroke(took ? 5 : offer ? 3 : 6, x0, z0, x1, z1, T_WAY, w);
 					if (g) m.bits.Push(g);
 				}
+		if (deco)
+		{
+			let g = p.Sheet("RSQAS_TextSheet", 9, (-128, BOARD_H - 80, T_WAY), (128, BOARD_H - 80, T_WAY), (0, 1, 0), 80 * p.stretch);
+			if (g) m.bits.Push(g);
+		}
 		return m;
 	}
 
@@ -91,18 +113,27 @@ class RSQAS_RouteMap play
 		bool took = r < run.row && run.Took(r, c), offer = r == run.row && Open(run.row, prev, r, c), can = Open(run.row, prev, r, c);
 		double x = TileX(r, c), z = TileZ(r, c), left = x - TILE_W * 0.5, top = z + TILE_H;
 		from[i] = to[i] = bits.Size();
-		let g = page.Flat(String.Format("graphics/rsqas/poster/RQPSF%s.png", took ? "C" : offer ? "G" : "D"), left, top, T_FRAME, TILE_W, TILE_H);
+		String m = run.maps[i], fr = took ? "C" : offer ? "G" : "D";
+		bool there = LevelInfo.MapExists(m);
+		let li = LevelInfo.FindLevelInfo(m);
+		String name = li ? li.LookupLevelName() : m;
+		int pair = RSQAS_Poster.Hash(m .. name) % RSQAS_InkFont.PAIRS;
+		// its sunburst and its frame are one picture (TEXTURES.poster RQPM<pair><frame>; owner 2026-12-26: "these ones"): one piece where they were two. The frame is
+		// a thin edge, so it loses nothing by standing behind the ink. Where that picture is not to be had, the two pieces, as before
+		Actor g = there ? page.Flat(String.Format("RQPM%02d%s", pair, fr), left, top, T_BACK, TILE_W, TILE_H) : null;
+		bool one = g != null;
+		pairOf[i] = one ? pair : -1;
+		if (!g) g = page.Flat(String.Format("graphics/rsqas/poster/RQPSF%s.png", fr), left, top, T_FRAME, TILE_W, TILE_H);
 		if (!g) return;
 		bits.Push(g);
 		to[i] = bits.Size();
-		String m = run.maps[i];
-		if (!LevelInfo.MapExists(m)) return;
-		let li = LevelInfo.FindLevelInfo(m);
-		String name = li ? li.LookupLevelName() : m;
+		if (!there) return;
 		let d = RSQAS_MapData.Read(m, skill);
-		int pair = RSQAS_Poster.Hash(m .. name) % RSQAS_InkFont.PAIRS;
-		g = page.Flat(String.Format("graphics/rsqas/poster/RQPSB%02d.png", pair), left, top, T_BACK, TILE_W, TILE_H);
-		if (g) bits.Push(g);
+		if (!one)
+		{
+			g = page.Flat(String.Format("graphics/rsqas/poster/RQPSB%02d.png", pair), left, top, T_BACK, TILE_W, TILE_H);
+			if (g) bits.Push(g);
+		}
 		// what is written and drawn on it
 		let ink = RSQAS_PosterInk.Get();
 		cell[i] = ink ? ink.Take() : -1;

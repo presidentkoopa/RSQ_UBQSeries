@@ -18,3 +18,25 @@ canvastexture RQPSC15 256 368
 canvastexture RQPSC16 256 368
 canvastexture RQPSC17 256 368
 canvastexture RQPSC18 256 368
+// the drawings on the break room's two cards (roomart.zs Painted)
+canvastexture RQPSC19 1024 640
+canvastexture RQPSC20 1024 640
+// the holograms (hologram.zs)
+canvastexture RQPSC21 1024 640
+canvastexture RQPSC22 1024 640
+canvastexture RQPSC23 1024 640
+// numbers for a shader, written every tic (poster.zs LivePage): 0 the radio (radio.zs Wave, shaders/rsqas/radio.fp)
+canvastexture RQPSC24 1024 640
+// words painted once (poster.zs Text): the two cards' tapes, then the two cards' three counts (roomart.zs)
+canvastexture RQPSC25 1024 640
+canvastexture RQPSC26 1024 640
+canvastexture RQPSC27 1024 640
+canvastexture RQPSC28 1024 640
+// more painted words (poster.zs Text): the middle card (roomart.zs PaintedMiddle), then the three lane boards (handler.zs Paints)
+canvastexture RQPSC29 1024 640
+canvastexture RQPSC30 1024 640
+canvastexture RQPSC31 1024 640
+canvastexture RQPSC32 1024 640
+canvastexture RQPSC33 1024 640
+// the route map board's name, seed and ways (routemap.zs Stand): eight dots to a map unit
+canvastexture RQPSC34 2048 640

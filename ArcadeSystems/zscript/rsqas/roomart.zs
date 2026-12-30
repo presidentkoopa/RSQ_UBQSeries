@@ -281,7 +281,18 @@ class RSQAS_RoomArt : RSQAS_Tally
 	void Fresh()
 	{
 		reveal.Clear(); marks.Clear(); glyphs.Clear(); wG.Clear(); wX.Clear(); wZ.Clear(); wOx.Clear(); wSpan.Clear(); wDir.Clear();
-		want = false; placed = false; phase = 0; up = false; tries = 0; rested = false; hands = null; dataL = dataR = null; holoL = holoR = null;
+		want = false; placed = false; phase = 0; up = false; gone1 = false; tries = 0; rested = false; hands = null; dataL = dataR = null; holoL = holoR = null;
+	}
+
+	// RENDER-X3 (code read 2026-12-24): from the lounge a wall is before the cards, and all their pieces were drawn behind it
+	bool gone1;
+	void Far()
+	{
+		let mo = players[consoleplayer].mo;
+		bool f = !multiplayer && mo && mo.pos.x > 1180;
+		if (f == gone1) return;
+		gone1 = f;
+		for (int i = 0; i < glyphs.Size(); i++) if (glyphs[i]) glyphs[i].RenderRequired = f ? 1 << 30 : 0;          // (not bInvisible: the tapes and Sink() own that)
 	}
 
 	void RunWords()
@@ -299,14 +310,20 @@ class RSQAS_RoomArt : RSQAS_Tally
 	}
 
 	// THE MAP, as lines on the card (fallmap.zs RSQAS_Plan), coming in one after another
-	void Drawing(RSQAS_MapData d, int colour, double top)
+	void Drawing(RSQAS_MapData d, int lane, double top)
 	{
 		let page = new("RSQAS_Page");
 		page.mid = (origin, eyeZ); page.right = right; page.near = (0, -1); page.facing = faceAngle; page.size = fit; page.eye = 0; page.stretch = level.pixelstretch;
 		double wide = GW * CELL, high = GH * CELL;
 		int before = glyphs.Size();
-		RSQAS_Plan.Draw(page, d, colour, 0, top - high * 0.5, 0.3, wide, high, 1.7, 170, glyphs);
-		for (int i = before; i < glyphs.Size(); i++) { glyphs[i].bInvisible = true; reveal.Push(glyphs[i]); }
+		// one picture (poster.zs Card, RENDER-1 of the code read 2026-12-24); without its painter the lines are pieces, as they were
+		let ink = RSQAS_PosterInk.Get();
+		if (ink) Painted(ink.Card(lane), page, d, lane, top - high * 0.5, wide, high);
+		else
+		{
+			RSQAS_Plan.Draw(page, d, lane == 0 ? 7 : 8, 0, top - high * 0.5, 0.3, wide, high, LINEW, 170, glyphs);
+			for (int i = before; i < glyphs.Size(); i++) { glyphs[i].bInvisible = true; reveal.Push(glyphs[i]); }
+		}
 		double k = min(wide / max(1, d.maxx - d.minx), high / max(1, d.maxy - d.miny)) / CELL;
 		double ox = (GW - (d.maxx - d.minx) * k) * 0.5, oy = (GH - (d.maxy - d.miny) * k) * 0.5;
 		double left = -wide * 0.5;
@@ -324,6 +341,25 @@ class RSQAS_RoomArt : RSQAS_Tally
 		}
 		origin = keep;
 	}
+	const LINEW = 1.7;          // a line's width on the card
+	const RIM = 4.0;            // the sheet is so much larger than the drawing on every side: its top and foot rows never show
+	const COMES = 28;           // tics the drawing comes in over
+	// the drawing painted on its sheet: the same lines, in the same colors (graphics/rsqas/RQHLN, RQHLO)
+	void Painted(RSQAS_InkPage ink, RSQAS_Page page, RSQAS_MapData d, int lane, double midz, double wide, double high)
+	{
+		let h = new("RSQAS_Plan");
+		h.k = min(wide / max(1, d.maxx - d.minx), high / max(1, d.maxy - d.miny));
+		h.midx = (d.minx + d.maxx) * 0.5; h.midy = (d.miny + d.maxy) * 0.5;
+		h.kz = 0.001;
+		h.Simplify(d, 170);
+		double w = wide + RIM * 2, t = high + RIM * 2, dx = ink.iw / w, dz = ink.ih / t;
+		for (int i = 0; i < h.ax.Size(); i++)
+			ink.Thick((w * 0.5 + (h.ax[i] - h.midx) * h.k) * dx, (t * 0.5 - (h.ay[i] - h.midy) * h.k) * dz, (w * 0.5 + (h.bx[i] - h.midx) * h.k) * dx, (t * 0.5 - (h.by[i] - h.midy) * h.k) * dz,
+				LINEW * dx, LINEW / page.stretch * dz, lane == 0 ? 0x38FF7C : 0xFF682C);
+		ink.over = COMES;
+		let g = page.Sheet("RSQAS_PosterSheet", RSQAS_PosterInk.CELLS + lane, (-w * 0.5, midz - t * 0.5, 0.3), (w * 0.5, midz - t * 0.5, 0.3), (0, 1, 0), t * page.stretch);
+		if (g) glyphs.Push(g);
+	}
 	Array<Actor> marks;         // shown when the drawing is whole
 	RSQAS_MapData dataL, dataR; // the two maps as read, for their holograms
 	RSQAS_Hologram holoL, holoR;
@@ -338,7 +374,7 @@ class RSQAS_RoomArt : RSQAS_Tally
 		for (int i = 0; i < glyphs.Size(); i++)
 		{
 			let g = glyphs[i];
-			if (!g || abs(g.pos.x) > 206 || g.pos.y < 244 || g.pos.y > 256) continue;
+			if (!g || abs(g.pos.x) > 240 || g.pos.y < 244 || g.pos.y > 256) continue;         // (240: a sheet of painted counts begins wider than its card)
 			g.SetOrigin(g.pos - (0, 0, z - sunk), false);
 			if (z >= 207) g.bInvisible = true;
 		}
@@ -373,23 +409,69 @@ class RSQAS_RoomArt : RSQAS_Tally
 		Slab("textures/rsqas/RQAC10.png", -118, 140, 236, 270, 64, 16);       // its black sheet
 		origin = (x, 249);
 		tapeSpan = 0;
-		Tape(136, who != "" ? String.Format("%s   BY %s   ", name, who) : String.Format("%s   %s   ", name, m), lane == 0 ? -1 : 1);
+		// (owner 2026-12-26, of the count of the room: "Build it".) The tape's words and the three counts are painted, one sheet each (PaintedTape, PaintedRows): they
+		// were some sixty to a hundred pictures a card, the tape's moved every tic. Without the painter they are pieces, as they were
+		let ink = RSQAS_PosterInk.Get();
+		let page = new("RSQAS_Page");
+		page.mid = (origin, eyeZ); page.right = right; page.near = (0, -1); page.facing = faceAngle; page.size = fit; page.eye = 0; page.stretch = level.pixelstretch;
+		String words = who != "" ? String.Format("%s   BY %s   ", name, who) : String.Format("%s   %s   ", name, m);
+		if (ink) PaintedTape(ink.Text(lane), page, lane, 136, words, lane == 0 ? -1 : 1); else Tape(136, words, lane == 0 ? -1 : 1);
 		// this card's words keep this card's place as they run (RunWords)
 		for (int i = 0; i < tapeG.Size(); i++) { wG.Push(tapeG[i]); wX.Push(tapeX[i]); wZ.Push(tapeZ[i]); wDir.Push(tapeDir[i]); wOx.Push(x); wSpan.Push(tapeSpan); }
 		tapeG.Clear(); tapeX.Clear(); tapeZ.Clear(); tapeDir.Clear();
-		if (d.ok) Drawing(d, lane == 0 ? 7 : 8, 116);
+		if (d.ok) Drawing(d, lane, 116);
 		Row(name, "G", 0.42, -15);
 		if (d.ok)
 		{
-			Row(String.Format("MONSTERS %5d", d.monsters), "A", 0.62, -34);
-			Row(String.Format("ITEMS    %5d", d.items), "A", 0.62, -48);
-			Row(String.Format("SECRETS  %5d", d.secrets), "A", 0.62, -62);
+			if (ink) PaintedRows(ink.Text(2 + lane), page, lane, String.Format("MONSTERS %5d", d.monsters), String.Format("ITEMS    %5d", d.items), String.Format("SECRETS  %5d", d.secrets));
+			else
+			{
+				Row(String.Format("MONSTERS %5d", d.monsters), "A", 0.62, -34);
+				Row(String.Format("ITEMS    %5d", d.items), "A", 0.62, -48);
+				Row(String.Format("SECRETS  %5d", d.secrets), "A", 0.62, -62);
+			}
 			// beside each count, one of Doom's own: an imp's head height of monster, a medikit, and a mark for the unknown
 			Icon(RSQAS_Game.Which() ? TexMan.GetName(RSQAS_Toy.ItemPic("ZombieMan")) : "TROOA1", -84, -45, 13);
 			Icon(RSQAS_Game.Which() ? "PTN2A0" : "MEDIA0", -84, -58, 9);
 			Slab("graphics/rsqas/RQCM063.png", -90, -62, 12, 12, 32, 32);
 		}
 		else Row(m, "A", 0.62, -34);
+	}
+
+	// THE TAPE, ITS WORDS PAINTED: the same band and edges (stagecard.zs Tape); the words once, a letter in every 16 dots, 64 to a line from row 16 down, in the tape
+	// letters' own yellow. shaders/rsqas/tape.fp runs them along the sheet at the tape's own pace and gives each letter its dark edge
+	void PaintedTape(RSQAS_InkPage ink, RSQAS_Page page, int lane, double top, String words, int dir)
+	{
+		Slab("graphics/rsqas/RQCHAZ.png", -TAPE_W, top, TAPE_W * 2, 2.2, 256, 8);
+		Slab("textures/rsqas/RQAC02.png", -TAPE_W, top - 2.2, TAPE_W * 2, 9.6, 64, 16);
+		Slab("graphics/rsqas/RQCHAZ.png", -TAPE_W, top - 11.8, TAPE_W * 2, 2.2, 256, 8);
+		words = words.MakeUpper();
+		int n = min(int(words.Length()), 2048);
+		for (int i = 0; i < n; i++) ink.Sign(words.ByteAt(i), (i % 64) * 16, 16 + (i / 64) * 16, 1, 0xFFE840);
+		ink.top.Push(RSQAS_InkPage.Nibs(n >> 8, (n >> 4) & 15, n & 15));
+		ink.top.Push(RSQAS_InkPage.Nibs(dir > 0 ? 15 : 0, 0, 0));
+		double foot = top - 3.6 - 16 * TAPE_S;
+		let g = page.Sheet("RSQAS_TextSheet", lane, (-TAPE_W, foot, 1.2), (TAPE_W, foot, 1.2), (0, 1, 0), 16 * TAPE_S * page.stretch);
+		if (g) glyphs.Push(g);
+	}
+	// THE THREE COUNTS, PAINTED, in the small letters' amber: two dots of the page to a dot of a letter, so the sheet is 1024 / ROWDOTS wide and 640 / ROWDOTS high,
+	// the counts at its foot. (The figures no longer race before they stand: they come in with the rest.)
+	const ROWDOTS = 3.2258;     // dots of the page to one of the card's units: 2 / 0.62, the size the counts were
+	const ROWFOOT = -78.0;      // the sheet's foot on the card
+	void PaintedRows(RSQAS_InkPage ink, RSQAS_Page page, int lane, String r0, String r1, String r2)
+	{
+		double wide = 1024 / ROWDOTS, tall = 640 / ROWDOTS;
+		for (int k = 0; k < 3; k++)
+		{
+			String s = k == 0 ? r0 : k == 1 ? r1 : r2;
+			s = s.MakeUpper();
+			int n = s.Length();
+			double y = (ROWFOOT + tall - (-34 - 14 * k)) * ROWDOTS;
+			for (int i = 0; i < n; i++) ink.Sign(s.ByteAt(i), 512 - n * 16 + i * 32, y, 2, 0xFFB030);
+		}
+		ink.over = COMES;
+		let g = page.Sheet("RSQAS_TextSheet", 2 + lane, (-wide * 0.5, ROWFOOT, 0.35), (wide * 0.5, ROWFOOT, 0.35), (0, 1, 0), tall * page.stretch);
+		if (g) glyphs.Push(g);
 	}
 
 	static int SkillBit()
@@ -406,6 +488,9 @@ class RSQAS_RoomArt : RSQAS_Tally
 		eyeZ = 112;
 		Slab("textures/rsqas/RQAC10.png", -68, 140, 136, 270, 64, 16);
 		origin = (0, 249);
+		// (owner 2026-12-26: "these ones", of what the first painting had left.) STAGE, the fifteen places and the seed are painted: two sheets, where they were 31 pictures
+		let ink = RSQAS_PosterInk.Get();
+		if (ink) { PaintedMiddle(ink, run, prev); Row(run.Stages(), "G", 0.8, 116); return; }
 		Row("STAGE", "A", 0.7, 132);
 		Row(run.Stages(), "G", 0.8, 116);
 		for (int r = 0; r < RSQAS_Run.ROWS; r++)
@@ -417,6 +502,37 @@ class RSQAS_RoomArt : RSQAS_Tally
 				Slab(tex, (c - r * 0.5) * 18 - w * 0.5, 8 + r * 16 + w * 0.5, w, w, 64, 16);
 			}
 		Row(String.Format("SEED %06d", run.seed), "W", 0.42, -74);
+	}
+
+	// THE MIDDLE CARD, PAINTED. Its two sizes of letter do not go into one page: a letter's dot must be a whole number of the page's. So STAGE and the places
+	// have one page, 5 dots across and 2 up to a dot of STAGE (the page's dots need not be square on the wall), and the seed another, 2 by 2. Shown by words.fp.
+	const MIDDOTSX = 7.142857; const MIDDOTSZ = 2.857143;        // dots of the page to one of the card's units: 5 / 0.7 across, 2 / 0.7 up
+	const MIDTOP = 140.0;                                // the first sheet's top on the card
+	const SEEDDOTS = 4.761905; const SEEDFOOT = -86.0;   // 2 / 0.42; the second sheet's foot
+	void PaintedMiddle(RSQAS_PosterInk ink, RSQAS_Run run, int prev)
+	{
+		let page = new("RSQAS_Page");
+		page.mid = (origin, eyeZ); page.right = right; page.near = (0, -1); page.facing = faceAngle; page.size = fit; page.eye = 0; page.stretch = level.pixelstretch;
+		let p = ink.Text(4);
+		double wide = 1024 / MIDDOTSX, tall = 640 / MIDDOTSZ;
+		String s = "STAGE";
+		for (int i = 0; i < 5; i++) p.Sign(s.ByteAt(i), 512 - 200 + i * 80, (MIDTOP - 132) * MIDDOTSZ, 5, 0xFFB030, 2);
+		for (int r = 0; r < RSQAS_Run.ROWS; r++)
+			for (int c = 0; c <= r; c++)
+			{
+				bool offer = r == run.row && (run.row == 0 || c == prev || c == prev + 1);
+				double w = offer ? 12 : 8;
+				p.Box((wide * 0.5 + (c - r * 0.5) * 18 - w * 0.5) * MIDDOTSX, (MIDTOP - (8 + r * 16 + w * 0.5)) * MIDDOTSZ, w * MIDDOTSX, w * MIDDOTSZ, offer ? 0xFFFFFF : run.Took(r, c) ? 0xFFD040 : 0x542228);
+			}
+		let g = page.Sheet("RSQAS_TextSheet", 4, (-wide * 0.5, MIDTOP - tall, 0.3), (wide * 0.5, MIDTOP - tall, 0.3), (0, 1, 0), tall * page.stretch);
+		if (g) glyphs.Push(g);
+		let q = ink.Text(5);
+		wide = 1024 / SEEDDOTS; tall = 640 / SEEDDOTS;
+		s = String.Format("SEED %06d", run.seed);
+		int n = s.Length();
+		for (int i = 0; i < n; i++) q.Sign(s.ByteAt(i), 512 - n * 16 + i * 32, (SEEDFOOT + tall + 74) * SEEDDOTS, 2, 0xFFFFFF);
+		g = page.Sheet("RSQAS_TextSheet", 5, (-wide * 0.5, SEEDFOOT, 0.3), (wide * 0.5, SEEDFOOT, 0.3), (0, 1, 0), tall * page.stretch);
+		if (g) glyphs.Push(g);
 	}
 
 	override void WorldTick()
@@ -447,19 +563,20 @@ class RSQAS_RoomArt : RSQAS_Tally
 		// the tapes of both cards run (their words keep their own card's place: RunTapes moves them along `right` from
 		// `origin`, so each card's words are moved by where they were put)
 		for (int n = 0; n < 12 && reveal.Size() > 0; n++) { if (reveal[0]) reveal[0].bInvisible = false; reveal.Delete(0); }
-		if (reveal.Size() == 0 && marks.Size() > 0) { for (int i = 0; i < marks.Size(); i++) if (marks[i]) marks[i].bInvisible = false; marks.Clear(); }
+		if (reveal.Size() == 0 && clock > COMES + 2 && marks.Size() > 0) { for (int i = 0; i < marks.Size(); i++) if (marks[i]) marks[i].bInvisible = false; marks.Clear(); }
 		if (!rested && clock > 120 && reveal.Size() == 0 && digG.Size() == 0)
 		{
 			// all but the tapes' running words now stands still for good (hologram.zs Rest)
 			rested = true;
 			for (int i = 0; i < glyphs.Size(); i++) if (glyphs[i] && wG.Find(glyphs[i]) == wG.Size()) RSQAS_Hologram.Rest(glyphs[i]);
 		}
-		RunWords();
+		Far();
+		if (!gone1) RunWords();
 		Figures();
 		// the holograms are worked out one after the other, so a big map does not hold up one tic for both
 		if (clock == 2 && dataL)
-			holoL = oneMap ? RSQAS_Hologram.Build(dataL, (0, 96), 344, 208, "Y", 460) : RSQAS_Hologram.Build(dataL, (-94, 96), 172, 208, "G", 300);
-		if (clock == 4 && dataR && !oneMap) holoR = RSQAS_Hologram.Build(dataR, (94, 96), 172, 208, "R", 300);
+			holoL = oneMap ? RSQAS_Hologram.Build(dataL, (0, 96), 344, 208, "Y", 0) : RSQAS_Hologram.Build(dataL, (-94, 96), 172, 208, "G", 0);
+		if (clock == 4 && dataR && !oneMap) holoR = RSQAS_Hologram.Build(dataR, (94, 96), 172, 208, "R", 1);
 		if (clock == 6 && !multiplayer && !hands)
 		{
 			let h = RSQAS_Handler(EventHandler.Find("RSQAS_Handler"));

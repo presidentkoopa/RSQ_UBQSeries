@@ -137,7 +137,13 @@ class RSQAS_HandBoard play
 		words.Clear();
 		// the one shown has the white frame
 		if (at >= 0 && Head(at)) Head(at).picnum = frame;
-		if (tile >= 0 && Head(tile)) { frame = Head(tile).picnum; Head(tile).picnum = TexMan.CheckForTexture("graphics/rsqas/poster/RQPSFW.png", TexMan.Type_Any); }
+		if (tile >= 0 && Head(tile))
+		{
+			frame = Head(tile).picnum;
+			// (where the frame and the sunburst are one picture, routemap.zs Put, it is that pair's with the white frame)
+			TextureID white = TexMan.CheckForTexture(bd.pairOf[tile] >= 0 ? String.Format("RQPM%02dW", bd.pairOf[tile]) : "graphics/rsqas/poster/RQPSFW.png", TexMan.Type_Any);
+			if (white.IsValid()) Head(tile).picnum = white;
+		}
 		at = tile;
 		if (art.holoL) art.holoL.Away(tile >= 0);
 		if (art.holoR) art.holoR.Away(tile >= 0);
@@ -145,7 +151,7 @@ class RSQAS_HandBoard play
 		let d = bd.data[tile];
 		int r = 0;
 		while (RSQAS_Run.Index(r + 1, 0) <= tile) r++;
-		big = RSQAS_Hologram.Build(d, (0, 96), 344, 208, h.run.row > r && h.run.Took(r, tile - RSQAS_Run.Index(r, 0)) ? "Y" : "C", 460);
+		big = RSQAS_Hologram.Build(d, (0, 96), 344, 208, h.run.row > r && h.run.Took(r, tile - RSQAS_Run.Index(r, 0)) ? "Y" : "C", 2);
 		String m = h.run.maps[tile];
 		let li = LevelInfo.FindLevelInfo(m);
 		String name = li ? li.LookupLevelName() : m;

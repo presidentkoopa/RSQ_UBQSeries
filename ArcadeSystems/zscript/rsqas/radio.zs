@@ -132,8 +132,10 @@ class RSQAS_Radio : EventHandler
 		face = (-1, 0);
 		page.mid = (X, Y, FOOT); page.near = face; page.right = (-face.y, face.x); page.facing = atan2(face.y, face.x); page.size = SIZE; page.eye = 0; page.stretch = level.pixelstretch;
 		Put("RQRDP", -30, -30, 0, 1800, 1160);
-		for (int i = 0; i < BARS; i++) bar.Push(Put("RQRDW", 90 + i * 12, 160, 14, 12.4, 6));
-		for (int i = 0; i < COLS; i++) col.Push(Put("RQRDM00", 345 + i * 24, 909, 10, 18, 120));
+		// THE OSCILLOSCOPE AND THE METER ARE ONE SHEET (owner 2026-12-26, of the count of the room: "Build it"): they were 130 pieces of line and 44 columns, each its own
+		// picture moved or changed every tic. shaders/rsqas/radio.fp draws both from the numbers Wave() sends; the sheet is the panel's 80..1660 by 40..1040
+		let dial = page.Sheet("RSQAS_LiveSheet", 0, (80 - 870, 60 / page.stretch, 12), (1660 - 870, 60 / page.stretch, 12), (0, 1, 0), 1000);
+		if (dial) all.Push(dial);
 		needle = Put("RQRDN", 0, 55, 20, 40, 210);
 		vknob = Put("RQRDK00", VX - 88, KY - 88, 14, 176, 176);
 		knob = Put("RQRDK00", TX - 88, KY - 88, 14, 176, 176);
@@ -253,33 +255,38 @@ class RSQAS_Radio : EventHandler
 	}
 
 	// how loud our own song was q tics into it, 0..1 (a script cannot hear: tools/arcade/radio_art.py measured the song beforehand)
-	double Volume(int q) { int n = loud.Length(); return q < 0 || n < 9 ? 0 : (loud.ByteAt((q / 3) % n) - 48) / 9.0; }
+	int LoudAt(int q) { int n = loud.Length(); return q < 0 || n < 9 ? 0 : clamp(loud.ByteAt((q / 3) % n) - 48, 0, 9); }
+	double Volume(int q) { return LoudAt(q) / 9.0; }
 	// the halls' light goes with the song (halls.zs): `late` tics behind it, and softened so that nothing flashes. Under 0: not our song
 	double Beat(int late) { if (!page || !ours) return -1; int q = level.maptime - songAt - late; return (Volume(q) + Volume(q - 3) * 2 + Volume(q - 6) * 2 + Volume(q - 9)) / 6; }
 
-	static Actor Show(Actor a, String n) { if (a) { let x = TexMan.CheckForTexture("graphics/rsqas/radio/" .. n .. ".png", TexMan.Type_Any); if (x.IsValid()) a.picnum = x; } return a; }
-	void Wave()                                 // the oscilloscope on the dial, one bright line; and the meter below
+	// the meter's eleven pictures and the knobs' twenty four, found once: they were looked for by name some 25 times a tic
+	transient TextureID meterPic[11], knobPic[24]; transient bool picsHad;
+	void Pics()
 	{
-		int t = level.maptime - songAt; double y0;
-		for (int i = 0; i <= BARS; i++)
-		{
-			double a, m = i - BARS * 0.5, wide = 0.35 + 0.65 * cos(m * 180 / BARS);
-			if (ours) a = 0.08 + 0.92 * Volume(t - int(abs(m)) / 12 * 3);                    // our own song: as loud as it is
-			else a = 0.45 + 0.20 * sin(t * 13.0) + 0.15 * sin(t * 5.1 + 40);                 // another's cannot be known: only a wave
-			double y = 72 * a * wide * (0.62 * sin(i * 23.5 + t * 23) + 0.38 * sin(i * 50.5 - t * 37));
-			if (i && i <= bar.Size() && bar[i - 1])
-			{
-				double top = min(y, y0) - 3, h = abs(y - y0) + 6;
-				bar[i - 1].scale.y = h / page.stretch * SIZE / 16; bar[i - 1].SetOrigin(Spot(90 + (i - 1) * 12, 128 + top, 14), true);
-			}
-			y0 = y;
-		}
-		if (level.maptime % 2) for (int i = 0; i < col.Size(); i++)
-		{
-			double v = ours ? Volume(t - (i % 5)) : 0.60 + 0.25 * sin(t * 13.0) * sin(t * 3.1);
-			v *= 0.62 + 0.24 * sin(i * 47.0 + t * 9) + 0.20 * sin(i * 13.0 - t * 5);
-			Show(col[i], String.Format("RQRDM%02d", clamp(int(v * 11), 1, 10)));
-		}
+		if (picsHad) return;
+		picsHad = true;
+		for (int i = 0; i < 11; i++) meterPic[i] = TexMan.CheckForTexture(String.Format("graphics/rsqas/radio/RQRDM%02d.png", i), TexMan.Type_Any);
+		for (int i = 0; i < 24; i++) knobPic[i] = TexMan.CheckForTexture(String.Format("graphics/rsqas/radio/RQRDK%02d.png", i), TexMan.Type_Any);
+	}
+	static void Wears(Actor a, TextureID x) { if (a && x.IsValid()) a.picnum = x; }
+	// the oscilloscope on the dial, one bright line, and the meter below: the numbers radio.fp draws them from (it has the two sums this function had)
+	int meterAt;
+	void Wave()
+	{
+		let ink = RSQAS_PosterInk.Get();
+		if (!ink) return;
+		int t = level.maptime - songAt;
+		if (level.maptime % 2) meterAt = t;                 // the meter changes every other tic
+		let p = ink.LivePage(0);
+		int a = t % 3600, b = meterAt % 3600;               // (every wave in it comes round in 3600 tics)
+		p.top.Push(RSQAS_InkPage.Nibs(a >> 8, (a >> 4) & 15, a & 15));
+		p.top.Push(RSQAS_InkPage.Nibs(b >> 8, (b >> 4) & 15, b & 15));
+		// our own song: as loud as it is, from the middle of the line outward. Another's cannot be known: only a wave
+		p.top.Push(RSQAS_InkPage.Nibs(LoudAt(t), LoudAt(t - 3), LoudAt(t - 6)));
+		p.top.Push(RSQAS_InkPage.Nibs(LoudAt(t - 9), LoudAt(t - 12), LoudAt(t - 15)));
+		p.top.Push(RSQAS_InkPage.Nibs(LoudAt(meterAt), LoudAt(meterAt - 1), LoudAt(meterAt - 2)));
+		p.top.Push(RSQAS_InkPage.Nibs(LoudAt(meterAt - 3), LoudAt(meterAt - 4), ours ? 15 : 0));
 	}
 
 	override void WorldLoaded(WorldEvent e)
@@ -317,8 +324,10 @@ class RSQAS_Radio : EventHandler
 		// "when we load into our map it is always ours at first": also when a music mod starts its own there
 		if (!mine && (level.maptime < 175 || level.maptime % 35 == 0) && !(musplaying.name.Left(11) ~== "music/RSQAS")) S_ChangeMusic("*", 0, true);
 		if (!page) return;
-		Wave();
 		let mo = players[consoleplayer].mo;
+		if (mo && mo.pos.x > X + 24) { held[0] = held[1] = 0; return; }          // LOUNGE-18 (code read 2026-12-24): he is behind the wall it hangs on. The song plays on
+		Pics();
+		Wave();
 		if (mo && mo.health > 0)
 		{
 			if (!mo.OverrideAttackPosDir) Eye(mo);
@@ -331,8 +340,8 @@ class RSQAS_Radio : EventHandler
 		}
 		needleX += (NeedleAt() - needleX) * 0.18;
 		if (needle) needle.SetOrigin(Spot(needleX - 20, 55, 20), true);
-		Show(knob, String.Format("RQRDK%02d", knobAt));
-		Show(vknob, String.Format("RQRDK%02d", (24 + int(round((vol - 0.5) * 18))) % 24));
+		Wears(knob, knobPic[knobAt]);
+		Wears(vknob, knobPic[(24 + int(round((vol - 0.5) * 18))) % 24]);
 	}
 
 	// ---- on a map: the station's song, and for its first seconds nobody else's (the music mods start their own as a map begins)

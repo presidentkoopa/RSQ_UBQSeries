@@ -7,12 +7,11 @@
 // card behind and above it (roomart.zs). Two maps on offer: two holograms, the left lane's green, the right one's
 // orange. The first stage has one map: it stands alone, large, in gold.
 //
-// HOW. Nothing can draw a line in the world in ZScript, so each wall is one upright sheet (a WALLSPRITE) stretched to the
-// wall's length and height, its picture a hot top edge, a dim foot and ends, and a breath of light between
-// (tools/arcade/gen_art.py holo_art: a few sizes of it, so an edge stays about as thick on a long wall as on a short
-// one). A map has thousands of lines and the room can afford a few hundred sheets, so the lines are first made simple:
-// their ends are pulled to a grid, doubles and specks dropped, and runs of walls in a line joined; the grid widens
-// until the count fits. A two-sided line is drawn only where the floor steps, as the step.
+// HOW (owner 2026-12-26: "modern maps are M A S S I V E", "Rebuild them"). Each wall was a sheet of its own, hundreds of them, each drawn by itself for each eye.
+// Now the walls and the lights of the monsters and items are painted once into one picture that keeps every wall's foot and top, and ONE model shows it, whatever the
+// size of the map: Walls() below, shaders/rsqas/holo.fp, tools/arcade/holo_model.py. The lines are first made simple: their ends are pulled to a grid as fine as the
+// picture, doubles and specks dropped, and runs of walls in a line joined. A two-sided line is drawn only where the floor steps, as the step.
+// (fallmap.zs, the continue screen's tilted map, still stands on sheets, and uses Simplify, Size and the arrays here.)
 // Nothing blinks; the camera is not touched; nothing here can be walked into.
 class RSQAS_HoloPiece : RSQAS_Glyph
 {
@@ -31,11 +30,14 @@ class RSQAS_HoloBeam : RSQAS_HoloPiece
 	Default { -WALLSPRITE }
 }
 
+class RSQAS_HoloSheets : RSQAS_HoloPiece { Default { -WALLSPRITE } }       // models/rsqas/holo_wide.md3, holo_half.md3: a frame for each page and size (MODELDEF.poster)
+
 class RSQAS_Hologram play
 {
 	const BASE_Z = -10.0;       // the lowest floor's height in the room
 	const PIT_Z = -40.0;        // the projector's (tools/arcade/mkroom.py PIT)
 	const GROW = 14;            // tics a wall takes to rise
+	const MOSTWALLS = 900;      // painted, so they cost nothing once they are there
 	const SWEEP = 40;           // tics from the first wall starting to the last one starting
 
 	// a wall, simplified: its ends (map units), its foot and its height (room units), the floors before and behind it
@@ -52,15 +54,19 @@ class RSQAS_Hologram play
 	String hue;
 	int age;
 	bool risen;
+	// THE QUIET ONE (owner 2026-12-25: "too much is going on and it needs to quiet down", "The holograms and that main room matter the most."): the holograms in the
+	// pit. Small steps are left out, a run of walls that bends a little or whose floor changes a little is one wall, and past MOSTWALLS of them the shortest inner
+	// steps go first and the outer walls stay. A third of the lights
+	bool quiet;
 	bool outline;               // only the map's outer walls, and never on a coarser grid: too many, and the shortest go (small plans)
 
 	Vector2 Place(double x, double y) { return (mid.x + (x - midx) * k, mid.y + (y - midy) * k); }
 	double FloorZ(double f) { return BASE_Z + (f - minFloor) * kz; }
 
-	static RSQAS_Hologram Build(RSQAS_MapData d, Vector2 mid, double wide, double deep, String hue, int most)
+	static RSQAS_Hologram Build(RSQAS_MapData d, Vector2 mid, double wide, double deep, String hue, int page)       // page: 0 the left one's picture, 1 the right one's, 2 the route map's
 	{
 		let h = new("RSQAS_Hologram");
-		h.mid = mid; h.hue = hue;
+		h.mid = mid; h.hue = hue; h.quiet = true;
 		h.midx = (d.minx + d.maxx) * 0.5; h.midy = (d.miny + d.maxy) * 0.5;
 		h.k = min(wide / max(1, d.maxx - d.minx), deep / max(1, d.maxy - d.miny));
 		// the floors' own heights are kept, drawn taller than they are so they read at this size, but never a tower
@@ -77,22 +83,23 @@ class RSQAS_Hologram play
 		if (lo > hi) lo = hi = 0;
 		h.minFloor = lo;
 		h.kz = min(h.k * 2.0, 34.0 / max(1.0, hi - lo));
-		h.Simplify(d, most);
-		h.Walls();
+		h.Simplify(d, MOSTWALLS);
+		h.Walls(page, wide, deep);
 		h.Things(d);
 		h.Projector(wide, deep);
-		Console.Printf("RSQAS hologram: %d lines drawn as %d walls, %d lights and marks", d.la.Size(), h.wall.Size(), h.later.Size());
+		Console.Printf("RSQAS hologram: %d lines painted as %d walls in %d strokes, %d marks", d.la.Size(), h.ax.Size(), h.ink ? h.ink.a.Size() : 0, h.later.Size());
 		return h;
 	}
 
 	// ---- the lines made simple
 	void Simplify(RSQAS_MapData d, int most)
 	{
-		double q = 0.8 / k;             // the grid: 0.8 of a room unit to start with
-		int minStep = 16;
+		double q = (quiet ? 0.4 : 0.8) / k;             // the grid: 0.8 of a room unit to start with, or as fine as the picture
+		int minStep = quiet ? 48 : 16;
+		double bend = quiet ? 0.86 : 0.97, footTo = quiet ? 3.0 : 0.6, tallTo = quiet ? 4.0 : 1.0;
 		for (int tries = 0; tries < 12; tries++)
 		{
-			Array<int> sa, sb, alive; Array<double> sf, st;
+			Array<int> sa, sb, alive, outer; Array<double> sf, st;
 			Array<int> vgx, vgy, deg, s1, s2;
 			Map<int, int> vid, seen;
 			vid.Clear(); seen.Clear();              // (a Map declared in a loop keeps what it held the time before)
@@ -125,7 +132,7 @@ class RSQAS_Hologram play
 				if (vid.CheckKey(k0)) v0 = vid.Get(k0); else { v0 = vgx.Size(); vid.Insert(k0, v0); vgx.Push(gx0); vgy.Push(gy0); deg.Push(0); s1.Push(-1); s2.Push(-1); }
 				if (vid.CheckKey(k1)) v1 = vid.Get(k1); else { v1 = vgx.Size(); vid.Insert(k1, v1); vgx.Push(gx1); vgy.Push(gy1); deg.Push(0); s1.Push(-1); s2.Push(-1); }
 				int n = sa.Size();
-				sa.Push(v0); sb.Push(v1); sf.Push(f); st.Push(t); alive.Push(1);
+				sa.Push(v0); sb.Push(v1); sf.Push(f); st.Push(t); alive.Push(1); outer.Push(fr < 0 || bk < 0 ? 1 : 0);
 				if (deg[v0] == 0) s1[v0] = n; else if (deg[v0] == 1) s2[v0] = n;
 				deg[v0]++;
 				if (deg[v1] == 0) s1[v1] = n; else if (deg[v1] == 1) s2[v1] = n;
@@ -137,17 +144,17 @@ class RSQAS_Hologram play
 			{
 				if (deg[v] != 2) continue;
 				int a = s1[v], b = s2[v];
-				if (a == b || abs(sf[a] - sf[b]) > 0.6 || abs(st[a] - st[b]) > 1.0) continue;
+				if (a == b || (quiet && outer[a] != outer[b]) || abs(sf[a] - sf[b]) > footTo || abs(st[a] - st[b]) > tallTo) continue;
 				int oa = sa[a] == v ? sb[a] : sa[a], ob = sa[b] == v ? sb[b] : sa[b];
 				if (oa == ob) continue;
 				double ux = vgx[v] - vgx[oa], uy = vgy[v] - vgy[oa], wx = vgx[ob] - vgx[v], wy = vgy[ob] - vgy[v];
 				double len = sqrt((ux * ux + uy * uy) * (wx * wx + wy * wy));
-				if (len <= 0 || (ux * wx + uy * wy) / len < 0.97) continue;
+				if (len <= 0 || (ux * wx + uy * wy) / len < bend) continue;
 				sa[a] = oa; sb[a] = ob; alive[b] = 0; count--;
 				if (s1[ob] == b) s1[ob] = a; else if (s2[ob] == b) s2[ob] = a;
 				deg[v] = 0;
 			}
-			if (count <= most || tries == 11 || outline)
+			if (count <= most || tries == 11 || outline || quiet)
 			{
 				double least = 0;           // the shortest wall kept
 				if (count > most)
@@ -157,7 +164,7 @@ class RSQAS_Hologram play
 					for (int i = 0; i < sa.Size(); i++)
 					{
 						double wx = vgx[sa[i]] - vgx[sb[i]], wy = vgy[sa[i]] - vgy[sb[i]];
-						ls.Push(alive[i] ? sqrt(wx * wx + wy * wy) : -1);
+						ls.Push(alive[i] ? sqrt(wx * wx + wy * wy) * (quiet && outer[i] ? 4 : 1) : -1);
 						hi = max(hi, ls[i]);
 					}
 					for (int n = 0; n < 18; n++)
@@ -191,27 +198,54 @@ class RSQAS_Hologram play
 		return c;
 	}
 
-	void Walls()
+	// All of them painted into one picture (poster.zs, a page of its own), which one model shows (models/rsqas/holo_*.md3, shaders/rsqas/holo.fp). From the near
+	// side to the far one: that is how it comes in
+	RSQAS_InkPage ink;
+	double wideP, deepP;                    // what the page holds, in room units
+	const RIM = 4.0;                        // on every side of the map: the page's top and foot rows never show
+	const PAINTROWS = 32;                   // it comes in by so many rows
+	const INKFULL = 1.2; const INKLEAN = 0.8;     // a wall, and one on a crowded map
+	static int Paint(double foot, double top)
 	{
+		return (clamp(int(round((foot - BASE_Z + 4) * 255.0 / 64)), 0, 255) << 16) | (clamp(int(round((top - BASE_Z + 4) * 255.0 / 64)), 0, 255) << 8) | 255;
+	}
+	double InkX(double x) { return (wideP * 0.5 + (x - midx) * k) * ink.iw / wideP; }
+	double InkY(double y) { return (deepP * 0.5 - (y - midy) * k) * ink.ih / deepP; }
+	void Walls(int page, double wide, double deep)
+	{
+		let pi = RSQAS_PosterInk.Get();
+		if (!pi) return;
+		ink = pi.Holo(page);
+		wideP = wide + RIM * 2; deepP = deep + RIM * 2;
 		double nearY = 1e9, farY = -1e9;
+		top = BASE_Z;
 		for (int i = 0; i < ax.Size(); i++) { nearY = min(nearY, min(ay[i], by[i])); farY = max(farY, max(ay[i], by[i])); top = max(top, foot[i] + tall[i]); }
-		for (int i = 0; i < ax.Size(); i++)
-		{
-			Vector2 a = Place(ax[i], ay[i]), b = Place(bx[i], by[i]);
-			Vector2 run = b - a;
-			double len = run.Length();
-			int cw = Size(len, 2, 6), ch = Size(tall[i], 2, 4);
-			let g = Actor.Spawn("RSQAS_HoloPiece", (a, foot[i]), NO_REPLACE);
-			if (!g) continue;
-			g.angle = atan2(run.y, run.x) - 90;
-			g.picnum = TexMan.CheckForTexture(String.Format("graphics/rsqas/RQH%s%d%d.png", hue, cw, ch), TexMan.Type_Any);
-			g.scale = (len / (8 << cw), 0.01);
-			g.bInvisible = true;
-			wall.Push(g);
-			double w = ((ay[i] + by[i]) * 0.5 - nearY) / max(1.0, farY - nearY);
-			startAt.Push(int(w * SWEEP));
-			tall[wall.Size() - 1] = tall[i]; foot[wall.Size() - 1] = foot[i];
-		}
+		double px = ink.iw / wideP, py = ink.ih / deepP;
+		double thick = ax.Size() > 500 ? INKLEAN : INKFULL;
+		Array<int> row;
+		for (int i = 0; i < ax.Size(); i++) row.Push(clamp(int(((ay[i] + by[i]) * 0.5 - nearY) / max(1.0, farY - nearY) * PAINTROWS), 0, PAINTROWS - 1));
+		for (int r = 0; r < PAINTROWS; r++)
+			for (int i = 0; i < ax.Size(); i++)
+				if (row[i] == r) ink.Thick(InkX(ax[i]), InkY(ay[i]), InkX(bx[i]), InkY(by[i]), thick * px, thick * py, Paint(foot[i], foot[i] + tall[i]));
+		ink.over = SWEEP;
+		double high = clamp(top + 4 - BASE_Z, 8.0, 62.0);       // (the lights stand a little over their floors)
+		ink.markA = (int(round(wideP * 0.5)) << 16) | (int(round(deepP)) << 8) | int(ceil(high * 4));
+		ink.markB = hue == "G" ? 0x28FF78 : hue == "R" ? 0xFF4E1E : hue == "C" ? 0x1EBED7 : 0xFFB028;
+		let g = Actor.Spawn("RSQAS_HoloSheets", (mid, BASE_Z), NO_REPLACE);
+		if (!g) return;
+		g.frame = page * 2 + (wide > 200 ? 0 : 1);
+		g.scale = (1, ceil(high * 4) * 0.25 / 64 * level.pixelstretch);
+		base.Push(g);
+	}
+	// a monster's light or an item's, in the same picture: a round one
+	void PaintLight(double x, double y, double z, double size, bool item)
+	{
+		if (!ink) return;
+		int col = (Paint(z, BASE_Z) & 0xFF0000) | (item ? 0x200 : 0) | 255;
+		double cx = InkX(x), cy = InkY(y), w = size * ink.iw / wideP, t = size * ink.ih / deepP;
+		ink.Box(cx - w * 0.5, cy - t * 0.22, w, t * 0.44, col);
+		ink.Box(cx - w * 0.36, cy - t * 0.36, w * 0.72, t * 0.72, col);
+		ink.Box(cx - w * 0.22, cy - t * 0.5, w * 0.44, t, col);
 	}
 
 	// the floor (room units) under a point of the map: the nearest wall's foot
@@ -266,13 +300,13 @@ class RSQAS_Hologram play
 	void Things(RSQAS_MapData d)
 	{
 		// monsters and items: every one when there are few, else every second, third... so the crowd keeps its shape
-		int em = (d.monsters + 69) / 70, ei = (d.items + 39) / 40, nm = 0, ni = 0;
+		int em = quiet ? (d.monsters + 23) / 24 : (d.monsters + 69) / 70, ei = quiet ? (d.items + 11) / 12 : (d.items + 39) / 40, nm = 0, ni = 0;
 		for (int i = 0; i < d.tnum.Size(); i++)
 		{
 			bool mon = RSQAS_MapData.MonsterOf(d.tnum[i]) != "";
 			if (!mon && !RSQAS_MapData.IsItem(d.tnum[i])) continue;
 			if (mon ? (nm++ % max(1, em)) : (ni++ % max(1, ei))) continue;
-			Speck(mon ? "Y" : "W", Place(d.tx[i], d.ty[i]), Under(d.tx[i], d.ty[i]) + 1.6, mon ? 2.6 : 1.7);
+			PaintLight(d.tx[i], d.ty[i], Under(d.tx[i], d.ty[i]) + 1.6, mon ? 3.2 : 2.2, !mon);
 		}
 		// a secret place: the middle of its sector's lines
 		int shown = 0;
@@ -385,6 +419,7 @@ class RSQAS_Hologram play
 				for (int i = 0; i < later.Size(); i++) if (later[i]) later[i].bInvisible = false;
 				for (int i = 0; i < wall.Size(); i++) Rest(wall[i]);
 				for (int i = 0; i < later.Size(); i++) Rest(later[i]);
+				for (int i = 0; i < base.Size(); i++) Rest(base[i]);
 				if (scan) scan.bInvisible = false;
 			}
 			return;

@@ -646,6 +646,8 @@ class RSQAS_ArenaScreens play
 			}
 		}
 	}
+	// RENDER-X1 (code read 2026-12-24): he has left the three rooms. A wall that still wore a camera's picture had the whole pit drawn again each frame, for nobody
+	void Rest() { for (int k = 0; k < 2; k++) if (shows[k]) { shows[k] = 0; Wear(k, noise[k]); } }
 	void Feed(RSQAS_ArenaSoul s, int n)                 // the camera's own part, only when its screen wears it
 	{
 		if (s && s.cam && shows[n]) TexMan.SetCameraToTexture(s.cam, n ? "RSQACM2" : "RSQACM1", s.fov);
@@ -805,7 +807,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 		return N[best], D[best];
 	}
 
-	static Service Ask(String nm) { let it = ServiceIterator.Find(nm); return it ? it.Next() : null; }
+	static Service Ask(String nm) { return RSQAS_Toy.Svc(nm); }
 	static Service Tiers() { return Ask("RSQMN_RosterService"); }
 	// his gold; -1 without RSQ Score
 	int Gold() { let s = Ask("RS_ScoreService"); return s && who ? s.GetInt("gold", "", 0, 0, who) : -1; }
@@ -1443,7 +1445,7 @@ class RSQAS_ArenaToy : RSQAS_Toy
 			for (int i = 0; i < 2; i++) if (soul[i]) { soul[i].Step(self, hurting, live > 0); screens.Feed(soul[i], i); }
 			screens.Step(self);
 		}
-		else if (withHim) stands.Hush();
+		else if (withHim) { stands.Hush(); screens.Rest(); }
 		withHim = atIt;
 		if (phase == FIGHT) { Tell(String.Format("TIME %02d", (clock + 34) / 35)); Fighting(); return; }        // (one that has begun is fought to its end)
 		if (phase == WALK) { WalkOut(); return; }
