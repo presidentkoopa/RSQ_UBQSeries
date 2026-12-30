@@ -1,0 +1,4 @@
+server noarchive nosave int rsqta_from = 0;     // 0 the lesson first, 1 straight to the floors after it (the skip button's way)
+server noarchive nosave int rsqta_step = 0;     // the lesson's first step to be played (310 to 316); those before it are passed
+server noarchive nosave int rsqta_kinds = 31;   // which floors, a bit each: 1 MAZE, 2 MIRROR, 4 SHIFTING, 8 PUZZLE, 16 MOVES
+server noarchive nosave int rsqta_film = 1;     // seen from over the south end all the time (the console's own screenshot takes the pictures)

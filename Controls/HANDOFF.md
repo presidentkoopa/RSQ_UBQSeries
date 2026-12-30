@@ -35,6 +35,9 @@ and changes into what you need it to do". Built: 19 by 15 platforms, 64 square, 
 - Steps 310 to 316: he goes round, you go round, three marines, the Baron, a man down, a doorway, a fight of two waves with a new floor between them.
 - The squad brain (`squad.zs`) is on in this one room of the hall only (`HallTactics()`).
 
+**AFTER THE LESSON** (12-25 evening, branch `feature/arena-floors`): five lit platforms, stand on one to pick. `arena.zs`: MAZE, MIRROR (the same from both ends), SHIFTING, each drawn new every time, with a fight that grows. `arena_show.zs`: PUZZLE (gates held open by plates), MOVES (all he can do),
+and the holograms (RSQ Gadgets' `RSQGA_Holo`): one overhead says what the squad does, one stands where you should. Played to the end on his PC, hidden, flat screen, by `tools/classroom/rig/testarena` (read its README). NOT SEEN: a headset. NOT BUILT: points, sides, damage to the marines, a floor for fighting from cover.
+
 **WHERE HE WANTS IT TO GO** (15:06): "we will build this idea out and eventually do squad combat where we fight against out boi and his team, or with them. who knows. lots of options." NOTHING OF THAT IS BUILT.
 - With them: near. New shapes and new waves on the same floor.
 - Against them: the bigger job. Rip can fight you alone today (1 v 1, sabers, Hunt Me, Against Me: `duel.zs`, `hunt.zs`, `rival.zs`, `cutoff.zs`). His squad's plan (`squad.zs`) is written with you as the leader and monsters as the enemy, and

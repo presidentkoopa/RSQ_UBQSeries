@@ -168,6 +168,8 @@ class RSQCO_Service : Service
 		// (aim.zs: the wheel, of the order stringArg picked with hand intArg by the player objectArg. 1: he waits for that hand's trigger; 0: use it as ever)
 		if (request == "aim") { let a = RSQCO_Aim.Get(); return a != null && a.Begin(PlayerPawn(objectArg), stringArg, intArg) ? 1 : 0; }
 		if (request == "matching") return m.loMatch ? 1 : 0;     // (loadout.zs: Boom Brothers is on)
+		if (request == "stays") { let a = RSQCO_Marine(objectArg); return a != null && a.staying && !a.sent && !a.isDown ? 1 : 0; }      // (any of the squad)
+		if (request == "role") { let a = RSQCO_Marine(objectArg); return a != null && !a.isDown ? a.sqRole : 0; }      // (squad.zs SQ_GO 1 to SQ_REAR 9, 0 none)
 		if (request == "staying") return m.staying ? 1 : 0;
 		if (request == "fighting") return m.foe != null ? 1 : 0;
 		if (request == "health") return m.health;
@@ -179,6 +181,12 @@ class RSQCO_Service : Service
 	override Object GetObject(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) 
 	{
 		if (request == "who") return Him();
+		if (request == "man")                                   // (intArg 0 he himself, 1 and 2 the others of his squad: a room that shows what each is doing)
+		{
+			let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+			if (h == null) return null;
+			return intArg == 0 ? h.marine : intArg > 0 && intArg <= h.mates.Size() ? h.mates[intArg - 1] : null;
+		}
 		if (request == "gun.object") { let m = Him(); return m != null && m.LevelsOn() ? m.LevelObject(m.KitNth(intArg)) : null; }
 		return null;
 	}
