@@ -46,3 +46,4 @@ version "4.14"
 #include "zscript/rsqav/kick.zs"        // the quick kick, with the body's own leg
 #include "zscript/rsqav/signs.zs"       // the finger, thumbs up, the finger gun; RSQ Melee asks here what is only a hand
 #include "zscript/rsqav/looks.zs"       // berserk, level-up, near death, elements, gold: on the arms
+#include "zscript/rsqav/sets.zs"       // RSQAV_SetHands: whatever gun set is loaded, asked where its hands are (Vanilla, Weapons of Saturn, any after them)

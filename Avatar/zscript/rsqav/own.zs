@@ -63,7 +63,8 @@ class RSQAV_Own play
 	// a set whose off hand hands that question on, and somebody there to take it. Names, looked up while it runs: none of them need be loaded.
 	//   BD22 VR Reloaded: its RSQ_Hands asks RSQ_Avatar_BD22 (bd22/pk3/zscript/rsqav_bd22/arms.zs). A gun of Brutal Doom's own in the off hand
 	//     cannot, and the arms are world pieces then.
-	//   Vanilla Doom VR: its free hand and its second pistol ask VDVR_AvatarArms (RSQ_VanillaDoomGuns avatar/bridge), 2026-12-22.
+	//   Weapons of Saturn, and every set that answers for itself: sets.zs, 2026-12-29.
+	//   Vanilla Doom VR with a body baked in: its free hand and its second pistol ask VDVR_AvatarArms (RSQ_VanillaDoomGuns avatar/bridge), 2026-12-22.
 	static bool ArmPieces(PlayerInfo p)
 	{
 		let o = p.OffhandWeapon;
@@ -76,7 +77,7 @@ class RSQAV_Own play
 			class<Weapon> h = HANDS[i];
 			if (g && h && o is h) return true;
 		}
-		return false;
+		return RSQAV_Sets.Arms(p);      // any other set answers for itself (sets.zs)
 	}
 
 	// ANOTHER MOD'S BARE HAND: a weapon that is nothing but a picture of a hand. RSQ Melee's (RSQ_Glove, RSQ_GloveOff, and any it names so) is what the

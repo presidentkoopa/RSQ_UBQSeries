@@ -1,0 +1,473 @@
+// THE HANDS OF WHATEVER GUN SET IS LOADED, on this body's own pieces (zscript/rsqav/sets.zs): the free hand every set of RS Forge's has, open and closed, and the first body's hand in Doomguy's colors.
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG A 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG A 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG B 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG B 0 1
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG C 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG C 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG D 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG D 0 1
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG E 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG E 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG F 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG F 0 1
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG G 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG G 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG H 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG H 0 1
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG I 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG I 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG J 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG J 0 1
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG K 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG K 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG L 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG L 0 1
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG M 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG M 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG N 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG N 0 1
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG O 0 0
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG O 0 0
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG P 0 1
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "setfree_l.md3"
+	SurfaceSkin 0 0 "rsqav_dg_blue.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	ForceCullBackfaces
+	FrameIndex RQZG P 0 1
+}
+
+// the first body's hand in Doomguy's colours: what he shows while his hand holds something (avatar/dg_hands.py held)
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "hand_l.md3"
+	Skin 0 "rsqav_dgh.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQZH A 0 0
+	FrameIndex RQZH B 0 1
+	FrameIndex RQZH C 0 2
+	FrameIndex RQZH D 0 3
+	FrameIndex RQZH E 0 4
+	FrameIndex RQZH F 0 5
+	FrameIndex RQZH G 0 6
+	FrameIndex RQZH H 0 7
+	FrameIndex RQZH Q 0 8
+	FrameIndex RQZH R 0 9
+}
+
+Model RSQAV_HandL
+{
+	Path "models/rsqav"
+	Model 0 "hand_l.md3"
+	Skin 0 "rsqav_dgh_blue.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQZH I 0 0
+	FrameIndex RQZH J 0 1
+	FrameIndex RQZH K 0 2
+	FrameIndex RQZH L 0 3
+	FrameIndex RQZH M 0 4
+	FrameIndex RQZH N 0 5
+	FrameIndex RQZH O 0 6
+	FrameIndex RQZH P 0 7
+	FrameIndex RQZH S 0 8
+	FrameIndex RQZH T 0 9
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "hand_r.md3"
+	Skin 0 "rsqav_dgh.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQZH A 0 0
+	FrameIndex RQZH B 0 1
+	FrameIndex RQZH C 0 2
+	FrameIndex RQZH D 0 3
+	FrameIndex RQZH E 0 4
+	FrameIndex RQZH F 0 5
+	FrameIndex RQZH G 0 6
+	FrameIndex RQZH H 0 7
+	FrameIndex RQZH Q 0 8
+	FrameIndex RQZH R 0 9
+}
+
+Model RSQAV_HandR
+{
+	Path "models/rsqav"
+	Model 0 "hand_r.md3"
+	Skin 0 "rsqav_dgh_blue.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	NOPERPIXELLIGHTING
+	FrameIndex RQZH I 0 0
+	FrameIndex RQZH J 0 1
+	FrameIndex RQZH K 0 2
+	FrameIndex RQZH L 0 3
+	FrameIndex RQZH M 0 4
+	FrameIndex RQZH N 0 5
+	FrameIndex RQZH O 0 6
+	FrameIndex RQZH P 0 7
+	FrameIndex RQZH S 0 8
+	FrameIndex RQZH T 0 9
+}
