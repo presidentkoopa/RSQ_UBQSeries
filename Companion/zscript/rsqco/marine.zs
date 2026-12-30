@@ -885,7 +885,9 @@ class RSQCO_Marine : Actor
 		double top = -1;
 		double far = foe != null ? Distance3D(foe) : 300.0;
 		int hp = foe != null ? foe.health : 60;
-		if (ThreeGuns() && mate == 0) best = ChooseOfThree(far, hp, foe != null && foe.bBoss);      // (loadout.zs)
+		let same = LoMatched();                                 // (the order Use This: the gun you have. loadout.zs)
+		if (same != null) best = same;
+		else if (ThreeGuns() && mate == 0) best = ChooseOfThree(far, hp, foe != null && foe.bBoss);      // (loadout.zs)
 		else for (int i = 0; i < hand.guns.guns.Size(); i++)
 		{
 			let g = hand.guns.guns[i];
@@ -925,6 +927,7 @@ class RSQCO_Marine : Actor
 		if (want >= 0 && want < hand.guns.guns.Size()) return hand.guns.guns[want];
 		if (!Kitted()) return own;
 		int now = level.maptime;
+		LoLook();                                               // (you have another gun in your hand? loadout.zs)
 		if (now >= kitTic) { kitTic = now + 17; Kit(); }
 		if (held == null || now >= chooseTic || !Loaded(held)) { chooseTic = now + 35; Choose(); }
 		return held != null ? held : own;

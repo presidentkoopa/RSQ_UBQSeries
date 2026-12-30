@@ -2,8 +2,8 @@
 //
 // Not thrown: the owner's own rule for what is carried in the hand (RSQ Distance Grab, hold.zs, 2026-12-14: "why would i want to throw anything i
 // pull towards me?"): a gun is set down, never thrown. So: carry a gun off the floor with your hand (RSQ Distance Grab) and hold it out to
-// him. He puts his hand out for it, and has the same gun from then on, exactly as with the order Use This (loadout.zs): a gun that fires
-// missiles is his heavy, any other his main. YOURS STAYS YOURS, in your hand.
+// him. He puts his hand out for it, and has the same gun from then on (loadout.zs LoadoutSet): a gun that fires
+// missiles is his heavy, any other his main. While the order Use This is on he uses the gun you use, and keeps this one for after. YOURS STAYS YOURS, in your hand.
 // A gun lying on the floor beside him is not held out: it must be off the floor, at his chest, for TK_HOLD tics. NUMBERS: this lane's.
 
 extend class RSQCO_Marine
