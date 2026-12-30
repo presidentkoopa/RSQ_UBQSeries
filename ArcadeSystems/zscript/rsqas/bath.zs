@@ -62,7 +62,7 @@ class RSQAS_BathToy : RSQAS_Toy
 		{
 			double q = k ? 90 : -90;
 			Put("RSQAS_BathSign", (Side(k, -307.7), -332, 95), q); Put("RSQAS_BathSignLit", (Side(k, -307.7), -332, 95), q);
-			Put("RSQAS_BathFrame", (Side(k, -224), -282.2, 73), 180);
+			Put("RSQAS_BathFrame", (Side(k, -224), -282.2, 58), 180);
 			Lamp((Side(k, -291), -282.1, 76), 180); Lamp((Side(k, -161), -282.1, 76), 180);
 			for (int i = 0; i < 3; i++)
 			{

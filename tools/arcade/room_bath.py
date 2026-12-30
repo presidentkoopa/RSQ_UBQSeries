@@ -30,7 +30,10 @@ def bath(m):
         R(-324, D0, X0, D1, ceil=80, ftex='E', wall='C', side='C', sidetop='U')
         R(-256, -400, -192, -336, ctex=PANEL, light=250)
         R(-278, Y1 - 24, -170, Y1, floor=SINKS, ftex='T', side='C')
-        R(-276, Y1 + 2, -172, Y1 + 3, floor=50, ceil=96, light=255, sidetop='U', mirror=Y1 + 3)
+        # (THE MIRRORS HANG LOWER, owner 2026-12-29: "the bathroom mirrors are too high we can't see ourselves it is over our heads": they began at 50, eyes are at 41. The ledge is cut away before them,
+        # down to the counter. The frame: bath.zs; the neon round it: forge/bath.py)
+        R(-278, Y1, -170, Y1 + 2, floor=SINKS, ceil=112, ftex='T', side='L')
+        R(-276, Y1 + 2, -172, Y1 + 3, floor=35, ceil=81, light=255, sidetop='U', mirror=Y1 + 3)
         R(X1 - 28, -368, X1 - 4, -344, ftex='E', fence=True)                           # a chair
         post = lambda a, b: R(a, Y0 + 65, b, Y0 + 67, floor=HIGH, ftex='T', side='S')
         for i in range(3):

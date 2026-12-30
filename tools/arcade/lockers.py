@@ -10,22 +10,36 @@ COLS, ROWS, TRAY, CELL = 8, 10, 3, 2.5
 T = 512
 
 def skin(num):
-    rnd = np.random.default_rng(7); n = Image.fromarray((rnd.random((T, T)) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2)); s = Image.fromarray((rnd.random((T // 64, T // 4)) * 255).astype('uint8')).resize((T, T), Image.BICUBIC)
-    v = (np.asarray(n, float) - 128) * .10 + (np.asarray(s, float) - 128) * .06
-    im = np.zeros((T, T, 3)); im[:] = (44, 74, 92)
-    im = np.clip(im + v[..., None], 0, 255).astype('uint8'); im = Image.fromarray(im); d = ImageDraw.Draw(im)
-    d.rectangle((256, 0, 511, 255), fill=(22, 26, 32)); d.rectangle((256, 256, 383, 383), fill=(172, 178, 184)); d.rectangle((384, 256, 511, 383), fill=(66, 98, 116)); d.rectangle((256, 384, 511, 511), fill=(34, 58, 74))
-    d.rectangle((6, 6, 249, 505), outline=(24, 42, 54), width=3); d.rectangle((10, 10, 245, 501), outline=(78, 112, 130), width=2)          # the door's face: x 0..255
-    for k in range(5): y = 150 + k * 15; d.rounded_rectangle((64, y, 192, y + 6), 3, fill=(14, 20, 26)); d.line((66, y + 8, 190, y + 8), fill=(84, 118, 136), width=1)
-    for k in range(5): y = 402 + k * 15; d.rounded_rectangle((64, y, 192, y + 6), 3, fill=(14, 20, 26)); d.line((66, y + 8, 190, y + 8), fill=(84, 118, 136), width=1)
+    """THE SAME METAL AND LIGHT AS THE MACHINES BESIDE THEM (owner 2026-12-29: "ensure it visually belends in with the setting"): cut out of the gadget machine's own pictures (skin, glow, spill; shaders/rsqas/neon.fp),
+    its door panel, its slate, its rust. The lines and the number are drawn anew, sharp, in its amber."""
+    src = {k: Image.open(M + 'gadgetmachine%s.jpg' % k).convert('RGB') for k in ('', '_glow')}
+    rnd = np.random.default_rng(num + 1); im = Image.new('RGB', (T, T)); g = Image.new('RGB', (T, T), (0, 128, 0))
+    def put(crop, at, flip=False):
+        w, h = at[2] - at[0], at[3] - at[1]
+        for d, k in ((im, ''), (g, '_glow')):
+            q = src[k].crop(crop); q = q.transpose(Image.FLIP_LEFT_RIGHT) if flip else q; d.paste(q.resize((w, h), Image.LANCZOS), at[:2])
+    put((476, 500, 556, 598), (0, 0, 256, 256), num % 2 == 0); put((476, 500, 556, 656), (0, 256, 256, 512), num % 2 == 0)              # (its upper half has claw marks: "who asked for the claw marks?!")
+    put((700, 812, 868, 1012), (256, 0, 512, 256)); put((222, 680, 440, 960), (256, 384, 512, 512)); put((706, 682, 742, 792), (256, 256, 384, 384)); put((468, 700, 660, 780), (384, 256, 512, 384))
+    a = np.asarray(im, float); a += np.asarray(Image.fromarray((rnd.random((T, T)) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.7)), float)[..., None] * .07 - 9; im = Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
+    q = np.asarray(g).copy(); q[..., 0] = 0; q[..., 2] = 0; g = Image.fromarray(q)              # (its lines, drawn large, would be smears: only the slow swell of it stays)
+    d, e = ImageDraw.Draw(im), ImageDraw.Draw(g); AMBER, HOT, LIT = (232, 158, 58), (255, 232, 170), (255, 115, 0)
+    d.rectangle((0, 0, 255, 5), fill=(10, 8, 9)); d.rectangle((0, 506, 255, 511), fill=(10, 8, 9)); d.rectangle((0, 0, 4, 511), fill=(10, 8, 9)); d.rectangle((251, 0, 255, 511), fill=(10, 8, 9))
+    def tube(f, *xy, **k):
+        f(d)(xy, outline=AMBER, width=4, **k); f(e)(xy, outline=LIT, width=5, **k); f(d)((xy[0] + 1, xy[1] + 1, xy[2] - 1, xy[3] - 1), outline=HOT, width=1, **k)
+    tube(lambda w: w.rounded_rectangle, 14, 14, 241, 497, radius=12)
+    for y in (248, 256, 264): d.line((26, y, 229, y), fill=AMBER, width=3); e.line((26, y, 229, y), fill=LIT, width=3)
+    for y0 in (176, 420):
+        for k in range(5): y = y0 + k * 12; d.rounded_rectangle((70, y, 186, y + 5), 2, fill=(6, 5, 6)); d.line((72, y + 7, 184, y + 7), fill=(70, 58, 52), width=1)
     if num:
-        d.rounded_rectangle((84, 44, 172, 128), 8, fill=(18, 22, 28), outline=(214, 160, 40), width=4)
-        g = Image.open(A + 'graphics/rsqas/RQCY%03d.png' % (48 + num)).convert('RGBA'); g = g.resize((64, 64 * g.height // g.width), Image.NEAREST); im.paste(g, (128 - 32, 86 - g.height // 2), g)
-    r = random.Random(num + 3)
-    for _ in range(46): x, y = r.randint(8, 246), r.randint(8, 500); d.line((x, y, x + r.randint(-7, 7), y + r.randint(1, 9)), fill=(96, 122, 134) if r.random() < .6 else (52, 40, 32), width=1)
-    return im
+        n = Image.open(A + 'graphics/rsqas/RQCY%03d.png' % (48 + num)).convert('RGBA'); n = n.resize((n.width * 6, n.height * 6), Image.NEAREST); box = n.getchannel('A').getbbox(); n = n.crop(box); x, y = 128 - n.width // 2, 92 - n.height // 2
+        im.paste(n, (x, y), n); m = n.getchannel('A').point(lambda v: 255 if v > 90 else 0); b = np.asarray(n.convert('L')); m = Image.fromarray(np.where((np.asarray(m) > 0) & (b > 90), 255, 0).astype('uint8')); e.bitmap((x, y), m, fill=LIT)
+    d.rectangle((488, 388, 511, 511), fill=(244, 188, 92)); e.rectangle((488, 388, 511, 511), fill=LIT)                                                                                      # NEON: all of it light
+    r = np.asarray(g)[..., 0] / 255.; r = Image.fromarray((r * 255).astype('uint8')); s = sum(np.asarray(r.filter(ImageFilter.GaussianBlur(v)), float) * w for v, w in ((7, .8), (22, 1.1), (60, 1.2))) / 255
+    s = np.clip(s[..., None] * np.array((255, 176, 78)) + np.array((14, 11, 9)), 0, 255).astype('uint8')
+    return im, g, Image.fromarray(s).resize((256, 256), Image.LANCZOS)
 
-FACE, DARK, METAL, EDGE, SIDE = (0, 0, 256, 512), (260, 4, 508, 252), (260, 260, 380, 380), (388, 260, 508, 380), (260, 388, 508, 508)
+FACE, DARK, METAL, EDGE, SIDE = (0, 0, 256, 512), (260, 4, 508, 252), (260, 260, 380, 380), (388, 260, 508, 380), (260, 388, 480, 508)
+NEON = (492, 392, 508, 508)
 def box(tris, lo, hi, uv, front=None, skip=''):
     x0, y0, z0 = lo; x1, y1, z1 = hi
     F = dict(N=((x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (0, 1, 0)), S=((x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1), (0, -1, 0)), E=((x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1), (1, 0, 0)),
@@ -55,17 +69,20 @@ def md3(path, name, tris):
     open(path, 'wb').write(h + fr + s); print(path, len(V), 'corners', len(I), 'triangles')
 
 def cells(rows, name):
-    k = 24; im = Image.new('RGBA', (COLS * k, rows * k), (8, 14, 20, 236)); d = ImageDraw.Draw(im)
+    k = 24; im = Image.new('RGBA', (COLS * k, rows * k), (9, 7, 8, 240)); d = ImageDraw.Draw(im)
     for y in range(rows):
-        for x in range(COLS): d.rectangle((x * k + 1, y * k + 1, x * k + k - 2, y * k + k - 2), fill=(18, 32, 42, 236), outline=(44, 104, 124, 255))
+        for x in range(COLS): d.rectangle((x * k + 1, y * k + 1, x * k + k - 2, y * k + k - 2), fill=(24, 18, 17, 240), outline=(128, 86, 30, 255))
     im.save(G + name)
 
 if __name__ == '__main__':
     os.makedirs(G, exist_ok=True)
-    for n in range(5): skin(n).save(M + 'locker%d.jpg' % n, quality=90)
+    for n in range(5):
+        for p, k in zip(skin(n), ('', '_glow', '_spill')): p.save(M + 'locker%d%s.jpg' % (n, k), quality=92)
+    open(A + 'GLDEFS.lockers', 'w', newline='\n').write('// Written by tools/arcade/lockers.py: the lockers\' light, as the machines\' beside them (GLDEFS.gold)\n' + ''.join('HardwareShader Texture "models/rsqas/locker%d.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/locker%d_glow.jpg" Texture "spill" "models/rsqas/locker%d_spill.jpg" }\n' % (n, n, n) for n in range(5)))
     b = []; x0, x1 = -W / 2, W / 2; t = .7
     box(b, (x0, 0, 0), (x0 + t, D, H), SIDE); box(b, (x1 - t, 0, 0), (x1, D, H), SIDE); box(b, (x0 + t, 0, H - t), (x1 - t, D, H), SIDE); box(b, (x0 + t, 0, 0), (x1 - t, D, 3), SIDE); box(b, (x0 + t, 0, 3), (x1 - t, t, H - t), DARK)
     box(b, (x0 + t, t, 28.6), (x1 - t, D - 1.2, 29.4), EDGE); box(b, (x0 + t, t, 18.6), (x1 - t, D - 1.2, 19.4), EDGE)
+    box(b, (x0 + .5, D, H - .55), (x1 - .5, D + .35, H - .2), NEON); box(b, (x0 + .5, D, 1.2), (x1 - .5, D + .35, 1.55), NEON)
     md3(M + 'locker.md3', 'locker', b)
     q = []; box(q, (-W + .3, 0, 3.2), (-.3, .8, H - .4), SIDE, front=FACE); box(q, (-W + 1.6, .8, 32), (-W + 3.0, 2.4, 33), METAL); box(q, (-W + 1.6, .8, 40), (-W + 3.0, 2.4, 41), METAL); box(q, (-W + 1.7, 1.9, 32), (-W + 2.9, 2.7, 41), METAL)
     md3(M + 'locker_door.md3', 'door', q)

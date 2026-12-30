@@ -1,0 +1,6 @@
+// Written by tools/arcade/lockers.py: the lockers' light, as the machines' beside them (GLDEFS.gold)
+HardwareShader Texture "models/rsqas/locker0.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/locker0_glow.jpg" Texture "spill" "models/rsqas/locker0_spill.jpg" }
+HardwareShader Texture "models/rsqas/locker1.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/locker1_glow.jpg" Texture "spill" "models/rsqas/locker1_spill.jpg" }
+HardwareShader Texture "models/rsqas/locker2.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/locker2_glow.jpg" Texture "spill" "models/rsqas/locker2_spill.jpg" }
+HardwareShader Texture "models/rsqas/locker3.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/locker3_glow.jpg" Texture "spill" "models/rsqas/locker3_spill.jpg" }
+HardwareShader Texture "models/rsqas/locker4.jpg" { Shader "shaders/rsqas/neon.fp" Texture "glowmask" "models/rsqas/locker4_glow.jpg" Texture "spill" "models/rsqas/locker4_spill.jpg" }

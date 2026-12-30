@@ -132,7 +132,7 @@ def neon():
     f = lambda y, z: [(X0 + 1, y, z), (X1 - 1, y, z)]
     # on the panels' rim, all round but for the door and the mirror
     z = 49.0; line('e', 0, [(X0, RB.D0 - 5, z), (X0, Y0 + .4, z)], (1, 0, 0)); line('e', 0, [(X0 + .4, Y0, z), (X1 - .4, Y0, z)], (0, 1, 0)); line('e', 0, [(X1, Y0 + .4, z), (X1, Y1 - .4, z)], (-1, 0, 0)); line('e', 0, [(X1 - .4, Y1, z), (-165, Y1, z)], (0, -1, 0)); line('e', 0, [(X0 + .4, Y1, z), (-283, Y1, z)], (0, -1, 0))
-    y = Y1 + 1.2; a, b, lo, hi, e = -281.5, -166.5, 45, 101, 4                                                                       # round the mirror
+    y = Y1 + 1.2; a, b, lo, hi, e = -281.5, -166.5, 30.6, 86, 4                                                                       # round the mirror
     line('e', 1, [(a + e, y, lo), (b - e, y, lo), (b - 1, y, lo + 1), (b, y, lo + e), (b, y, hi - e), (b - 1, y, hi - 1), (b - e, y, hi), (a + e, y, hi), (a + 1, y, hi - 1), (a, y, hi - e), (a, y, lo + e), (a + 1, y, lo + 1)], (0, -1, 0), 9, .6, True)
     line('e', 1, f(Y0 + 66, 74.2), (0, 1, 0), 0, .7)                                                                                 # over the stalls, from wall to wall
     line('e', 1, [(-277, Y1 - 24.8, 1.6), (-171, Y1 - 24.8, 1.6)], (0, -1, 0), 0); line('e', 1, [(-277, Y1 - 24.6, 28.6), (-171, Y1 - 24.6, 28.6)], (0, -1, 0), 0, .4)          # under the sinks' counter and along its edge
