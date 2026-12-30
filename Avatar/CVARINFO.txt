@@ -192,6 +192,8 @@ user bool  rsqav_fingers    = true;    // a bare hand points, pinches, makes a f
 user bool  rsqav_touch      = true;    // it stops at walls and at your own body
 user bool  rsqav_quickdraw  = true;    // fingers spread over a full holster
 user bool  rsqav_tuck       = true;    // the elbow comes in under a shouldered gun
+user bool  rsqav_gear       = true;    // gear on the body, where a set or a pack brings it
+user bool  rsqav_elbows     = true;    // the elbows stay out of the ribs
 user bool  rsqav_nod        = true;    // nod: your Companion comes; shake: he stays
 user bool  rsqav_listen     = true;    // a hand at the ear
 user bool  rsqav_far        = true;    // a hand over the brow
@@ -216,3 +218,6 @@ nosave noarchive float rsqav_bench_p = 0;
 nosave noarchive float rsqav_bench_r = 0;
 nosave noarchive int   rsqav_bench_f = 0;       // hand pose: 0 open, 1 relax, 2 grip, 3 fist, 4 point
 nosave noarchive float rsqav_bench_d = 50;      // map units in front of you
+
+// what of these settings was carried over to RS Engine's own body, and what stood there before (zscript/rsqav/carryover.zs). Not a setting
+nosave string rsqav_carry = "";

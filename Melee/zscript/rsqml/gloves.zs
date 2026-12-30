@@ -68,6 +68,9 @@ class RSQ_Glove : Weapon
 	ReadyFbxFist:
 		RMHF A 1 { A_WeaponReady(WRF_NOFIRE); return RSQML_HandLook.Next(self, invoker, RSQML_HandLook.LK_FBX_FIST); }
 		Loop;
+	ReadyNone:		// frame C has no model: RS Engine's own body is worn, and its bare hand is the fist
+		RMHE C 1 { A_WeaponReady(WRF_NOFIRE); return RSQML_HandLook.Next(self, invoker, RSQML_HandLook.LK_NONE); }
+		Loop;
 	ReadyGlove:
 		RMHG A 1 { A_WeaponReady(WRF_NOFIRE); return RSQML_HandLook.Next(self, invoker, RSQML_HandLook.LK_GLOVE); }
 		Loop;
@@ -103,10 +106,20 @@ class RSQ_Glove : Weapon
 // (nothing of them shipped here; without BD22 VR the hand wears its own texture as drawn).
 class RSQML_HandLook play
 {
-	enum ELook { LK_ERMAC_FIST, LK_FBX_FIST, LK_GLOVE }
+	enum ELook { LK_ERMAC_FIST, LK_FBX_FIST, LK_GLOVE, LK_NONE }   // LK_NONE: no hand drawn (EngineBody)
 	const FBX_SLOT = 0;   // MODELDEF: the FBX hand's model slot (each look is its own block, all slot 0; the tone is worn
 	                      // only while the FBX look is up and taken off when another look comes up)
 
+	// ON RS ENGINE, ITS OWN BODY WORN (2026-12-29): the engine draws that body's hand and closes its fingers round what is held, so no hand is drawn here at all. The one that
+	// answers "worn" then is the engine's own service, and it is known by its name; QuestZDoom 17.3 has nothing of that name, so there the answer is always no.
+	static bool EngineBody(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let it = RSQML_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSA_RSQ_BodyWorn') return s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		return false;
+	}
 	static bool BD22VR() { return RSQML.Has("RSQ_HandTone"); }
 	// NO BOXING GLOVES (owner 2026-12-15 16:14 and 16:40: "GET THE GLOVES OUT OF THE GAME ... I SEE THEM EVERYWHERE", "I SAID
 	// GET THEM OUT"): the glove look is never drawn (Look), the Boxing Gloves row is gone from the menu and its setting
@@ -126,6 +139,7 @@ class RSQML_HandLook play
 	// the frame for this hand now
 	static int Look(PlayerPawn pmo, int h)
 	{
+		if (EngineBody(pmo.player)) return LK_NONE;
 		return UseFbx(pmo.player) ? LK_FBX_FIST : LK_ERMAC_FIST;   // never LK_GLOVE (above)
 	}
 
@@ -140,6 +154,7 @@ class RSQML_HandLook play
 		if (lk == cur) return null;
 		if (lk == LK_FBX_FIST) return w.FindState("ReadyFbxFist");
 		if (lk == LK_GLOVE) return w.FindState("ReadyGlove");
+		if (lk == LK_NONE) return w.FindState("ReadyNone");
 		return w.FindState("ReadyErmacFist");
 	}
 

@@ -107,7 +107,7 @@ OptionValue "RSQTR_Swap"
 
 OptionMenu "RSQTR_Options"
 {
-	Class "RSQTR_TipMenu"
+	Class "RSQAV_BodyMenu"      // on RS Engine's own body: its page in the place of the rows that body has there (zscript/rsqav/carryover.zs)
 	Title "RSQ AVATAR"
 	// tip: Wear the body. Off: nothing of it is drawn.
 	Option "Body", "rsqav_enable", "OnOff"
@@ -135,6 +135,8 @@ OptionMenu "RSQTR_Options"
 	Option "Holstered Guns", "rsqtr_guns_full", "RSQTR_GunDetail", "rsqtr_on"
 	// tip: A pocket of cigarettes on your left chest; smoking one can slow time.
 	Option "Cigarettes", "rsqtr_cig", "OnOff"
+	// tip: Cannons, blades, tanks and the like, where a set or a pack brings them.
+	Option "Gear on Body", "rsqav_gear", "OnOff"
 	StaticText " "
 	StaticText "Setup", "gold"
 	// tip: Playing sitting down? The rig hangs from your seated eye height.
@@ -155,7 +157,7 @@ OptionMenu "RSQTR_Options"
 // ---- Test and Debug: the rarer switches, the profiles, every number ---------------------------------
 OptionMenu "RSQTR_Test"
 {
-	Class "RSQTR_TipMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
+	Class "RSQAV_BodyMenu"   // the tooltip panel on this page too (owner 2026-12-16 15:16: tooltips on every menu)
 	Title "RSQ AVATAR: TEST AND DEBUG"
 	// 2026-12-24 (the owner: his options like the rest of the series, design/MENU_STANDARD.md): off the front page, each at its default
 	StaticText "Hands", "Gold"
@@ -167,6 +169,8 @@ OptionMenu "RSQTR_Test"
 	Option "Quickdraw Hand", "rsqav_quickdraw", "OnOff"
 	// tip: Pull a gun in to your shoulder and your elbow tucks in under it.
 	Option "Shoulder Tuck", "rsqav_tuck", "OnOff"
+	// tip: Your elbows go round your chest plate, not through it.
+	Option "Elbows Out", "rsqav_elbows", "OnOff"
 	StaticText " "
 	StaticText "Gestures", "Gold"
 	// tip: Your body breathes, flinches when hit, lands on its knees and leans as you strafe.

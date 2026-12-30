@@ -65,6 +65,23 @@ class RSQFF_Torch : Weapon
 		+INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE
 	}
 
+	// ON RS ENGINE, ITS OWN BODY WORN (2026-12-29): the engine draws that body's hand and closes its fingers round what is held, so no hand is drawn here at all. The one that
+	// answers "worn" then is the engine's own service, and it is known by its name; QuestZDoom 17.3 has nothing of that name, so there the answer is always no.
+	static bool EngineBody(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let it = RSQFF_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSA_RSQ_BodyWorn') return s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		return false;
+	}
+	// before the hand rises or falls with it: the picture with no hand (the lowering may leave another weapon in that hand, so this goes first)
+	static void Bare(PlayerInfo p, Weapon w)
+	{
+		let psp = p ? p.FindPSprite(PSP_OFFHANDWEAPON) : null;
+		if (psp && psp.Caller == w && EngineBody(p)) psp.Frame = 2;
+	}
+
 	// WHOSE HAND IS DRAWN ON IT (2026-12-24): RSQ Avatar's, when its body is worn (it answers by a name every pack's copy keeps): sl the Slayer's gauntlet, dg
 	// Doomguy's glove, each closed on this piece (Gadgets/tools/forge/others.py). No body worn: the hand it always had
 	static Name Hands(PlayerInfo p, Name none, Name sl, Name dg)
@@ -72,6 +89,7 @@ class RSQFF_Torch : Weapon
 		let it = RSQFF_Lookup.Find("RSQ_BodyWorn");
 		Service s;
 		bool worn = false;
+		if (EngineBody(p)) return none;
 		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p.mo) == 1;
 		if (!worn) return none;
 		let c = RSQFF_CvKeep.Get("rsqav_body", p);
@@ -86,7 +104,7 @@ class RSQFF_Torch : Weapon
 		let psp = player.FindPSprite(PSP_OFFHANDWEAPON);
 		if (!psp || player.OffhandWeapon != invoker) return;
 		let hc = RSQFF_CvKeep.Get("rsqff_hand", player);
-		bool hand = !hc || hc.GetBool();
+		bool hand = (!hc || hc.GetBool()) && !RSQFF_Torch.EngineBody(player);
 		psp.Sprite = GetSpriteIndex(hand ? RSQFF_Torch.Hands(player, 'QFFT', 'QFTS', 'QFTD') : 'QFFT');
 		psp.Frame = hand ? 0 : 2;
 		int n = player.mo.PlayerNumber();
@@ -112,10 +130,10 @@ class RSQFF_Torch : Weapon
 		TNT1 A -1;
 		Stop;
 	Select:
-		QFFT A 1 A_Raise(24);
+		QFFT A 1 { RSQFF_Torch.Bare(player, invoker); A_Raise(24); }
 		Loop;
 	Deselect:
-		QFFT A 1 A_Lower(24);
+		QFFT A 1 { RSQFF_Torch.Bare(player, invoker); A_Lower(24); }
 		Loop;
 	Ready:
 		QFFT A 1 A_RSQFFTorchReady;

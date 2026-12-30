@@ -58,6 +58,16 @@ class SSQ_ShieldSaw : Weapon
 		if (loopOn && Owner) { Owner.A_StopSound(CHAN_7); loopOn = false; }
 	}
 
+	// ON RS ENGINE, ITS OWN BODY WORN (2026-12-29): the engine draws that body's hand and closes its fingers round what is held, so no hand is drawn here at all. The one that
+	// answers "worn" then is the engine's own service, and it is known by its name; QuestZDoom 17.3 has nothing of that name, so there the answer is always no.
+	static bool EngineBody(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let it = ServiceIterator.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSA_RSQ_BodyWorn') return s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		return false;
+	}
 	// which sprite the held layer wants: hand or not, mirrored or not
 	// WHICH BAKED SIZE IS IN YOUR HAND. MODELDEF fixes a model's size at load; the only thing
 	// a mod can change per frame is the SPRITE on the layer. So the five sizes are five baked
@@ -72,6 +82,9 @@ class SSQ_ShieldSaw : Weapon
 		int step = clamp(int(floor((k - 1.0) / 0.125 + 0.5)), 0, 4);	// 1.0 1.125 1.25 1.375 1.5
 		static const Name rh[] = { 'SSH1', 'SSH2', 'SSH3', 'SSH4', 'SSH5' };
 		static const Name lh[] = { 'SSJ1', 'SSJ2', 'SSJ3', 'SSJ4', 'SSJ5' };
+		static const Name rn[] = { 'SSN1', 'SSN2', 'SSN3', 'SSN4', 'SSN5' };		// the same with no hand in the picture
+		static const Name ln[] = { 'SSM1', 'SSM2', 'SSM3', 'SSM4', 'SSM5' };
+		if (EngineBody(p)) return GetSpriteIndex(left ? ln[step] : rn[step]);
 		return GetSpriteIndex(left ? lh[step] : rh[step]);
 	}
 
@@ -86,6 +99,8 @@ class SSQ_ShieldSaw : Weapon
 		SSQJ A 0;
 		SSH1 A 0; SSH2 A 0; SSH3 A 0; SSH4 A 0; SSH5 A 0;
 		SSJ1 A 0; SSJ2 A 0; SSJ3 A 0; SSJ4 A 0; SSJ5 A 0;
+		SSN1 A 0; SSN2 A 0; SSN3 A 0; SSN4 A 0; SSN5 A 0;
+		SSM1 A 0; SSM2 A 0; SSM3 A 0; SSM4 A 0; SSM5 A 0;
 		Stop;
 	Ready:
 		SSQH A 1 A_SSQ_Held;

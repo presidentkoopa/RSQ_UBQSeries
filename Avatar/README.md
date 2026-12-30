@@ -109,7 +109,7 @@ Want them on both hands? Turn off Secondary Button Mappings in the VR options. T
 <a name="the-body"></a><img src="../design/readme_art/heads/avatar/the-body.gif" alt="The body" height="44">
 
 - **A torso, arms from your shoulders to your hands, gauntlets, legs and boots.** In mirrors, a head too.
-- **Your arms go where your arms go.** Shoulder to hand is solved from where your controllers really are, with elbows that bend the right way, and it learns how long your arms are.
+- **Your arms go where your arms go.** Shoulder to hand is solved from where your controllers really are, with elbows that bend the right way, and it learns how long your arms are. Your elbows go round your chest plate, not through it.
 - **Your legs are yours.** They bend when you really crouch and step when you walk.
 - **Two marines,** switched while you play: the **Doom Slayer** in Praetor armor, or classic **Doomguy** in black gloves.
 - **Damage you can see.** Blood, cuts and scratches come up on your skin as your health drops and go as it rises. No two sides match.

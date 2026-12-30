@@ -164,6 +164,10 @@ class RSQTR_Body play
 		UpdateSeat(pmo);
 		double a = pmo.angle, h0 = pmo.AttackAngle, h1 = pmo.OffhandAngle;
 		if (!turns) turns = new("RSQTR_TurnKeeper");
+		// ON RS ENGINE'S OWN BODY the torso is the engine's: every rule for where it turns is there, and two of them would drift apart
+		if (!av) av = RSQAV_Handler(RSQTR_CvKeep.Handler("RSQAV_Handler"));
+		double ey = av ? av.EngineYaw(pmo) : 999;
+		if (ey < 900) { yaw = ey; turns.Prime(a, h0, h1); primed = true; offFor = 0; swinging = false; roomFor = 0; roomOn = false; roomWHave = false; return; }
 		if (!primed) { yaw = a; turns.Prime(a, h0, h1); primed = true; settleUntil = level.maptime + SETTLE; roomWHave = false; return; }
 		// SETTLING IN (rig 2026-11-27, TacticalRig.md row 57): the head's turn while the intermission or the load showed
 		// reaches the view only with the new map's first tics (QuestZDoom keeps the headset's last yaw and hands the whole
@@ -406,6 +410,7 @@ class RSQTR_Body play
 		offFor = 0; swinging = false; primed = true;
 		roomFor = 0; roomOn = false; roomWHave = false;
 		recentered++;
+		if (av) av.EngineRecenter(pmo);
 	}
 
 	// THE WHOLE BODY PUT RIGHT (the key, now "Reset Avatar"; owner 2026-12-24 15:17: "alt tabbing completely fucks the avatar, tac rig recenter button is useless now so we need to use that to

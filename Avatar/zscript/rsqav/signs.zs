@@ -72,7 +72,7 @@ extend class RSQAV_Handler
 	// the button: with whichever hand is free, the other one first
 	private void SgButton(PlayerPawn pmo)
 	{
-		if (level.maptime < sgNext) return;
+		if (level.maptime < sgNext || EngineBody(pmo)) return;      // (the hand on him is not this body's: it cannot make the sign)
 		int r = geBare[1] ? 1 : geBare[0] ? 0 : -1;
 		if (r >= 0) sgAsk[r] = level.maptime + 24;
 		Offend(pmo);
@@ -166,6 +166,9 @@ extend class RSQAV_Handler
 {
 	int Doing(String what, int r)
 	{
+		// (RS Engine's body is worn: it answers, asked for the first of several by the same name)
+		let me = players[consoleplayer].mo;
+		if (EhService(me)) return ehBody ? ehBody.GetInt(what, "", r) : 0;
 		if (what == "hand") return geBare[r] | geGrip[r] << 1 | geTrig[r] << 2;
 		if (what == "sign") return geSign[r];
 		if (what == "touch") return geFlat[r] > 0.4 || geFeel[r];

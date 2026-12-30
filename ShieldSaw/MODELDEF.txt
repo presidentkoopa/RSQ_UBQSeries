@@ -353,3 +353,187 @@ Model SSQ_ShieldSaw
 	FrameIndex SSJ5 G 0 3	FrameIndex SSJ5 G 1 6	FrameIndex SSJ5 G 2 1
 	FrameIndex SSJ5 H 0 3	FrameIndex SSJ5 H 1 7	FrameIndex SSJ5 H 2 1
 }
+
+// ---- held, with no hand in the picture (SSN1..SSN5 right-handed scheme, SSM1..SSM5 left) ----
+// For RS Engine with its own body worn, which holds the shield with its own hand (shield.zs EngineBody). The ten blocks above without their model 2.
+// Never asked for on QuestZDoom 17.3.
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSN1 A 0 0	FrameIndex SSN1 A 1 0
+	FrameIndex SSN1 B 0 1	FrameIndex SSN1 B 1 1
+	FrameIndex SSN1 C 0 2	FrameIndex SSN1 C 1 2
+	FrameIndex SSN1 D 0 3	FrameIndex SSN1 D 1 3
+	FrameIndex SSN1 E 0 3	FrameIndex SSN1 E 1 4
+	FrameIndex SSN1 F 0 3	FrameIndex SSN1 F 1 5
+	FrameIndex SSN1 G 0 3	FrameIndex SSN1 G 1 6
+	FrameIndex SSN1 H 0 3	FrameIndex SSN1 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSM1 A 0 0	FrameIndex SSM1 A 1 0
+	FrameIndex SSM1 B 0 1	FrameIndex SSM1 B 1 1
+	FrameIndex SSM1 C 0 2	FrameIndex SSM1 C 1 2
+	FrameIndex SSM1 D 0 3	FrameIndex SSM1 D 1 3
+	FrameIndex SSM1 E 0 3	FrameIndex SSM1 E 1 4
+	FrameIndex SSM1 F 0 3	FrameIndex SSM1 F 1 5
+	FrameIndex SSM1 G 0 3	FrameIndex SSM1 G 1 6
+	FrameIndex SSM1 H 0 3	FrameIndex SSM1 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s2.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s2.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSN2 A 0 0	FrameIndex SSN2 A 1 0
+	FrameIndex SSN2 B 0 1	FrameIndex SSN2 B 1 1
+	FrameIndex SSN2 C 0 2	FrameIndex SSN2 C 1 2
+	FrameIndex SSN2 D 0 3	FrameIndex SSN2 D 1 3
+	FrameIndex SSN2 E 0 3	FrameIndex SSN2 E 1 4
+	FrameIndex SSN2 F 0 3	FrameIndex SSN2 F 1 5
+	FrameIndex SSN2 G 0 3	FrameIndex SSN2 G 1 6
+	FrameIndex SSN2 H 0 3	FrameIndex SSN2 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s2.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s2.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSM2 A 0 0	FrameIndex SSM2 A 1 0
+	FrameIndex SSM2 B 0 1	FrameIndex SSM2 B 1 1
+	FrameIndex SSM2 C 0 2	FrameIndex SSM2 C 1 2
+	FrameIndex SSM2 D 0 3	FrameIndex SSM2 D 1 3
+	FrameIndex SSM2 E 0 3	FrameIndex SSM2 E 1 4
+	FrameIndex SSM2 F 0 3	FrameIndex SSM2 F 1 5
+	FrameIndex SSM2 G 0 3	FrameIndex SSM2 G 1 6
+	FrameIndex SSM2 H 0 3	FrameIndex SSM2 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s3.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s3.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSN3 A 0 0	FrameIndex SSN3 A 1 0
+	FrameIndex SSN3 B 0 1	FrameIndex SSN3 B 1 1
+	FrameIndex SSN3 C 0 2	FrameIndex SSN3 C 1 2
+	FrameIndex SSN3 D 0 3	FrameIndex SSN3 D 1 3
+	FrameIndex SSN3 E 0 3	FrameIndex SSN3 E 1 4
+	FrameIndex SSN3 F 0 3	FrameIndex SSN3 F 1 5
+	FrameIndex SSN3 G 0 3	FrameIndex SSN3 G 1 6
+	FrameIndex SSN3 H 0 3	FrameIndex SSN3 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s3.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s3.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSM3 A 0 0	FrameIndex SSM3 A 1 0
+	FrameIndex SSM3 B 0 1	FrameIndex SSM3 B 1 1
+	FrameIndex SSM3 C 0 2	FrameIndex SSM3 C 1 2
+	FrameIndex SSM3 D 0 3	FrameIndex SSM3 D 1 3
+	FrameIndex SSM3 E 0 3	FrameIndex SSM3 E 1 4
+	FrameIndex SSM3 F 0 3	FrameIndex SSM3 F 1 5
+	FrameIndex SSM3 G 0 3	FrameIndex SSM3 G 1 6
+	FrameIndex SSM3 H 0 3	FrameIndex SSM3 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s4.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s4.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSN4 A 0 0	FrameIndex SSN4 A 1 0
+	FrameIndex SSN4 B 0 1	FrameIndex SSN4 B 1 1
+	FrameIndex SSN4 C 0 2	FrameIndex SSN4 C 1 2
+	FrameIndex SSN4 D 0 3	FrameIndex SSN4 D 1 3
+	FrameIndex SSN4 E 0 3	FrameIndex SSN4 E 1 4
+	FrameIndex SSN4 F 0 3	FrameIndex SSN4 F 1 5
+	FrameIndex SSN4 G 0 3	FrameIndex SSN4 G 1 6
+	FrameIndex SSN4 H 0 3	FrameIndex SSN4 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s4.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s4.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSM4 A 0 0	FrameIndex SSM4 A 1 0
+	FrameIndex SSM4 B 0 1	FrameIndex SSM4 B 1 1
+	FrameIndex SSM4 C 0 2	FrameIndex SSM4 C 1 2
+	FrameIndex SSM4 D 0 3	FrameIndex SSM4 D 1 3
+	FrameIndex SSM4 E 0 3	FrameIndex SSM4 E 1 4
+	FrameIndex SSM4 F 0 3	FrameIndex SSM4 F 1 5
+	FrameIndex SSM4 G 0 3	FrameIndex SSM4 G 1 6
+	FrameIndex SSM4 H 0 3	FrameIndex SSM4 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s5.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s5.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSN5 A 0 0	FrameIndex SSN5 A 1 0
+	FrameIndex SSN5 B 0 1	FrameIndex SSN5 B 1 1
+	FrameIndex SSN5 C 0 2	FrameIndex SSN5 C 1 2
+	FrameIndex SSN5 D 0 3	FrameIndex SSN5 D 1 3
+	FrameIndex SSN5 E 0 3	FrameIndex SSN5 E 1 4
+	FrameIndex SSN5 F 0 3	FrameIndex SSN5 F 1 5
+	FrameIndex SSN5 G 0 3	FrameIndex SSN5 G 1 6
+	FrameIndex SSN5 H 0 3	FrameIndex SSN5 H 1 7
+}
+Model SSQ_ShieldSaw
+{
+	Path "models/shieldsaw"
+	Model 0 "shield_s5.md3"
+	Skin 0 "shieldsaw_b_HD.png"
+	Model 1 "shieldsaw_s5.md3"
+	Skin 1 "shieldsaw_HD.png"
+	Scale 1.0 1.0 1.0
+	Offset 0.0 -24.0 -10.0
+	FrameIndex SSM5 A 0 0	FrameIndex SSM5 A 1 0
+	FrameIndex SSM5 B 0 1	FrameIndex SSM5 B 1 1
+	FrameIndex SSM5 C 0 2	FrameIndex SSM5 C 1 2
+	FrameIndex SSM5 D 0 3	FrameIndex SSM5 D 1 3
+	FrameIndex SSM5 E 0 3	FrameIndex SSM5 E 1 4
+	FrameIndex SSM5 F 0 3	FrameIndex SSM5 F 1 5
+	FrameIndex SSM5 G 0 3	FrameIndex SSM5 G 1 6
+	FrameIndex SSM5 H 0 3	FrameIndex SSM5 H 1 7
+}

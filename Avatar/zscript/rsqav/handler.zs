@@ -260,6 +260,7 @@ class RSQAV_Handler : EventHandler
 			if (armNow[h] != null) armNow[h].has = false;
 		}
 		for (int i = 0; i < P_COUNT; i++) Drop(i);
+		GearOff();
 		hasBodyYaw = false;
 		hasLastPawn = false;
 		hasPrevRel[0] = false;
@@ -678,6 +679,7 @@ class RSQAV_Handler : EventHandler
 		{
 			DropAll();
 			PawnInMirrors(pmo, false);
+			if (pmo != null && pmo.player != null && EngineBody(pmo)) { if (!multiplayer) NoGlove(pmo); EngineHolsters(p, pmo); }
 			return;
 		}
 		if (arm[0] == null)
@@ -738,7 +740,50 @@ class RSQAV_Handler : EventHandler
 	private bool Live(PlayerPawn pmo)
 	{
 		return pmo != null && playeringame[consoleplayer] && pmo == players[consoleplayer].mo && pmo.health > 0
-			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false));
+			&& B(cvEnable, true) && (!multiplayer || B(cvNet, false)) && !EngineBody(pmo);
+	}
+
+	// ONE BODY (2026-12-28, the owner: "i only wanted to run with one Avatar"). RS Engine has a body of its own, on real bones, in its engine. While that body
+	// stands on this pawn, this one is not worn: no pieces, no arms, no hands, and whoever asks (Worn, RSQ_BodyWorn) hears no. With no body of the engine's on
+	// him (none installed, or Body set to Off there) this one is worn as ever, so there is always one and never two. The holsters stay: they hang from the head.
+	// QuestZDoom 17.3 has no class of that name, so there the question is asked once and the answer is always no.
+	transient int ebAsked;                   // 0 not asked yet, 1 this engine has none, 2 it has
+	transient class<Actor> ebClass;
+	transient Actor ebMine;                  // the body last found on him
+	transient int ebNext;                    // when to look again
+	bool EngineBody(PlayerPawn pmo)
+	{
+		if (ebAsked == 1 || pmo == null) return false;
+		if (ebAsked == 0)
+		{
+			String n = "RSA_AvatarBase";
+			ebClass = n;
+			ebAsked = 1;                         // (and with that engine but no body installed: never one to look for)
+			for (int i = 0; ebClass != null && ebAsked == 1 && i < AllActorClasses.Size(); i++)
+				if (AllActorClasses[i] is ebClass && AllActorClasses[i] != ebClass) ebAsked = 2;
+			if (ebAsked == 1) return false;
+		}
+		if (ebMine) { if (ebMine.target == pmo) return true; ebMine = null; ebNext = 0; }
+		if (level.maptime < ebNext && ebNext - level.maptime <= 7) return false;       // (a new level's clock starts again)
+		ebNext = level.maptime + (level.maptime < 35 ? 1 : 7);     // a body put on is seen within a fifth of a second, and at the start of a level, when the engine's comes, at once
+		let c = pmo.player ? CVar.GetCVar(/*keep*/"vr_avatar", pmo.player) : null;
+		if (c && c.GetString() ~== "none") return false;
+		let it = ThinkerIterator.Create(ebClass);
+		Actor a;
+		while ((a = Actor(it.Next())) != null) if (a.target == pmo) { ebMine = a; return true; }
+		return false;
+	}
+	// ANOTHER MOD'S BARE HAND beside the engine's body (own.zs OnlyAHand): a small glove on top of the body's own hand. Not drawn there either; what it does as a weapon stays.
+	private void NoGlove(PlayerPawn pmo)
+	{
+		let p = pmo.player;
+		for (int i = 0; p && i < 2; i++)
+		{
+			Weapon w = i ? p.OffhandWeapon : p.ReadyWeapon;
+			if (!RSQAV_Own.OnlyAHand(w)) continue;
+			let gs = p.FindPSprite(i ? PSP_OFFHANDWEAPON : PSP_WEAPON);
+			if (gs != null && gs.Caller == w) { gs.Sprite = Actor.GetSpriteIndex('RQAV'); gs.Frame = 0; }
+		}
 	}
 
 	// the same, for the holster code (rig.zs BodyDefaults)
@@ -761,6 +806,7 @@ class RSQAV_Handler : EventHandler
 	bool, Vector3 PinOrigin(PlayerPawn pmo)
 	{
 		if (!cvReady) FindCVars();
+		if (EngineBody(pmo)) { bool ok; Vector3 o; [ok, o] = EngineOrigin(pmo); return ok, o; }
 		if (!Live(pmo)) return false, (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
 		return true, frOrigin;
@@ -1192,6 +1238,7 @@ class RSQAV_Handler : EventHandler
 			}
 			// two passes: the forearm's twist needs the forearm, which needs the solve
 			arm[sd].Solve(sh, wrist, hint, s * lk, 0);
+			if (wantTorso && tracked) hint = GeElbowOut(sd, sh, wrist, hint, neck, tx, ty, tz, s);
 			Vector3 kh = RSQAV_B.HandHinge(body, sd);
 			double tw = clamp(arm[sd].HandTwist(ax * kh.x + ay * kh.y + az * kh.z), -120.0, 120.0);
 			arm[sd].Solve(sh, wrist, hint, s * lk, tw * 0.5);
@@ -1410,6 +1457,7 @@ class RSQAV_Handler : EventHandler
 			Place(pFoot, leg[sd].end, fyaw, -58.0 * kick, 0, s, ps);
 		}
 		Holsters(p, pmo, neck, by, s, ps, wantTorso, wantLegs);
+		WearGear(p, pmo, neck, by, s, ps, wantTorso, wantArms, rightMain);
 
 		if (B(cvDebug, false) && (Level.maptime % 35) == 0)
 		{
@@ -1455,6 +1503,7 @@ class RSQAV_Handler : EventHandler
 	bool HolstersOn(PlayerPawn pmo)
 	{
 		if (!cvReady) FindCVars();
+		if (EngineBody(pmo)) return EngineHolstersOn(pmo);
 		if (!B(cvHolsters, true) || !B(cvTorso, true) || !B(cvLegs, true) || !Live(pmo) || !RSQAV_Own.Legs(pmo.player)) return false;
 		let rig = RSQTR_Rig.Get();
 		return rig && !rig.Seated();
@@ -1462,6 +1511,7 @@ class RSQAV_Handler : EventHandler
 	// where a hand takes hold of holster m now, in the map; false when it is not worn
 	bool, Vector3 WornGrip(PlayerPawn pmo, int m)
 	{
+		if (m >= 0 && EngineBody(pmo)) { bool ok; Vector3 g; if (EngineHolstersOn(pmo)) [ok, g] = EngineGrip(pmo, m); return ok, g; }
 		if (m < 0 || level.maptime + 1 - wornTic[m] > 2 || !HolstersOn(pmo)) return false, (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
 		Vector3 v = frNeck + wornRel[m];
@@ -1470,6 +1520,7 @@ class RSQAV_Handler : EventHandler
 	// how far the body has stepped back from under the eyes (SolveFrame), map units along the floor: what hangs on the belt goes with it
 	Vector3 LookShift(PlayerPawn pmo)
 	{
+		if (EngineBody(pmo)) return EngineLookShift(pmo);
 		if (!Live(pmo)) return (0, 0, 0);
 		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
 		return (-cos(bodyYaw) * frLookBack, -sin(bodyYaw) * frLookBack, 0);

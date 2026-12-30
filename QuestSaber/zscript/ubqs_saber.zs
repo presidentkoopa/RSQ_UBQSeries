@@ -208,6 +208,16 @@ class UBQS_SaberBase : Weapon abstract
 	// catch. ubqs_hilt_hand 0: no hand, as before. MODELDEF slot 7 + Skin 7 "fbx_hand.png", so BD22's Hand Skin Tone
 	// tones it (its handtone.zs finds this class by that text and re-skins slot 7 of the saber).
 	int HandLayer() { return bOffhandWeapon ? 2000042 : 2000041; }   // drawn after both sabers, before the glows
+	// ON RS ENGINE, ITS OWN BODY WORN (2026-12-29): the hands of this mod have rows in its lists VRHANDS and VRWEAR, and it puts that body's hand in their place. The one that
+	// answers "worn" then is the engine's own service, and it is known by its name; QuestZDoom 17.3 has nothing of that name, so there the answer is always no.
+	static bool EngineBody(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let it = UBQS_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSA_RSQ_BodyWorn') return s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		return false;
+	}
 	// WHOSE HAND IS DRAWN ON IT (2026-12-24): RSQ Avatar's, when its body is worn (it answers by a name every pack's copy keeps): sl the Slayer's gauntlet, dg
 	// Doomguy's glove, each closed on this piece (Gadgets/tools/forge/others.py). No body worn: the hand it always had
 	static Name Hands(PlayerInfo p, Name none, Name sl, Name dg)

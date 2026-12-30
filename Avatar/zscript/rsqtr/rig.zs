@@ -4284,6 +4284,22 @@ class RSQTR_Rig : EventHandler
 			RSQTR_Carry.Put(ic, at - (d.x, d.y, d.z / RSQTR_Body.Ps()));
 		}
 	}
+	// the same on RS Engine's own body (rsqav/enginebody.zs): placed in holster m's own frame, centimetres, and the engine draws it on the bone. `cm`: centimetres a map unit
+	void WornHang(int r, Service sv, int m, Vector3 at, double metres, double a, double pt, double rl, double cm, PlayerPawn pmo)
+	{
+		let ic = WornIcon(r);
+		if (!ic) return;
+		ic.bINTERPOLATEANGLES = false;      // (its angles are the holster's, and stand still)
+		ic.placed = pmo.pos; ic.hasOff = false; ic.tall = false;
+		ic.Fit(metres, 0.28, a, pt, rl, wornFit[r]);
+		if (ic.hasOff)
+		{
+			Vector3 F, L, U;
+			[F, L, U] = RSQTR_Fit.Basis(ic.angle, ic.pitch, ic.roll);
+			at -= (F * ic.cOff.x + L * ic.cOff.y + U * ic.cOff.z) * cm;
+		}
+		ic.hung = sv.GetInt("hang", String.Format("%.4f %.4f %.4f", at.x, at.y, at.z), m, pmo.PlayerNumber(), ic) != 0;
+	}
 	// how far a hand is from place r: from where it is on his own body, or from the holster he sees, whichever is nearer
 	private double WornNear(PlayerPawn pmo, int r, Vector3 hp, double d)
 	{
@@ -5195,8 +5211,15 @@ class RSQTR_Icon : Actor
 	bool hasOff;
 	bool tall;          // ...and its height goes over the pixel stretch (rig.zs WornPut)
 
+	bool hung;          // on a bone of RS Engine's body (rig.zs WornHang)
 	void Place(Vector3 at)
 	{
+		if (hung)
+		{
+			hung = false;
+			let sv = ServiceIterator.Find(/*keep*/"RSA_HolsterService").Next();
+			if (sv) sv.GetInt("free", "", 0, 0, self);
+		}
 		placed = at;
 		hasOff = false;
 		RSQTR_Carry.Put(self, at);

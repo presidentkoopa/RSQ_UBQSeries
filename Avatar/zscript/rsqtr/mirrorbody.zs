@@ -137,6 +137,10 @@ class RSQTR_MirrorBody : EventHandler
 		// WHAT YOU HOLD IS COPIED ONLY WHERE SOMETHING REFLECTS (2026-12-22): most maps have no mirror, and the copies cost a little every tic
 		let wm = RSQAV_WallMirror(RSQTR_CvKeep.Handler("RSQAV_WallMirror"));
 		bool held = (want && wm && wm.Any()) || (pmo && pmo.health > 0 && RSQTR_Rig.Flag("rsqtr_on", p, true) && mir && mir.upTic > 0 && level.maptime - mir.upTic <= 2);
+		// WITH RS ENGINE'S OWN BODY WORN the engine draws the body and what it holds in every mirror, and in the floating copy (enginemirror.zs): nothing to stand in for.
+		// An engine that has the body and not the copy: the stand-ins are there for the copy to look at, and in no mirror
+		bool eb = held && av && av.EngineBody(pmo);
+		if (eb && RSQTR_EngineMirror.Ask(pmo)) held = false;
 
 		// THE SPRITE MARINE leaves the mirror while the torso stands in for it. Set when that
 		// changes, and on the first tic of a level or a load (the pawn and its flag carry over
@@ -177,6 +181,7 @@ class RSQTR_MirrorBody : EventHandler
 				let sh = ShowFor(s.ID, pmo);
 				if (!sh) continue;
 				sh.Stand(pmo, s, off, m.sc, m.off, cls, spr, fr);
+				sh.bINVISIBLEINMIRRORS = eb;
 				if (m.hand == 1) handIn[off ? 1 : 0]++;
 				sh.used = true;
 			}

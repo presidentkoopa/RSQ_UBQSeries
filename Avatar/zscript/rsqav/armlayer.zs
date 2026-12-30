@@ -65,7 +65,8 @@ class RSQAV_ArmNow play
 {
 	const FIRST = 71270;                 // the layers: 71270 the main hand's upper arm, 71271 its forearm, 71272 and 71273 the other's, 71274 its hand (a steadied gun)
 	const HAND_LAYER = 71274;
-	const LAST = 71274;
+	const GEAR_LAYER = 71275;            // and 71276: what is worn on that hand's forearm (gear.zs)
+	const LAST = 71276;
 	const LEN_LO = 0.90;
 	const LEN_HI = 1.60;
 	const STEPS = 25;
@@ -91,6 +92,8 @@ class RSQAV_ArmNow play
 	bool plain;                          // ... and it is the set's own free hand, drawn just where the engine had it (handler.zs KeptHand)
 	Vector3 pAt, pX, pY, pZ;            // where: its place (cm) and its axes in that controller's frame
 	double pK;                           // what its model is scaled by (tools/armlayer.py)
+	bool gear;                           // something is worn on this forearm, drawn with it (gear.zs)
+	Vector3 seatAt, seatOut, seatUp; double seatSize;      // its seat, the way out and the way up in the forearm's own axes; the body's size
 	Weapon skinOn; int skinKey;          // the picture last given, and to which weapon (skins.zs)
 
 	void Keep(Vector3 sh, Vector3 hint, Vector3 at, double tw, double len, double cuff)
@@ -118,7 +121,7 @@ class RSQAV_ArmNow play
 	ui int seenTic;
 	ui double seenF;
 	ui Vector3 seenA, seenB, seenC;      // the hands it was solved for: with the clock standing (a pause, a frozen world) they still move
-	ui Vector3 uT, uR, fT, fR, hT, hR;
+	ui Vector3 uT, uR, fT, fR, hT, hR, gT, gR;
 	ui Vector3 otherT, otherR; ui bool otherHas;      // PlaceOther's last
 	ui Vector3 pivot;                    // the fixed point this weapon's layers turn about (Weapon.ModifyBobPivotLayer3D): a gun that kicks about the wrist has one
 
@@ -140,11 +143,12 @@ class RSQAV_ArmNow play
 	// model drawn with Scale -1 1 1, Offset 0 -30 -5 on the controller c (models.cpp RenderHUDModel, written out in
 	// docs/STANDARD.md "The arm layer"). The left hand's layers are drawn mirrored, with the right arm's model.
 	// `k`: the model's Scale, where that is not 1.
-	private ui Vector3, Vector3 Turn(Vector3 o, Vector3 ax, Vector3 ay, Vector3 az, Vector3 c, Vector3 cx, Vector3 cy, Vector3 cz, double k = 1.0)
+	private ui Vector3, Vector3 Turn(Vector3 o, Vector3 ax, Vector3 ay, Vector3 az, Vector3 c, Vector3 cx, Vector3 cy, Vector3 cz, double k = 1.0, bool asIs = false)
 	{
 		Vector3 d = (o - c) / cm;
-		double m = left ? -1.0 : 1.0;
-		if (left) ax = -ax;
+		bool turned = left && !asIs;                                    // (asIs: a thing modelled for the side it is on)
+		double m = turned ? -1.0 : 1.0;
+		if (turned) ax = -ax;
 		Vector3 w = (d dot cx, (d dot cy) * m, d dot cz);
 		Vector3 x = (ax dot cx, (ax dot cy) * m, ax dot cz);
 		Vector3 y = (ay dot cx, (ay dot cy) * m, ay dot cz);
@@ -204,6 +208,11 @@ class RSQAV_ArmNow play
 		// the pictures' own length the elbow jumped 2 to 4 cm whenever they changed (rig, 2026-12-22).
 		[uT, uR] = Turn(sh, hinge, hinge cross u, -u, c, cx, cy, cz);
 		[fT, fR] = Turn(wrist + fo * (l2 * (cuff0 + (cuff1 - cuff0) * f) - b2 * drawnF), h2, h2 cross fo, -fo, c, cx, cy, cz);
+		if (gear)
+		{
+			Vector3 ey = h2 cross fo, sx = h2 * seatOut.x + ey * seatOut.y - fo * seatOut.z, sz = h2 * seatUp.x + ey * seatUp.y - fo * seatUp.z;
+			[gT, gR] = Turn(el + (h2 * seatAt.x + ey * seatAt.y - fo * seatAt.z) * seatSize, sx, sz cross sx, sz, c, cx, cy, cz, EYE_CM / 160.0 / 8.0, true);
+		}
 		if (!own) return;
 		if (plain)
 		{
@@ -226,11 +235,12 @@ class RSQAV_ArmNow play
 	{
 		let av = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
 		let pmo = w ? PlayerPawn(w.owner) : null;
-		let n = av && pmo ? av.armNow[layer < FIRST + 2 ? 0 : 1] : null;
+		let n = av && pmo ? av.armNow[layer >= GEAR_LAYER ? layer - GEAR_LAYER : layer < FIRST + 2 ? 0 : 1] : null;
 		if (!n) return (0, 0, 0), (0, 0, 0);
 		n.pivot = w.ModifyBobPivotLayer3D(0, f);          // (17.3 asks every layer for layer 0's)
 		n.SolveNow(pmo, f);
 		if (layer == HAND_LAYER) return n.hT, n.hR;
+		if (layer >= GEAR_LAYER) return n.gT, n.gR;
 		if ((layer - FIRST) & 1) return n.fT, n.fR;
 		return n.uT, n.uR;
 	}
@@ -258,7 +268,7 @@ class RSQAV_ArmNow play
 	// ------------------------------------------------------------------ the layers themselves, a tic
 
 	// one layer of `w`'s, or none
-	private static void Layer(PlayerInfo p, int id, Actor w, Name spr, int fr)
+	static void Layer(PlayerInfo p, int id, Actor w, Name spr, int fr)
 	{
 		let ps = p.FindPSprite(id);
 		if (!w)

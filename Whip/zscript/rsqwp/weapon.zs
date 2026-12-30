@@ -76,6 +76,16 @@ class RSQWP_WhipWeapon : Weapon
 	// HAND ON THE HANDLE (owner 2026-11-03, rsqwp_hand_handle, on): the weapon draws BD22 VR's FBX hand in its magazine
 	// hold round the whip's handle (sprite WHPH, MODELDEF: the hand in slot 7 + Skin 7 "fbx_hand.png", so BD22's Hand
 	// Skin Tone tones it; the handle in slot 0). Off: WHPW, no model, as before (the whip draws its own handle).
+	// ON RS ENGINE, ITS OWN BODY WORN (2026-12-29): the engine draws that body's hand and closes its fingers round what is held, so no hand is drawn here at all. The one that
+	// answers "worn" then is the engine's own service, and it is known by its name; QuestZDoom 17.3 has nothing of that name, so there the answer is always no.
+	static bool EngineBody(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let it = RSQWP_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetClassName() == 'RSA_RSQ_BodyWorn') return s.GetInt("worn", "", 0, 0, p.mo) == 1;
+		return false;
+	}
 	// WHOSE HAND IS DRAWN ON IT (2026-12-24): RSQ Avatar's, when its body is worn (it answers by a name every pack's copy keeps): sl the Slayer's gauntlet, dg
 	// Doomguy's glove, each closed on this piece (Gadgets/tools/forge/others.py). No body worn: the hand it always had
 	static Name Hands(PlayerInfo p, Name none, Name sl, Name dg)
@@ -83,6 +93,7 @@ class RSQWP_WhipWeapon : Weapon
 		let it = RSQWP_Lookup.Find("RSQ_BodyWorn");
 		Service s;
 		bool worn = false;
+		if (EngineBody(p)) return 'WHPN';          // the handle alone, in the hand
 		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p.mo) == 1;
 		if (!worn) return none;
 		let c = RSQWP_CvKeep.Get("rsqav_body", p);
@@ -111,7 +122,7 @@ class RSQWP_WhipWeapon : Weapon
 		Wait;
 	// never entered: registers the hand's sprite name (the engine knows a sprite only when a state uses it)
 	HandReg:
-		WHPH A 0; WHPS A 0; WHPD A 0;
+		WHPH A 0; WHPS A 0; WHPD A 0; WHPN A 0;
 		Stop;
 	Ready:
 		WHPW B 1 A_WhipReady();     // B: the hand alone -- the whip is out and draws its own handle
