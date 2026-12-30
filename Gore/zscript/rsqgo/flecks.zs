@@ -29,6 +29,11 @@ class RSQGO_Fleck : VisualThinker
 	Sector sec;
 	double ang;
 	Vector2 sc;         // the object's scale
+	// Aliens Eradication (aliens.zs)
+	int shed, shedDone; // how many drops it sheds, one every five tics, and then it is gone (0: none)
+	double gOwn;        // the object's own Gravity
+	double bounce;      // what a bounce leaves of its speed (0: it does not)
+	double wall;        // how far it has to the wall ahead
 }
 
 extend class RSQGO_Manager
@@ -58,6 +63,7 @@ extend class RSQGO_Manager
 	transient Array<int> flDN;
 	transient TextureID flPiece;
 	transient int flPieceOk;
+	transient int flMost;                   // how many tics of a class's frames are read (0: 128)
 
 	// the frames from st on, one for every two tics: how many, and the one it repeats from (-1: none)
 	private int, int FlFrames(State st)
@@ -65,7 +71,7 @@ extend class RSQGO_Manager
 		int first = flTex.Size(), t = 0;
 		Array<State> met;
 		Array<int> at;
-		while (st && t < 128)
+		while (st && t < (flMost ? flMost : 128))
 		{
 			for (int i = 0; i < met.Size(); i++) if (met[i] == st) return flTex.Size() - first, min(at[i], flTex.Size() - first - 1);
 			met.Push(st);
@@ -75,7 +81,7 @@ extend class RSQGO_Manager
 				TextureID x = st.GetSpriteTexture(0), y = st.GetSpriteTexture(4);
 				if (!x.IsValid() || x != y) return -1, -1;      // nothing to draw, or another picture from another side
 				int n = st.Tics < 0 ? 2 : st.Tics;
-				for (int i = 0; i < n; i++, t++) if (!(t & 1)) { flTex.Push(x); flBright.Push(st.bFullbright); }
+				for (int i = 0; i < n && t < 400; i++, t++) if (!(t & 1)) { flTex.Push(x); flBright.Push(st.bFullbright); }
 				if (st.Tics < 0) return flTex.Size() - first, max(0, flTex.Size() - first - 1);
 			}
 			st = st.NextState;
@@ -271,6 +277,11 @@ extend class RSQGO_Manager
 				continue;
 			}
 			int s = f.set, k;
+			if (f.shed)
+			{
+				if (age >= f.shed * 5) { f.Destroy(); continue; }
+				while (f.shedDone * 5 <= age) { f.shedDone++; AeShed(f); }
+			}
 			// on its last frame, only falling: every fourth tic is enough
 			bool far = !f.dead && age >= 8 && flSLoop[s] == flSN[s] - 1 && (age >> 1) >= flSN[s];
 			if (far && (age & 2)) { v[w++] = f; continue; }
@@ -279,8 +290,21 @@ extend class RSQGO_Manager
 				let cs = f.CurSector;
 				if (!cs) { f.Destroy(); continue; }
 				double z = f.Pos.z, fl = cs == f.sec ? f.fz : cs.floorplane.ZatPoint(f.Pos.xy);
-				if (z <= fl || (cs != f.sec && z > cs.ceilingplane.ZatPoint(f.Pos.xy)))
+				if (f.bounce > 0)
 				{
+					f.wall -= f.Vel.xy.Length() * 2;
+					if (f.wall <= 0) { f.Vel.xy *= -f.bounce; f.wall = 100000; }
+				}
+				if (z <= fl && fl - z <= 16 && f.bounce > 0)
+				{
+					// as the engine bounces a missile of Doom's kind off a floor: the last one is the one it leaves at less than 3
+					f.Pos.z = fl;
+					f.Vel.xy *= f.bounce; f.Vel.z *= -f.bounce;
+					if (f.Vel.z < 3) f.bounce = 0;
+				}
+				else if (z <= fl || (cs != f.sec && z > cs.ceilingplane.ZatPoint(f.Pos.xy)))
+				{
+					if (f.shed) { f.Destroy(); continue; }
 					if (!flDN[s]) { f.Destroy(); continue; }
 					f.dead = lfClock;
 					if (fl - z > 16) f.Pos.xy -= f.Vel.xy * (far ? 4 : 2);      // a step up or a ledge: back before it

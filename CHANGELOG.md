@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-30 RSQ Optimization: a deeper pass for Aliens Eradication (compiles on QuestZDoom 17.3 and RS_Engine, and with Brutal Doom 22; not timed)
+
+- **Skip Unheard Signals.** Every alien sets off a hidden blast each few steps to call marines and turrets. Where nothing could hear it, it is left out; everywhere else it is the game's own.
+- **Light Blood And Sparks** now also draws the harmless drops of a big acid splash and the smallest bits of meat. The acid that burns is untouched.
+- Only with Aliens Eradication. In every other game nothing is different.
+
 ## 2026-12-28 RSQ Ballistics: bullets from a moving car (run on RS_Engine's vehicle branch with a pretend headset; not run again on QuestZDoom 17.3)
 
 - **A True Bullet carries the car's speed along the way you shoot.** Ahead it leaves the car as fast as from a man who stands. It still goes where the gun points, and a shot to the side or behind is as it was.

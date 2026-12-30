@@ -309,6 +309,7 @@ extend class RSQGO_Manager
 		if (prSeen == 1 && bdSeen == 1 && trSeen == 1) return;
 		let a = e.Thing;
 		if (!a) return;
+		if (aeSeen != 1 && AeSpawned(a)) return;      // Aliens Eradication (aliens.zs): it is gone
 		if (prSeen != 1) PrSpawned(a);    // games not built on Brutal Doom (prests.zs)
 		if (bdSeen == 1 && trSeen == 1) return;     // neither Brutal Doom nor its tracers: nothing to answer
 		int v = SpawnAns(a);

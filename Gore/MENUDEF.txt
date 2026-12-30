@@ -79,6 +79,8 @@ OptionMenu "RSQGO_Options"
 	Option "Light Blood And Sparks", "rsqgo_lfx_blood", "OnOff"
 	// tip: A monster that has not noticed anyone, is far away and out of every player's sight looks for you about four times a second instead of every tick. Near, in sight, hit or awake it is the game's own. For the games not built on Brutal Doom.
 	Option "Rest Idle Monsters", "rsqgo_lfx_idle", "OnOff"
+	// tip: In Aliens Eradication every alien sets off a hidden blast each few steps to call marines and turrets. Where nothing could hear it, it is left out. Off is the game's own.
+	Option "Skip Unheard Signals", "rsqgo_ae_signals", "OnOff"
 	// tip: Everything you and the monsters carry ticks, though most of it does nothing by itself; that stops. Weapons, keys, powers and armor work exactly as before. For the games not built on Brutal Doom. Off is the game's own.
 	Option "Sleep Carried Things", "rsqgo_up_carried", "OnOff"
 	// tip: Doom 64: Unseen Evil works out its burning sky cell by cell, on every map, seen or not. This shows the same fire from ready-made frames where the sky burns, and stops it everywhere else. Off is the game's own.
