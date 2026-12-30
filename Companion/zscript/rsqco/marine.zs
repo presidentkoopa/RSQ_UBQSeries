@@ -781,6 +781,7 @@ class RSQCO_Marine : Actor
 	int UseOf(RSQCO_Gun g)
 	{
 		if (g.shot == RSQCO_Gun.S_MELEE) return 0;
+		if (g.takes > 0) return g.takes;                        // (the table says)
 		if (g.gxMade) return g.gxUse;                           // (what its class says: sharpguns.zs)
 		if (g.shot == RSQCO_Gun.S_MISSILE) return g.missile ~== "BFGBall" ? 40 : 1;
 		return g.pellets >= 14 ? 2 : 1;

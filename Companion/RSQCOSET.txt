@@ -1,0 +1,271 @@
+// MADE BY tools/take_sets.py FROM Vanilla_Doom_VR_0.99.4_4K.pk3, Weapons_of_Saturn_VR_2.15.12_QuestZDoom.pk3, Weapons_of_Saturn_VR_2.19_RS_Engine_4K.pk3. DO NOT EDIT BY HAND: run the tool again.
+// The guns of two weapon sets, for when one of them is loaded and has no table for him (guns.zs Load). A gun whose class is not loaded is passed over.
+
+gun    VDVR_Pistol
+name   "Pistol"
+piece  RSQCO_StdPistolBody
+piece  RSQCO_StdPistolSlide slide 4.40
+piece  RSQCO_StdPistolMag mag -0.11 0.00 -0.99
+piece  RSQCO_StdPistolFlash flash
+main   -13.50 -2.94 -5.71
+off    -4.49 6.47 -7.48
+butt   0.0
+muzzle 12.9
+shot   hitscan 1 1.000 5 15 step 5
+rate   14
+mag    14   reload 46
+sound  fire vdvr/pistol/x/fire  reload vdvr/pistol/x/magin
+
+gun    VDVR_UacPistol
+name   "Pistol"
+piece  RSQCO_StdPistolBody
+piece  RSQCO_StdPistolSlide slide 4.40
+piece  RSQCO_StdPistolMag mag -0.11 0.00 -0.99
+piece  RSQCO_StdPistolFlash flash
+main   -13.50 -2.94 -5.71
+off    -4.49 6.47 -7.48
+butt   0.0
+muzzle 12.9
+shot   hitscan 1 1.000 5 15 step 5
+rate   14
+mag    14   reload 46
+sound  fire vdvr/uacpistol/x/fire  reload vdvr/uacpistol/x/magin
+
+gun    VDVR_Shotgun
+name   "Shotgun"
+piece  RSQCO_GunBody
+piece  RSQCO_GunPump slide 8.0
+piece  RSQCO_GunFlash flash
+main   -8.39 -6.12 -0.64
+off    30.0 -2.35 -8.39 on RSQCO_GunPump
+butt   24.5
+muzzle 72.0
+shot   hitscan 7 5.600 5 15 step 5
+rate   37
+mag    7   reload 102
+sound  fire vdvr/shotgun/x/fire  cycle vdvr/shotgun/x/rack  reload vdvr/shotgun/x/magin
+
+gun    VDVR_Super
+name   "Super Shotgun"
+piece  RSQCO_StdSuperBody
+piece  RSQCO_StdSuperSlide hinge 44 13.28 -5.20
+piece  RSQCO_StdSuperFlash flash
+main   -12.96 -4.79 -2.79
+off    27.41 -2.31 -11.45 on RSQCO_StdSuperSlide
+butt   36.2
+muzzle 50.1
+shot   hitscan 20 11.200 5 15 step 5 high 7.100
+rate   57
+mag    1   reload 31
+sound  fire vdvr/super/x/fire  reload vdvr/super/x/magin
+
+gun    VDVR_Chaingun
+name   "Chaingun"
+piece  RSQCO_StdChaingunBody
+piece  RSQCO_StdChaingunSpin spin 34 -5.43
+piece  RSQCO_StdChaingunMag mag 0.00 0.00 -1.00
+piece  RSQCO_StdChaingunFlash flash
+main   -13.92 -0.70 -16.15
+off    24.43 1.32 -25.93
+butt   0.0
+muzzle 67.9
+shot   hitscan 1 1.100 5 15 step 5
+rate   4
+mag    100   reload 41
+sound  fire vdvr/chaingun/x/fire  reload vdvr/chaingun/x/magin
+
+gun    VDVR_Rocket
+name   "Rocket Launcher"
+piece  RSQCO_StdRocketBody
+piece  RSQCO_StdRocketFlash flash
+main   -11.02 -5.20 -8.47
+off    26.21 -1.18 -12.04
+butt   0.0
+muzzle 61.2
+shot   missile Rocket 1 0.400
+rate   20
+mag    5   reload 60
+sound  fire vdvr/rocket/x/fire  reload vdvr/rocket/x/magin
+
+gun    VDVR_Plasma
+name   "Plasma Rifle"
+piece  RSQCO_StdPlasmaBody
+piece  RSQCO_StdPlasmaSpin spin 26 0.00
+piece  RSQCO_StdPlasmaMag mag 0.00 0.00 -1.00
+piece  RSQCO_StdPlasmaFlash flash
+main   -12.30 -2.78 -13.39
+off    34.42 -3.91 -14.77
+butt   0.0
+muzzle 68.1
+shot   missile PlasmaBall 1 0.500
+rate   3
+mag    40   reload 41
+sound  fire vdvr/plasma/x/fire  reload vdvr/plasma/x/magin
+
+gun    VDVR_Bfg
+name   "BFG 9000"
+piece  RSQCO_StdBfgBody
+piece  RSQCO_StdBfgSpin spin 27 0.00
+piece  RSQCO_StdBfgFlash flash
+main   -12.81 -0.58 -14.41
+off    12.35 -0.69 -19.29
+butt   0.0
+muzzle 48.4
+shot   missile BFGBall 1 0.300
+rate   40
+takes  40
+sound  fire vdvr/bfg/x/fire  reload vdvr/bfg/x/magin
+
+gun    VDVR_Saw
+name   "Chainsaw"
+piece  RSQCO_StdSawBody
+piece  RSQCO_StdSawSlide
+main   -7.32 2.53 19.54
+off    17.72 7.32 17.54
+butt   0.0
+muzzle 67.1
+shot   melee 67 2 20
+rate   4
+sound  fire vdvr/saw/full  idle vdvr/saw/idle
+
+gun    WOSF_Beretta
+name   "Beretta"
+piece  RSQCO_SatBeretta
+piece  RSQCO_SatBerettaFlash flash
+main   -13.87 -3.10 -4.97
+off    -3.87 6.38 -9.37
+butt   0.0
+muzzle 12.1
+shot   hitscan 1 1.000 6 18 step 6
+rate   10
+mag    10   reload 46
+sound  fire wosf/beretta/fire  reload wosf/beretta/magin
+
+gun    WOSF_Colt
+name   "1911"
+piece  RSQCO_SatColt
+piece  RSQCO_SatColtFlash flash
+main   -14.53 -1.11 -4.93
+off    -3.73 6.68 -9.28
+butt   0.0
+muzzle 14.1
+shot   hitscan 1 1.000 18 54 step 18
+rate   9
+mag    7   reload 46
+sound  fire wosf/colt/fire  reload wosf/colt/magin
+
+gun    WOSF_Schmeisser
+name   "MP40"
+piece  RSQCO_SatSchmeisser
+piece  RSQCO_SatSchmeisserFlash flash
+main   -15.40 -1.65 -6.56
+off    33.13 -1.36 -9.01
+butt   0.0
+muzzle 57.8
+shot   hitscan 1 1.200 6 18 step 6
+rate   5
+mag    32   reload 46
+sound  fire wosf/schmeisser/fire  reload wosf/schmeisser/magin
+
+gun    WOSF_Riot
+name   "Riot Gun"
+piece  RSQCO_SatRiot
+piece  RSQCO_SatRiotFlash flash
+main   -12.94 -6.12 -1.47
+off    33.29 -2.32 -11.45
+butt   30.6
+muzzle 62.8
+shot   hitscan 7 5.000 5 15 step 5 high 5.000
+rate   26
+mag    8   reload 114
+sound  fire wosf/riot/fire  cycle wosf/riot/rack  reload wosf/riot/magin
+
+gun    WOSF_Coach
+name   "Coach Gun"
+piece  RSQCO_SatCoach
+piece  RSQCO_SatCoachFlash flash
+main   -14.35 -5.69 -2.08
+off    25.67 -3.29 -9.98
+butt   17.9
+muzzle 43.1
+shot   hitscan 9 6.000 6 18 step 6 high 5.000
+rate   9
+mag    2   reload 31
+sound  fire wosf/coach/fire  reload wosf/coach/magin
+
+gun    WOSF_Maschine
+name   "Maschine Rifle"
+piece  RSQCO_SatMaschine
+piece  RSQCO_SatMaschineFlash flash
+main   -15.64 -2.36 -8.45
+off    33.64 -2.74 -13.68
+butt   38.7
+muzzle 67.6
+shot   hitscan 1 1.100 7 21 step 7
+rate   5
+mag    30   reload 46
+sound  fire wosf/maschine/fire  reload wosf/maschine/magin
+
+gun    WOSF_Rotary
+name   "Rotary"
+piece  RSQCO_SatRotary
+piece  RSQCO_SatRotaryFlash flash
+main   -14.96 -3.60 -14.17
+off    13.19 15.16 1.03
+butt   20.9
+muzzle 71.5
+shot   hitscan 1 1.200 5 15 step 5
+rate   2
+mag    120   reload 41
+sound  fire wosf/rotary/fire  reload wosf/rotary/magin
+
+gun    WOSF_SaturnV
+name   "Saturn V"
+piece  RSQCO_SatSaturnV
+piece  RSQCO_SatSaturnVFlash flash
+main   -15.10 -2.67 -7.63
+off    15.81 14.79 4.76
+butt   33.7
+muzzle 63.6
+shot   missile WOSF_SaturnRocket 1 0.400
+rate   13
+mag    12   reload 144
+sound  fire wosf/saturnv/fire  reload wosf/saturnv/magin
+
+gun    WOSF_Nova
+name   "Nova Rifle"
+piece  RSQCO_SatNova
+piece  RSQCO_SatNovaFlash flash
+main   -15.41 -3.12 -6.87
+off    33.88 -4.24 -8.78
+butt   0.0
+muzzle 62.0
+shot   missile WOSF_Plasma 1 0.500
+rate   6
+mag    60   reload 41
+sound  fire wosf/nova/fire  reload wosf/nova/magin
+
+gun    WOSF_Titan
+name   "Titan"
+piece  RSQCO_SatTitan
+piece  RSQCO_SatTitanFlash flash
+main   -15.81 -2.35 -5.83
+off    23.55 -1.92 -15.21
+butt   18.1
+muzzle 69.5
+shot   missile WOSF_TitanNova 1 0.400
+rate   18
+takes  5
+mag    6   reload 41
+sound  fire wosf/titan/fire  reload wosf/titan/magin
+
+gun    WOSF_Saw
+name   "Saw"
+piece  RSQCO_SatSaw
+main   -4.32 1.31 13.39
+off    8.19 6.61 20.20
+butt   0.0
+muzzle 67.7
+shot   melee 68 2 20
+rate   4
+sound  fire wosf/saw/full  idle wosf/saw/idle

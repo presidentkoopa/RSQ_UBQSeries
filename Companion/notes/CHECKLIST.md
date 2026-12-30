@@ -181,6 +181,18 @@ Written, reviewed, seven faults mended. Compiled on both engines, not run yet.
 | [ ] | [ ] | The next map, and a saved game: still on |
 | [ ] | [ ] | 1 v 1 and Against Me with it on: his own guns there, yours again after |
 
+## 8c. His guns with Vanilla Doom Guns and Weapons of Saturn (`RSQCOSET.txt`, `tools/take_sets.py`). Scripts load on 17.3 alone and with each; no game yet
+
+| Test | You | What |
+|---|---|---|
+| [ ] | [ ] | Saturn: every gun in his hands is Saturn's own, the right way round, his right hand on its grip and his left under it |
+| [ ] | [ ] | Saturn: the flash is at the end of the barrel, and shows only as he fires |
+| [ ] | [ ] | Saturn: Rotary ammo you pick up gives him some |
+| [ ] | [ ] | Saturn on RS Engine: the guns are whole (that build has no holster copies, so they are the full models) |
+| [ ] | [ ] | Vanilla: he reloads by hand, magazines out and in |
+| [ ] | [ ] | Boom Brothers with both sets: he takes the gun you take |
+| [ ] | [ ] | A Quest: three marines with Saturn's guns |
+
 ## 9. Left for later
 
 - **His voice.** Needs sounds from you.

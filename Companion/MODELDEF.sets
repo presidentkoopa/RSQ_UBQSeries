@@ -1,0 +1,706 @@
+// MADE BY tools/take_sets.py FROM Vanilla_Doom_VR_0.99.4_4K.pk3, Weapons_of_Saturn_VR_2.15.12_QuestZDoom.pk3, Weapons_of_Saturn_VR_2.19_RS_Engine_4K.pk3. DO NOT EDIT BY HAND: run the tool again.
+// (each is dressed in the set's own model by its script: setguns.zs)
+
+Model RSQCO_SatBeretta
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 1.270 0.000 -4.647
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatBerettaWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -3.886 0.000 -2.265
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+}
+
+Model RSQCO_SatBerettaFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -3.886 0.000 -2.265
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatColt
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 1.931 0.056 -4.815
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatColtWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -3.475 0.000 -2.342
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+}
+
+Model RSQCO_SatColtFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -3.475 0.000 -2.342
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatSchmeisser
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 21.851 1.071 -7.720
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatSchmeisserWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Model 10 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 10 0 "models/rsqco/std/pistol_flash.png"
+	Model 11 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 11 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -1.587 0.000 -4.037
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+	FrameIndex RQCG A 10 0
+	FrameIndex RQCG A 11 0
+}
+
+Model RSQCO_SatSchmeisserFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -1.587 0.000 -4.037
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatRiot
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 16.061 0.000 -8.487
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatRiotWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Model 10 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 10 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -0.830 0.000 -3.598
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+	FrameIndex RQCG A 10 0
+}
+
+Model RSQCO_SatRiotFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -0.830 0.000 -3.598
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatCoach
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 12.654 0.103 -6.142
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatCoachWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -1.634 0.000 -2.385
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+}
+
+Model RSQCO_SatCoachFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -1.634 0.000 -2.385
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatMaschine
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 14.420 0.844 -7.078
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatMaschineWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Model 10 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 10 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -4.618 0.000 -5.705
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+	FrameIndex RQCG A 10 0
+}
+
+Model RSQCO_SatMaschineFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -4.618 0.000 -5.705
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatRotary
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 25.023 1.462 -6.797
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatRotaryWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -4.556 0.000 -10.437
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+}
+
+Model RSQCO_SatRotaryFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -4.556 0.000 -10.437
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatSaturnV
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 14.917 1.368 -2.687
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatSaturnVWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -1.754 0.000 -4.334
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+}
+
+Model RSQCO_SatSaturnVFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -1.754 0.000 -4.334
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatNova
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 24.651 -0.868 -4.385
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatNovaWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -4.467 0.000 -3.694
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+}
+
+Model RSQCO_SatNovaFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -4.467 0.000 -3.694
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatTitan
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 25.735 0.000 -2.227
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatTitanWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -0.709 0.000 -2.624
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+}
+
+Model RSQCO_SatTitanFlash
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -0.709 0.000 -2.624
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCO_SatSaw
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 2.9412 2.9412 2.9412
+	Offset 27.772 -0.288 0.754
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCO_SatSawWhole
+{
+	Model 0 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Model 1 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 1 0 "models/rsqco/std/pistol_flash.png"
+	Model 2 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 2 0 "models/rsqco/std/pistol_flash.png"
+	Model 3 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 3 0 "models/rsqco/std/pistol_flash.png"
+	Model 4 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 4 0 "models/rsqco/std/pistol_flash.png"
+	Model 5 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 5 0 "models/rsqco/std/pistol_flash.png"
+	Model 6 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 6 0 "models/rsqco/std/pistol_flash.png"
+	Model 7 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 7 0 "models/rsqco/std/pistol_flash.png"
+	Model 8 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 8 0 "models/rsqco/std/pistol_flash.png"
+	Model 9 "models/rsqco/std/pistolflash.md3"
+	SurfaceSkin 9 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0000 1.0000 1.0000
+	Offset -0.393 0.000 7.349
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG A 1 0
+	FrameIndex RQCG A 2 0
+	FrameIndex RQCG A 3 0
+	FrameIndex RQCG A 4 0
+	FrameIndex RQCG A 5 0
+	FrameIndex RQCG A 6 0
+	FrameIndex RQCG A 7 0
+	FrameIndex RQCG A 8 0
+	FrameIndex RQCG A 9 0
+}

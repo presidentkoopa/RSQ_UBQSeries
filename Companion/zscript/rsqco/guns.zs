@@ -61,6 +61,7 @@ class RSQCO_Gun
 	int burst;                                                         // how far it bursts, units; 0 it does not; -1 the table does not say
 	double reach;                                                      // melee, cm
 	int rate, mag, reload;
+	int takes;                                                         // how much of its ammo a shot is; 0: as Doom's gun of its kind (a word of the table)
 	bool always;                                                       // his from the start, and never dry (a word of the table)
 	bool big;                                                          // the one for the big ones and for a crowd, no other: a BFG by another name (`big yes`)
 	String fires;                                                      // a Service of the pack's own that sends its shots (marine.zs GfFire); "" he does it as Doom does
@@ -279,6 +280,7 @@ class RSQCO_Guns
 			else if (ShotWord(g, w, p)) continue;
 			else if (w == "always") g.always = true;
 			else if (w == "big") g.big = true;
+			else if (w == "takes") g.takes = max(0, p[1].ToInt());
 			else if (w == "mag")
 			{
 				g.mag = p[1].ToInt();
@@ -313,6 +315,14 @@ class RSQCO_Guns
 		int l = -1;
 		while ((l = Wads.FindLump("RSQCOGUN", l + 1)) >= 0) { o.ReadLump(Wads.ReadLump(l)); o.lumps++; }
 		Weed(o, say);
+		// THE OWNER'S TWO WEAPON SETS, Vanilla Doom Guns and Weapons of Saturn (tools/take_sets.py): their guns are written down here, so that neither has to be built again and nothing
+		// more is loaded. A gun whose class is not there is passed over; a set with a table of its own is served by that one
+		if (o.guns.Size() == 0 && (l = Wads.FindLump("RSQCOSET", 0)) >= 0)
+		{
+			o.ReadLump(Wads.ReadLump(l));
+			for (int i = o.guns.Size() - 1; i >= 0; i--) { class<Weapon> wc = o.guns[i].weapon; if (!wc) o.guns.Delete(i); }
+			Weed(o, say);
+		}
 		// HE ALWAYS HAS GUNS THAT FIT THE GAME (the owner, 2026-12-28: "He should always use relevant wrapons"). No pack has a table for him: Doom's own, and what
 		// else you carry he makes out by himself and shows as the nearest of these (sharpguns.zs GxMake)
 		if (o.guns.Size() == 0 && (l = Wads.FindLump("RSQCOSTD", 0)) >= 0) { o.ReadLump(Wads.ReadLump(l)); o.std = true; Weed(o, say); }
