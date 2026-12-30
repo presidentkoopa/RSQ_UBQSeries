@@ -50,6 +50,7 @@ version "4.14"
 #include "zscript/rsqas/stone.zs"  // RSQAS_StoneToy: the tombstone: a continue for gold, and where he wakes after using one
 #include "zscript/rsqas/gadgetmachine.zs"  // RSQAS_GadgetToy: the vending machine, RSQ Gadgets' tools for gold
 #include "zscript/rsqas/gunkiosk.zs"  // RSQAS_GunKioskToy: the guns in his hands, and one upgrade sold for another; RSQAS_RouteService: is a route on?
+#include "zscript/rsqas/parts.zs"  // RSQAS_PartsToy: the parts bench: a button, and a part of whatever Forge 2 set is loaded drops in
 #include "zscript/rsqas/tierswitch.zs"  // RSQAS_SwitchToy: the knife switch, the monsters one color up or down
 #include "zscript/rsqas/ambience.zs"  // RSQAS_AmbienceToy: what the break room sounds like
 #include "zscript/rsqas/dark.zs"  // RSQAS_RoomDark: the ceiling and the halls' far ends sink into Glow In The Dark's darkness
