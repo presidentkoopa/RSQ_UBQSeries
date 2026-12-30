@@ -65,7 +65,7 @@ OptionValue "wr_Opens"
 {
 	0, "Weapon Wheel"
 	1, "Companion Wheel"
-	2, "Gadget Wheel"
+	2, "Item Wheel"
 }
 
 OptionValue "wr_WheelMode"
@@ -141,17 +141,17 @@ OptionMenu wr_Options
 	Option "Skip Holstered Guns",       "wr_cycle_skip_holstered", "OnOff"
 	// tip: Which wheel the Open Wheel button brings up first. One with nothing in it opens the weapon wheel.
 	Option "Button Opens",              "wr_opens",        "wr_Opens"
-	// tip: A card on the wheel that opens a ring of your items and gadgets.
+	// tip: A card on the wheel that opens a ring of your items.
 	Option "Items Card",                "wr_items",        "OnOff"
-	// tip: Weapons, your companion's orders and your gadgets each get a wheel of their own. Point at the data sheet in the middle: the main hand's trigger goes to the next wheel, the off hand's to the one before. Off: orders and gadgets are behind the Items Card. Needs Items Card.
+	// tip: Weapons, your companion's orders and your items each get a wheel of their own. Point at the data sheet in the middle: the main hand's trigger goes to the next wheel, the off hand's to the one before. Off: orders and items are behind the Items Card. Needs Items Card.
 	Option "Three Wheels",              "wr_sheetrings",   "OnOff"
-	// tip: Puts the flashlight, the flare gun and the ShieldSaw on the gadget wheel. Take a card to bring one out or put it away.
-	Option "Tools With Gadgets",        "wr_tools",        "OnOff"
+	// tip: Puts the flashlight, the flare gun and the ShieldSaw on the item wheel. Take a card to bring one out or put it away.
+	Option "Tools With Items",        "wr_tools",        "OnOff"
 	// tip: How big the whole wheel is.
 	Slider "Wheel Size",                "wr_scale",        0.3, 3.0, 0.05, 2
 	StaticText " "
 	StaticText "Time", 1
-	// tip: While the wheel is open, time runs, slows or stops.
+	// tip: While the wheel is open, time runs, slows or stops. With two players it always runs.
 	Option "Time While Open",           "wr_time",         "wr_TimeOpen"
 	StaticText " "
 	StaticText "Look", 1
@@ -181,7 +181,7 @@ OptionMenu wr_Test
 	// owner 2026-12-15 (tooltip sheet, second pass): off the front page, each at its default
 	// wr_wheel_mode is mirrored onto wr_suppress_native_wheel (REMA) as (mode != 2), so Off never
 	// hands back an engine wheel.
-	// tip: Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card.
+	// tip: Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. On QuestZDoom 17.3 the wheel is for one player only.
 	Option "Weapon Wheel",              "wr_wheel_mode",   "wr_WheelMode"
 	// tip: The key that opens and closes the wheel. Choose a card with the trigger.
 	Control "Open Wheel",               "+wr_wheel"    // owner 11-10: one key; the toggles went. 11-27: it opens and closes, the trigger chooses
@@ -212,7 +212,7 @@ OptionMenu wr_Test
 	Option "Open at Level Start",       "wr_autoopen",     "OnOff"
 	// tip: With Time While Open on Slow: closing the wheel also ends slow time that something else started.
 	Option "Close Ends Slow Time",      "wr_slowmo_cancel", "OnOff"
-	// tip: No moving or stick turning in the game while the wheel is up (walking and looking round in the room still work).
+	// tip: No moving or stick turning in the game while the wheel is up (walking and looking round in the room still work). With two players the stick still turns you.
 	Option "Hold Still While Open",     "wr_hold_still",   "OnOff"
 	// (owner 2026-11-27: Off Hand Alt Picks removed with its row: the off hand's alt fire always picks, the wheel stays open)
 	// (owner 2026-11-27: Pull a Card Out, Throw a Gun Back and Reach In are removed, with their rows)

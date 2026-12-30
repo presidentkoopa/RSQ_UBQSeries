@@ -56,6 +56,5 @@ Dakka, whose credits give the score-line BIGFONT (RSSCFON) to Blue Shadow and th
 (Score/CREDITS.md), with that credit.
 
 The Wheel look (2026-12-28)
-  Type: Saira Condensed SemiBold, Copyright 2016 The Saira Project Authors (omnibus.type@gmail.com), with reserved font name
-  "Saira". SIL Open Font License 1.1 (sources/disc/OFL.txt). Drawn into graphics/WRBG*.png by tools/gen_disc.py.
+  Type: RSQ Score's, as above.
   Pictures of the gadgets, the flashlight, the flare gun and the ShieldSaw (graphics/WRP*.png): the series' own models, rendered.

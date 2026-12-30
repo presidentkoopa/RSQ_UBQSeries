@@ -1106,6 +1106,7 @@ extend class wr_Rig
 		{
 			// RSQ GROUP BY SLOT: the BACK card has no gun to stand on it
 			if (roleOf(i) == ROLE_BACK || roleOf(i) == ROLE_MORE) { pushCardModel(null, 1.0, 0, 0, 0); continue; }
+			if (multiplayer) { pushCardModel(null, 1.0, 0, 0, 0); continue; }     // a gun set out on one machine only is a split (wr_shared.zs): its picture stands
 			// RSQ: a card with the Wheel's own icon (ownIconOf) has no pickup to show: the saber, the shield saw, the whip
 			// and the fist (and the gloves) show their own pack's mesh instead (spawnOwnProp, owner 11-11); the icon
 			// stays when that pack is not loaded or the card has no prop (the flare, the torch, the Force hand)
@@ -1358,7 +1359,8 @@ extend class wr_Rig
 			// Through a local, not straight from the getter: SetOrigin and Spawn
 			// want a modifiable value, and a function's return is not one.
 			Vector3 lp = here;
-			mLight = Actor(Actor.Spawn("WR_CardLight", lp, NO_REPLACE));
+			if (multiplayer && RSQWR_FakeLights.On()) return;      // (a fake light is an actor of the world)
+			mLight = wr_Shared.Make("WR_CardLight", lp);
 			if (mLight == null) return;
 		}
 
@@ -1527,6 +1529,63 @@ extend class wr_Rig
 	// pointing at the wrong hand; and bNoHandSwitch is honoured rather than
 	// quietly overridden.
 	// RSQ: returns false when nothing was equipped.
+	// A GUN OF OURS, that is known to be fine when it is simply there in the hand: Doom's own, the series', the weapon sets' (Forge 2's make every gun from one abstract class, <SET>_Gun),
+	// and Brutal Doom's while BD22 VR Reloaded is loaded, which answers for them. Everything else is somebody else's mod (owner 2026-12-28, the wheel in every game of RS Engine: "the wheel joins
+	// only if ready"; Mega Man, Quake Champions, Hideous Destructor): its guns are switched its own way, and its next and previous weapon are left alone.
+	static bool oursGun(Weapon w)
+	{
+		if (!w) return true;
+		if (setGun(w) || offSvc() || setAsk(w, "wheel.rounds") > 0 || setAsk(w, "wheel") > 0) return true;
+		static const string OWN[] = { "Fist", "Chainsaw", "Pistol", "Shotgun", "SuperShotgun", "Chaingun", "RocketLauncher", "PlasmaRifle", "BFG9000" };
+		string n = w.GetClassName();
+		for (int i = 0; i < OWN.Size(); ++i) if (n ~== OWN[i]) return true;
+		if (n.Left(3) ~== "RSQ" || n.Left(4) ~== "SSQ_") return true;
+		for (Class<Object> c = w.GetClass().GetParentClass(); c && c != 'Weapon'; c = c.GetParentClass())
+		{
+			string p = c.GetClassName();
+			int at = int(p.Length()) - 4;
+			if (at > 0 && p.Mid(at) ~== "_Gun" && c.isAbstract()) return true;
+		}
+		return false;
+	}
+	// Its own way: the engine lowers what that hand holds and raises this one, through the mod's own states. Not for a gun that changes hands: that is two guns at once, and there is one place to
+	// say what comes next. False: it was not done
+	private bool equipItsWay(PlayerPawn pmo, Weapon weap, int hand)
+	{
+		let player = pmo.player;
+		if (oursGun(weap) || player.PendingWeapon != WP_NOCHANGE) return false;
+		if ((hand == 1 ? player.ReadyWeapon : player.OffhandWeapon) == weap) return false;
+		weap.bOffhandWeapon = hand == 1;
+		if (weap.SisterWeapon != null) weap.SisterWeapon.bOffhandWeapon = hand == 1;
+		player.PendingWeapon = weap;
+		if (hand == 1) mOffPickAt[pmo.PlayerNumber()] = level.maptime;
+		if ((hand == 1 ? player.OffhandWeapon : player.ReadyWeapon) == null) pmo.BringUpWeapon();      // (nothing there to lower first)
+		return true;
+	}
+
+	// TWO PLAYERS (wr_shared.zs): the pick goes to every machine and is done there, a tic or two later, by the function below
+	private bool mShared;        // this is that doing
+	private void askPick(class<Weapon> c, int hand) { EventHandler.SendNetworkEvent(String.Format("wr_s_pick:%s", c.GetClassName()), hand); }
+	private void sharedPick(int p, String cn, int hand)
+	{
+		if (p < 0 || p >= MAXPLAYERS || !playeringame[p] || !players[p].mo || players[p].playerstate != PST_LIVE) return;
+		class<Weapon> c = cn;
+		let mo = players[p].mo;
+		if (!c) return;
+		let w = Weapon(mo.FindInventory(c));
+		if (!w && isFistClass(c)) { mo.GiveInventoryType(c); w = Weapon(mo.FindInventory(c)); }
+		if (!w) return;
+		mShared = true;
+		equipInstantly(mo, w, hand == 1 ? 1 : 0);
+		mShared = false;
+	}
+	private void sharedKind(int p, int kind)
+	{
+		if (p < 0 || p >= MAXPLAYERS || !playeringame[p] || !players[p].mo) return;
+		let sv = RSQWR_Lookup.Find("RSQGN_Service").Next();
+		if (sv) sv.GetInt("kind.set", "", p, kind);
+	}
+
 	private bool equipInstantly(PlayerPawn pmo, Weapon weap, int hand)
 	{
 		let player = pmo.player;
@@ -1546,6 +1605,10 @@ extend class wr_Rig
 		// A braced off hand cannot be armed: see offhandBraced.
 		if (wantOffhand && offhandBraced(pmo)) return false;
 
+		if (multiplayer && !mShared) { askPick(weap.GetClass(), hand); return true; }
+
+		if (equipItsWay(pmo, weap, hand)) return true;
+
 		// Coming out of the other hand: empty it first, or the same weapon is
 		// held twice and the engine's own bookkeeping disagrees with itself.
 		if (wantOffhand && player.ReadyWeapon == weap)  player.ReadyWeapon  = null;
@@ -1554,7 +1617,7 @@ extend class wr_Rig
 		weap.bOffhandWeapon = wantOffhand;
 		if (weap.SisterWeapon != null) weap.SisterWeapon.bOffhandWeapon = wantOffhand;
 
-		if (wantOffhand) { player.OffhandWeapon = weap; mOffPickTic = level.maptime; }   // RSQ: for ShieldSaw ("offhand.pick")
+		if (wantOffhand) { player.OffhandWeapon = weap; mOffPickAt[pmo.PlayerNumber()] = level.maptime; }   // RSQ: for ShieldSaw ("offhand.pick")
 		else             player.ReadyWeapon   = weap;
 
 		player.PendingWeapon = WP_NOCHANGE;
@@ -1676,6 +1739,7 @@ extend class wr_Rig
 	{
 		int role = roleOf(ci);
 		if (role == ROLE_GUN || role == ROLE_ITEM || !pmo || !mOpen) return false;
+		if (role >= ROLE_PLACE) return takePart(pmo, ci);        // the parts of a gun (wr_q_parts.zs)
 		int from = mSlotOpen;
 		if (role != ROLE_MORE) mItemOnly = ONLY_ALL;   // RSQ THE SHEET'S TWO RINGS: a card's ring is the whole of it (wr_q_items.zs openOnly)
 		if (role == ROLE_SLOT && ci < mCardSlots.Size()) mSlotOpen = mCardSlots[ci] + 1;
@@ -1741,7 +1805,15 @@ extend class wr_Rig
 
 	Class<Weapon> mPickCls;   // RSQ: what this pick equips (commit: resolvePick); null = the card's own class
 	bool mKeepOpen;           // RSQ (owner 2026-11-23 08:08): an off-hand alt-fire pick (wr_web.zs webAlt): the ring stays up
-	int mOffPickTic;          // RSQ: level.maptime the Wheel last put a weapon in the off hand (wr_RigService "offhand.pick")
+	int mOffPickAt[MAXPLAYERS];   // RSQ: level.maptime the Wheel last put a weapon in that player's off hand
+	// tics since then, -1 never (wr_RigService "offhand.pick"). who: that player's own; nobody named: the latest of anybody's, as it was before it was kept for each
+	int offPickAgo(PlayerPawn who)
+	{
+		int at = 0;
+		if (who && who.player) at = mOffPickAt[who.PlayerNumber()];
+		else for (int p = 0; p < MAXPLAYERS; ++p) at = max(at, mOffPickAt[p]);
+		return at > 0 ? level.maptime - at : -1;
+	}
 	Class<Weapon> mTestCard;  // RSQ TEST: the card wr_test_pick presses
 
 	private void testCards()
@@ -1923,7 +1995,8 @@ extend class wr_Rig
 		// about what a press is about to do.
 		// A KIND CARD (the fan of kinds): RSQ Grenade takes the kind (its "kind.set"), then the grenade is equipped as any card
 		int pickKind = HoveredKind();
-		if (pickKind >= 0) { let sv = RSQWR_Lookup.Find("RSQGN_Service").Next(); if (sv) sv.GetInt("kind.set", "", pmo.PlayerNumber(), pickKind); }
+		if (pickKind >= 0 && multiplayer) EventHandler.SendNetworkEvent("wr_s_kind", pickKind);
+		else if (pickKind >= 0) { let sv = RSQWR_Lookup.Find("RSQGN_Service").Next(); if (sv) sv.GetInt("kind.set", "", pmo.PlayerNumber(), pickKind); }
 		Class<Weapon> want = pickClass();
 		if (want == null) return;
 		Class<Weapon> cardCls = HoveredClass();   // the card's own class (a slot's remembered pick is the card)
@@ -1940,6 +2013,7 @@ extend class wr_Rig
 		// RSQ: the fist's card is always on the ring (ensureFistCards); a player without that fist is given it
 		if (weap == null && isFistClass(want))
 		{
+			if (multiplayer) { askPick(want, mRigHand); if (!mKeepOpen) closeRig(true); return; }
 			pmo.GiveInventoryType(want);
 			weap = Weapon(pmo.FindInventory(want));
 		}
@@ -2007,7 +2081,7 @@ extend class wr_Rig
 				if ((give == null || give == weap || isFistClass(give.GetClass())) && weap != otherW)
 				{
 					let fc = fistFor(pmo, otherHand);
-					if (fc && !pmo.FindInventory(fc)) pmo.GiveInventoryType(fc);
+					if (fc && !pmo.FindInventory(fc)) { if (multiplayer) askPick(fc, otherHand); else pmo.GiveInventoryType(fc); }
 					let fw = fc ? Weapon(pmo.FindInventory(fc)) : null;
 					if (fw) give = fw;
 				}

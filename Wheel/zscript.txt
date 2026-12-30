@@ -22,6 +22,7 @@ version "4.10"
 #include "zscript/wheel/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
 #include "zscript/wheel/wr_q_pallum.zs"
 #include "zscript/wheel/wr_q_shim.zs"
+#include "zscript/wheel/wr_shared.zs"   // two players: the hold, the picks and the dice, the same on every machine
 #include "zscript/wheel/wr_q_look.zs"
 #include "zscript/wheel/wr_q_vox.zs"
 #include "zscript/wheel/wr_q_bonsai.zs"   // RSQ: Gun Bonsai level and upgrades, by name
@@ -40,6 +41,7 @@ version "4.10"
 #include "zscript/wheel/wr_q_items.zs"   // RSQ: the ITEMS ring (owner 2026-12-23)
 #include "zscript/wheel/wr_q_tools.zs"   // RSQ: the flashlight, the flare gun and the ShieldSaw on the ITEMS ring (owner 2026-12-23)
 #include "zscript/wheel/wr_q_disc.zs"   // RSQ: the Wheel look: wedges, the two-page data card, pictures from the sets (owner 2026-12-28)
+#include "zscript/wheel/wr_q_parts.zs"  // RSQ: the parts of the gun in his hand, on a wheel of their own (owner 2026-12-28)
 #include "zscript/wheel/wr_web.zs"      // RSQ: the holster web and the shared next / prev rotation (owner 2026-11-07)
 #include "zscript/wheel/wr_q_watch.zs"
 // The cards on the guns moved to their own mod, RSQ Gun Cards (GunCards/, RSQ_GunCards.pk3), 2026-10-31.

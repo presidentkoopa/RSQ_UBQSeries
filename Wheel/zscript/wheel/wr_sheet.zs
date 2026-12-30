@@ -1343,7 +1343,7 @@ extend class wr_Rig
 	// "dying is not a moment for an animation" -- so this is the two remaining
 	// paths agreeing with it rather than a new rule.
 	override void WorldUnloaded(WorldEvent e) { mHardClose = true; closeRig(); mHardClose = false; wr_VR.SuppressVRInput(false); }
-	override void PlayerDied(PlayerEvent e)  { mHardClose = true; closeRig(); mHardClose = false; wr_VR.SuppressVRInput(false); }
+	override void PlayerDied(PlayerEvent e)  { if (e.PlayerNumber != consoleplayer) return; mHardClose = true; closeRig(); mHardClose = false; wr_VR.SuppressVRInput(false); }
 
 	// Open on level start while iterating, so testing a change is one launch
 	// instead of a launch and a keypress. Off for everyone else.

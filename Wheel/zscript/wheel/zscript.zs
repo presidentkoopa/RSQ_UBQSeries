@@ -136,7 +136,8 @@ class wr_RigService : Service
 		// RSQ (owner 11-13: "when we have the shieldsaw in hand i want to be able to select from the wheel with my offhand and
 		// have it equip, the saw is fighting me"): tics since the Wheel last put a weapon in the OFF hand (-1 never). RSQ
 		// ShieldSaw reads it, so a Wheel pick is the player putting the shield down, not a hand to pin back.
-		if (request == "offhand.pick") return rig.mOffPickTic > 0 ? level.maptime - rig.mOffPickTic : -1;
+		// The object: the player asked about (2026-12-29: one player's pick put the other's shield away).
+		if (request == "offhand.pick") return rig.offPickAgo(PlayerPawn(objectArg));
 		return 0;
 	}
 
@@ -764,5 +765,7 @@ class wr_TurnBack : EventHandler
 	{
 		if (!mRig) mRig = wr_Rig(EventHandler.Find("wr_Rig"));
 		if (mRig) mRig.turnTick();
+		wr_Shared.SameDice();        // the wheel's handlers have all had their tic
 	}
+	override void NetworkProcess(ConsoleEvent e) { if (e.Name.Left(3) ~== "wr_") wr_Shared.SameDice(); }
 }

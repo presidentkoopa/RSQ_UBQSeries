@@ -17,6 +17,11 @@ extend class wr_Rig
 		// RSQ ITEMS: an item off the ITEMS ring is used on every machine, whoever took it (wr_q_items.zs tickItemUse)
 		if ((e.Name.ByteAt(0) | 0x20) == 0x77 && e.Name.Left(11) ~== "wr_useitem:") { useItemEvent(e.Player, e.Name.Mid(11)); return; }
 
+		if ((e.Name.ByteAt(0) | 0x20) == 0x77 && e.Name.Left(8) ~== "wr_part:") { partEvent(e.Player, e.Name.Mid(8)); return; }      // (a part put on a gun: wr_q_parts.zs)
+
+		if ((e.Name.ByteAt(0) | 0x20) == 0x77 && e.Name.Left(10) ~== "wr_s_pick:") { sharedPick(e.Player, e.Name.Mid(10), e.Args[0]); return; }    // (two players: wr_shared.zs)
+		if (e.Name ~== "wr_s_kind") { sharedKind(e.Player, e.Args[0]); return; }
+
 		// Every peer's handler receives every player's netevents. This rig
 		// drives consoleplayer's pawn, so anyone else's wheel binds must not
 		// reach it -- the constellation and honeycomb already guard the same
@@ -123,6 +128,7 @@ extend class wr_Rig
 		// next / prev by the shared rotation. wr_web.zs.
 		if (webNetwork(e)) return;
 
+		if (e.Name ~== "wr_parts") { if (blockOpen) return; partsKey(); return; }      // the parts of the gun in his hand (a set asks for it: the gun at his face and Use)
 		if (e.Name ~== "wr_page") { discPage(); return; }   // RSQ DISC: alt fire on the data card
 		if (e.Name ~== "wr_turn")       // THE THREE WHEELS (wr_q_items.zs turnWheel)
 		{
@@ -506,8 +512,10 @@ extend class wr_Rig
 		mSlotOpen   = 0;      // RSQ GROUP BY SLOT: every opening starts on the slots
 		mItemOnly   = ONLY_ALL;
 		mDPage      = 0;     // RSQ DISC
-		int opens = clamp(int(cv("wr_opens", 0.0)), 0, WHEELS - 1);      // THE KEY OPENS (owner 2026-12-24 18:55): which of the three wheels; an empty one, the weapons
+		int opens = clamp(int(cv("wr_opens", 0.0)), 0, 2);      // THE KEY OPENS (owner 2026-12-24 18:55): which of the three wheels; an empty one, the weapons
 		if (opens > 0 && threeWheels() && wheelHas(pmo, opens)) setWheel(opens);
+		mPartAt     = -1;
+		if (mWantParts && wheelHas(pmo, 3)) setWheel(3);
 		mStickLatch = false;
 		mStickRimTics = 0;
 		mWallK      = 1.0;    // RSQ KEEP OUT OF WALLS: fitted below, before the cards are made at that size
@@ -672,6 +680,7 @@ extend class wr_Rig
 	{
 		let p = pmo ? pmo.player : null;
 		if (!p) return;
+		if (multiplayer) { mTurnHeld = false; return; }      // SuppressVRInput's event holds him, on every machine
 		if (on)
 		{
 			if (!cvBool("wr_hold_still", true)) return;
@@ -801,7 +810,7 @@ extend class wr_Rig
 
 	void turnTick()
 	{
-		if (!mOpen) { mTurnHeld = false; return; }     // (closed: no setting is read)
+		if (!mOpen || multiplayer) { mTurnHeld = false; return; }     // (a netgame: his angle is every machine's, not one's to turn back)  // (closed: no setting is read)
 		if (!pcHoldStill) pcHoldStill = RSQWR_CvKeep.Find("wr_hold_still");   // found once (wr_inspect.zs cvAt)
 		if (cvAt(pcHoldStill, 1.0) > 0.0) { let hp = players[consoleplayer].mo; if (hp && hp.player.playerstate == PST_LIVE) holdTurn(hp); }
 		else mTurnHeld = false;

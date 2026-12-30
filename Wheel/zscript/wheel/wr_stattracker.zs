@@ -30,6 +30,14 @@
 // undercounted stat is honest; a misattributed one is a lie wearing a
 // number.
 //
+// ONE RULE FOR EVERY MOD (owner 2026-12-28: "ensure stat tracking is consistent across all mods"; read against Brutal Doom 22's own guns):
+//   A SHOT is rounds leaving what the gun is LOADED with while that hand's trigger is down (or was, a moment ago: a charge goes off when it is let go), however many
+//     it spends: a flame cannon's 11 to 30 gas, a BFG's 50. One tic is one shot.
+//   A RELOAD is one pile going down as the other goes up, a round at a time or all at once. It is never a shot. (A 30 round rifle read as 30 shots, every reload.)
+//   A GUN THAT KEEPS ITS OWN ROUNDS is asked for them (wr_Rig.setAsk). (Forge 2's sets never counted a shot, so never a kill or a hit either.)
+//   A HIT is one shot of these that landed: a blast's pellets are one, a rocket's blow and its blast are one, and no shot is counted twice, so hits never pass shots.
+//   A MISSILE belongs to the gun that sent it, for as long as it flies, whatever he holds when it lands.
+//
 // HEADSHOTS ONLY IF RS_HEADSHOTS IS ACTUALLY LOADED. That mod keeps no
 // count of its own -- HS_Handler.WorldThingDamaged detects a headshot and
 // calls HS_Marker.Confirm(), which spawns a cosmetic marker actor, plays a
@@ -110,6 +118,31 @@ class wr_WeaponStats
 	// ten-pellet shotgun blast counts as one hit against one shot fired,
 	// not ten.
 	int pendingHitUntilTic;
+	Array<int> open;         // the tics of the shots that have not hit anything yet, oldest first
+	int lastHitTic;          // hitscan: one hit a tic, however many pellets
+	Actor lastInf;           // a missile: one hit, however often it hurts
+	int earlyTic;            // a bullet landed before its round was seen to leave (HIT, THEN SPENT: some mods do it in that order)
+	int lastTrigTic;         // when this hand's trigger was last down
+	int lastMoveTic;         // when rounds last went from one pile to the other
+	int lastLoaded;          // what a gun that keeps its own rounds had
+	bool seenLoaded;
+	void ShotNow(int now, int keep)
+	{
+		while (open.Size() > 0 && (now - open[0] > keep || open.Size() > 60)) open.Delete(0);
+		open.Push(now);
+	}
+	// is there a shot this can be the hit of? It is used up. shot: the tic it was fired, for a missile whose shot is known; else the newest one, if it is no older than keep
+	bool HitNow(int now, int keep, int shot)
+	{
+		int n = open.Size();
+		if (n == 0) return false;
+		int i = n - 1;
+		if (shot > 0) { i = open.Find(shot); if (i >= n) return false; }       // (its other pellets, its blast after its blow: that shot has had its hit)
+		else if (now - open[i] > keep) return false;
+		open.Delete(i);
+		return true;
+	}
+
 
 	// RSQ WH8 (owner's QoL pick, an option): kills, shots and hits for this visit to this level. The key is the game
 	// time the level was entered (totaltime - maptime): a new level, or the same one entered again, starts at 0.
@@ -320,6 +353,10 @@ class wr_StatEvents : EventHandler
 	// old one -- so a rate-of-fire reading does not average in the pause
 	// between one engagement and the next.
 	const ROF_WINDOW    = 105;
+	const TRIG_WINDOW   = 10;      // a trigger let go this many tics ago still fired it (a charge, a burst)
+	const MOVE_WINDOW   = 20;      // rounds went from pile to pile this many tics ago: he is reloading
+	const FLY_WINDOW    = 350;     // the longest a missile's shot is remembered
+	const SENT_WINDOW   = 12;      // a missile seen this long after a shot is that shot's
 
 	// How long a hand's last-fire timestamp stays eligible to explain a
 	// kill or a hit. Past this, neither hand gets credit -- see the file
@@ -424,6 +461,7 @@ class wr_StatEvents : EventHandler
 				let mcs = wr_StatLedger.ClassStatsFor(pawn, w.GetClassName(), true);
 				if (mcs) mcs.shotsFired++;
 				s.pendingHitUntilTic = level.totaltime + HIT_WINDOW;
+				s.ShotNow(level.totaltime, FLY_WINDOW);
 			}
 			s.lastFireTic = level.totaltime;
 			return;
@@ -449,11 +487,20 @@ class wr_StatEvents : EventHandler
 		// through this one (Ammo2) -- printing nonsense like "MAG 187 / 12":
 		// 187 rounds over a capacity of 12 grenades. Audit finding #33.
 		// (the weapon sets' guns are magazine guns with an alt fire: wr_Rig.setGun, 2026-12-05)
-		if (w.Ammo2 != null && w.Ammo1 != w.Ammo2 && (!wr_Rig.hasAltFire(w) || wr_Rig.setGun(w))
-		    && a2 > s.magHigh) s.magHigh = a2;
+		bool mag = wr_Rig.hasMagazine(w);
+		if (mag && a2 > s.magHigh) s.magHigh = a2;
 
-		if (!s.seenAmmo)
+		int btn = pawn.player.cmd.buttons;
+		bool mainDown = (btn & (BT_ATTACK | BT_ALTATTACK)) != 0;
+		bool offDown  = (btn & (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) != 0;
+		if (offhand ? offDown : mainDown) s.lastTrigTic = level.totaltime;
+		bool trig = s.lastTrigTic > 0 && level.totaltime - s.lastTrigTic <= TRIG_WINDOW;
+		int own = wr_Rig.setAsk(w, "wheel.rounds") - 1;         // -1: it is in the ammo items
+		if (own > s.magHigh) s.magHigh = own;
+
+		if (!s.seenAmmo || (own >= 0) != s.seenLoaded)
 		{
+			s.lastLoaded = own; s.seenLoaded = own >= 0;
 			s.lastAmmo1 = a1;
 			s.lastAmmo2 = a2;
 			s.seenAmmo  = true;
@@ -468,6 +515,7 @@ class wr_StatEvents : EventHandler
 		s.lastPollTic = level.totaltime;
 		if (!continuous)
 		{
+			s.lastLoaded = own;
 			s.lastAmmo1 = a1;
 			s.lastAmmo2 = a2;
 			return;
@@ -478,38 +526,27 @@ class wr_StatEvents : EventHandler
 		int use1  = w.default.AmmoUse1 > 0 ? w.default.AmmoUse1 : 1;
 		int use2  = w.default.AmmoUse2 > 0 ? w.default.AmmoUse2 : use1;   // the alt pool's own cost
 
-		// A drop roughly the size of what ONE shot should cost -- not a
-		// refill (down <= 0), and not a reload-sized jump either (more
-		// than double what one shot costs). Anything outside that band is
-		// ambiguous and simply becomes the new baseline, uncounted.
-		bool fired = (down1 > 0 && down1 <= use1 * 2) || (down2 > 0 && down2 <= use2 * 2);
-
-		// AND THIS HAND'S TRIGGER HAS TO BE DOWN.
-		//
-		// The drain alone cannot say which weapon spent it when both draw from
-		// the same pool -- the band test passes for both, so both count a shot
-		// and both stamp the same tic, which is what poisons attribution for
-		// everything downstream.
-		//
-		// The buttons CAN say. A hand whose trigger is not held did not fire the
-		// round that just left the pool, whatever the ammo count did.
-		//
-		// The alt-fire twin counts too: a weapon firing on alt still spends ammo
-		// and is still that hand pulling a trigger.
-		//
-		// FAILS OPEN when neither hand shows a button, rather than dropping the
-		// shot: a mod that fires from a state function without the engine seeing
-		// a press would otherwise lose every stat it has. The ambiguity this
-		// exists to break is BOTH hands claiming one shot, and that is still
-		// broken -- one of them is holding a trigger and the other is not.
-		if (fired)
+		bool fired;
+		if (own >= 0)
 		{
-			int btn = pawn.player.cmd.buttons;
-			bool mainDown = (btn & (BT_ATTACK | BT_ALTATTACK)) != 0;
-			bool offDown  = (btn & (BT_OFFHANDATTACK | BT_OFFHANDALTATTACK)) != 0;
-
-			if (mainDown || offDown)
-				fired = offhand ? offDown : mainDown;
+			// it says what is in it: fewer than before, with this hand's trigger, is a shot. (A magazine taken out by hand, or a round racked out, has no trigger)
+			fired = own < s.lastLoaded && trig;
+			s.lastLoaded = own;
+		}
+		else
+		{
+			// one pile down as the other goes up: a reload, or a gun being emptied
+			bool two = w.Ammo1 && w.Ammo2 && w.Ammo1 != w.Ammo2;
+			if (two && ((down1 > 0 && down2 < 0) || (down2 > 0 && down1 < 0))) s.lastMoveTic = level.totaltime;
+			bool moving = s.lastMoveTic > 0 && level.totaltime - s.lastMoveTic <= MOVE_WINDOW;
+			// what it is loaded with, and, for a gun that also fires from the pile behind (Brutal Doom's No Reloading), that too
+			bool less = mag ? down2 > 0 || (down1 > 0 && down2 == 0 && !moving) : down1 > 0 || down2 > 0;
+			if (s.lastMoveTic == level.totaltime) less = false;
+			// THIS HAND'S TRIGGER. Two guns on one pile both see it go down; the one whose trigger is held spent it.
+			// FAILS OPEN when no trigger is down at all, for a mod that fires without the engine seeing a press: then it has to be the loaded pile, and the size of one shot.
+			if (trig) fired = less;
+			else if (!mainDown && !offDown && !moving) fired = mag ? down2 > 0 && down2 <= use2 * 2 : (down1 > 0 && down1 <= use1 * 2) || (down2 > 0 && down2 <= use2 * 2);
+			else fired = false;
 		}
 
 		s.lastAmmo1 = a1;
@@ -536,6 +573,13 @@ class wr_StatEvents : EventHandler
 		s.pelletRun = 0;
 
 		s.pendingHitUntilTic = level.totaltime + HIT_WINDOW;
+		if (s.earlyTic > 0 && level.totaltime - s.earlyTic <= 2)
+		{
+			s.hits++; s.lvHits++;
+			if (cs) cs.hits++;
+		}
+		else s.ShotNow(level.totaltime, FLY_WINDOW);
+		s.earlyTic = 0;
 
 		if (s.lastFireTic > 0)
 		{
@@ -562,8 +606,14 @@ class wr_StatEvents : EventHandler
 		int tA = sa ? sa.lastFireTic : 0;
 		int tB = sb ? sb.lastFireTic : 0;
 
-		if (tA <= 0 && tB <= 0) return null;
-		if (level.totaltime - max(tA, tB) > ATTRIB_WINDOW) return null;
+		if ((tA <= 0 && tB <= 0) || level.totaltime - max(tA, tB) > ATTRIB_WINDOW)
+		{
+			// nothing fired lately that was seen to: a gun whose mod takes the round after the bullet has gone. The one hand whose trigger is down
+			bool ma = sa && sa.lastTrigTic > 0 && level.totaltime - sa.lastTrigTic <= TRIG_WINDOW;
+			bool mb = sb && sb.lastTrigTic > 0 && level.totaltime - sb.lastTrigTic <= TRIG_WINDOW;
+			if (ma == mb) return null;
+			return ma ? a : b;
+		}
 		// 2026-12-12 code read: a tie used to fail closed, so two guns fired together (akimbo pistols, both triggers
 		// held) stamped the same tic on every shot and neither ever got a kill or a hit. The trigger that is down now
 		// breaks it; with both down (or neither) the main hand takes it, so the pair's stats are not lost outright.
@@ -577,6 +627,32 @@ class wr_StatEvents : EventHandler
 		}
 
 		return (tA > tB) ? a : b;
+	}
+
+	// WHOSE MISSILE: written down as it appears, so a rocket that lands after he has put the launcher away is still the launcher's
+	private Array<Actor> mFly;
+	private Array<Weapon> mFlyGun;
+	private Array<int> mFlyShot;         // the tic of the shot that sent it: a shotgun whose pellets are missiles fires one shot, and lands one hit
+	private int mShot;                   // gunOf's other answer: that tic, 0 when it is not known
+	private void noteMissile(Actor m, PlayerPawn pawn)
+	{
+		syncFire(pawn);
+		Weapon w = attributedWeapon(pawn);
+		wr_WeaponStats s = w ? wr_StatLedger.StatsFor(pawn, w, false) : null;
+		if (!s || level.totaltime - s.lastFireTic > SENT_WINDOW) return;       // (a grenade out of his pocket, a rocket's own splinters: judged when they land, as ever)
+		for (int i = mFly.Size() - 1; i >= 0; --i) if (!mFly[i] || !mFlyGun[i]) { mFly.Delete(i); mFlyGun.Delete(i); mFlyShot.Delete(i); }
+		if (mFly.Size() > 200) { mFly.Delete(0); mFlyGun.Delete(0); mFlyShot.Delete(0); }
+		mFly.Push(m); mFlyGun.Push(w); mFlyShot.Push(s.lastFireTic);
+	}
+	private Weapon gunOf(PlayerPawn pawn, Actor inflictor)
+	{
+		mShot = 0;
+		if (inflictor && inflictor != pawn)
+		{
+			int i = mFly.Find(inflictor);
+			if (i < mFly.Size() && mFlyGun[i] && mFlyGun[i].Owner == pawn) { mShot = mFlyShot[i]; return mFlyGun[i]; }
+		}
+		return attributedWeapon(pawn);
 	}
 
 	// RSQ (owner 2026-11-24: "brutaldoom itself has a headshot thing and we have feedback for them in visualrewards"):
@@ -627,7 +703,7 @@ class wr_StatEvents : EventHandler
 		bool viaMissile = e.Inflictor && e.Inflictor.bMissile;
 
 		syncFire(pawn);
-		Weapon w = attributedWeapon(pawn);
+		Weapon w = gunOf(pawn, e.Inflictor);
 		if (!w) return;
 
 		let s = wr_StatLedger.StatsFor(pawn, w, true);
@@ -709,7 +785,11 @@ class wr_StatEvents : EventHandler
 		// stays short so an unrelated later hit on the same target is not
 		// mistaken for this shot's.
 		int hitWin = viaMissile ? ATTRIB_WINDOW : HIT_WINDOW;
-		if (s.pendingHitUntilTic > 0 && level.totaltime <= s.lastFireTic + hitWin)
+		bool again = viaMissile ? mShot == 0 && e.Inflictor == s.lastInf : s.lastHitTic == level.totaltime;        // (its other pellets; the blast after the blow of one whose shot is not known)
+		if (viaMissile) s.lastInf = e.Inflictor; else s.lastHitTic = level.totaltime;
+		bool landed = !again && s.HitNow(level.totaltime, hitWin, mShot);
+		if (!again && !landed && !viaMissile && mShot == 0 && (w.Ammo1 || w.Ammo2) && s.lastTrigTic > 0 && level.totaltime - s.lastTrigTic <= 1) s.earlyTic = level.totaltime;
+		if (landed)
 		{
 			s.hits++;
 			s.LvRoll(); s.lvHits++;   // RSQ WH8
@@ -742,7 +822,7 @@ class wr_StatEvents : EventHandler
 		if (viaProp(e, pawn)) return;         // a barrel the player set off is not a gun kill
 
 		syncFire(pawn);
-		Weapon w = attributedWeapon(pawn);
+		Weapon w = gunOf(pawn, e.Inflictor);
 		if (!w) return;
 
 		let s = wr_StatLedger.StatsFor(pawn, w, true);
@@ -755,7 +835,14 @@ class wr_StatEvents : EventHandler
 	override void WorldThingSpawned(WorldEvent e)
 	{
 		// (performance 2026-11-27: the class tested by name first, no string built; the setting only for a marker)
-		if (!e.Thing || e.Thing.GetClassName() != 'HS_Marker') return;
+		if (!e.Thing) return;
+		if (e.Thing.bMissile)
+		{
+			let me = players[consoleplayer].mo;
+			if (me && e.Thing.target == me && active()) noteMissile(e.Thing, me);
+			return;
+		}
+		if (e.Thing.GetClassName() != 'HS_Marker') return;
 		if (!active()) return;
 		if (!playeringame[consoleplayer] || !players[consoleplayer].mo) return;
 
@@ -779,7 +866,7 @@ class wr_StatEvents : EventHandler
 
 	private void grantLedger(int pnum)
 	{
-		if (!active()) return;
+		if (!multiplayer && !active()) return;      // (a netgame: an item is every machine's, whatever this one's setting)
 		if (pnum < 0 || pnum >= MAXPLAYERS || !playeringame[pnum] || !players[pnum].mo) return;
 		if (players[pnum].mo.FindInventory("wr_StatLedger") != null) return;
 		players[pnum].mo.GiveInventoryType("wr_StatLedger");

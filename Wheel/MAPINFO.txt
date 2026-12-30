@@ -13,5 +13,5 @@
 
 GameInfo
 {
-	AddEventHandlers = "RSQWR_HandSync", "wr_Rig", "wr_StatEvents", "wr_Watch", "wr_BB", "wr_VRState", "wr_VoxCache", "wr_Memory", "wr_TurnBack"
+	AddEventHandlers = "RSQWR_HandSync", "wr_Rig", "wr_StatEvents", "wr_Watch", "wr_BB", "wr_VRState", "wr_Shared", "wr_VoxCache", "wr_Memory", "wr_TurnBack"
 }

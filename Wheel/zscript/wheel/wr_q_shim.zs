@@ -564,7 +564,7 @@ class wr_BB : EventHandler
 	//----------------------------------------------------------------------
 	private Actor newPart(wr_BBRec r, class<Actor> cls, double ox, double oy, double sx, double sy, int kind)
 	{
-		let a = Actor.Spawn(cls, r.pos);
+		let a = wr_Shared.Make(cls, r.pos);
 		if (!a) return null;
 		r.parts.Push(a); r.pOX.Push(ox); r.pOY.Push(oy); r.pSX.Push(sx); r.pSY.Push(sy); r.pKind.Push(kind); r.pLab.Push(0);
 		if (r.bright) a.bBright = true;   // RSQ DISC
@@ -685,7 +685,7 @@ class wr_BB : EventHandler
 
 	private void setSkin(Actor a, string tex)
 	{
-		a.A_ChangeModel("", 0, "", "", 0, "", tex);
+		a.A_ChangeModel(wr_Shared.Wears(a), 0, "", "", 0, "", tex);
 	}
 
 	// RSQ (owner 2026-11-18): WAD FONTS AT ANY SIZE. The DoomFont-based font sets (StatusBar, SmallGold, SmallGrey,
@@ -960,11 +960,11 @@ class wr_BB : EventHandler
 				r.pLab[r.pLab.Size() - 1] = lab;
 				int sc = need <= 4 ? 4 : need <= 8 ? 8 : need <= 12 ? 12 : STRIP_CELLS;
 				if (sc != STRIP_CELLS)
-					a.A_ChangeModel("", 0, "models/wrq", String.Format("strip%d.obj", sc), 0, "", "", 0);
+					a.A_ChangeModel(wr_Shared.Wears(a), 0, "models/wrq", String.Format("strip%d.obj", sc), 0, "", "", 0);
 				for (int k = 0; k < sc; k++)
 				{
 					string g = (k < need && cells[at + k0was + k] != "") ? cells[at + k0was + k] : blank;
-					a.A_ChangeModel("", 0, "", "", k, "", g, CMDL_USESURFACESKIN);
+					a.A_ChangeModel(wr_Shared.Wears(a), 0, "", "", k, "", g, CMDL_USESURFACESKIN);
 				}
 			}
 		}
@@ -1009,7 +1009,7 @@ class wr_BB : EventHandler
 				int need = min(STRIP_CELLS, len - k0);
 				int cells = need <= 4 ? 4 : need <= 8 ? 8 : need <= 12 ? 12 : STRIP_CELLS;
 				if (cells != STRIP_CELLS)
-					a.A_ChangeModel("", 0, "models/wrq", String.Format("strip%d.obj", cells), 0, "", "", 0);
+					a.A_ChangeModel(wr_Shared.Wears(a), 0, "models/wrq", String.Format("strip%d.obj", cells), 0, "", "", 0);
 				for (int k = 0; k < cells; k++)
 				{
 					string g = blank;
@@ -1019,7 +1019,7 @@ class wr_BB : EventHandler
 						int ch = ln.ByteAt(ci);
 						if (ch >= 33 && ch <= 95) g = String.Format("%s%03d", pfx, ch);
 					}
-					a.A_ChangeModel("", 0, "", "", k, "", g, CMDL_USESURFACESKIN);
+					a.A_ChangeModel(wr_Shared.Wears(a), 0, "", "", k, "", g, CMDL_USESURFACESKIN);
 				}
 			}
 		}
@@ -1075,7 +1075,7 @@ class wr_BB : EventHandler
 			let a = newPart(r, (r.flags & BBFL_SHADED) ? "wr_BBShapeGlow" : "wr_BBShape", 0, 0, 1, 1, 0);
 			if (a && r.mesh != "")
 			{
-				a.A_ChangeModel("", 0, "models/wrd", r.mesh .. ".obj", 0, "", "", 0);
+				a.A_ChangeModel(wr_Shared.Wears(a), 0, "models/wrd", r.mesh .. ".obj", 0, "", "", 0);
 				if (r.text != "") setSkin(a, r.text);
 			}
 			break;
@@ -1281,6 +1281,7 @@ class wr_VR play
 		let qc = RSQWR_CvKeep.Find('vr_quake_haptic_level');
 		if (!qc || qc.GetFloat() <= 0.0)
 		{
+			if (multiplayer) return;       // (its puff would stand on one machine only)
 			int hd = hand == 1 ? 1 : 0;
 			let st = wr_VRState.Get();
 			int now = MSTime();
@@ -1288,6 +1289,13 @@ class wr_VR play
 			mo.LineAttack(mo.angle, 0.1, 0, 1, 'None', "wr_NullPuff", LAF_NOINTERACT | (hd == 1 ? LAF_ISOFFHAND : 0));
 			if (st) st.mPulseBusy[hd] = now + PULSE_MS;
 			if (st) st.mPulses++;
+			return;
+		}
+		if (multiplayer)                   // no actor of its own (wr_shared.zs): the quake straight from him, not faded
+		{
+			bool lefty = ((hand == 0) == LeftHanded());
+			double am = clamp(intensity, 0.05, 1.0) * 0.6 / 3.2;
+			mo.A_QuakeEx(lefty ? am : 0.0, lefty ? 0.0 : am, 0, clamp(int(durationMs * TICRATE / 1000.0 + 0.5), 1, 16), 0, 8, "", QF_WAVE, 17.5, 17.5, 1);
 			return;
 		}
 		let q = wr_Buzz(Actor.Spawn("wr_Buzz", mo.pos));
@@ -1309,6 +1317,12 @@ class wr_VR play
 		let p = players[consoleplayer];
 		let h = wr_VRState.Get();
 		if (!h) return;
+		if (multiplayer)       // every machine holds him, on the same tic (wr_shared.zs)
+		{
+			if (on != h.mAsked && gamestate == GS_LEVEL) EventHandler.SendNetworkEvent("wr_s_hold", on);
+			h.mAsked = on;
+			return;
+		}
 		if (on && !h.mFroze)
 		{
 			if (!(p.cheats & CF_TOTALLYFROZEN)) { p.cheats |= CF_TOTALLYFROZEN; h.mFroze = true; }
@@ -1355,6 +1369,7 @@ class wr_Beam : wr_BBQuad
 class wr_VRState : EventHandler
 {
 	bool   mFroze;
+	bool   mAsked;                 // a netgame: what this machine last asked for (wr_shared.zs)
 	bool   mLaserOn;
 	int    mLaserHand;
 	bool   mBoth;            // RSQ: the other hand shows a dimmer beam too (either-hand picking)
@@ -1368,8 +1383,29 @@ class wr_VRState : EventHandler
 
 	void hideBeams() { for (int i = 0; i < 2; i++) if (mBeam[i]) mBeam[i].bInvisible = true; }
 
+	// THE EYES FOLLOW THE HEAD WHILE THE WHEEL HOLDS THE PLAYER (2026-12-28, found by the avatar lane by reading). A totally
+	// frozen player's crouch step is left out (PlayerPawn.CheckCrouch), and with real ducking (vr_crouch_use_button 0) that
+	// step is what puts the headset's height into the view: the view stood still while the head went up or down. The total
+	// freeze stays, for it is what holds the gun, the jump and the walking; the step it left out is done here, in the
+	// player's own function, so a mod's own crouch counts. The buttons are the ones really held: the freeze has taken
+	// them out of cmd. Only for a freeze of ours.
+	static void HeadStep(int who)
+	{
+		let p = players[who];
+		let mo = p.mo;
+		if (!mo || mo.health <= 0 || p.playerstate != PST_LIVE || !(p.cheats & CF_TOTALLYFROZEN)) return;
+		double was = p.viewheight;
+		int held = p.cmd.buttons;
+		p.cmd.buttons = (held & ~BT_CROUCH) | (p.original_cmd.buttons & BT_CROUCH);
+		mo.CheckCrouch(false);
+		p.cmd.buttons = held;
+		// this tic's eye was worked out before the step
+		if (p.viewheight != was) p.viewz = max(min(p.viewz + p.viewheight - was, mo.ceilingz - 4), mo.floorz + 4);
+	}
+
 	override void WorldTick()
 	{
+		if (mFroze) HeadStep(consoleplayer);
 		if (!mLaserOn) { hideBeams(); return; }
 		let mo = players[consoleplayer].mo;
 		if (!mo) return;
@@ -1434,9 +1470,9 @@ class wr_VRState : EventHandler
 	{
 		if (!mBeam[hand])
 		{
-			mBeam[hand] = Actor.Spawn("wr_Beam", org);
+			mBeam[hand] = wr_Shared.Make("wr_Beam", org);
 			if (!mBeam[hand]) return;
-			mBeam[hand].A_ChangeModel("", 0, "", "", 0, "", wr_BB.SbarStone());
+			mBeam[hand].A_ChangeModel(wr_Shared.Wears(mBeam[hand]), 0, "", "", 0, "", wr_BB.SbarStone());
 			mBeam[hand].SetShade(wr_Look.Laser());
 		}
 		let b = mBeam[hand];

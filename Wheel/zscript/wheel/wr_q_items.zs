@@ -54,11 +54,11 @@ extend class wr_Rig
 	// hand's trigger goes on to the next, the off hand's back to the one before; one with nothing in it is passed over. The key (Open Wheel) opens the one wr_opens says, and closes any.
 	// Each holds its own and nothing else: his orders are on his wheel alone, the gadgets and the series' tools on theirs, and the ITEMS card is what is left of the inventory bar.
 	// With Sheet Rings off there is one wheel, as before, and everything is behind ITEMS.
-	const WHEELS = 3;
+	const WHEELS = 4;                       // (and the parts of the gun in his hand: wr_q_parts.zs)
 	private bool threeWheels() const { return itemsOn() && cvBool("wr_sheetrings", true); }
-	private int kindOf(int wheel) const { return wheel == 1 ? ONLY_COMPANION : wheel == 2 ? ONLY_GADGETS : ONLY_ALL; }
-	private int wheelNow() const { return !onItems() || mItemOnly == ONLY_ALL ? 0 : mItemOnly == ONLY_COMPANION ? 1 : 2; }
-	static string wheelName(int wheel) { return wheel == 1 ? "RIP" : wheel == 2 ? "GADGETS" : "WEAPONS"; }
+	private int kindOf(int wheel) const { return wheel == 1 ? ONLY_COMPANION : wheel == 2 ? ONLY_GADGETS : wheel == 3 ? ONLY_PARTS : ONLY_ALL; }
+	private int wheelNow() const { return !onItems() || mItemOnly == ONLY_ALL ? 0 : mItemOnly == ONLY_COMPANION ? 1 : mItemOnly == ONLY_PARTS ? 3 : 2; }
+	static string wheelName(int wheel) { return wheel == 1 ? "RIP" : wheel == 2 ? "ITEMS" : wheel == 3 ? "PARTS" : "WEAPONS"; }
 
 	// HIS WHEEL'S CARDS ARE TALL, as a playing card is, and he fills them: his own ten poses (RSQ Companion's order icons, 256 high), the order's name under his feet
 	const RIP_W = 1.12; const RIP_H = 2.10;          // of a gun card's own width and height
@@ -83,7 +83,8 @@ extend class wr_Rig
 		{
 			bool down = sv.GetInt("down") == 1;
 			sheetRow(String.Format("HEALTH  %d", sv.GetInt("health")), SHEET_HOT);
-			sheetRow(down ? "DOWN: PRESS A ON HIM" : sv.GetInt("fighting") == 1 ? "FIGHTING" : sv.GetInt("staying") == 1 ? "WAITING" : "WITH YOU", SHEET_TEXT);
+			if (down) ripRows("DOWN: GREEN WARRIOR IS ABOUT TO DIE");
+			else sheetRow(sv.GetInt("fighting") == 1 ? "FIGHTING" : sv.GetInt("staying") == 1 ? "WAITING" : "FOLLOWING", SHEET_TEXT);
 			string g = sv.GetString("gun");
 			if (g.Length()) sheetRow(g.MakeUpper(), SHEET_TEXT);
 		}
@@ -98,6 +99,7 @@ extend class wr_Rig
 	private bool wheelHas(PlayerPawn pmo, int wheel)
 	{
 		if (wheel == 0) return true;
+		if (wheel == 3) return partsHas(pmo);
 		int wasOpen = mSlotOpen, wasOnly = mItemOnly;
 		mSlotOpen = SLOT_ITEMS + 1; mItemOnly = kindOf(wheel);
 		Array<Class<Inventory> > list;
@@ -107,7 +109,10 @@ extend class wr_Rig
 	}
 	private int wheelBy(PlayerPawn pmo, int from, int way)
 	{
-		for (int i = 1; i < WHEELS; ++i) { int w = (from + way * i + WHEELS * 2) % WHEELS; if (wheelHas(pmo, w)) return w; }
+		static const int TURNS[] = { 0, 3, 1, 2 };              // weapons, the parts of the one in his hand, his orders, gadgets
+		int at = 0;
+		for (int i = 0; i < WHEELS; ++i) if (TURNS[i] == from) at = i;
+		for (int i = 1; i < WHEELS; ++i) { int w = TURNS[(at + way * i + WHEELS * 2) % WHEELS]; if (wheelHas(pmo, w)) return w; }
 		return from;
 	}
 	private void setWheel(int wheel)
@@ -115,11 +120,14 @@ extend class wr_Rig
 		mItemOnly = kindOf(wheel);
 		mSlotOpen = wheel == 0 ? 0 : SLOT_ITEMS + 1;
 		mItemPage = 0;
+		mPartAt = -1;
 	}
 	// A trigger on the data sheet. way: 1 the main hand's, -1 the off hand's
 	private void turnWheel(PlayerPawn pmo, int way)
 	{
-		if (!pmo || !mOpen || mPage != PAGE_WEAPONS || mTestCard || !threeWheels()) return;
+		if (!pmo || !mOpen || mPage != PAGE_WEAPONS || mTestCard) return;
+		if (wheelNow() == 3 && mPartAt >= 0) { if (way < 0) { mPartAt = -1; ringTurned(pmo); } else closeRig(); return; }
+		if (!threeWheels()) return;
 		int was = wheelNow(), to = wheelBy(pmo, was, way);
 		if (to == was) { feedback(Sound("wristrig/nope"), 0.35, 60); return; }
 		setWheel(to);
@@ -233,6 +241,8 @@ extend class wr_Rig
 		string raw = it.GetTag();
 		string cn = it.GetClassName();
 		if (raw.Length() == 0 || raw ~== cn) return readable(cn), "";
+		string order = ripName(cn, raw);
+		if (order.Length()) return "Rip: " .. order, "";
 		string t = "";
 		int n = int(raw.Length());
 		for (int i = 0; i < n; ++i)
@@ -361,6 +371,7 @@ extend class wr_Rig
 	private void tickItems(PlayerPawn pmo)
 	{
 		if (!onItems() || mPage != PAGE_WEAPONS || level.maptime % 7 != 0) return;
+		if (mItemOnly == ONLY_PARTS) { tickParts(pmo); return; }
 		Array<Class<Inventory> > list;
 		itemList(pmo, list);
 		bool same = list.Size() == mItemCls.Size();
@@ -412,7 +423,7 @@ extend class wr_Rig
 
 		if (role == ROLE_ITEM)
 		{
-			if (isCompanionOrder(it ? it.GetClass() : null)) ripRows(ripAbout(it.GetClassName()));
+			if (isCompanionOrder(it ? it.GetClass() : null)) ripRows(ripAbout(it.GetClassName(), it.GetTag()));
 			else { sheetRow(String.Format("HAVE %d", itemCount(it)), SHEET_HOT); aboutRows(about); }
 		}
 		else
@@ -448,19 +459,35 @@ extend class wr_Rig
 		aboutRows(about);
 	}
 
-	// what each order does, for the data sheet
-	static string ripAbout(string cn)
+	// HIS ORDERS' NAMES AND LINES ON THE WHEEL: the owner's own words (2026-12-29). Change none of them without his say.
+	// HOLD FIRE and FIRE AT WILL are one order that changes its tag (RSQ Companion, commands.zs), so the tag is asked which it is.
+	static bool ripHeld(string tag) { return tag.IndexOf("Fire At Will") >= 0; }
+	static string ripName(string cn, string tag)
 	{
-		if (cn == "RSQCO_CmdCome") return "He stops waiting and follows you again. He finds you wherever you went.";
-		if (cn == "RSQCO_CmdStay") return "He stops where he stands and guards that spot until you call him.";
+		if (cn == "RSQCO_CmdCome") return "Follow Me!";
+		if (cn == "RSQCO_CmdStay") return "Wait here!";
+		if (cn == "RSQCO_CmdGo") return "Go Where I Point";
+		if (cn == "RSQCO_CmdThat") return "Sic 'em!";
+		if (cn == "RSQCO_CmdFrag") return "Frag Out!";
+		if (cn == "RSQCO_CmdFire") return ripHeld(tag) ? "Fire At Will" : "Hold Fire!";
+		if (cn == "RSQCO_CmdGun") return "Boom Brothers";
+		if (cn == "RSQCO_CmdDuel") return "Duel";
+		if (cn == "RSQCO_CmdHunt") return "Hunt Me";
+		if (cn == "RSQCO_CmdAgainst") return "Against Me";
+		return "";
+	}
+	static string ripAbout(string cn, string tag)
+	{
+		if (cn == "RSQCO_CmdCome") return "Stop waiting / Come find me.";
+		if (cn == "RSQCO_CmdStay") return "Stay here / Defend here";
 		if (cn == "RSQCO_CmdGo") return "Aim your gun hand at a spot, then pick this. He walks there and waits.";
-		if (cn == "RSQCO_CmdThat") return "Aim at a monster, then pick this. He goes after it first and finishes it.";
-		if (cn == "RSQCO_CmdFrag") return "Aim at a spot, then pick this. He throws a grenade there, never near you.";
-		if (cn == "RSQCO_CmdFire") return "He lowers his gun and shoots nothing. Pick it again and he shoots.";
-		if (cn == "RSQCO_CmdGun") return "He gets the same gun you are holding and uses it from now on. You keep yours.";
-		if (cn == "RSQCO_CmdDuel") return "Three seconds, then he fights you. First one down loses. Again: call it off.";
-		if (cn == "RSQCO_CmdHunt") return "He leaves, then comes looking for you. Hide, or shoot him first.";
-		if (cn == "RSQCO_CmdAgainst") return "He hunts you round after round until you pick this again.";
+		if (cn == "RSQCO_CmdThat") return "Good dawg.";
+		if (cn == "RSQCO_CmdFrag") return "The people's pineapple.";
+		if (cn == "RSQCO_CmdFire") return ripHeld(tag) ? "" : "Violence never solved anything.";
+		if (cn == "RSQCO_CmdGun") return "Use the same weapon as me.";
+		if (cn == "RSQCO_CmdDuel") return "First one down loses. Pick again to cancel.";
+		if (cn == "RSQCO_CmdHunt") return "Runs off, waits, then tracks you down.";
+		if (cn == "RSQCO_CmdAgainst") return "We're not friends anymore. Pick again to cancel.";
 		return "";
 	}
 	private void ripRows(string about)

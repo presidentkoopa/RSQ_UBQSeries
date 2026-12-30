@@ -164,6 +164,8 @@ extend class wr_Rig
 		// twenty degrees. A flick of the wrist crosses it.
 		double aimY, aimP;
 		[aimY, aimP] = handAim(pmo, mRigHand);
+		// (asked for with the gun at his face, wr_q_parts.zs: the hand points aside then, and he looks ahead)
+		if (mWantParts) { aimY = pmo.angle; aimP = clamp(-pmo.pitch, -25.0, 10.0); }
 
 		double cp = cos(aimP);
 		Vector3 ahead = (cp * cos(aimY), cp * sin(aimY), sin(aimP));
@@ -189,6 +191,7 @@ extend class wr_Rig
 		// their own body, for the rest of the session.
 		if (wantForward < 0.5) wantForward = 34.0;
 		Vector3 handP = handPos(pmo, mRigHand);
+		if (mWantParts) handP = (pmo.pos.xy, pmo.player.viewz);
 
 		double clearForward = wantForward;
 		// The SECTOR AT THE TRACE'S OWN START, not the player's. handP

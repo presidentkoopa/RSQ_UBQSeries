@@ -24,7 +24,3 @@ fontset JFO        { halves WRJ 17 32   numbers WRK 1 1 }   // JFO words (propor
 fontset Score      { halves WRV 8 12   numbers WRU 14 12 }   // RSQ Score's "SCORE:" font (RSSCFON), proportional; its digits (the default)
 fontset Combo      { halves WRC 4 7   numbers WRH 7 7 }   // RSQ Score's combo font (RSSCFN2), proportional; its digits
 // <<< WRSCORE
-
-// >>> WRDISC (tools/gen_disc.py)
-fontset Disc       { halves WRB 8 32   numbers WRQ 15 32 }   // Saira Condensed SemiBold (OFL): the Wheel look's
-// <<< WRDISC

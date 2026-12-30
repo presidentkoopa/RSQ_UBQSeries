@@ -63,7 +63,7 @@ extend class wr_Rig
 		// ring is the slots, and a slot opens into a ring of its own guns. No fans while it is on: a slot's guns have their ring.
 		bool group = groupBySlots();
 		// RSQ ITEMS: the ITEMS ring, in every Ring Layout; with nothing left for it, the slots
-		if (onItems()) { if (gatherItemRing(pmo)) return; mSlotOpen = 0; }
+		if (onItems()) { if (mItemOnly == ONLY_PARTS ? gatherParts(pmo) : gatherItemRing(pmo)) return; mSlotOpen = 0; }
 		if (group && mSlotOpen > 0 && gatherOneSlot(pmo, mSlotOpen - 1)) return;
 		if (group) mSlotOpen = 0;   // the slot it was in has fewer than two guns now: the slots
 
@@ -998,6 +998,7 @@ extend class wr_Rig
 	private void bulletTime(bool on)
 	{
 		if (on == mBtOn) return;
+		if (on && multiplayer) return;      // one player's menu does not stop the other player's world
 		// TIME WHILE OPEN (wr_time; owner 2026-11-27: one row, "the wheel can freeze or slow time"): 0 Normal, the ring
 		// leaves time alone; 1 Slow, through RSQ SlowMo (below), and with SlowMo not loaded the ring stops the world
 		// instead; 2 Frozen (the default), the ring stops the world itself (Level.SetFrozen) and asks SlowMo for nothing.
@@ -1938,16 +1939,19 @@ extend class wr_Rig
 
 	// Ammo2 as a magazine: a second pile, no alt fire to spend it, and a
 	// capacity meaningfully smaller than the reserve it is drawn from.
-	private static bool hasMagazine(Weapon w)
+	// (owner 2026-12-28: "ensure stat tracking is consistent across all mods", Brutal Doom the test. Its rifles, pistols and shotguns all have an alt fire that is a
+	// kick, a scope or a mode, and keep their loaded rounds in Ammo2: they read as second-ammo guns, the backpack as "loaded". An alt fire that spends the second
+	// pile says so in AmmoUse2, and a magazine holds less than the pile behind it.)
+	clearscope static bool hasMagazine(Weapon w)
 	{
 		if (w == null || w.Ammo2 == null || w.Ammo2 == w.Ammo1) return false;
-		if (hasAltFire(w) && !setGun(w)) return false;
+		if (hasAltFire(w) && !setGun(w) && !(w.Ammo1 && w.default.AmmoUse2 <= 0 && w.Ammo2.default.MaxAmount < w.Ammo1.default.MaxAmount)) return false;
 		return true;
 	}
 
 	private static bool hasSecondAmmo(Weapon w)
 	{
-		return w != null && w.Ammo2 != null && w.Ammo2 != w.Ammo1 && hasAltFire(w) && !setGun(w);
+		return w != null && w.Ammo2 != null && w.Ammo2 != w.Ammo1 && hasAltFire(w) && !hasMagazine(w);
 	}
 
 	// What the bezel reads. "24" normally, "24|3" when alt fire has its own
@@ -2003,14 +2007,28 @@ extend class wr_Rig
 	// warning was answering the wrong question for those weapons -- including
 	// the dry test, which called a gun with an empty reserve and a full
 	// magazine "dry".
+	// A GUN THAT KEEPS ITS OWN ROUNDS (Forge 2's sets: a magazine is a part of the gun, not an ammo item) is asked: wr_q_parts.zs, "wheel.rounds", "wheel.holds",
+	// "wheel.spare", each one more than the number; 0: not mine, or ask the ammo items.
+	static int setAsk(Weapon w, string what)
+	{
+		if (!w) return 0;
+		let it = RSQWR_Lookup.Find("ForgeBenchService");
+		Service s;
+		while (s = it.Next()) { int n = s.GetInt(what, "", 0, 0, w); if (n > 0) return n; }
+		return 0;
+	}
 	private static int ammoLoaded(Weapon w)
 	{
+		int own = setAsk(w, "wheel.rounds");
+		if (own > 0) return own - 1;
 		if (hasMagazine(w)) return w.Ammo2.Amount;
 		return ammoLeftRaw(w);
 	}
 
 	private static int ammoLoadedCap(Weapon w)
 	{
+		int own = setAsk(w, "wheel.holds");
+		if (own > 0) return own - 1;
 		if (hasMagazine(w)) return w.Ammo2.MaxAmount;
 		return ammoCapRaw(w);
 	}
@@ -2025,6 +2043,8 @@ extend class wr_Rig
 	// The reserve behind a magazine, or -1 when there is not one.
 	private static int ammoReserve(Weapon w)
 	{
+		int own = setAsk(w, "wheel.spare");
+		if (own > 0) return own - 1;
 		if (!hasMagazine(w) || w.Ammo1 == null) return -1;
 		return w.Ammo1.Amount;
 	}

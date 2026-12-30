@@ -332,7 +332,7 @@ extend class wr_Rig
 		let c = webClassOf(id);
 		bool dbg = cvBool("wr_debug", false);
 		// RSQ ITEMS (2026-12-23): an item is used with the ring closing, never held or holstered: a dull tick
-		if (roleOfId(id) == ROLE_ITEM) { webResetFold(); webTick(h, true); return; }
+		if (roleOfId(id) == ROLE_ITEM || roleOfId(id) >= ROLE_PLACE) { webResetFold(); webTick(h, true); return; }
 		if (!c) return;
 		webResetFold();
 		if (h == 0)
@@ -425,6 +425,7 @@ extend class wr_Rig
 		let p = pmo.player;
 		bool dbg = cvBool("wr_debug", false);
 		Weapon cur = hand ? p.OffhandWeapon : ((p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon) ? p.PendingWeapon : p.ReadyWeapon);
+		if (multiplayer || !oursGun(cur)) { mCycleUntil = 0; return; }        // somebody else's mod: its own order
 		// the slots in the engine's order (slot 0 first, as PickNextWeapon walks them)
 		Array<Weapon> list;
 		int at = -1;
