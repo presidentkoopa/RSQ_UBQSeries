@@ -1,0 +1,93 @@
+version "4.14"
+// TEST ONLY. THE GUNS OF A WEAPON SET IN HIS HANDS: doom2.wad, +map MAP15 -skill 4, the set, RSQ Companion, this folder. For each gun of his table: you take it, he must take it too (the order
+// Use This); a picture from his right with the flash forced, one from his left, and for two guns one in the middle of a reload; then he shoots at a Hell Knight that stands still.
+// "SETS END" is the end of it. Pictures only with +enablescriptscreenshot 1.
+class RSQSET_Cam : Actor { Default { +NOINTERACTION +NOBLOCKMAP +NOGRAVITY +NOTONAUTOMAP Height 1; Radius 1; } States { Spawn: TNT1 A -1; Stop; } }
+class RSQSET_Test : EventHandler
+{
+	const AT = 200;
+	int gun, k, shots0, hits, dealt, passed, failed, hurt; bool over; Actor mo; RSQSET_Cam cam; Array<String> names; int ammo0;
+	void Told(bool fine, String s) { if (fine) passed++; else failed++; Console.Printf("SETS %s %s", fine ? "PASS" : "FAIL", s); }
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (over) return;
+		if (e.Thing == players[0].mo) hurt += e.Damage;
+		if (mo != null && e.Thing == mo) { dealt += e.Damage; hits++; }
+	}
+	void Look(RSQCO_Marine m, double ahead, double side, double up)
+	{
+		double a = m.angle; Vector2 f = (cos(a), sin(a)), r = (sin(a), -cos(a));
+		Vector3 at = (m.pos.xy + f * 14.0, m.pos.z + 41.0), from = (m.pos.xy + f * ahead + r * side, m.pos.z + up);
+		if (cam == null) cam = RSQSET_Cam(Actor.Spawn("RSQSET_Cam", from));
+		cam.SetOrigin(from, false); cam.angle = VectorAngle(at.x - from.x, at.y - from.y); cam.pitch = -VectorAngle((at.xy - from.xy).Length(), at.z - from.z);
+		players[0].camera = cam;
+	}
+	void Shot(String what) { Console.Printf("SETS PICTURE %s", what); Level.MakeScreenShot(); }
+	override void WorldTick()
+	{
+		let p = players[0].mo; let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler")); int t = level.maptime;
+		if (over || p == null || h == null) return;
+		p.player.cheats |= CF_GODMODE;
+		if (t < AT)
+		{
+			if (t % 35 != 1) return;
+			let it = ThinkerIterator.Create("Actor"); Actor a; Array<Actor> all;
+			while ((a = Actor(it.Next())) != null) if ((a.bIsMonster && !(a is "RSQCO_Marine")) || a is "ExplosiveBarrel") all.Push(a);
+			for (int i = 0; i < all.Size(); i++) if (all[i]) all[i].Destroy();
+			return;
+		}
+		let m = h.marine;
+		if (m == null || h.guns == null) { over = true; Console.Printf("SETS FAIL nobody came. SETS END"); return; }
+		if (t == AT)
+		{
+			String who = "";
+			for (int i = 0; i < h.guns.guns.Size(); i++) { names.Push(h.guns.guns[i].weapon); who = who .. (i ? ", " : "") .. h.guns.guns[i].title; }
+			Told(names.Size() > 7 && !h.guns.std, String.Format("his table: %d guns, %s", names.Size(), who));
+			p.CurSector.SetLightLevel(255);
+			m.TakeGun(); Told(m.loMatch, "the order is on");
+		}
+		m.health = 100; m.bnDanger = 60;
+		p.SetOrigin((788, 1240, p.floorz), true); p.angle = 90; p.vel = (0, 0, 0);
+		if (gun >= names.Size())
+		{
+			over = true; Told(hurt == 0, String.Format("you were hurt for %d", hurt));
+			Console.Printf("SETS DONE: %d passed, %d failed. SETS END", passed, failed); return;
+		}
+		String nm = names[gun]; let g = h.guns.Find(nm);
+		if (k == 0)
+		{
+			if (mo != null) mo.Destroy();
+			class<Weapon> wc = nm; p.GiveInventory(wc, 1); let w = Weapon(p.FindInventory(wc));
+			if (w) { p.player.PendingWeapon = WP_NOCHANGE; p.player.ReadyWeapon = w; p.player.SetPsprite(PSP_WEAPON, w.GetReadyState()); }
+			m.SetOrigin((788, 1372, m.floorz), false); m.angle = 90; m.foe = null; m.loadUntil = 0;
+			mo = Actor.Spawn("HellKnight", (788, 1772, RSQCO_Marine.FloorAt((788, 1772))), ALLOW_REPLACE);
+			if (mo) { mo.health = 5000; mo.angle = 270; mo.target = p; mo.LastHeard = p; if (mo.SeeState) mo.SetState(mo.SeeState); }
+			ammo0 = m.AmmoOf(g) != null ? m.CountInv(m.AmmoOf(g)) : -1;
+		}
+		if (k < 95) m.SetOrigin((788, 1372, m.floorz), true);
+		if (mo) mo.freezetics = 3;
+		if (k < 90) m.nextShot = max(m.nextShot, t + 4);
+		if (k == 30)
+		{
+			let at = m.AmmoOf(g);
+			Told(m.Gun() != null && m.Gun().weapon ~== nm, String.Format("%s: you took it, he has the %s", nm, m.Gun() != null ? m.Gun().weapon : "nothing"));
+			if (at != null) { int was = m.CountInv(at); p.GiveInventory(at, 20); ammo0 = was; }
+		}
+		if (k == 56) { let at = m.AmmoOf(g); if (at != null) Told(m.CountInv(at) > ammo0, String.Format("%s: you picked up %s, he had %d and has %d", nm, at.GetClassName(), ammo0, m.CountInv(at))); }
+		if (k >= 20 && k < 56) { Look(m, 14, 46, 43); if (m.body) m.body.flashTics = 5; }
+		if (k == 48) Shot(nm .. " from his right, flash");
+		if (k == 56 && m.body) m.body.flashTics = 0;
+		if (k >= 56 && k < 90) Look(m, 40, -38, 46);
+		if (k == 82) Shot(nm .. " from his left");
+		if (k == 90) { shots0 = m.nShots; hits = 0; dealt = 0; if (m.AmmoOf(g)) m.GiveInventory(m.AmmoOf(g), 200); }
+		if (k == 125) Shot(nm .. " as he shoots");
+		if (k >= 90) Look(m, 60, -30, 50);
+		if (k == 195)
+		{
+			bool saw = g.shot == RSQCO_Gun.S_MELEE;
+			Told(saw || (m.nShots > shots0 && hits > 0), String.Format("%s: %d shots, %d hits, %d damage in 3 s, sound %s; he stands at %.0f %.0f", nm, m.nShots - shots0, hits, dealt, g.sndFire, m.pos.x, m.pos.y));
+		}
+		k++;
+		if (k > 200) { k = 0; gun++; }
+	}
+}
