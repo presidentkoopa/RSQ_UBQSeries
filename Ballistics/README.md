@@ -49,6 +49,7 @@ Options > Radiant Silvergun Options > RSQ Ballistics
 | Slow Motion Beat | On | A kill by a ricochet or through cover, or three quick kills, gives a beat of slow motion. Needs RSQ SlowMo. |
 | Effects Amount | High | How much rubble, dust and sparks there may be at once: Low, Normal, High, Lobby Fight. Lower it if a big fight drops frames. |
 | True Bullets | True | Your shots, and your sentry's, companion's and gadgets', fly as real rounds. True: each round checks its path as it flies. Simple: looks the same for less work, but what it hits is decided when it is fired. Off: instant hits. From a moving car (RS_Engine) a shot ahead carries the car's speed. A weapon set with its own True Bullets on keeps doing your guns itself. |
+| Bullet Look | DakkaDoom | How a True Bullet looks. DakkaDoom: a trail of glowing gold dots, red and twice the size for shots of 20 damage or more, with bouncing sparks and a puff on every hit. Tracer: the one bright streak it was before. True Bullets fly 256 units a tic, DakkaDoom's own speed (80 before 2026-12-28). |
 | Monster Bullets Fly | On | A monster's instant-hit shot flies as a visible round you can step out of. |
 | Wall Impacts | RSQ Ballistics | Who makes a bullet's hit on a wall: RSQ Ballistics for every gun, or a loaded RSQ weapon set with its own pack. |
 | Test and Debug | (page) | Cover Thickness (40), Monster Holes (On), Debug Log (Off). |
@@ -113,6 +114,7 @@ writes the Doom 2 material list from the IWAD. `./build.sh` packs both pk3s.
 
 ## Credits
 
+The look of True Bullets, its five pictures (`sprites/RBDK*`) and its numbers: DakkaDoom by ijon (github.com/0dot0repeating/dakka, WTFPL).
 Whiz, crack and ricochet recordings: RS_Ballistics (the owner's library). Surface list: the weapon sets' `SURFACES`.
 The canvas painting method: RSQ Droplets. The data-picture idea and the canvas marker: the lighting lane (RSQ Texture
 Lights' field).
