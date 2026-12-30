@@ -645,7 +645,7 @@ class RSQAS_PackPage : RSQAS_ListPage
 		}
 		else if (label.Size() && label[sel] ~== "ARCADE ROUTE")
 		{
-			Thin("THROUGH ALL OF THEM", bx, y, false, 0.72, Color(255, 150, 150, 160));
+			Thin("USE ALL LEVELS", bx, y, false, 0.72, Color(255, 150, 150, 160));
 			return;
 		}
 		if (maps > 0) Thin(String.Format(maps == 1 ? "%d MAP" : "%d MAPS", maps), bx, y, false, 0.8, Color(255, 255, 208, 64));

@@ -32,7 +32,7 @@ class RSQAS_PartsToy : RSQAS_Toy
 		for (int i = -1; i <= 1; i++) Block(BNX + i * 30, BNY + 1, 14, 26);
 		Write((BNX, BNY - 9.4, 0), 90);
 		Line("PARTS", "Y", 0.42, 62);
-		Line("PUSH THE BUTTON", "W", 0.2, 54);
+		Line("PUSH", "W", 0.2, 54);
 	}
 
 	void Line(String s, String fnt, double most, double z)
@@ -70,6 +70,7 @@ class RSQAS_PartsToy : RSQAS_Toy
 			Name n = c.GetClassName();
 			String a = About(n);
 			if (a == "" || !GetDefaultByType(c).SpawnState) continue;
+			if (Get(a, "quiet").ToDouble() > 0) continue;		// (owner 2026-12-29: "and no silenverx")
 			kinds.Push(n); abouts.Push(a);
 		}
 		Console.Printf("RSQAS parts: %d parts are loaded", kinds.Size());
@@ -119,25 +120,24 @@ class RSQAS_PartsToy : RSQAS_Toy
 		}
 		int more = Get(about, "more").ToInt(), tics = Get(about, "tics").ToInt(), stab = Get(about, "blade").ToInt();
 		if (more) into.Push(String.Format("%+d ROUNDS", more));
-		if (tics) into.Push(tics < 0 ? "SHOOTS FASTER" : "SHOOTS SLOWER");
-		if (stab) into.Push(String.Format("STABS FOR %d", stab));
-		if (Get(about, "quiet").ToDouble() > 0) into.Push("QUIETER");
-		if (Get(about, "fires") != "") into.Push("A SECOND SHOT");
-		if (Get(about, "scope") != "") into.Push("A SCOPE");
-		else if (Get(about, "sight") != "") into.Push("A SIGHT");
-		if (Get(about, "light").ToDouble() > 0) into.Push("A LAMP");
-		if (Get(about, "laser").ToDouble() > 0) into.Push("A LASER");
+		if (tics) into.Push(tics < 0 ? "FIRE RATE UP" : "FIRE RATE DOWN");
+		if (stab) into.Push(String.Format("%d MELEE DMG", stab));
+		if (Get(about, "fires") != "") into.Push("UNDERBARREL LAUNCHER");
+		if (Get(about, "scope") != "") into.Push("SCOPE");
+		else if (Get(about, "sight") != "") into.Push("SIGHT");
+		if (Get(about, "light").ToDouble() > 0) into.Push("MOUNTED LIGHT");
+		if (Get(about, "laser").ToDouble() > 0) into.Push("LASERSIGHT");
 		while (into.Size() > most) into.Pop();
 	}
 	static String GunsFor(String about, PlayerPawn mo)
 	{
 		String only = Get(about, "only");
-		if (only == "") return "FITS ANY GUN WITH ROOM";
-		for (let v = mo.Inv; v; v = v.Inv) { let w = Weapon(v); if (w && Fits(about, w)) return "FOR THE " .. w.GetTag(); }
+		if (only == "") return "FITS ANY GUN";
+		for (let v = mo.Inv; v; v = v.Inv) { let w = Weapon(v); if (w && Fits(about, w)) return "ONLY FOR " .. w.GetTag(); }
 		Array<String> g;
 		only.Split(g, ",", TOK_SKIPEMPTY);
 		class<Weapon> c = g.Size() ? g[0] : "";
-		return c ? "FOR THE " .. GetDefaultByType(c).GetTag() : "";
+		return c ? "ONLY FOR " .. GetDefaultByType(c).GetTag() : "";
 	}
 	void Tell(PlayerPawn mo)
 	{
@@ -146,7 +146,7 @@ class RSQAS_PartsToy : RSQAS_Toy
 		Line(nm != "" ? nm : kinds[partIs], "Y", 0.42, 63);
 		Array<String> d;
 		Does(a, d, 4);
-		if (d.Size() == 0) d.Push("ITS LOOK, NOTHING ELSE");
+		if (d.Size() == 0) d.Push("COSMETIC ONLY");
 		for (int i = 0; i < d.Size(); i += 2) Line(i + 1 < d.Size() ? d[i] .. "   " .. d[i + 1] : d[i], "W", 0.2, 56.5 - i * 2.4);
 		Line(GunsFor(a, mo), "G", 0.18, 46.5);
 	}
@@ -163,8 +163,8 @@ class RSQAS_PartsToy : RSQAS_Toy
 		if (k < 0)
 		{
 			Rub();
-			Line(kinds.Size() ? "YOU HAVE THEM ALL" : "NO PARTS LOADED", "R", 0.36, 62);
-			if (!kinds.Size()) Line("LOAD A FORGE 2 GUN SET", "W", 0.2, 54);
+			Line(kinds.Size() ? "ALL PARTS FOUND" : "NO PARTS!", "R", 0.36, 62);
+			if (!kinds.Size()) Line("LOAD WEAPONSET MADE BY FORGE2", "W", 0.2, 54);
 			Say("rsqas/switch_no", button);
 			return;
 		}
@@ -196,7 +196,7 @@ class RSQAS_PartsToy : RSQAS_Toy
 		partIs = -1;
 		Rub();
 		Line("PARTS", "Y", 0.42, 62);
-		Line("IT IS IN YOUR BAG", "W", 0.2, 54);
+		Line("PART AND PARCEL.", "W", 0.2, 54);
 	}
 
 	override void Step(RSQAS_ToyHands h)

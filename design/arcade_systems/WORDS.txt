@@ -303,3 +303,31 @@ DEL	a key of the keyboard he asked for, 2026-12-24 12:59
 OK	a key of the keyboard he asked for, 2026-12-24 12:59
 ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789	the name page's keys
 WASH YOUR HANDS	owner 2026-12-24 11:23: "a glowing neon wash your hands"
+
+# ---- THE PARTS BENCH AND THE MAP PACK PAGE
+USE ALL LEVELS	his, 2026-12-29, the list of words: "THROUGH ALL OF THEM = Change: USE ALL LEVELS"
+PUSH	his, 2026-12-29, the list of words: "Change: PUSH"
+FIRE RATE UP	his, 2026-12-29, the list of words: "Change: Fire Rate UP"
+FIRE RATE DOWN	his, 2026-12-29, the list of words: "Change: Fire Rate DOWN"
+%d MELEE DMG	his, 2026-12-29, the list of words: "Change: 40 Melee DMG"
+UNDERBARREL LAUNCHER	his, 2026-12-29, the list of words: "Change: Underbarrell Launcher"
+SCOPE	his, 2026-12-29, the list of words: "Change: Scope"
+SIGHT	his, 2026-12-29, the list of words: "Change: Sight"
+MOUNTED LIGHT	his, 2026-12-29, the list of words: "Change: Mounted Light"
+LASERSIGHT	his, 2026-12-29, the list of words: "Change: Lasersight"
+FITS ANY GUN	his, 2026-12-29, the list of words: "Change: Fits Any Gun"
+ONLY FOR	his, 2026-12-29, the list of words: "Change: Only For"
+COSMETIC ONLY	his, 2026-12-29, the list of words: "Change: Cosmetic Only"
+ALL PARTS FOUND	his, 2026-12-29, the list of words: "Change: All Parts Found"
+NO PARTS!	his, 2026-12-29, the list of words: "Change: No Parts!"
+LOAD WEAPONSET MADE BY FORGE2	his, 2026-12-29, the list of words: "Change: Load Weaponset Made by Forge2"
+PART AND PARCEL.	his, 2026-12-29, the list of words: "Change: Part and parcel."
+PARTS	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+SPREAD	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+RECOIL	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+%+d ROUNDS	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+CHOOSE EPISODE:	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+CHOOSE MAP PACK:	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+FIRST MAP	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+%d MAP	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+%d MAPS	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
