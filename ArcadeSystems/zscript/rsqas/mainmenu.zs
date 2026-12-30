@@ -430,7 +430,10 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		for (int i = 1; i < 5; i++) if (n == String.Format("M_EPI%d", i)) return StringTable.Localize(String.Format("$TXT_D1E%d", i));
 		return n;
 	}
-	virtual String Head() { return ""; }		// (the episodes have no line over them: owner 2026-12-24 07:39, "which episode can go")
+	// (owner 2026-12-24 07:39: "which episode can go"; 2026-12-29, of three pages in a row, map pack, episode, skill: "What is your plan with no title on the middle menu?")
+	virtual String Head() { return "CHOOSE EPISODE:"; }
+	virtual bool Marine() { return true; }		// the title's scene stands on the left
+	virtual ui void Beside(double edge) {}		// what stands there else
 	// a row's words as they are shown; "" and the row is not shown at all
 	virtual String Shown(String s) { return s; }
 
@@ -494,12 +497,21 @@ class RSQAS_ListPage : RSQAS_MainMenu
 	}
 	override void Drawer()
 	{
-		Scene();
 		double left = min(RIGHT - 380, RIGHT - 24 - wide);
+		int w = Screen.GetWidth(), h = Screen.GetHeight();
+		if (!Marine())
+		{
+			Screen.Dim(Color(255, 0, 0, 0), 1.0, 0, 0, w, h);
+			Beside(left);
+		}
+		else
+		{
+		Scene();
 		// the scene falls to black on the right, as far over as the rows need
-		int w = Screen.GetWidth(), h = Screen.GetHeight(), x0 = int((left - 150) * w / PW), x1 = int((left - 26) * w / PW), step = max(2, (x1 - x0) / 48);
+		int x0 = int((left - 150) * w / PW), x1 = int((left - 26) * w / PW), step = max(2, (x1 - x0) / 48);
 		for (int x = x0; x < x1; x += step) Screen.Dim(Color(255, 0, 0, 0), double(x + step - x0) / (x1 - x0), x, 0, min(step, x1 - x), h);
 		Screen.Dim(Color(255, 0, 0, 0), 1.0, x1, 0, w - x1, h);
+		}
 
 		String s = Head(); s = s.MakeUpper();
 		int n = label.Size();
@@ -508,7 +520,7 @@ class RSQAS_ListPage : RSQAS_MainMenu
 		else
 		{
 		// over the rows and no wider than they are: it ran across the marine's face
-		double k = min(1.0, (RIGHT - left) / (s.Length() * 42.0));
+		double k = min(0.565, (RIGHT - left) / (s.Length() * 42.0));		// (one size on all three pages)
 		Thin(s, left + 3, 172 - 57 * k + 3, true, k, Color(255, 96, 72, 168), age);
 		Thin(s, left, 172 - 57 * k, true, k, Color(255, 255, 255, 255), age);
 		double ln = clamp((age - 8) / 12.0, 0, 1);
@@ -526,6 +538,117 @@ class RSQAS_ListPage : RSQAS_MainMenu
 			}
 			else Thin(label[i], x, y, false, size, Color(255, 150, 150, 160));
 		}
+	}
+}
+// WHICH MAP PACK (owner 2026-12-29: "we may need a new menu screen a la CHOOSE SKILL and EPISODE SELECTION or whatever, a WAD / PK SELECTION based on what has map data in it";
+// of the mock-up: "just remove the doom marine in the wad selection, nmake it black, and put the map where the doom marine would have been"). RS_Engine opens it before the
+// episodes when more than one pack is loaded, and fills it (MENUDEF MapPackMenu); an engine that knows no such page never does. What it tells of a pack is asked by name
+// (MapPackService), so this file needs nothing of that engine's.
+class RSQAS_PackPage : RSQAS_ListPage
+{
+	const PACK = 100000;				// a row's number: this and the pack's
+	Service asked;
+	int shownFor, waited;				// the pack whose map is drawn; how long the cursor stands on another
+	RSQAS_MapData plan;
+	double px0, py0, px1, py1;			// the plan's edges, in the map's units
+	String firstMap; int maps;
+
+	override String Head() { return "CHOOSE MAP PACK:"; }
+	override bool Marine() { return false; }
+
+	override void Init(Menu parent, ListMenuDescriptor desc)
+	{
+		Super.Init(parent, desc);
+		shownFor = -1;
+		let it = ServiceIterator.Find("MapPackService");
+		asked = it ? it.Next() : null;
+		// the route goes through all of them: it stands on top
+		int at = label.Find("ARCADE ROUTE");
+		if (at > 0 && at < label.Size())
+		{
+			String s = label[at]; int i = item[at];
+			label.Delete(at); item.Delete(at);
+			label.Insert(0, s); item.Insert(0, i);
+			if (sel == at) sel = 0; else if (sel < at) sel++;
+		}
+		Show();
+	}
+
+	int PackOf(int row)
+	{
+		if (row < 0 || row >= item.Size()) return -1;
+		Name a; int p;
+		[a, p] = mDesc.mItems[item[row]].GetAction();
+		return p >= PACK ? p - PACK : -1;
+	}
+
+	void Show()
+	{
+		int pack = PackOf(sel);
+		if (pack == shownFor) { waited = 0; return; }
+		shownFor = pack; waited = 0; plan = null; firstMap = ""; maps = 0;
+		if (pack < 0 || !asked) return;
+		maps = asked.GetIntUI("maps", "", pack);
+		String m = asked.GetStringUI("first", "", pack);
+		if (m == "") return;
+		let li = LevelInfo.FindLevelInfo(m);
+		firstMap = li ? li.LookupLevelName() : m;
+		firstMap = firstMap.MakeUpper();
+		if (label[sel] ~== "ARCADE ROUTE") { firstMap = ""; return; }		// (its first map is our room)
+		// a big map in text form takes seconds to read: it has its name and no plan
+		int l = max(Wads.CheckNumForName(m, Wads.ns_global), Wads.CheckNumForFullName(String.Format("maps/%s.wad", m)));
+		if (l < 0 || Wads.GetLumpLength(l) > 3000000 || (Wads.GetLumpName(l + 1) ~== "TEXTMAP" && Wads.GetLumpLength(l + 1) > 600000)) return;
+		plan = RSQAS_MapData.Read(m, 2);
+		if (!plan || plan.la.Size() == 0 || plan.vx.Size() == 0) { plan = null; return; }
+		px0 = py0 = 1e9; px1 = py1 = -1e9;
+		for (int i = 0; i < plan.la.Size(); i++) for (int e = 0; e < 2; e++)
+		{
+			int v = e ? plan.lb[i] : plan.la[i];
+			if (v < 0 || v >= plan.vx.Size() || v >= plan.vy.Size()) continue;
+			px0 = min(px0, plan.vx[v]); px1 = max(px1, plan.vx[v]);
+			py0 = min(py0, plan.vy[v]); py1 = max(py1, plan.vy[v]);
+		}
+		if (px1 <= px0 || py1 <= py0) plan = null;
+	}
+
+	override void Ticker()
+	{
+		Super.Ticker();
+		if (PackOf(sel) != shownFor && ++waited >= 5) Show();		// (not for every row he runs past)
+	}
+
+	override void Beside(double edge)
+	{
+		if (PackOf(sel) != shownFor) return;
+		double bx = 36, across = edge - 44 - bx, tall = 400, y = TOPY;
+		if (plan)
+		{
+			double k = min(across / (px1 - px0), tall / (py1 - py0)), ox = bx + (across - (px1 - px0) * k) / 2;
+			double sx = Screen.GetWidth() / PW, sy = Screen.GetHeight() / PH, th = max(1.0, sx * 1.6);
+			int n = plan.la.Size();
+			for (int two = 1; two >= 0; two--) for (int i = 0; i < n; i++)		// the steps first, the walls over them
+			{
+				bool open = plan.lback[i] >= 0 && plan.lback[i] != 65535;
+				if (open != (two == 1)) continue;
+				int a = plan.la[i], b = plan.lb[i];
+				if (min(a, b) < 0 || max(a, b) >= min(plan.vx.Size(), plan.vy.Size())) continue;
+				Screen.DrawThickLine(int((ox + (plan.vx[a] - px0) * k) * sx), int((TOPY + (py1 - plan.vy[a]) * k) * sy), int((ox + (plan.vx[b] - px0) * k) * sx), int((TOPY + (py1 - plan.vy[b]) * k) * sy),
+					open ? th * 0.6 : th, open ? Color(255, 96, 72, 168) : Color(255, 255, 255, 255));
+			}
+			y += (py1 - py0) * k + 34;
+		}
+		if (firstMap != "")
+		{
+			Thin("FIRST MAP", bx, y, false, 0.8, Color(255, 150, 150, 160));
+			Thin(firstMap, bx, y + 30, false, min(1.0, (across + 20) / (max(1, firstMap.Length()) * 21.0)), Color(255, 255, 255, 255));
+			y += 76;
+		}
+		else if (label.Size() && label[sel] ~== "ARCADE ROUTE")
+		{
+			Thin("THROUGH ALL OF THEM", bx, y, false, 0.72, Color(255, 150, 150, 160));
+			return;
+		}
+		if (maps > 0) Thin(String.Format(maps == 1 ? "%d MAP" : "%d MAPS", maps), bx, y, false, 0.8, Color(255, 255, 208, 64));
 	}
 }
 class RSQAS_SkillPage : RSQAS_ListPage

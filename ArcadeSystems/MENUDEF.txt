@@ -72,6 +72,14 @@ ListMenu "MainMenu"
 }
 
 // The game's own lists of episodes and skills, drawn in the title's look (zscript/rsqas/mainmenu.zs RSQAS_ListPage). The engine fills them.
+// Which map pack, before the episodes: RS_Engine opens and fills it when more than one is loaded. No other engine asks for it.
+ListMenu "MapPackMenu"
+{
+	ForceList
+	Position 0, 0
+	Linespacing 1
+	Class "RSQAS_PackPage"
+}
 ListMenu "EpisodeMenu"
 {
 	ForceList
