@@ -331,3 +331,4 @@ CHOOSE MAP PACK:	on the list of words he went through on 2026-12-29 and sent bac
 FIRST MAP	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
 %d MAP	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
 %d MAPS	on the list of words he went through on 2026-12-29 and sent back; he left this one as it was
+LOCKER MAXX'D	his, 2026-12-29: "Max Parts Held? Locker maxx'd?"

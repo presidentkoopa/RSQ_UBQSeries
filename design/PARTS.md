@@ -4,6 +4,10 @@
 **The parts bench** (`ArcadeSystems/zscript/rsqas/parts.zs`): a button in the break room, where the gun bench stood; a part drops in over it. Any set Forge 2 made, found by its ForgePartsService. Script check
 passed in RS_Engine with Vanilla Doom VR 0.99.4; **not seen in the game**, not checked in QuestZDoom.
 
+**The four lockers** (`lockers.zs`; models `tools/arcade/lockers.py`): 8 by 10 squares each, a tray with what he carries under them; doors by hand or use; kept in the ini, not in saves. Sizes of 147 real parts in
+`partsize.txt`; one that is not there goes by its place on a gun. Parts cannot be turned: their packs' models do not follow an actor's pitch. Loads in RS_Engine; **not seen in the game**. Picture, drawn from the
+real models outside the game: `arcade_systems/renders/lockers_2026-12-29.png`.
+
 ## Said by the owner, 2026-12-29
 - "maybe we just get the core of the system running and dress it up later"
 - No colors on parts, he thinks ("i don'tknow if i want to color parts").

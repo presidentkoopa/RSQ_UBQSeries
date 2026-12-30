@@ -54,3 +54,8 @@ nosave bool rsqas_ambience = true;
 nosave bool rsqas_screens = true;
 // the people of the break room: who they are to him, and last night (cast.zs is the only reader and writer)
 nosave string rsqas_cast = "";
+// what lies in the four lockers (lockers.zs is the only reader and writer)
+nosave string rsqas_locker1 = "";
+nosave string rsqas_locker2 = "";
+nosave string rsqas_locker3 = "";
+nosave string rsqas_locker4 = "";
