@@ -45,6 +45,12 @@ What they show:
   Squares: ?, healing, damage, something up, something down, shop, warp, return; chests, crates, monsters and events on the way; paths fork.
 - LIFT! over a stack of characters; BOSS over a boss; a grid of "if this, then that" tiles that tells a teammate how to fight.
 
+**The playspace, the owner (2026-12-30, after he had tabled the game):**
+- An X by X grid of platforms that rise and sink, maybe with some islands round it. Real height in three dimensions. Grapple points.
+- A special kind of bit to collect, which also bumps the bonus meter: caches of them, or as a reward for combos.
+- Dozens of templates for rooms, built on different floor patterns.
+- The floor rises and changes shape by what happens.
+
 ## Claude's proposals (NOT yet approved by the owner)
 
 **A turn.** Throw the die, shoot it: the face you hit is the number. The squares you can reach light up; walk there. One action: fire one
@@ -147,6 +153,30 @@ To build in RS_Engine, for OpenGL and Vulkan both. NOT MEASURED.
 - **The blocks are made of the gun:** walnut and checkering near the stock, blued steel at the receiver, stacked brass at the magazine.
 - **Open, not shut in:** the gun is taken apart in the dark, its springs, pins and barrel drifting round the island as big as houses; not the closed tube of the picture.
 - Rip told how to fight by a few "if this, then that" tiles: later, not in the first piece.
+
+**The playspace (proposals).**
+- **We have the start of it.** Squad Tactics' floor (`Controls/zscript/rsqct/arena.zs`, `room_rip.zs` ArTo and ArTick) is a grid of platforms: a floor is a list, one height a
+  platform, and the grid moves to it. It draws mazes, mirrored floors, and one that changes under a fight. Two of its rules are worth keeping: the platform you stand on never
+  moves by itself, and nobody is walled in. Run hidden on a flat screen only; one player and three marines.
+- **A template is a small drawing in letters and numbers:** a height for each square, and marks for spheres, colors, start, portal, grapple points and bits. So dozens cost little, and the owner
+  can draw one himself. Turned four ways and mirrored, each makes eight.
+- **First templates:** pyramid; crater; two towers and a bridge; stairs round a tower; checkerboard of high and low; a ring round a hole; canyon; four corners; cross; spiral; fortress with a
+  gate; stepping stones; a wall in the middle; a skull; one color to a quarter.
+- **The islands do not move.** They hold what is worth a trip: a cache, a stronger Phasor, a DIP switch, a sniper. The way there is a grapple point, a bridge that rises, or being thrown.
+- **Grapple points:** RSQ Grapple bites anywhere today. Here it bites only the lit points, and a swing is your move for the turn. A chain can light a new one.
+- **The special bits.** RSQ Visual Rewards has bits that fly to you within 2 m; these are one more kind. Each one counts on the meter at once. A longer chain throws more of them. A cache sits
+  in the open where it is hard to reach. Go DOWN and you drop half of yours: anyone may pick them up, monsters too (the Cacodemon eats them).
+- **What makes the floor change** (a warning always: the squares that will move blink for one round):
+
+| What happens | The floor |
+|---|---|
+| A long chain | Every square of that color rises a step |
+| The special monster is dealt with | A bridge to the farthest island |
+| The gatekeeper sees somebody near the portal | A wall goes up round it |
+| First player leaves, second, third | The edge falls away, one ring each time |
+| Somebody goes DOWN | Their square sinks into a safe hollow, with one way in for a friend |
+| Nobody has done anything for three rounds | The wave |
+| The last monster dies | Everything drops flat and the caches come to you |
 
 ## What there is, and what is hard
 - **There is:** the colored monsters, Monster Grab, Rip, the parts, and Squad Tactics' shifting floors (`Controls/zscript/rsqct/arena.zs`
