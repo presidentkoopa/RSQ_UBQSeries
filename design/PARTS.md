@@ -27,3 +27,16 @@ locker's model, colored while the game runs, and what is in a locker sent from e
 ## Known from the code
 - What a part changes now: hurt, spread, kick, more (rounds), tics, blade, quiet, sight, scope, light, laser, fires. Not yet: crit (RSQ Score has it), pellets (the gun has them), piercing for bullets.
 - A part is a class: two of a kind cannot differ. `<prefix>_parts_by` 0 gives all of a set's parts at the start (Saturn, Aliens, Stronghold), 1 lets big monsters drop them (Vanilla, Paranoid).
+
+## Parts as rewards (talk of 2026-12-30; nothing built)
+
+**The owner:** once we know how to reward parts, we can scan any number of the thousands of WADs made over 30 years and make tens of thousands
+of unique parts. The Forge has been doing this already; that is how there are so many.
+
+**Claude's proposals, NOT yet approved:**
+- You earn parts from the WAD you are playing, with the WAD's name and author on the part. The same map always holds the same parts.
+- Finish a map: one part. A boss or miniboss: a better one. Every secret: the WAD's rarest.
+- In the color tile game the prizes on the gauge are parts (`arcade_systems/COLOR_TILE_GAME.md`).
+- A part becomes a small record (shape, finish, numbers, sound, the WAD it came from) in place of a class of its own, and the game loads only
+  the parts you own or can see. Today two parts of a kind cannot differ. This is engine work.
+- Parts made from other people's art or sounds: the scan reads each WAD's text file for what its author allows, before anything goes online.
