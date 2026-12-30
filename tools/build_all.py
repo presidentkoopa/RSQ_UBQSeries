@@ -240,5 +240,5 @@ if __name__ == '__main__':
             sys.exit('unknown mod folder: %s (one of: %s)' % (m, ', '.join(list(MODS) + EXTRA)))
         build(m)
     # RSQ_Avatar.pk3 is the body WITH Melee and ShieldSaw in it (the owner, 2026-12-24 15:05: "RSQ avatar has mele and shields"): Avatar/tools/for_sets.py writes it over the body alone
-    if {'Avatar', 'Melee', 'ShieldSaw'} & set(want):
+    if {'Avatar', 'Melee', 'ShieldSaw', 'DistanceGrab'} & set(want):
         subprocess.run([sys.executable, os.path.join(HUB, 'Avatar', 'tools', 'for_sets.py')], check=True)

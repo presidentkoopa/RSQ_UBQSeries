@@ -21,6 +21,7 @@ Your guns hang on it, your fists hit with it, a shield with a saw in its rim sit
 - **Slam both fists down** and everything near you leaves the floor.
 - **Kick with your own leg:** standing, flying, or sliding. Your guns keep firing.
 - **The ShieldSaw** blocks fireballs, bullets and claws and sends the shots back. Throw it, and it cuts through up to five monsters and comes home.
+- **Distance Grab.** Point your palm at a thing across the room, flick your wrist, and it flies to your hand.
 
 **It carries your things**
 
@@ -42,7 +43,7 @@ Your guns hang on it, your fists hit with it, a shield with a saw in its rim sit
 
 **[Download RSQ_Avatar_Skins.pk3](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar_Skins.pk3)**. The 29 painted outfits. Load it with the Avatar.
 
-**Do not load it beside** RSQ_TacticalRig, RSQ_Melee, RSQ_ShieldSaw, or a weapon set that already has the Avatar inside, such as Vanilla Doom Guns. A second copy stops the game at the start.
+**Do not load it beside** RSQ_TacticalRig, RSQ_Melee, RSQ_ShieldSaw, RSQ_DistanceGrab, or a weapon set that already has the Avatar inside. A second copy stops the game at the start.
 
 Plays on QuestZDoom 17.3, in a headset. Part of [DOOM ARCADE VR](../README.md).
 
@@ -158,7 +159,7 @@ No buttons. Each has its own switch.
 
 <a name="with-fists-and-a-saw"></a><img src="../design/readme_art/heads/avatar/with-fists-and-a-saw.gif" alt="With fists and a saw" height="44">
 
-**[RSQ Melee](../Melee/README.md) and [RSQ ShieldSaw](../ShieldSaw/README.md) are built in.** You punch with the marine's own hands, and he wears the shield on his own arm.
+**[RSQ Melee](../Melee/README.md), [RSQ ShieldSaw](../ShieldSaw/README.md) and [RSQ Distance Grab](../DistanceGrab/README.md) are built in.** You punch with the marine's own hands, and he wears the shield on his own arm.
 
 | Do this | What happens |
 |---|---|
@@ -270,8 +271,8 @@ Things that happen to you show on you.
 | **[RSQ Gun Bonsai VR](../GunBonsaiOffhandVR/README.md)** | Level-ups and elements show on your arms |
 | **[RSQ SlowMo](../SlowMo/README.md)** | A cigarette slows time. The holsters ride up when you are down |
 | **BD22 VR Reloaded** | The marine's hands on every gun, his arms on them, with [RSQ_Avatar_BD22.pk3](bd22/README.md) after both |
-| **Vanilla Doom Guns** | The marine's hands on every gun. The Avatar is **inside** it: do not load this one as well |
-| **RSQ Tactical Rig, RSQ Melee, RSQ ShieldSaw** | **Never together.** All three are already in here |
+| **Vanilla Doom Guns 0.99.4, Weapons of Saturn 2.15.11** | The marine's hands on every gun. Load the set first, then RSQ Avatar |
+| **RSQ Tactical Rig, RSQ Melee, RSQ ShieldSaw, RSQ Distance Grab** | **Never together.** All four are already in here |
 | **Little Mac, Simon Belmont, Jones, B.J.** | Their own packs wear this same body and holsters. [docs/STANDARD.md](docs/STANDARD.md) |
 
 <p align="center"><img src="../design/readme_art/mods/avatar_divider.png" alt=""></p>
@@ -461,7 +462,7 @@ forearm to that wrist. `main` is the gun hand, `off` the other. Vanilla Doom VR 
 
     python3 tools/build_all.py Avatar
 
-writes `pk3/RSQ_Avatar.pk3`: this folder, with `Melee/` and `ShieldSaw/` put in (`tools/for_sets.py`). The folder holds everything the pack ships,
+writes `pk3/RSQ_Avatar.pk3`: this folder, with `Melee/`, `ShieldSaw/` and `DistanceGrab/` put in (`tools/for_sets.py`). The folder holds everything the pack ships,
 its copy of the holster code included (`zscript/rsqtr/`); nothing is taken from `TacticalRig/` at build time.
 
 The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated:
@@ -492,7 +493,7 @@ The models, `MODELDEF.txt` and `zscript/rsqav/consts.zs` are generated:
 | `zscript/rsqtr/` | The holsters, from RSQ Tactical Rig: `rig.zs`, `body.zs`, `keyring.zs`, `cig.zs` |
 | `models/rsqav/`, `models/rsqavdg/` | The Doom Slayer and Doomguy |
 | `models/rsqav/fit/` | The outfits' pictures. They ship in RSQ_Avatar_Skins.pk3 (`tools/fits_pack.py`) |
-| `../Melee/`, `../ShieldSaw/` | The fists and the shield, put in as the pack is made |
+| `../Melee/`, `../ShieldSaw/`, `../DistanceGrab/` | The fists, the shield and the pull from across the room, put in as the pack is made |
 | `bd22/` | The add-on for BD22 VR Reloaded |
 | `HANDOFF.md`, `docs/` | Where things stand, and the long reads |
 

@@ -74,7 +74,7 @@
 <a name="avatar"></a>
 <p align="center"><a href="Avatar/README.md"><img src="design/readme_art/mods/avatar_title.gif" alt="Avatar" width="388"></a></p>
 
-<p align="center">Look down: you have a body. Arms, hands and legs that move with yours, with holsters, punches and the ShieldSaw built in. Two marines, 36 outfits. <i>An earlier version is already inside Vanilla Doom Guns.</i><br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3"><b>Download</b></a> &middot; <a href="Avatar/README.md">Full page</a></p>
+<p align="center">Look down: you have a body. Arms, hands and legs that move with yours, with holsters, punches, the ShieldSaw and Distance Grab built in. Two marines, 36 outfits.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3"><b>Download</b></a> &middot; <a href="Avatar/README.md">Full page</a></p>
 
 <a name="companion"></a>
 <p align="center"><a href="Companion/README.md"><img src="design/readme_art/mods/companion_title.gif" alt="Companion" width="474"></a></p>
@@ -264,7 +264,7 @@ RSQ_FXLab_Hits               last
 | This | With this | Why |
 |---|---|---|
 | Vanilla Doom Guns 0.99.3 | `RSQ_Avatar`, `RSQ_TacticalRig` | Both are inside it |
-| `RSQ_Avatar` | `RSQ_TacticalRig`, `RSQ_Melee`, `RSQ_ShieldSaw` | All three are inside it |
+| `RSQ_Avatar` | `RSQ_TacticalRig`, `RSQ_Melee`, `RSQ_ShieldSaw`, `RSQ_DistanceGrab` | All four are inside it |
 | `RSQ_GunBonsaiVR` | Any Gun Bonsai pk3 | It is built in, and a second copy stops the game |
 | `RSQ_GlowInTheDark` | `darkdoomz.pk3` | DarkDoomZ is built in |
 | `RSQ_GlowInTheDark_FIELD_EXPERIMENTAL` | `RSQ_GlowInTheDark`, `RSQ_TextureLights` | Both are inside it |
