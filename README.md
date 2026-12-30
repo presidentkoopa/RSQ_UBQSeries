@@ -163,7 +163,11 @@
 <a name="wheel"></a>
 <p align="center"><a href="Wheel/README.md"><img src="design/readme_art/mods/wheel_title.gif" alt="Wheel" width="450"></a></p>
 
-<p align="center">A ring of weapon cards in the air. Point at one to take it, in either hand.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RS_Wheel.pk3"><b>Download</b></a> &middot; <a href="Wheel/README.md">Full page</a></p>
+<p align="center"><b>RSQ Wheel:</b> a ring of weapon cards in the air. Point at one to take it, in either hand.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3"><b>Download</b></a> &middot; <a href="RSQ_Wheel/README.md">Full page</a></p>
+
+<p align="center"><b>RS Wheel:</b> your guns themselves in the air as a wheel, and what you need to know about them in the middle.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RS_Wheel.pk3"><b>Download</b></a> &middot; <a href="Wheel/README.md">Full page</a></p>
+
+<p align="center">Two different wheels. Load one of them, not both.</p>
 
 <a name="graveyard"></a>
 <p align="center"><a href="Graveyard/README.md"><img src="design/readme_art/mods/graveyard_title.gif" alt="Graveyard" width="482"></a></p>

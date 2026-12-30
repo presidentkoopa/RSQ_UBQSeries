@@ -1,0 +1,44 @@
+version "4.10"
+
+// ============================================================
+// RSQ Wheel -- REMA's weapon wheel (RS_WeaponSelectionSystem) on stock QuestZDoom 17.3
+// ============================================================
+//
+// The ring only. REMA's honeycomb and star chart stay in REMA.
+//
+// The ring's own code (zscript/wheel/zscript.zs and the compat and stat files) is REMA's, with
+// every call into REMA's engine pointed at wr_q_shim.zs instead: billboards become model quads
+// drawn in the WAD's own art, field reflection answers "not there", and the VR hooks (input
+// suppression, laser, haptics, raw stick) are done with stock 4.14 ZScript. Lines changed for
+// QuestZDoom are marked "RSQ:". No engine changes.
+//
+// VERSION 4.10, as REMA's: every method the ring relies on was audited against that line.
+// The include order is REMA's: shim first, then compat readers, the stat pair, the ring.
+
+#include "zscript/wheel/cvkeep.zs"   // settings read by name, kept (tools/cvkeep)
+#include "zscript/wheel/handsync.zs"   // RSQWR_HandSync: the frame's hand carried to the body this tic (tools/handsync)
+#include "zscript/wheel/lookup.zs"   // RSQWR_Lookup: ServiceIterator.Find, remembered -- found once per name, the same matches every time (tools/lookup)
+#include "zscript/wheel/fakelight.zs"   // RSQWR_FakeLights: RSQ Glow In The Dark's Fake Lights, asked by name (tools/core/fakelight_template.zs, stamped)
+#include "zscript/wheel/rsmenu.zs"   // Radiant Silvergun Options: the series' shared menu pieces (tools/rsmenu)
+#include "zscript/wheel/wr_q_pallum.zs"
+#include "zscript/wheel/wr_q_shim.zs"
+#include "zscript/wheel/wr_q_look.zs"
+#include "zscript/wheel/wr_q_vox.zs"
+#include "zscript/wheel/wr_q_bonsai.zs"   // RSQ: Gun Bonsai level and upgrades, by name
+#include "zscript/wheel/wr_compat_legendoom.zs"
+#include "zscript/wheel/wr_compat_stubs.zs"   // an empty stand-in for a class an old save may hold (the dropped mods' support, 2026-12-23)
+#include "zscript/wheel/wr_stats.zs"
+#include "zscript/wheel/wr_stattracker.zs"
+#include "zscript/wheel/zscript.zs"
+#include "zscript/wheel/wr_ring_open.zs"   // wr_Rig, continued: the ring, opened and chosen from
+#include "zscript/wheel/wr_sheet.zs"   // wr_Rig, continued: the sheet
+#include "zscript/wheel/wr_cards.zs"   // wr_Rig, continued: the cards
+#include "zscript/wheel/wr_ring_place.zs"   // wr_Rig, continued: the ring, placed
+#include "zscript/wheel/wr_inspect.zs"   // wr_Rig, continued: inspect and compare
+#include "zscript/wheel/wr_ring_reach.zs"   // wr_Rig, continued: the ring, reached into
+#include "zscript/wheel/wr_q_gunlook.zs"   // RSQ: the Colour by Gun look (owner's pick 2026-11-02)
+#include "zscript/wheel/wr_q_items.zs"   // RSQ: the ITEMS ring (owner 2026-12-23)
+#include "zscript/wheel/wr_q_tools.zs"   // RSQ: the flashlight, the flare gun and the ShieldSaw on the ITEMS ring (owner 2026-12-23)
+#include "zscript/wheel/wr_web.zs"      // RSQ: the holster web and the shared next / prev rotation (owner 2026-11-07)
+#include "zscript/wheel/wr_q_watch.zs"
+// The cards on the guns moved to their own mod, RSQ Gun Cards (GunCards/, RSQ_GunCards.pk3), 2026-10-31.

@@ -1,0 +1,26 @@
+// RSQ Wheel font sets (zscript/wheel/wr_q_look.zs). Any pk3 can carry its own WRFONTS (and the
+// TEXTURES cells it names). The Wheel draws the Score set only since owner 11-18 (wr_q_look.zs: wr_fontset is no
+// longer read).
+//
+//     fontset <Name> { words <cell prefix> <cell w> <cell h>  numbers <cell prefix> <cell w> <cell h> }
+//
+// Cells are TEXTURES graphics named <prefix><3-digit character code> (WRG065 is 'A').
+// tools/gen_assets.py writes the cells below from the IWAD's own lumps.
+
+fontset StatusBar  { words WRG 9 7   numbers WRD 14 16 }   // DoomFont words, the big red numerals
+fontset SmallGold  { words WRG 9 7   numbers WRY 5 6 }     // the ammo table's small yellow numerals
+fontset SmallGrey  { words WRG 9 7   numbers WRN 5 6 }     // the arms panel's small grey numerals
+fontset DoomFont   { words WRG 9 7   numbers WRG 9 7 }     // DoomFont for everything
+
+// >>> WRERMAC (tools/gen_ring_art.py)
+fontset Ermac      { words WRG 9 7   numbers WRE 12 12 }   // DoomFont words, Ermac's digits
+// <<< WRERMAC
+
+// >>> WRJFO (tools/gen_jfo.py)
+fontset JFO        { halves WRJ 17 32   numbers WRK 1 1 }   // JFO words (proportional, half cells), JFO big digits
+// <<< WRJFO
+
+// >>> WRSCORE (tools/gen_score_font.py)
+fontset Score      { halves WRV 8 12   numbers WRU 14 12 }   // RSQ Score's "SCORE:" font (RSSCFON), proportional; its digits (the default)
+fontset Combo      { halves WRC 4 7   numbers WRH 7 7 }   // RSQ Score's combo font (RSSCFN2), proportional; its digits
+// <<< WRSCORE

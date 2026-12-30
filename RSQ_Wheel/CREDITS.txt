@@ -1,0 +1,56 @@
+RSQ Wheel -- credits
+====================
+
+The wheel is the project owner's (presidentkoopa): RS_WeaponSelectionSystem, written for his
+UZDXREMA (REMA) engine and spun out of RS_VR_Unified. This is that ring, brought to stock
+QuestZDoom 17.3 for the Radiant Silvergun Quest series.
+
+QuestZDoom: Emawind and Team Beef -- the engine, and the off-hand weapon and hand-pose script API
+the ring reads.
+
+The art it draws is the IWAD's own, referenced by lump name and never copied: STBAR (the card and
+sheet plates), STCFN033-095 (DoomFont), STTNUM0-9, STTMINUS, STTPRCNT (the numerals).
+
+The quake-wave route to the controllers' rumble is the series' (RSQ ShieldSaw's SSQ_Buzzer).
+
+Sounds (sounds/wr_*.ogg) came across with the wheel from REMA.
+
+The ring's own plates and digits (graphics/WRE*.png, tools/gen_ring_art.py) are drawn from Ermac's Force
+Unleashed holo HUD art in tools/card_art/, used with the owner's blessing (his doom-force-unleashed devbuild,
+models/common). The cards on the guns that use the rest of that art are now their own mod, RSQ Gun Cards.
+
+The Card Look's lock-on mark (graphics/WRLKRB.png, WRLKCB.png) is the series' own, copied from RSQ ShieldSaw
+(sprites/SSQRB0.png, SSQCB0.png). Its other art (graphics/WREPLATG, WRECHIP, WREHALO, WREDISC,
+WRESPARK, WRSHADE) is drawn by tools/gen_glow_art.py; its gun colours are measured from RSQ Gun Cards' panel art.
+
+Card icons (owner 2026-11-03; sources and how each was made: sources/icons/SOURCES.md):
+  - The fist card (graphics/WRIFIST.png) is LegenDoom 3.0's brass knuckles, the icon of its standard fists
+    (sprites/Fist/SFISZ0). LegenDoom is by Yholl and its contributors (Kyle873, Sgt_Shivers, Marrub, Perkristian
+    and the others named in its own CREDITS file).
+  - The lightsaber card (graphics/WRISABER.png) is "Jedi Lightsaber (Star Wars)", pixel art by danger_doughnut52
+    on dinopixel.com (24 Aug 2020): https://dinopixel.com/jedi-lightsaber-star-wars-pixel-art-2388
+  - The whip card (graphics/WRIWHIP.png) is the series' own, drawn by sources/icons/gen_whip_icon.py.
+  - The ShieldSaw card (graphics/WRISSAW.png) is the series' own, drawn by sources/icons/gen_shieldsaw_icon.py.
+  - The gloves, flare, flashlight and Force hand cards (graphics/WRIGLOVE.png, WRIFLARE.png, WRITORCH.png,
+    WRIFORCE.png; owner 2026-11-05) are the series' own, drawn by sources/icons/gen_item_icons.py.
+
+THE TEXT (2026-11-06, the owner's "the nice font"): JFO, the JDUI font by Zedas, in the edit "JDUI Brutal Doom
+Ultimate Edition" by Blackmore1014 (ModDB: https://www.moddb.com/addons/jdui-brutal-doom-ultimate-edition), the
+same glyph files RSQ Gun Cards and RSQ VisualRewards ship: graphics/WRJSnnn.png (its SmallFont) and WRJBnnn.png
+(its BigFont digits), copied unchanged from GunCards/tools/card_art/jfo (JFO.pk3's Hires/SmallFont/stcfnNNN.png
+and Hires/BigFont/fontbNNN.png) by tools/gen_jfo.py. JFO ships with credit to Zedas and Blackmore1014, by the
+owner's decision (2026-11-04). Characters JFO does not have (. , ( ) ' ! ? % and the like) are the IWAD's own
+DoomFont glyphs, by lump name.
+
+The holster padlock (graphics/WRILOCK.png, owner 2026-11-06) is the series' own, drawn by tools/gen_lock_icon.py.
+
+The holster web's ring numbers with RSQ Score loaded (graphics/WRSC048-057.png, owner 2026-11-07) are the digits of RSQ
+Score's breakdown (combo) font, RSSCFN2, unpacked from Score/RSSCFN2.fon2 by tools/gen_web_digits.py, as RSQ SlowMo
+unpacks it. RSQ Score carries it from ijon's Dakka, whose credits give the breakdown font to Jimmy (Score/CREDITS.md:
+"They come with Dakka, a public repository, and are carried here with that credit"). Without Score the numbers are
+JFO's big digits (above).
+
+The ring's text from 11-09 (font sets Score and Combo; graphics/WRVS*.png and WRCS*.png) is RSQ Score's two fonts,
+unpacked from Score/RSSCFON.fon2 and Score/RSSCFN2.fon2 by tools/gen_score_font.py. RSQ Score carries them from ijon's
+Dakka, whose credits give the score-line BIGFONT (RSSCFON) to Blue Shadow and the breakdown font (RSSCFN2) to Jimmy
+(Score/CREDITS.md), with that credit.
