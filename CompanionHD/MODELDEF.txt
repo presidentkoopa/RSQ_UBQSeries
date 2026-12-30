@@ -1,0 +1,298 @@
+// MADE BY tools/take_hd_guns.py. DO NOT EDIT BY HAND: run the tool again.
+
+Model RSQCH_PistolBody
+{
+	Model 0 "models/rsqch/pistol_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/pistol.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_PistolSlide
+{
+	Model 0 "models/rsqch/pistol_slide.md3"
+	SurfaceSkin 0 0 "models/rsqch/pistol.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_PistolFlash
+{
+	Model 0 "models/rsqch/pistol_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_RevolverBody
+{
+	Model 0 "models/rsqch/revolver_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/revolver.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_RevolverFlash
+{
+	Model 0 "models/rsqch/revolver_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/pistol_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_SmgBody
+{
+	Model 0 "models/rsqch/smg_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/smg.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_SmgMag
+{
+	Model 0 "models/rsqch/smg_mag.md3"
+	SurfaceSkin 0 0 "models/rsqch/smg.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_SmgFlash
+{
+	Model 0 "models/rsqch/smg_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_Zm66Body
+{
+	Model 0 "models/rsqch/zm66_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/zm66.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_Zm66Mag
+{
+	Model 0 "models/rsqch/zm66_mag.md3"
+	SurfaceSkin 0 0 "models/rsqch/zm66.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_Zm66Flash
+{
+	Model 0 "models/rsqch/zm66_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_SlayerBody
+{
+	Model 0 "models/rsqch/slayer_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/slayer.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_SlayerFlash
+{
+	Model 0 "models/rsqch/slayer_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/super_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_LiberatorBody
+{
+	Model 0 "models/rsqch/liberator_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/liberator.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_LiberatorMag
+{
+	Model 0 "models/rsqch/liberator_mag.md3"
+	SurfaceSkin 0 0 "models/rsqch/liberator.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_LiberatorFlash
+{
+	Model 0 "models/rsqch/liberator_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_BossBody
+{
+	Model 0 "models/rsqch/boss_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/boss.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_BossFlash
+{
+	Model 0 "models/rsqch/boss_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_VulcanetteBody
+{
+	Model 0 "models/rsqch/vulcanette_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/vulcanette.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_VulcanetteFlash
+{
+	Model 0 "models/rsqch/vulcanette_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/chaingun_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_LauncherBody
+{
+	Model 0 "models/rsqch/launcher_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/launcher.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_LauncherFlash
+{
+	Model 0 "models/rsqch/launcher_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/rocket_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}
+
+Model RSQCH_HunterBody
+{
+	Model 0 "models/rsqch/hunter_body.md3"
+	SurfaceSkin 0 0 "models/rsqch/hunter_steel.png"
+	SurfaceSkin 0 1 "models/rsqch/hunter_wood.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_HunterPump
+{
+	Model 0 "models/rsqch/hunter_pump.md3"
+	SurfaceSkin 0 0 "models/rsqch/hunter_steel.png"
+	SurfaceSkin 0 1 "models/rsqch/hunter_wood.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+}
+
+Model RSQCH_HunterFlash
+{
+	Model 0 "models/rsqch/hunter_flash.md3"
+	SurfaceSkin 0 0 "models/rsqco/std/super_flash.png"
+	Scale 1.0 1.0 1.0
+	USEACTORPITCH
+	USEACTORROLL
+	CORRECTPIXELSTRETCH
+	FrameIndex RQCG A 0 0
+	FrameIndex RQCG B 0 1
+	FrameIndex RQCG C 0 2
+}

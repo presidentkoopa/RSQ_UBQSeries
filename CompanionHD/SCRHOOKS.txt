@@ -1,0 +1,12 @@
+// Read by RS Engine (src/scripting/scripthooks.cpp). Of several "instead" the last loaded is asked first; RS_HideousCompanion stands around the same function.
+instead HDBulletTracer.TraceCallback	RSQCH_Handler.NotYou
+// What bursts of his goes past you and the squad (zscript.txt, Shield)
+before HDActor.HDBlast			RSQCH_Handler.Shield
+after  HDActor.HDBlast			RSQCH_Handler.Unshield
+before BFGBalle.A_BFGBallZap		RSQCH_Handler.Shield
+after  BFGBalle.A_BFGBallZap		RSQCH_Handler.Unshield
+before BFGBalle.A_BFGBallSplodeZap	RSQCH_Handler.Shield
+after  BFGBalle.A_BFGBallSplodeZap	RSQCH_Handler.Unshield
+instead HDPlayerPawn.DamageMobj		RSQCH_Handler.NoBlow
+// ...and does not shake your view
+instead DistantQuaker.Quake		RSQCH_Handler.NoQuake

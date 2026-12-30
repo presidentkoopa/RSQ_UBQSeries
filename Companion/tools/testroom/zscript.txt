@@ -65,12 +65,9 @@ class RSQCO_Room : EventHandler
 			class<Inventory> wc = g.weapon;
 			let w = wc != null ? Weapon(pmo.FindInventory(wc)) : null;
 			if (w == null) { Console.Printf("ROOM 80 you do not carry %s", g.weapon); return; }
-			let was = pmo.player.ReadyWeapon;
-			pmo.player.ReadyWeapon = w;
-			let ord = Inventory(pmo.FindInventory("RSQCO_CmdGun"));
-			bool took = ord != null && ord.Use(false);
-			pmo.player.ReadyWeapon = was;
-			Console.Printf("ROOM 80 the order Use This with %s in your hand: taken %d, refused %d", g.weapon, took, m.refused);
+			// (given, as when you hold it out to him. The order Use This is another thing since 2026-12-29: loadout.zs)
+			m.LoadoutSet(g);
+			Console.Printf("ROOM 80 you gave him the %s, refused %d", g.weapon, m.refused);
 			return;
 		}
 	}
@@ -593,14 +590,13 @@ class RSQCO_Room : EventHandler
 				m.isDown ? "DOWN" : "up", m.health, m.Owed() == null ? "none" : m.Owed() == ma ? "the first" : "ANOTHER", m.owedMark != null, m.youDown ? "are DOWN" : "are up", pmo.health,
 				m.YouOwe(mb) ? "the second" : m.YouOwe(ma) ? "the first" : "none", m.nBlast - base0, mb != null ? mb.health : 0, mc != null ? mc.health : 0);
 		}
-		// ---- 80: THREE GUNS. All of the pack's guns are yours; you hand him the chaingun, then the rocket launcher, by the order, with
-		// that gun in your hand. A weak monster: the chaingun. A tough one far off: the rockets. The launcher again: put away.
+		// ---- 80: THREE GUNS. All of the pack's guns are yours; you give him the chaingun, then the rocket launcher. A weak monster: the chaingun. A tough one far off: the rockets. The launcher again: put away.
 		if (scene == 80)
 		{
 			if (k == 5)
 			{
 				m.SetOrigin(ck.Spot(-60, 60), false); m.staying = true; m.post = m.pos; m.sent = false;
-				m.loMain = ""; m.loHeavy = "";
+				m.loMain = ""; m.loHeavy = ""; m.loMatch = false; m.loLast = "";
 				for (int i = 0; i < m.hand.guns.guns.Size(); i++)
 				{
 					class<Inventory> wc = m.hand.guns.guns[i].weapon;
@@ -635,7 +631,7 @@ class RSQCO_Room : EventHandler
 			static const int WY[] = { -150, 150, 0, 0, 0, -400, -600 };
 			if (k == 3)
 			{
-				walkAt = 0; pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false; m.loMain = ""; m.loHeavy = "";
+				walkAt = 0; pmo.A_SetHealth(100); m.health = 100; m.staying = false; m.holdFire = false; m.loMain = ""; m.loHeavy = ""; m.loMatch = false; m.loLast = "";
 				pmo.SetOrigin((WX[0], WY[0], 0), false);
 				ck.eye = pmo.pos;               // (tools/checktest puts you back on ck.eye every tic of every scene: it walks with you, or you never leave the stage)
 				base0 = m.nHunt; base1 = m.nBreak; base2 = m.nTeam; seenFly = 0; seenSeek = 0;

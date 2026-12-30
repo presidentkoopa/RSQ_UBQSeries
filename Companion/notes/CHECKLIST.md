@@ -168,6 +168,19 @@ Written, reviewed, seven faults mended. Compiled on both engines, not run yet.
 | [ ] | [ ] | Two players |
 | [ ] | [ ] | Your whole series loaded together |
 
+## 8b. Same gun as you (the order Use This, 29 December). Not played
+
+| Test | You | What |
+|---|---|---|
+| [ ] | [ ] | Take it with a shotgun up: he has a shotgun. Change to the chaingun: he changes too, within a second |
+| [ ] | [ ] | Fists, a saber, a hand grenade: he stays with the last one and does not shake his head |
+| [ ] | [ ] | A gun in the off hand only: he takes that one |
+| [ ] | [ ] | The rocket launcher with a monster beside you: he holds it and does not fire |
+| [ ] | [ ] | He has no rounds for it: one of his own, and back when he has some |
+| [ ] | [ ] | Take it again: he has what he had before; a gun you gave him by hand is his again |
+| [ ] | [ ] | The next map, and a saved game: still on |
+| [ ] | [ ] | 1 v 1 and Against Me with it on: his own guns there, yours again after |
+
 ## 9. Left for later
 
 - **His voice.** Needs sounds from you.

@@ -1,0 +1,199 @@
+// Hideous Destructor's guns for Rip Van Tear. The words: Companion/zscript/rsqco/guns.zs and RSQCOSTD.txt. Damage here is only what he reckons with when he
+// chooses; what flies is Hideous Destructor's own bullet (zscript.txt, RSQCH_Guns). What a gun looks like and where it is held (piece, main, off, butt, muzzle)
+// is written by tools/take_hd_guns.py from Hideous Destructor's own pictures; the rest by hand.
+
+// His grenades: Hideous Destructor's own frag (zscript.txt, Frag)
+nade   HDFragGrenadeAmmo RSQCH_Guns
+
+gun    HDPistol
+name   "9mm Pistol"
+piece  RSQCH_PistolBody
+piece  RSQCH_PistolSlide slide 3.2
+piece  RSQCH_PistolFlash flash
+main   -13.06 -2.90 -5.83
+off    -4.06 6.47 -7.63
+butt   0.0
+muzzle 11.3
+shot   hitscan 1 1.6 10 25
+rate   9
+mag    15   reload 70
+sound  fire weapons/pistol  reload weapons/pismagclick
+fires  RSQCH_Guns
+always yes
+
+gun    Hunter
+name   "Hunter"
+piece  RSQCH_HunterBody
+piece  RSQCH_HunterPump slide 8.2
+piece  RSQCH_HunterFlash flash
+main   -13.20 -2.90 -8.50
+off    28.00 -2.35 -10.30 on RSQCH_HunterPump
+butt   4.8
+muzzle 69.7
+shot   hitscan 10 6.0 5 15
+rate   34
+mag    7    reload 120
+sound  fire weapons/hunter  cycle weapons/huntrackfwd  reload weapons/huntreload
+fires  RSQCH_Guns
+always yes
+
+gun    HDRevolver
+name   "Revolver"
+piece  RSQCH_RevolverBody
+piece  RSQCH_RevolverFlash flash
+main   -15.48 -2.90 -8.42
+off    -6.48 6.47 -10.22
+butt   0.0
+muzzle 18.2
+shot   hitscan 1 1.4 25 45
+rate   16
+mag    6    reload 110
+sound  fire weapons/deinoblast1  reload weapons/deinoload
+fires  RSQCH_Guns
+
+gun    HDSMG
+name   "SMG"
+piece  RSQCH_SmgBody
+piece  RSQCH_SmgMag mag 0.00 0.00 -1.00
+piece  RSQCH_SmgFlash flash
+main   -12.62 -2.90 -7.26
+off    15.17 -2.80 -11.94
+butt   28.4
+muzzle 33.6
+shot   hitscan 1 2.4 10 25
+rate   4
+mag    30   reload 80
+sound  fire weapons/smg  reload weapons/smgmagclick
+fires  RSQCH_Guns
+
+gun    ZM66AssaultRifle
+name   "ZM66"
+piece  RSQCH_Zm66Body
+piece  RSQCH_Zm66Mag mag 0.00 0.00 -1.00
+piece  RSQCH_Zm66Flash flash
+main   -14.67 -2.90 -11.80
+off    15.24 -2.80 -12.67
+butt   32.4
+muzzle 47.6
+shot   hitscan 1 1.6 20 50
+rate   4
+mag    50   reload 90
+sound  fire weapons/rifle  reload weapons/rifleload
+fires  RSQCH_Guns
+// (its launcher, when yours has one. Far enough off that it does not burst by him)
+alt    shot missile RocketGrenade 1 0 burst 256
+alt    rate 70
+alt    sound fire weapons/grenadeshot
+alt    use 0
+alt    when far 330 crowd 3 big 400
+
+gun    Slayer
+name   "Slayer"
+piece  RSQCH_SlayerBody
+piece  RSQCH_SlayerFlash flash
+main   -15.69 -2.90 -4.73
+off    13.46 -2.80 -14.65
+butt   40.4
+muzzle 59.6
+shot   hitscan 20 7.0 5 15 high 4
+rate   46
+mag    1    reload 60
+sound  fire weapons/slayersingle  cycle weapons/sshotc  reload weapons/sshotl
+fires  RSQCH_Guns
+
+gun    LiberatorRifle
+name   "Liberator"
+piece  RSQCH_LiberatorBody
+piece  RSQCH_LiberatorMag mag 0.00 0.00 -1.00
+piece  RSQCH_LiberatorFlash flash
+main   -15.08 -2.90 -11.80
+off    18.21 -2.80 -12.07
+butt   36.4
+muzzle 48.6
+shot   hitscan 1 0.9 50 100
+rate   12
+mag    30   reload 100
+sound  fire weapons/bigrifle  reload weapons/libclick2
+fires  RSQCH_Guns
+// (its launcher, when yours has one. Far enough off that it does not burst by him)
+alt    shot missile RocketGrenade 1 0 burst 256
+alt    rate 70
+alt    sound fire weapons/grenadeshot
+alt    use 0
+alt    when far 330 crowd 3 big 400
+
+gun    BossRifle
+name   "Boss Rifle"
+piece  RSQCH_BossBody
+piece  RSQCH_BossFlash flash
+main   -18.42 -2.90 -5.58
+off    29.36 -2.80 -13.58
+butt   42.6
+muzzle 82.4
+shot   hitscan 1 0.4 60 120
+rate   55
+mag    10   reload 130
+sound  fire weapons/bigrifle2  cycle weapons/boltfwd  reload weapons/bossload
+fires  RSQCH_Guns
+
+gun    Vulcanette
+name   "Vulcanette"
+piece  RSQCH_VulcanetteBody
+piece  RSQCH_VulcanetteFlash flash
+main   -16.33 -2.90 -16.67
+off    13.54 -2.80 -23.71
+butt   0.0
+muzzle 75.0
+shot   hitscan 1 2.6 20 50
+rate   3
+mag    200  reload 160
+sound  fire weapons/vulcanette  reload weapons/vulcmag
+fires  RSQCH_Guns
+
+gun    HDRL
+name   "Rocket Launcher"
+piece  RSQCH_LauncherBody
+piece  RSQCH_LauncherFlash flash
+main   -14.77 -2.90 -11.80
+off    26.25 -2.80 -19.55
+butt   29.6
+muzzle 75.4
+shot   missile RocketGrenade 1 0 burst 256
+rate   45
+mag    6    reload 150
+sound  fire weapons/rockignite  reload weapons/rockreload
+fires  RSQCH_Guns
+
+// (HD's pictures of these two are Doom's own plasma rifle and BFG, and so are these pieces: Companion/RSQCOSTD.txt)
+gun    ThunderBuster
+name   "Thunder Buster"
+piece  RSQCO_StdPlasmaBody
+piece  RSQCO_StdPlasmaSpin spin 26 0.00
+piece  RSQCO_StdPlasmaMag mag 0.00 0.00 -1.00
+piece  RSQCO_StdPlasmaFlash flash
+main   -12.30 -2.78 -13.39
+off    34.42 -3.91 -14.77
+butt   0.0
+muzzle 68.1
+// (0: ThunderZap has a spread of its own, 1.2 degrees)
+shot   hitscan 1 0 35 60
+rate   7
+mag    40   reload 105
+sound  fire weapons/plasidle  reload weapons/plasload
+fires  RSQCH_Guns
+
+gun    BFG9K
+name   "BFG 9k"
+piece  RSQCO_StdBfgBody
+piece  RSQCO_StdBfgSpin spin 27 0.00
+piece  RSQCO_StdBfgFlash flash
+main   -12.81 -0.58 -14.41
+off    12.35 -0.69 -19.29
+butt   0.0
+muzzle 48.4
+shot   missile BFGBalle 1 0 burst 384
+rate   90
+mag    0    reload 700
+sound  fire weapons/bfgf  reload weapons/bfgbattout
+fires  RSQCH_Guns
+big yes

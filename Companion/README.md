@@ -151,7 +151,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **Use on him twice**, quickly | His guns and levels, with RSQ Gun Bonsai VR |
 | **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there. **(new)** He finds the way round by himself, through doors and other rooms; if there is no way he shakes his head |
 | **A hand on his shoulder**, shut | He waits as long as you hold it |
-| **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he carries the gun you hold from then on), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
+| **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he uses the gun you use, and changes when you change; again, and he has his own back), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
 | **RSQ Wheel** | His own wheel: ten tall cards, him acting out each order. Point at the sheet in the middle and pull the main hand's trigger to go from the weapons to it; the off hand's trigger goes back a wheel. RSQ Wheel > Button Opens can make it the first |
 | **Both fists up** | He strikes a pose for a photo. |
 | **1 v 1** | An order that starts a duel with him; again, and it is called off |
@@ -337,7 +337,9 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 <a name="his-guns"></a><img src="../design/readme_art/heads/companion/his-guns.gif" alt="His guns" height="44">
 
 - **Three guns, not a locker.** A sidearm that is never dry, a main gun, and a heavy one for what is tough.
-- **You give them to him.** Hold a gun and take the order Use This: he has the same one from then on, on every map, and yours stays yours. Or hold it out to him (RSQ Distance Grab).
+- **Same gun as you (new).** Take the order Use This and he uses the gun you hold, and changes when you change, on every map. Take it again and he goes back to what he had.
+  You hold your fists, a saber or something he can't use? He stays with the last one. No rounds for it? He uses one of his own until he has some.
+- **You give them to him.** Hold a gun out to him (RSQ Distance Grab): he has the same one from then on, on every map, and yours stays yours.
   Until you do, his main gun is whichever of the guns you carry fits the monster. Want him to have every gun you carry? His Guns, All You Carry.
 - **He picks the gun for the job** by distance, by what it is and by what he has rounds for. A rocket never goes where its blast could reach you.
 - **Your ammo pickups give him his share.** He takes nothing off the floor.
@@ -454,6 +456,7 @@ are his, and monsters turn on him.
 | 1 v 1: loading out of your sight, leaps | Shown |
 | Team fights | Play from start to end. With one on your side a round can drag on |
 | All of Doom's guns, guns from other mods | Shown |
+| Use This: he changes guns when you do | Built, not played |
 | Hideous Destructor's guns (the add-on is not in the download) | All twelve fire and hit, and none hurts you |
 | RS Engine's own hands: he takes health or ammo you hold out, you catch what he throws, and your hand rests on his in a fist bump | Built, not played |
 

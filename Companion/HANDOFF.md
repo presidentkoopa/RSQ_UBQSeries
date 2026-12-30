@@ -1,5 +1,7 @@
 # HANDOFF: RSQ Companion, 2026-12-24 18:45. ONE PAGE. EVERYTHING IS ON `main` AND IN pk3/, RUN ON THE RIG (room44 to 47, next1 to next9)
 
+**SAME GUN AS YOU (12-29, branch `companion-engine-hands`, in the release companion-2026-12-29-2).** The order Use This: he uses the gun you use until you take it again. `loadout.zs`, its head says all of it. NOT PLAYED: what to look at is `notes/CHECKLIST.md` 8b.
+
 **THE NEW LANE (12-25 15:36): squad tactics and the training room. Read `notes/HANDOFF_SQUAD_AND_TRAINING_ROOM.md` after this page. The one note that is written to be worked from.**
 
 **ON A BRANCH, NOT ON `main`: `companion-map-memory` (12-28).** He learns the map (`mapway.zs`, its head says all of it; Learns The Map, `rsqco_chart`). Code only, never compiled in the engine, never run: the list is at the top of `notes/TO_TEST.md`.

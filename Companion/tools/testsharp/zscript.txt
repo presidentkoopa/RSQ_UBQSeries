@@ -147,7 +147,7 @@ class RSQTS_Sharp : StaticEventHandler
 		h.guns.guns.Clear();
 		h.guns.ReadLump(t);
 		m.owned.Clear(); m.held = null; m.roundsOf = null; m.kitTic = 0;
-		m.loMain = ""; m.loHeavy = "";                          // (the odd gun of scene 1)
+		m.loMain = ""; m.loHeavy = ""; m.loMatch = false; m.loLast = "";                          // (the odd gun of scene 1)
 		if (m.leader != null) m.leader.TakeInventory("RSQCO_LoadoutKept", 1);
 		Console.Printf("NEXT his table: %d guns", h.guns.guns.Size());
 	}

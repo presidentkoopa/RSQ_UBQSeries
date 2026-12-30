@@ -410,9 +410,9 @@ extend class RSQCO_Marine
 		gxTable = hand.guns;
 		if (mate > 0) { GxHeldAgain(); return; }
 		LoadoutRead();
-		for (int i = -2; i < owned.Size() && i < 40; i++)
+		for (int i = -3; i < owned.Size() && i < 40; i++)
 		{
-			String n = i == -2 ? loMain : i == -1 ? loHeavy : owned[i];
+			String n = i == -3 ? loLast : i == -2 ? loMain : i == -1 ? loHeavy : owned[i];
 			if (n == "" || hand.guns.Find(n) != null) continue;
 			class<Weapon> wc = n;
 			if (wc != null) GxMake(wc);

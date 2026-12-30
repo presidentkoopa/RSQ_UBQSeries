@@ -1,0 +1,258 @@
+version "4.14"
+#include "pieces.txt"
+// RSQ COMPANION IN HIDEOUS DESTRUCTOR: ITS GUNS IN HIS HANDS (the owner, 2026-12-28: "He should always use relevant wrapons").
+// RS Engine only. Load order: Hideous Destructor, RSQ_Companion, RS_HideousCompanion, then this. Neither is changed.
+//
+// RSQCOGUN.txt says which guns and how they look. He has the ones you carry; the pistol and the Hunter are his from the start. He never runs dry and he loads, as ever.
+// THE BIG THREE (the owner, 2026-12-29, of the list "he won't use the rocket launcher, Thunder Buster or BFG there"): he holds his fire where it would burst by you, as with any
+// launcher (Companion/zscript/rsqco/marine.zs BlastYou), and whatever of his bursts anyhow goes past you and the squad (Shield, below).
+// HIS GRENADES are its own frag (RSQCOGUN.txt `nade`; Frag, below), and the ZM66 and the Liberator have their launcher as a second way to fire (`alt`), when yours has one.
+// NOT COMPILED, NOT RUN: those two; the Thunder Buster's splash from his muzzle's own line; no blast of his shakes or throws you.
+
+class RSQCH_Guns : Service
+{
+	// one bullet of theirs from his muzzle the way he aims (marine.zs GfFire). FireBullet turns by the shooter's own angle and pitch: what is asked for is the difference
+	static play HDBulletActor One(RSQCO_Marine him, class<HDBulletActor> kind, double fast = 1.0, double wide = 0, String far = "")
+	{
+		let b = HDBulletActor.FireBullet(him, kind, zofs: him.gfFrom.z - him.pos.z, spread: wide, aimoffx: Actor.DeltaAngle(him.angle, him.gfYaw), aimoffy: him.gfPit - him.pitch,
+			speedfactor: fast, distantsound: far);
+		if (b != null) b.SetOrigin(him.gfFrom, false);
+		return b;
+	}
+	// a shell: the wad and ten of 00, as Hunter.Fire and Slayer.Fire
+	static play int Shell(RSQCO_Marine him)
+	{
+		One(him, "HDB_wad");
+		for (int i = 0; i < 10; i++) One(him, "HDB_00", 1.0, 6.0);
+		return 10;
+	}
+	// a rocket, as HDWeapon.A_FireHDGL sends it. It arms itself after three tics
+	static play int Rocket(RSQCO_Marine him)
+	{
+		let g = RocketGrenade(Actor.Spawn("RocketGrenade", him.gfFrom, ALLOW_REPLACE));
+		if (g == null) return 0;
+		g.angle = him.gfYaw; g.pitch = him.gfPit - 0.25;
+		g.master = him;                                         // (and its target a tic later: WorldThingSpawned, below)
+		g.isrocket = true; g.primed = false;
+		return 1;
+	}
+	// a rifle's launcher: the same thing with no rocket in it, a little up, as A_FireHDGL has it
+	static play int Lob(RSQCO_Marine him)
+	{
+		let g = RocketGrenade(Actor.Spawn("RocketGrenade", him.gfFrom, ALLOW_REPLACE));
+		if (g == null) return 0;
+		g.angle = him.gfYaw; g.pitch = him.gfPit - 2.0;
+		g.master = him;
+		g.isrocket = false; g.primed = false;
+		return 1;
+	}
+	// has your own rifle a launcher? Then so has his. (ZM66F_NOLAUNCHER and LIBF_NOLAUNCHER, wep_zm66.zs and wep_liberator.zs: a pack does not see another's own constants)
+	const NO_LAUNCHER_ZM66 = 16;
+	const NO_LAUNCHER_LIB = 8;
+	static play bool Launcher(RSQCO_Marine him, String gun)
+	{
+		if (him.leader == null) return false;
+		if (gun ~== "ZM66AssaultRifle")
+		{
+			let w = HDWeapon(him.leader.FindInventory("ZM66AssaultRifle"));
+			return w != null && !(w.weaponstatus[0] & NO_LAUNCHER_ZM66);
+		}
+		if (gun ~== "LiberatorRifle")
+		{
+			let w = HDWeapon(him.leader.FindInventory("LiberatorRifle"));
+			return w != null && !(w.weaponstatus[0] & NO_LAUNCHER_LIB);
+		}
+		return false;
+	}
+	// a frag, its spoon off (nades.zs NadeThrow gives it its speed). It goes off 140 tics after the spoon: he holds it so long that it lies a second where it lands. THE SECOND, AND
+	// THAT HE HOLDS NONE FOR MORE THAN TWO, ARE THIS LANE'S. WHOSE IT IS, all the way: HDFragGrenade gives its target to the roller, that to HDBlast (Shield), to each of the
+	// 360 bits of A_SpawnChunksFrags (NotYou) and to the smoke; nothing of it needs a hook of its own
+	static play Actor Frag(RSQCO_Marine him, double fly)
+	{
+		let g = HDFragGrenade(Actor.Spawn("HDFragGrenade", him.naFrom, ALLOW_REPLACE));
+		if (g == null) return null;
+		g.master = him;
+		g.fuze = clamp(int(140.0 - 35.0 - fly), 0, 70);
+		him.A_StartSound("weapons/fragspoonoff", CHAN_WEAPON, CHANF_OVERLAP, 1.0, 20);
+		let s = Actor.Spawn("HDFragSpoon", him.naFrom, ALLOW_REPLACE);
+		if (s != null)
+		{
+			double a = him.angle + frandom[rsqch](33.0, 45.0);
+			s.vel = (cos(a) * 3.0, sin(a) * 3.0, 0.8);
+		}
+		return g;
+	}
+	override double GetDouble(String request, String ammo, int which, double d, Object o, Name n)
+	{
+		if (request != "nade.gravity") return 0;
+		class<HDFragGrenade> c = "HDFragGrenade";
+		return GetDefaultByType(c).Gravity;
+	}
+	override Object GetObject(String request, String ammo, int which, double d, Object o, Name n)
+	{
+		let him = RSQCO_Marine(o);
+		if (request != "nade" || him == null) return null;
+		return Frag(him, d);
+	}
+	// one splash of the Thunder Buster's spray: ThunderZap looks along the shooter's own angle and pitch, so for its length they are his gun's. (Not the steady beam: what
+	// that heaps up goes off all at once, 420 units wide)
+	static play int Thunder(RSQCO_Marine him)
+	{
+		double a = him.angle, p = him.pitch;
+		RSQCH_Handler.Shield(him);
+		// (ThunderZap looks from the middle of him, not from his muzzle: a line beside the one he aimed, as far off at 576 units as at his gun. The start of 2026-12-29 had him
+		// fire from 60 units to his side, and it hit nothing. So: what does his muzzle's line meet? To that)
+		FLineTraceData tr;
+		Vector3 d = (cos(him.gfPit) * cos(him.gfYaw), cos(him.gfPit) * sin(him.gfYaw), -sin(him.gfPit));
+		Vector3 to = him.gfFrom + d * 2000.0;
+		if (him.LineTrace(him.gfYaw, 2000.0, him.gfPit, TRF_ABSPOSITION | TRF_NOSKY, him.gfFrom.z, him.gfFrom.x, him.gfFrom.y, tr) && tr.HitType != TRACE_HitNone) to = tr.HitLocation + d * 4.0;
+		d = to - (him.pos.xy, him.gfFrom.z);
+		if (d.xy.Length() > 48.0) { him.angle = atan2(d.y, d.x); him.pitch = -atan2(d.z, d.xy.Length()); }
+		else { him.angle = him.gfYaw; him.pitch = him.gfPit; }
+		ThunderBuster.ThunderZap(him, him.gfFrom.z - him.pos.z, true, 20);
+		RSQCH_Handler.Unshield();
+		him.angle = a; him.pitch = p;
+		return 1;
+	}
+	// the BFG's ball and its tail, as BFG9K.ShootBall
+	static play int Ball(RSQCO_Marine him)
+	{
+		Vector3 d = (cos(him.gfPit) * cos(him.gfYaw), cos(him.gfPit) * sin(him.gfYaw), -sin(him.gfPit));
+		him.A_StartSound("weapons/bfgfwoosh", CHAN_WEAPON, CHANF_OVERLAP);
+		let t = Actor.Spawn("BFGBallTail", him.gfFrom + d * 6.0, ALLOW_REPLACE);
+		if (t != null) { t.target = him; t.angle = him.gfYaw; t.pitch = him.gfPit; t.vel = d * 4.0; }
+		let b = Actor.Spawn("BFGBalle", him.gfFrom + d * 6.0, ALLOW_REPLACE);
+		if (b == null) return 0;
+		b.target = him; b.master = him; b.angle = him.gfYaw; b.pitch = him.gfPit;
+		b.vel = d * b.speed;
+		b.bNoDamageThrust = true;                               // (its burst goes through the engine's own blast, which throws you though it does you no harm)
+		return 1;
+	}
+	override int GetInt(String request, String gun, int which, double d, Object o, Name n)
+	{
+		let him = RSQCO_Marine(o);
+		if (him == null) return 0;
+		if (request == "alt") return Launcher(him, gun) ? 0 : -1;      // (guns.zs `alt`: may he?)
+		if (request != "fire") return 0;
+		if (n == 'alt') return Lob(him);
+		if (gun ~== "Hunter") { DistantNoise.Make(him, "world/shotgunfar"); return Shell(him); }
+		if (gun ~== "Slayer") { DistantNoise.Make(him, "world/shotgunfar"); return Shell(him) + Shell(him); }
+		HDBulletActor b = null;
+		if (gun ~== "HDPistol") b = One(him, "HDB_9", frandom[rsqch](0.97, 1.03));
+		else if (gun ~== "HDRevolver") b = One(him, "HDB_355", frandom[rsqch](0.99, 1.01));
+		else if (gun ~== "HDSMG") b = One(him, "HDB_9", 1.1);
+		else if (gun ~== "ZM66AssaultRifle") b = One(him, "HDB_426");
+		else if (gun ~== "Vulcanette") b = One(him, "HDB_426", 1.0, 0, "world/vulcfar");
+		else if (gun ~== "LiberatorRifle") b = One(him, "HDB_776");
+		else if (gun ~== "BossRifle") b = One(him, "HDB_776", 1.07);
+		else if (gun ~== "HDRL") return Rocket(him);
+		else if (gun ~== "ThunderBuster") return Thunder(him);
+		else if (gun ~== "BFG9K") return Ball(him);
+		return b != null ? 1 : 0;
+	}
+}
+
+class RSQCH_Handler : EventHandler
+{
+	static RSQCO_Marine Him()
+	{
+		let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		return h ? h.marine : null;
+	}
+	// NOTHING OF HIS HURTS YOU. Their bullets go through things and spring off walls, so it is not enough that he holds his fire with you in his line: they pass through
+	// you, and through another of the squad. (Only reading here: a tracer is not the game's own side.)
+	static clearscope ETraceStatus NotYou(HDBulletTracer t)
+	{
+		if (t.Results.HitType == TRACE_HitActor && t.Results.HitActor && t.bullet && RSQCO_Marine(t.bullet.target)
+			&& (t.Results.HitActor.player || t.Results.HitActor is "RSQCO_Marine")) return TRACE_Skip;
+		// WHEN YOU FIGHT HIM YOUR BULLETS HIT HIM. RS_HideousCompanion lets yours pass him at all times, so in a 1 v 1 or a fight of sides you could not hit him with this game's
+		// guns. Asked here, before it; what he has against you is read off him, as RSQCO_Marine.DuelLive has it. (What it does to him is duel.zs DuelHimHurt's, points or health)
+		if (t.Results.HitType == TRACE_HitActor && t.bullet && t.bullet.target && t.bullet.target.player)
+		{
+			let m = RSQCO_Marine(t.Results.HitActor);
+			if (m != null && m.duelOn && !m.isDown && (m.sdOf != null ? m.sdSide == 1 : (m.leader == t.bullet.target && level.maptime >= m.duGo && !m.duLost)))
+			{
+				for (int i = 0; i < t.bullet.traceactors.Size(); i++) if (t.bullet.traceactors[i] == m) return TRACE_Skip;      // (it has been through him: HDBulletTracer's own rule)
+				return TRACE_Stop;
+			}
+		}
+		return t.TraceCallback();
+	}
+	// WHAT BURSTS. Every blast of Hideous Destructor's goes through HDActor.HDBlast: what it hurts, throws, sets alight and cuts it first finds by a line that stops only at what can
+	// be shot. So for the length of a blast of HIS neither a player nor another of the squad can be (SCRHOOKS: before and after it; round the BFG ball's looking about too)
+	transient Array<Actor> shut;
+	transient int deep, deepShut;   // blasts going on, one within another; and which of them it was that shut you out
+	int nShield, nSaved;            // blasts of his so shut out; blows of his that were still on their way to you
+	static RSQCO_Marine Whose(Actor a)
+	{
+		if (a == null) return null;
+		let m = RSQCO_Marine(a);
+		if (m == null) m = RSQCO_Marine(a.target);
+		if (m == null) m = RSQCO_Marine(a.master);
+		return m != null && (!m.duelOn || m.SdYours()) ? m : null;      // (one of yours in a fight of sides is no danger to you either: Companion's sides.zs)
+	}
+	static play void Shield(Actor by)
+	{
+		let o = RSQCH_Handler(EventHandler.Find("RSQCH_Handler"));
+		if (o == null) return;
+		o.deep++;
+		let him = Whose(by);
+		if (o.shut.Size() > 0 || him == null) return;
+		o.deepShut = o.deep;
+		for (int i = 0; i < MAXPLAYERS; i++) if (playeringame[i] && !RSQCO_Sides.Foe(him, players[i].mo)) o.Shut1(players[i].mo);
+		let h = RSQCO_Handler(EventHandler.Find("RSQCO_Handler"));
+		if (h != null)
+		{
+			// (but whoever is against him in a fight of sides: those it is meant for)
+			if (!RSQCO_Sides.Foe(him, h.marine)) o.Shut1(h.marine);
+			for (int i = 0; i < h.mates.Size(); i++) if (!RSQCO_Sides.Foe(him, h.mates[i])) o.Shut1(h.mates[i]);
+		}
+		o.nShield++;
+	}
+	private play void Shut1(Actor a) { if (a != null && a.bShootable) { a.bShootable = false; shut.Push(a); } }
+	static play void Unshield()
+	{
+		let o = RSQCH_Handler(EventHandler.Find("RSQCH_Handler"));
+		if (o == null) return;
+		// (a barrel that goes off inside a blast of his must not let you back in before that one is over)
+		if (o.deep > 0) o.deep--;
+		if (o.shut.Size() == 0 || o.deep >= o.deepShut) return;
+		for (int i = 0; i < o.shut.Size(); i++) if (o.shut[i] != null) o.shut[i].bShootable = true;
+		o.shut.Clear();
+	}
+	// ...and what comes to you some other way (the BFG's rays, an arc): nothing of his is a blow to you
+	static play int NoBlow(HDPlayerPawn you, Actor inflictor, Actor source, int damage, Name mod, int flags, double angle)
+	{
+		if (Whose(source) != null || Whose(inflictor) != null)
+		{
+			let o = RSQCH_Handler(EventHandler.Find("RSQCH_Handler"));
+			if (o != null) o.nSaved++;
+			return 0;
+		}
+		return you.DamageMobj(inflictor, source, damage, mod, flags, angle);
+	}
+	// ...and none of it shakes your view (a rocket and a grenade shake it from 512 units off, the BFG from anywhere). You hear it as ever
+	static play void NoQuake(Actor caller, int intensity, int duration, double quakeradius, int frequency, double speed, double minwaveradius, double dropoffrate)
+	{
+		if (Whose(caller) == null) DistantQuaker.Quake(caller, intensity, duration, quakeradius, frequency, speed, minwaveradius, dropoffrate);
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		Actor t = e.Thing;
+		if (t == null) return;
+		// WHAT HE LAUNCHES OR THROWS: a SlowProjectile takes on the pace of its target as it begins (slowprojectile.zs PostBeginPlay), and he may be stepping aside at five units a
+		// tic: a rocket went four degrees wide of where he aimed, a grenade 200 units. So it knows him as its master only, till that is done, which is now
+		if (t is "SlowProjectile") { if (t.target == null && RSQCO_Marine(t.master) != null) t.target = t.master; }
+		// the burst at the end of a ray of his BFG: as the ball's, it throws nobody
+		else if (t is "BFGPuff" && (Whose(t) != null || Whose(t.target) != null)) t.bNoDamageThrust = true;
+	}
+	// he counts his kills, so that he leaves you yours (brain.zs): those of what flies or bursts he does not see himself
+	override void WorldThingDied(WorldEvent e)
+	{
+		if (!e.Thing || !e.Thing.bIsMonster || e.Inflictor is "RSQCO_Marine") return;
+		RSQCO_Marine him = null;
+		if (e.Inflictor) him = Whose(e.Inflictor);
+		if (!him) him = RSQCO_Marine(e.Thing.target);
+		if (him && !him.duelOn) him.nKills++;
+	}
+}
