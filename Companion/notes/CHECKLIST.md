@@ -168,7 +168,7 @@ Written, reviewed, seven faults mended. Compiled on both engines, not run yet.
 | [ ] | [ ] | Two players |
 | [ ] | [ ] | Your whole series loaded together |
 
-## 8b. Same gun as you (the order Use This, 29 December, after the release). Written, not compiled, not run
+## 8b. Same gun as you (the order Use This, 29 December). Not played
 
 | Test | You | What |
 |---|---|---|

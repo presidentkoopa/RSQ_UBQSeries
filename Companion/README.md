@@ -337,7 +337,7 @@ clock runs again, he shoots from his knee, and one of you must kill his target o
 <a name="his-guns"></a><img src="../design/readme_art/heads/companion/his-guns.gif" alt="His guns" height="44">
 
 - **Three guns, not a locker.** A sidearm that is never dry, a main gun, and a heavy one for what is tough.
-- **Same gun as you.** Take the order Use This and he uses the gun you hold, and changes when you change, on every map. Take it again and he goes back to what he had.
+- **Same gun as you (new).** Take the order Use This and he uses the gun you hold, and changes when you change, on every map. Take it again and he goes back to what he had.
   You hold your fists, a saber or something he can't use? He stays with the last one. No rounds for it? He uses one of his own until he has some.
 - **You give them to him.** Hold a gun out to him (RSQ Distance Grab): he has the same one from then on, on every map, and yours stays yours.
   Until you do, his main gun is whichever of the guns you carry fits the monster. Want him to have every gun you carry? His Guns, All You Carry.
@@ -456,7 +456,7 @@ are his, and monsters turn on him.
 | 1 v 1: loading out of your sight, leaps | Shown |
 | Team fights | Play from start to end. With one on your side a round can drag on |
 | All of Doom's guns, guns from other mods | Shown |
-| Use This: he changes guns when you do | Written after the release of December 29, 2026, and not in it. Not run |
+| Use This: he changes guns when you do | Built, not played |
 | Hideous Destructor's guns (the add-on is not in the download) | All twelve fire and hit, and none hurts you |
 | RS Engine's own hands: he takes health or ammo you hold out, you catch what he throws, and your hand rests on his in a fist bump | Built, not played |
 

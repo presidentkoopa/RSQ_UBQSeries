@@ -9,7 +9,7 @@
 //   change. Taken again: that is over, and he has what he had before. It goes before everything below, whatever His Guns says, from map to map and in a saved game.
 //   Fists, a saber, a grenade in your hand, a gun he can not use: he stays with the last one, and says nothing. With no rounds for it he takes one of his own till he has some.
 //   One that bursts he holds as you do, and Shoot (marine.zs) keeps it quiet where the blast could reach you or him. Not while he is against you: LoMatched. It is Rip's
-//   alone, not the squad's. NOT COMPILED, NOT RUN.
+//   alone, not the squad's. NOT PLAYED.
 // YOU GIVE THEM TO HIM. Hold a gun out to him (takes.zs), or carry one off the gun bench to his chest (seats.zs): a gun that fires missiles is his heavy from then on, any
 //   other his main. The pistol given is a main gun too: then he fires nothing else. His heavy given again off the bench: he puts it away and has none.
 //   Yours stays yours: he has his own copy, and keeps it from map to map (RSQCO_LoadoutKept, a thing in your pockets that

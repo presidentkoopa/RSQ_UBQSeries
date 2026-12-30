@@ -1,6 +1,6 @@
 # HANDOFF: RSQ Companion, 2026-12-24 18:45. ONE PAGE. EVERYTHING IS ON `main` AND IN pk3/, RUN ON THE RIG (room44 to 47, next1 to next9)
 
-**SAME GUN AS YOU (12-29, branch `companion-engine-hands`, after the release companion-2026-12-29 and not in it).** The order Use This: he uses the gun you use until you take it again. `loadout.zs`, its head says all of it. NOT COMPILED, NOT RUN: what to look at is `notes/CHECKLIST.md` 8b.
+**SAME GUN AS YOU (12-29, branch `companion-engine-hands`, in the release companion-2026-12-29-2).** The order Use This: he uses the gun you use until you take it again. `loadout.zs`, its head says all of it. NOT PLAYED: what to look at is `notes/CHECKLIST.md` 8b.
 
 **THE NEW LANE (12-25 15:36): squad tactics and the training room. Read `notes/HANDOFF_SQUAD_AND_TRAINING_ROOM.md` after this page. The one note that is written to be worked from.**
 
