@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the ShieldSaw card's icon, drawn from scratch (owner 2026-11-05: a pixelated shield saw in the style of
+"""RS Wheel: the ShieldSaw card's icon, drawn from scratch (owner 2026-11-05: a pixelated shield saw in the style of
 the other card icons). ORIGINAL: no render, sprite or game design was traced, pixelated or copied -- the owner's
 reference render (id Software's Doom: The Dark Ages) was not used as a source, and none of its emblem, clamps,
 skull or colours appear here. It is a generic round saw-shield.

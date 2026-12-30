@@ -1,4 +1,4 @@
-// wr_q_parts.zs -- RSQ Wheel: THE PARTS OF THE GUN IN HIS HAND, on a wheel (owner 2026-12-28: "oh an attachment wheel!!!!", "god that solves everything").
+// wr_q_parts.zs -- RS Wheel: THE PARTS OF THE GUN IN HIS HAND, on a wheel (owner 2026-12-28: "oh an attachment wheel!!!!", "god that solves everything").
 //
 //   THE PLACES. A wedge for each place of the gun that has something to change: barrel, sight, stock ... with the picture of what is on it. Taking one opens
 //   THE PICK: a wedge for each part he has that goes there (and NOTHING, where the place may be empty). Taking one puts it on; the wheel stays up, so he can go on

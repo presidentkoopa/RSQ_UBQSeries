@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the JFO font (owner 2026-11-06: "the nice font", item 14 of BUGS_1.0.md). JFO is the JDUI font by
+"""RS Wheel: the JFO font (owner 2026-11-06: "the nice font", item 14 of BUGS_1.0.md). JFO is the JDUI font by
 Zedas, in Blackmore1014's edit "JDUI Brutal Doom Ultimate Edition": the same glyph files RSQ Gun Cards and RSQ
 VisualRewards ship (GunCards/tools/card_art/jfo, copied unchanged from JFO.pk3's Hires/SmallFont/stcfnNNN.png and
 Hires/BigFont/fontbNNN.png), with the same credit (CREDITS.txt).

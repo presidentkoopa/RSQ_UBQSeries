@@ -1,5 +1,5 @@
-// RSQ Wheel palettes (zscript/wheel/wr_q_look.zs). Any pk3 can carry its own WRPALS; pick one with
-// wr_palette (Options -> Radiant Silvergun Options -> RSQ Wheel -> Palette, or type its name).
+// RS Wheel palettes (zscript/wheel/wr_q_look.zs). Any pk3 can carry its own WRPALS; pick one with
+// wr_palette (Options -> Radiant Silvergun Options -> RS Wheel -> Palette, or type its name).
 //
 //     palette <Name> { <role> <RRGGBB> ... }
 //

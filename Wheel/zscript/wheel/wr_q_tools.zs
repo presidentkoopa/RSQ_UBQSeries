@@ -1,4 +1,4 @@
-// wr_q_tools.zs -- RSQ Wheel: THE SERIES' TOOLS ON THE ITEMS RING (owner 2026-12-23: "the flaregun and flashlight go into
+// wr_q_tools.zs -- RS Wheel: THE SERIES' TOOLS ON THE ITEMS RING (owner 2026-12-23: "the flaregun and flashlight go into
 // our gadgets wheel, off of the avatar, the shieldsaw can live in there too").
 //
 // Three cards on the ITEMS ring (wr_q_items.zs), each there only while its mod is loaded and has the tool to give:

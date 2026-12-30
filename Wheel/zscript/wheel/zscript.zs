@@ -77,7 +77,7 @@ class wr_Keybind
 // "wr_Rig"))` -- a CAST, which needs the wr_Rig CLASS NAME at compile
 // time, not just at runtime. That line compiles fine here, where this
 // file defines wr_Rig, and fails EVERYWHERE ELSE the moment
-// the wheel's pk3 (REMA's RS_WeaponWheel.pk3, here RSQ_Wheel.pk3) is not loaded -- which is exactly the situation
+// the wheel's pk3 (REMA's RS_WeaponWheel.pk3, here RS_Wheel.pk3) is not loaded -- which is exactly the situation
 // this mod being split into its own repo was supposed to make normal.
 // A soft runtime dependency would have quietly become a hard
 // compile-time one.

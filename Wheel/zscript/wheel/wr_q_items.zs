@@ -1,4 +1,4 @@
-// wr_q_items.zs -- RSQ Wheel: the ITEMS ring (owner 2026-12-23: "maybe we do an item wheel ... what do you think of an
+// wr_q_items.zs -- RS Wheel: the ITEMS ring (owner 2026-12-23: "maybe we do an item wheel ... what do you think of an
 // inventory wheel", then "what about ... the wheel expansion").
 //
 // One card more on the first ring, its last: ITEMS, there only while he carries something that belongs behind it. It opens
@@ -556,7 +556,7 @@ extend class wr_Rig
 		}
 		closeRig(true);   // hands back the freeze, which the use waits for
 		EventHandler.SendNetworkEvent("wr_useitem:" .. cn);
-		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: item %s taken", level.maptime, cn);
+		if (cvBool("wr_debug", false)) Console.Printf("RS Wheel t%d: item %s taken", level.maptime, cn);
 		return true;
 	}
 

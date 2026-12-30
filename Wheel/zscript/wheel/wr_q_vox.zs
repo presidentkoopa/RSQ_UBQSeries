@@ -1,4 +1,4 @@
-// wr_q_vox.zs -- RSQ Wheel: how big a pickup voxel really is, so it can be fitted inside its card.
+// wr_q_vox.zs -- RS Wheel: how big a pickup voxel really is, so it can be fitted inside its card.
 //
 // A pickup sprite says nothing about the voxel drawn in its place: BD_VoxelPack gives each voxel
 // its own Scale in VOXELDEF (0.19 to 0.5 there), and the voxel's own size is in its KVX file. So

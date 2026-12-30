@@ -1,5 +1,5 @@
 // ============================================================
-// RSQ Wheel -- MAPINFO
+// RS Wheel -- MAPINFO
 // ============================================================
 //
 // ORDER MATTERS. WorldTick runs front to back, InputProcess back to front (events.cpp).

@@ -1,4 +1,4 @@
-// wr_web.zs -- RSQ Wheel: the HOLSTER WEB and the shared next / prev ROTATION (owner 2026-11-07, 06:50-07:47; the
+// wr_web.zs -- RS Wheel: the HOLSTER WEB and the shared next / prev ROTATION (owner 2026-11-07, 06:50-07:47; the
 // approved mock-ups; design/PARKED.md "Wheel holster web", whose newest lines win).
 //
 //   MAIN-HAND ALT-FIRE on a card opens the web for that gun: a teal panel on a nearer layer than the ring, the load
@@ -341,26 +341,26 @@ extend class wr_Rig
 			if (notOnWheel(c))
 			{
 				webTick(0, true);
-				if (dbg) Console.Printf("RSQ Wheel web: main-hand alt-fire on %s: not assigned from the Wheel, a dull tick", c.GetClassName());
+				if (dbg) Console.Printf("RS Wheel web: main-hand alt-fire on %s: not assigned from the Wheel, a dull tick", c.GetClassName());
 				return;
 			}
 			if (!webSvc())
 			{
 				webTick(0, true);
-				if (dbg) Console.Printf("RSQ Wheel web: main-hand alt-fire on %s: no RSQ Tactical Rig, a dull tick", c.GetClassName());
+				if (dbg) Console.Printf("RS Wheel web: main-hand alt-fire on %s: no RSQ Tactical Rig, a dull tick", c.GetClassName());
 				return;
 			}
 			if (mWebOpen && mWebCls == c)
 			{
 				webClose();
 				webTick(0, false);
-				if (dbg) Console.Printf("RSQ Wheel web: closed (alt-fire on %s again)", c.GetClassName());
+				if (dbg) Console.Printf("RS Wheel web: closed (alt-fire on %s again)", c.GetClassName());
 				return;
 			}
 			webClose();
 			webOpenFor(c);
 			webTick(0, false);
-			if (dbg) Console.Printf("RSQ Wheel web: opened for %s (profile %d)", c.GetClassName(), webProfile());
+			if (dbg) Console.Printf("RS Wheel web: opened for %s (profile %d)", c.GetClassName(), webProfile());
 			return;
 		}
 		// THE OFF HAND PICKS AND THE WHEEL STAYS OPEN (owner 2026-11-23 08:08: "offhand alt-fire should allow to pick a
@@ -376,7 +376,7 @@ extend class wr_Rig
 		commit(pmo);
 		mKeepOpen = false;
 		if (mOpen) { mHovered = keepH; mPokeHand = keepP; mRigHand = keepR; }
-		if (dbg) Console.Printf("RSQ Wheel: off-hand alt-fire picked %s for the off hand, the wheel %s", c.GetClassName(), mOpen ? "stays open" : "closed");
+		if (dbg) Console.Printf("RS Wheel: off-hand alt-fire picked %s for the off hand, the wheel %s", c.GetClassName(), mOpen ? "stays open" : "closed");
 	}
 
 	private void webPick(int node, int h)
@@ -394,7 +394,7 @@ extend class wr_Rig
 			if (claim != "")
 			{
 				webTick(h, true);
-				if (dbg) Console.Printf("RSQ Wheel web: %s -> holster %d refused: it is the %s's (a dull tick)", cn, node + 1, claim);
+				if (dbg) Console.Printf("RS Wheel web: %s -> holster %d refused: it is the %s's (a dull tick)", cn, node + 1, claim);
 				return;
 			}
 			String was = webOwner(r);
@@ -402,7 +402,7 @@ extend class wr_Rig
 			EventHandler.SendNetworkEvent("rsqtr_assign:" .. cn, r);
 			webFlashGun(c, webProfCol());
 			webTick(h, false);
-			if (dbg) Console.Printf("RSQ Wheel web: %s -> holster %d (place %d)%s", cn, node + 1, r, (was != "" && !(was ~== cn)) ? String.Format(", %s loses it", was) : "");
+			if (dbg) Console.Printf("RS Wheel web: %s -> holster %d (place %d)%s", cn, node + 1, r, (was != "" && !(was ~== cn)) ? String.Format(", %s loses it", was) : "");
 			webFlyStart(c, node, h);   // the web closes once the gun has flown into its ring (webLayout)
 			return;
 		}
@@ -411,7 +411,7 @@ extend class wr_Rig
 			EventHandler.SendNetworkEvent("rsqtr_unassign:" .. cn);   // (it stays in next / prev since 2026-11-27, owner)
 			webFlashGun(c, wr_GunLook.Rgb(WEB_COL_OUT));
 			webTick(h, false);
-			if (dbg) Console.Printf("RSQ Wheel web: %s cleared (no holster)", cn);
+			if (dbg) Console.Printf("RS Wheel web: %s cleared (no holster)", cn);
 			webClose();
 		}
 	}
@@ -460,7 +460,7 @@ extend class wr_Rig
 			if (!anyRot || webInRotation(pmo, key) || notOnWheel(w.GetClass())) { pick = w; break; }
 			skipped = skipped .. " " .. w.GetClassName() .. (webAssigned(key) >= 0 ? "(holster)" : "(wheel only)");
 		}
-		if (dbg) Console.Printf("RSQ Wheel rotation: %s (hand %d) from %s -> %s%s", dir > 0 ? "next" : "prev", hand,
+		if (dbg) Console.Printf("RS Wheel rotation: %s (hand %d) from %s -> %s%s", dir > 0 ? "next" : "prev", hand,
 			cur ? cur.GetClassName() : 'nothing', pick ? pick.GetClassName() : 'nothing',
 			anyRot ? (skipped != "" ? ", skipped" .. skipped : "") : " (nothing in the rotation: every gun)");
 		// nothing in the rotation: the engine's own switch is left alone (every gun)
@@ -494,7 +494,7 @@ extend class wr_Rig
 			{
 				if (rs.GetInt("rig.drawtic", "", h, 0, pmo) >= mCycleFrom)
 				{
-					if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel rotation: a holster draw (%s hand) after the press: the rotation's pick stands down", h ? "off" : "main");
+					if (cvBool("wr_debug", false)) Console.Printf("RS Wheel rotation: a holster draw (%s hand) after the press: the rotation's pick stands down", h ? "off" : "main");
 					mCycleUntil = 0; mCyclePick = null;
 					return;
 				}
@@ -507,13 +507,13 @@ extend class wr_Rig
 			if (p.PendingWeapon != want)
 			{
 				if (cvBool("wr_debug", false) && p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon)
-					Console.Printf("RSQ Wheel rotation: the engine's %s replaced by %s", p.PendingWeapon.GetClassName(), want.GetClassName());
+					Console.Printf("RS Wheel rotation: the engine's %s replaced by %s", p.PendingWeapon.GetClassName(), want.GetClassName());
 				p.PendingWeapon = want;
 			}
 		}
 		else if (p.PendingWeapon != WP_NOCHANGE && p.PendingWeapon && (p.PendingWeapon.bOffhandWeapon == (mCycleHand == 1)))
 		{
-			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel rotation: the engine's %s held off (the hand keeps %s)", p.PendingWeapon.GetClassName(), held ? held.GetClassName() : 'nothing');
+			if (cvBool("wr_debug", false)) Console.Printf("RS Wheel rotation: the engine's %s held off (the hand keeps %s)", p.PendingWeapon.GetClassName(), held ? held.GetClassName() : 'nothing');
 			p.PendingWeapon = WP_NOCHANGE;
 		}
 	}
@@ -881,7 +881,7 @@ extend class wr_Rig
 				}
 			}
 			if (mirror != mWebMirrorLive && cvBool("wr_debug", false))
-				Console.Printf("RSQ Wheel web: Mirror view %s", mirror ? String.Format("drawn by RSQ Tactical Rig (reaches %.1f behind the panel)", back) : "not drawn by RSQ Tactical Rig: Marine");
+				Console.Printf("RS Wheel web: Mirror view %s", mirror ? String.Format("drawn by RSQ Tactical Rig (reaches %.1f behind the panel)", back) : "not drawn by RSQ Tactical Rig: Marine");
 			mWebMirrorLive = mirror;
 		}
 		// the panel is solid: with the mirror it steps back behind it, grown so it covers what it covered
@@ -1019,7 +1019,7 @@ extend class wr_Rig
 					webFlashAt(to, D * 2.4, pc);
 					double gain = cv("wr_haptics", 1.0);
 					if (gain > 0.0) wr_VR.VRHaptic(mFlyHand, 0.85 * gain, 45);
-					if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel web: %s landed in holster %d (flash, kick)", wcn, n + 1);
+					if (cvBool("wr_debug", false)) Console.Printf("RS Wheel web: %s landed in holster %d (flash, kick)", wcn, n + 1);
 				}
 			}
 

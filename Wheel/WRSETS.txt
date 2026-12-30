@@ -1,4 +1,4 @@
-// RSQ Wheel: pictures for the Wheel look (zscript/wheel/wr_q_disc.zs, wr_DiscBook, has the format). Any pack may carry a WRSETS of its own;
+// RS Wheel: pictures for the Wheel look (zscript/wheel/wr_q_disc.zs, wr_DiscBook, has the format). Any pack may carry a WRSETS of its own;
 // a later pack stands over an earlier one. The pictures are the forged models themselves (sources/disc/pics, tools/gen_disc.py).
 pic RSQGA_SentryGun WRPSEN
 pic RSQGA_SentryHeavy WRPSHV

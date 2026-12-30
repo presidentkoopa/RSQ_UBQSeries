@@ -1,4 +1,4 @@
-RSQ Wheel -- credits
+RS Wheel -- credits
 ====================
 
 The wheel is the project owner's (presidentkoopa): RS_WeaponSelectionSystem, written for his

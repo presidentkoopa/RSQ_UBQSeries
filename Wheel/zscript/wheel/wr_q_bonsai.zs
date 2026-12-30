@@ -1,4 +1,4 @@
-// wr_q_bonsai.zs -- RSQ Wheel: what Gun Bonsai knows about a gun (its level and its upgrades).
+// wr_q_bonsai.zs -- RS Wheel: what Gun Bonsai knows about a gun (its level and its upgrades).
 //
 // Asked BY NAME, never linked: RSQ Gun Bonsai VR (the off-hand support addon for ToxicFrog's Gun
 // Bonsai) answers as the service "RSQGB_Service" (its rsq/zscript/service.zs documents every

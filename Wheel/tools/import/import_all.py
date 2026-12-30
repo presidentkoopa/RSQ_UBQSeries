@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: import every palette, font and voxel picture in a folder, in one go.
+"""RS Wheel: import every palette, font and voxel picture in a folder, in one go.
 
     python3 import_all.py <folder> [--wheel <Wheel>] [--out <folder>] [--into <Wheel>] [--pk3 <file>]
                           [--avoid <pk3/wad> ...]
@@ -137,7 +137,7 @@ def main():
     for kind, n in done: print('  %-8s %s' % (kind, n))
     for p, e in failed: print('  FAILED   %s: %s' % (p, e))
     print('previews: %s' % os.path.join(target, 'import_previews'))
-    print('pick them in game: Options -> Radiant Silvergun Options -> RSQ Wheel -> Palette / Font,')
+    print('pick them in game: Options -> Radiant Silvergun Options -> RS Wheel -> Palette / Font,')
     print('or in the console: wr_palette <Name> / wr_fontset <Name>')
     if a.pk3:
         pack(target, a.pk3)

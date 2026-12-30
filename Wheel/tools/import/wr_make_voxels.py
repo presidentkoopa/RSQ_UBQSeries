@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: make KVX voxels from glyph cells or small PNGs, one voxel per picture, with VOXELDEF lines.
+"""RS Wheel: make KVX voxels from glyph cells or small PNGs, one voxel per picture, with VOXELDEF lines.
 
     python3 wr_make_voxels.py <png files or folders...> [--name Name] [--sprite WVAA] [--depth 2]
                               [--scale 1.0] [--pivot center|bottom] [--tint RRGGBB] [--pal <palette>]

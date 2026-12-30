@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel, put into a weapon set: the wheel, the avatar and the guns ship as one pack (owner 2026-12-28).
+"""RS Wheel, put into a weapon set: the wheel, the avatar and the guns ship as one pack (owner 2026-12-28).
 
     python tools/wheel_into_set.py <set.pk3> <out.pk3> [--theme rest,rim,lit,bright,middle] [--pics <folder>]
 
@@ -7,7 +7,7 @@
    background: Blender, a second or so a gun. --pics keeps the pictures there and uses the ones that are there already.
 2. WRSETS.<prefix>: each gun's picture, and how big its model is, for the one that turns in the wedge a hand points at.
 3. The wheel's own files, out of this folder. Its lumps go in under names of their own (ZSCRIPT.rsqwheel, MAPINFO.rsqwheel ...), as RSQ Avatar's do.
-   DO NOT load RSQ_Wheel.pk3 beside such a pack: the engine refuses the same class twice. A pack that has the wheel gets the newer one.
+   DO NOT load RS_Wheel.pk3 beside such a pack: the engine refuses the same class twice. A pack that has the wheel gets the newer one.
 --theme: five RRGGBB colours for the weapon wheel's wedges (tools/gen_disc.py THEMES says which is which).
 Blender: $BLENDER, else the newest in Program Files. Needs numpy and Pillow."""
 import argparse, glob, io, json, os, re, struct, subprocess, sys, tempfile, zipfile
@@ -127,7 +127,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder = os.path.abspath(a.pics or tmp); os.makedirs(folder, exist_ok=True)
         size = draw(z, found, low, folder)
-        pre = re.sub(r'_.*', '', next(iter(found))).upper()[:5]; L = ['// written by RSQ Wheel tools/wheel_into_set.py: the guns of this set on the wheel']
+        pre = re.sub(r'_.*', '', next(iter(found))).upper()[:5]; L = ['// written by RS Wheel tools/wheel_into_set.py: the guns of this set on the wheel']
         for i, c in enumerate(sorted(found)):
             im = Image.open(os.path.join(folder, c + '.png')).convert('RGBA'); im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 8)).getbbox()); im.thumbnail((224, 224), Image.LANCZOS)
             n = '%sW%02d' % (pre, i); new['graphics/%s.png' % n] = png(im)

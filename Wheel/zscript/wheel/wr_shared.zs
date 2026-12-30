@@ -1,4 +1,4 @@
-// RSQ Wheel -- TWO PLAYERS: the half of the wheel that is the game's (2026-12-28; the plan: TWO_PLAYERS_PLAN.txt).
+// RS Wheel -- TWO PLAYERS: the half of the wheel that is the game's (2026-12-28; the plan: TWO_PLAYERS_PLAN.txt).
 // The wheel itself, its cards, its beams and what they point at, stands on the machine of the player who opened it. What it does
 // to him in the game goes to every machine as an event and is done here, for any player, on the same tic everywhere:
 //   wr_s_hold <0/1>              he is held still, or let go

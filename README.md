@@ -163,7 +163,7 @@
 <a name="wheel"></a>
 <p align="center"><a href="Wheel/README.md"><img src="design/readme_art/mods/wheel_title.gif" alt="Wheel" width="450"></a></p>
 
-<p align="center">A ring of weapon cards in the air. Point at one to take it, in either hand.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3"><b>Download</b></a> &middot; <a href="Wheel/README.md">Full page</a></p>
+<p align="center">A ring of weapon cards in the air. Point at one to take it, in either hand.<br><a href="https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RS_Wheel.pk3"><b>Download</b></a> &middot; <a href="Wheel/README.md">Full page</a></p>
 
 <a name="graveyard"></a>
 <p align="center"><a href="Graveyard/README.md"><img src="design/readme_art/mods/graveyard_title.gif" alt="Graveyard" width="482"></a></p>
@@ -285,17 +285,17 @@ Mods find each other by name through ZScript services. Without its partner a fea
 
 | Feature | In | Needs |
 |---|---|---|
-| The holster assignment screen | RSQ Wheel | RSQ Tactical Rig |
-| The ring of gadgets | RSQ Wheel | RSQ Gadgets |
+| The holster assignment screen | RS Wheel | RSQ Tactical Rig |
+| The ring of gadgets | RS Wheel | RSQ Gadgets |
 | The gadget machine | RSQ Arcade Systems | RSQ Gadgets |
 | The sentry's rounds you can see fly | RSQ Gadgets | RSQ Ballistics |
-| The ShieldSaw mounted on the off shoulder | RSQ ShieldSaw | RSQ Tactical Rig and RSQ Wheel |
+| The ShieldSaw mounted on the off shoulder | RSQ ShieldSaw | RSQ Tactical Rig and RS Wheel |
 | The saber, whip and flare spots on the body | RSQ Tactical Rig | RSQ Saber, RSQ Whip, RSQ FnF |
 | Slow motion after a shove, a launched barrel, a kick, a Wide Swing or Ground Crack, a parry, a cigarette; the Wheel's Slow | RSQ Melee, Grapple, Whip, Saber, Tactical Rig, Wheel | RSQ SlowMo |
 | Words over monsters (POW!, KICK!, AMMO FULL), toasts and banners | RSQ Melee, Grapple, Distance Grab, Miniboss, Score and others | RSQ VisualRewards |
 | The air spike's explosion | RSQ Grapple | RSQ Grenade |
 | A barrel thrown from the hand flies as Melee's launch | RSQ Distance Grab | RSQ Melee |
-| A gun's level, XP and upgrades on the data sheet and the watch card | RSQ Wheel, RSQ Gun Cards (Gun Bonsai on Card) | RSQ Gun Bonsai VR |
+| A gun's level, XP and upgrades on the data sheet and the watch card | RS Wheel, RSQ Gun Cards (Gun Bonsai on Card) | RSQ Gun Bonsai VR |
 | GOLD on the off hand's watch card; gold bits | RSQ Gun Cards, RSQ VisualRewards | RSQ Score |
 | The world tier stepping with Boss wins and losses | RSQ Miniboss | RSQ Monsters |
 | Graves Rise | RSQ Miniboss | RSQ Graveyard and Legion of Bones |

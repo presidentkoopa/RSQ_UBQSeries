@@ -1,4 +1,4 @@
-// wr_q_disc.zs -- RSQ Wheel: THE WHEEL LOOK (wr_disc, on; owner 2026-12-28: "i like c but the datacard is important, plus we
+// wr_q_disc.zs -- RS Wheel: THE WHEEL LOOK (wr_disc, on; owner 2026-12-28: "i like c but the datacard is important, plus we
 // have RSQ Companion and his wheel, and the inventory/gadget wheel"; the card "in the middle, never covers a gun; holster, head
 // shots and Bonsai list go on a second page").
 //

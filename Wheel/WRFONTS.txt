@@ -1,4 +1,4 @@
-// RSQ Wheel font sets (zscript/wheel/wr_q_look.zs). Any pk3 can carry its own WRFONTS (and the
+// RS Wheel font sets (zscript/wheel/wr_q_look.zs). Any pk3 can carry its own WRFONTS (and the
 // TEXTURES cells it names). The Wheel draws the Score set only since owner 11-18 (wr_q_look.zs: wr_fontset is no
 // longer read).
 //

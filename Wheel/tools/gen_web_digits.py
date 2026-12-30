@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the holster web's ring numbers in RSQ Score's combo font (owner 2026-11-07 10:29).
+"""RS Wheel: the holster web's ring numbers in RSQ Score's combo font (owner 2026-11-07 10:29).
 
   The ring numbers use RSQ Score's combo font (RSSCFN2, the font Score's breakdown is drawn in) when Score is loaded,
   and JFO (graphics/WRJBnnn.png, already in the Wheel) when it is not. The Wheel loads alone, so it carries the ten

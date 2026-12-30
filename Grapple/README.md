@@ -121,7 +121,7 @@ Options > Radiant Silvergun Options > RSQ Grapple
 
 | Mod | What changes |
 |---|---|
-| RSQ Wheel | While the wheel is open a press of Fire Hook is ignored |
+| RS Wheel | While the wheel is open a press of Fire Hook is ignored |
 | RSQ SlowMo | Each kick asks for slow motion: 1.5 s for the first, 0.3 s shorter for each next kick before you land, none from the sixth. The double jump after a kick adds 0.5 s. A marked monster you hook adds its mark's time (0.25 s near, 0.5 s far). An air spike's landing asks for its Grapple-Slam slow motion. A hang that ends without a bite shows "Chain Cancelled!" and you fall in slow motion until you land. Whenever the hook moves you, you move at full speed. Without it: no slow motion |
 | RSQ Melee | A kicked monster gets Melee's chicks and stars for as long as it is stunned, and the kick shows Melee's hit burst in gold. Without it: a puff of gold particles and the stun alone |
 | RSQ VisualRewards | "KICK!" (then "KICK! x2" ...) stands over the kicked monster, or over where it stood if the kick killed it. A marked monster carries "+0.25 sec" or "+0.5 sec". Without it: no word, and a mark is four small cyan dots turning over the monster's head |

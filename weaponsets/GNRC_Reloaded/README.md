@@ -202,7 +202,7 @@ All optional. Each is found by name at run time; without it nothing happens and 
 | RSQ Distance Grab | it pulls the set's ammo boxes |
 | RSQ Tactical Rig | holstered guns on your body; its pouch can be the only magazine source |
 | RSQ Gun Cards | the rifle's fire mode and the set's grenades on the watch card; Weapon Condition widens the spread |
-| RSQ Wheel | knows the set's guns and reads their magazines |
+| RS Wheel | knows the set's guns and reads their magazines |
 | RSQ Score | the set's guns score by class (the Double-Barrel plays as the SSG, the BFG as Doom's) |
 | RSQ Visual Rewards | damage numbers name the set's guns |
 | RSQ Laser Sight | a beam from each gun's muzzle |

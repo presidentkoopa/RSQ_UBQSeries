@@ -1,4 +1,4 @@
-// RSQ Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
+// RS Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
 // 11,534-line file split by job, moved and not rewritten).
 // INSPECT AND COMPARE: the sheet without the ring, the comparison card.
 extend class wr_Rig

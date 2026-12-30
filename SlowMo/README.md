@@ -158,7 +158,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 | Crisis Dive | On | Your bound Crisis Dive key starts a dive. |
 | Wrist Cross Bursts | On | The wrist cross starts a 4 second burst instead of toggling. |
 | Burst | On | The wrist cross's 4 second burst can start. |
-| Wheel | On | Opening RSQ Wheel slows the world. |
+| Wheel | On | Opening RS Wheel slows the world. |
 | Gun Butt Shove | On | RSQ Melee's gun butt shove slows the world. |
 | Cigarette | On | RSQ Tactical Rig's cigarette slows the world. |
 | Saber Parry | On | RSQ Saber's perfect parry slows the world. |
@@ -253,7 +253,7 @@ Options > Radiant Silvergun Options > RSQ SlowMo
 
 | Mod | What changes |
 |---|---|
-| RSQ Wheel | Opening the Wheel can hold slow motion on (Wheel row), and closing it ends it. It needs and spends adrenaline like the key. With Adrenaline off, Slow Motion Length does not apply to it |
+| RS Wheel | Opening the Wheel can hold slow motion on (Wheel row), and closing it ends it. It needs and spends adrenaline like the key. With Adrenaline off, Slow Motion Length does not apply to it |
 | RSQ Melee | Its gun butt shove is never refused for time (Gun Butt Shove row). Its launched barrel asks for a 3 second slow and ends it by name. Its hit sparks slow with the world; its dizzy stars do not |
 | RSQ Tactical Rig | The cigarette's slow motion is kept to its own end: only your death or going DOWN ends it, and what is left carries into the next level. If the Rig asks, you walk and your shots fly at full speed while it lasts. Other slow motion started during a smoke is added after it. Getting up from DOWN in the top third tells the Rig, through the DOWN join |
 | RSQ Saber | A perfect parry, Force Speed and the training remote each slow the world and are never refused for time (Saber Parry, Force Speed, Training Remote rows) |

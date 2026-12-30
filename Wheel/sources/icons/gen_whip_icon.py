@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the whip card's icon, drawn from scratch (owner 2026-11-03: an ORIGINAL brown coiled whip in the same
+"""RS Wheel: the whip card's icon, drawn from scratch (owner 2026-11-03: an ORIGINAL brown coiled whip in the same
 chunky pixel-art style as the lightsaber card; no existing game sprite copied or traced).
 
 Every pixel is decided here, on a 96x96 grid (the lightsaber icon's own art grid is 98x98):

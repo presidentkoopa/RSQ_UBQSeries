@@ -53,7 +53,7 @@ He covers you while you reload, leaves you your kills, takes orders from your ha
 **Update these with it, if you use them.** Each was changed for him: [RSQ SlowMo](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_SlowMo.pk3),
 [RSQ Gun Bonsai VR](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_GunBonsaiVR.pk3),
 [RSQ Visual Rewards](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_VisualRewards.pk3),
-[RSQ Wheel](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Wheel.pk3),
+[RS Wheel](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RS_Wheel.pk3),
 [RSQ Gadgets](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Gadgets.pk3),
 [RSQ Avatar](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Avatar.pk3) (Melee is inside it; leave it out if your guns have it already),
 [RSQ Saber](https://github.com/presidentkoopa/RSQ_UBQSeries/raw/main/pk3/RSQ_Saber.pk3),
@@ -152,7 +152,7 @@ The co-op player you never had. He is the marine you are not: with RSQ Avatar lo
 | **By hand**, empty hand, grip shut | A fist up over your eyes: stay. Draw the hand in to your chest: come along. An arm held out at a place: go there. **(new)** He finds the way round by himself, through doors and other rooms; if there is no way he shakes his head |
 | **A hand on his shoulder**, shut | He waits as long as you hold it |
 | **Order items** you carry | Stay Here, Come Along, Go Where I Point, That One (the monster you point at is his, first and to the finish), Use This (he uses the gun you use, and changes when you change; again, and he has his own back), Hold Fire / Fire At Will, 1 v 1, Hunt Me, Against Me, and Frag Out with RSQ Grenade. On the inventory bar, or bound to a key |
-| **RSQ Wheel** | His own wheel: ten tall cards, him acting out each order. Point at the sheet in the middle and pull the main hand's trigger to go from the weapons to it; the off hand's trigger goes back a wheel. RSQ Wheel > Button Opens can make it the first |
+| **RS Wheel** | His own wheel: ten tall cards, him acting out each order. Point at the sheet in the middle and pull the main hand's trigger to go from the weapons to it; the off hand's trigger goes back a wheel. RS Wheel > Button Opens can make it the first |
 | **Both fists up** | He strikes a pose for a photo. |
 | **1 v 1** | An order that starts a duel with him; again, and it is called off |
 
@@ -633,7 +633,7 @@ These were changed for him, each by the owner's word:
 | RSQ Melee | One request, `launch.mark`: a monster he launched counts as launched by you | The Air Combo |
 | RSQ Gun Bonsai VR | "A friend's gun": records, claims, level-ups and the requests `friend.claim`, `friend.shot`, `friend.level`, `friend.xp.permille`, `friend.upgrade`, `friend.own`, `friend.screen` and more; his screen | His guns level |
 | RSQ Visual Rewards | One request, `bar`: its health bar for an actor that is no monster | His health bar |
-| RSQ Wheel | A trigger on the data sheet turns the ring to one kind of item, and the sheet says so | His ring and the gadget ring |
+| RS Wheel | A trigger on the data sheet turns the ring to one kind of item, and the sheet says so | His ring and the gadget ring |
 | RSQ Saber | `blade.*`: where your blade is and how it moves; `blade.meets`: its own sparks, sound and buzz when his blade meets yours | The duel of sabers |
 | RSQ Score | His revive makes the same blast as yours | His revive blast |
 | RSQ Gadgets | One request, `friend.set`: a friend may set a gadget of yours | His spring mine and decoy |
