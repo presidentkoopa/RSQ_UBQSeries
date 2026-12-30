@@ -1,4 +1,4 @@
-// wr_q_look.zs -- RSQ Wheel: swappable palettes and font sets, read from lumps.
+// wr_q_look.zs -- RS Wheel: swappable palettes and font sets, read from lumps.
 //
 // PALETTES (lump WRPALS, every one loaded, later lumps win on a name they share):
 //
@@ -102,7 +102,7 @@ class wr_LookState play
 		ReadBlocks("WRFONTS", "fontset", fn, false);
 		let dbg = RSQWR_CvKeep.Find('wr_debug');
 		if (dbg && dbg.GetBool())
-			Console.Printf("RSQ Wheel look: palette %s (%d roles), font set %s (words %s, numbers %s)",
+			Console.Printf("RS Wheel look: palette %s (%d roles), font set %s (words %s, numbers %s)",
 				pn, mFrom.Size(), fn, mWordPfx == "" ? "WRG" : mWordPfx, mNumPfx == "" ? "WRD" : mNumPfx);
 	}
 

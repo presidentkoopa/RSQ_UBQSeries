@@ -1,4 +1,4 @@
-// RSQ Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
+// RS Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
 // 11,534-line file split by job, moved and not rewritten).
 // THE CARDS: what goes on the ring (weapons, items), each card's art, color and label.
 extend class wr_Rig
@@ -436,7 +436,7 @@ extend class wr_Rig
 		place = clamp(place, 0, v.Size());
 		v.Insert(place, mDragType);
 		saveSlotOrder(slot, v);
-		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: %s to place %d of slot %d", mDragType.GetClassName(), place + 1, slot);
+		if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: %s to place %d of slot %d", mDragType.GetClassName(), place + 1, slot);
 		mFanQuiet = true;
 		if (place == 0) rebuildPage(pmo);   // the slot's card changes face
 		expandSlot(pmo, ci);
@@ -949,7 +949,7 @@ extend class wr_Rig
 		Vector2 st = wr_VR.GetRawStickMove();
 		double len = st.Length();
 		if (len > 0.2 && level.maptime % 10 == 0 && cvBool("wr_debug", false))
-			Console.Printf("RSQ Wheel t%d: stick (%.2f, %.2f) on card %d%s", level.maptime, st.x, st.y, cardIndexOf(stickHit), mStickLatch ? ", waiting for it to come back in" : "");
+			Console.Printf("RS Wheel t%d: stick (%.2f, %.2f) on card %d%s", level.maptime, st.x, st.y, cardIndexOf(stickHit), mStickLatch ? ", waiting for it to come back in" : "");
 		if (mStickLatch)
 		{
 			if (len < STICK_REARM * max(mStickFull, STICK_FULL_MIN)) mStickLatch = false;
@@ -963,7 +963,7 @@ extend class wr_Rig
 		if (stickHit == 0 || len < STICK_RIM * mStickFull || roleOfId(stickHit) == ROLE_GUN) { mStickRimTics = 0; mStickRimCard = 0; return false; }
 		if (stickHit != mStickRimCard) { mStickRimCard = stickHit; mStickRimTics = 0; }
 		if (++mStickRimTics < STICK_PUSH_TICS) return false;
-		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: stick pushed into card %d (%.2f, %.2f) for %d tics", level.maptime, cardIndexOf(stickHit), st.x, st.y, mStickRimTics);
+		if (cvBool("wr_debug", false)) Console.Printf("RS Wheel t%d: stick pushed into card %d (%.2f, %.2f) for %d tics", level.maptime, cardIndexOf(stickHit), st.x, st.y, mStickRimTics);
 		return navigate(pmo, cardIndexOf(stickHit));
 	}
 
@@ -1011,7 +1011,7 @@ extend class wr_Rig
 			players[consoleplayer].timefreezer = 1;
 			mFroze = true;
 			mBtOn = true;
-			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: Time While Open, Frozen: the world stops (t%d)", level.maptime);
+			if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: Time While Open, Frozen: the world stops (t%d)", level.maptime);
 			return;
 		}
 		if (!on && mFroze && !mSlowSent)
@@ -1020,7 +1020,7 @@ extend class wr_Rig
 			players[consoleplayer].timefreezer = 0;
 			mFroze = false;
 			mBtOn = false;
-			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: the ring closed: the world runs (t%d)", level.maptime);
+			if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: the ring closed: the world runs (t%d)", level.maptime);
 			return;
 		}
 		// RSQ: Slow goes through RSQ SlowMo when it is loaded -- its own on/off events, which it holds until told

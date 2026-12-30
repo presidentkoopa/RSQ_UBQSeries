@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the Colour by Gun look's art and colour table (owner's pick 2026-11-02: mock-ups A + B + C together).
+"""RS Wheel: the Colour by Gun look's art and colour table (owner's pick 2026-11-02: mock-ups A + B + C together).
 
 Writes, into graphics/:
   WREPLATG.png  the card plate graded: lit at the top, shaded into the bottom (the ring's translation turns

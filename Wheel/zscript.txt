@@ -1,7 +1,7 @@
 version "4.10"
 
 // ============================================================
-// RSQ Wheel -- REMA's weapon wheel (RS_WeaponSelectionSystem) on stock QuestZDoom 17.3
+// RS Wheel -- REMA's weapon wheel (RS_WeaponSelectionSystem) on stock QuestZDoom 17.3
 // ============================================================
 //
 // The ring only. REMA's honeycomb and star chart stay in REMA.

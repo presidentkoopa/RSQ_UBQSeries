@@ -1,12 +1,12 @@
-<p align="center"><img src="../design/readme_art/mods/wheel_title.gif" alt="RSQ Wheel"></p>
+<p align="center"><img src="../design/readme_art/mods/wheel_title.gif" alt="RS Wheel"></p>
 
-# RSQ Wheel
+# RS Wheel
 
 Press one button and your guns open in the air as a wheel, with what you need to know about them in the middle. Time stops while you choose. Point at one with either hand, pull that hand's trigger, and the gun is in that hand. The card in the middle tells you about the one you are pointing at.
 
 Your items and gadgets have cards too. With RSQ Companion loaded, he gets a wheel of his own for his orders.
 
-**[Download RSQ Wheel 0.92](https://github.com/presidentkoopa/RSQ_UBQSeries/releases/download/wheel-0.92/RSQ_Wheel.pk3)**. It needs no other mod. One wheel for every weapon set: load it after the set.
+**[Download RS Wheel 0.92](https://github.com/presidentkoopa/RSQ_UBQSeries/releases/download/wheel-0.92/RS_Wheel.pk3)**. It needs no other mod. One wheel for every weapon set: load it after the set.
 
 Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
@@ -79,12 +79,12 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 
 **The Wheel look and the old cards.** With Wheel Look on Wheel (the default) every gun has a wedge of its own; more than 12 make two rings, guns by slot and gadgets by kind, and your inventory items stand on the item wheel. Ring Layout, Own Cards Up To, the Items Card and the rows about cards belong to Wheel Look: Cards, the ring as it was.
 
-**With a weapon set.** Load the set, then RSQ_Wheel.pk3. Any pack can bring pictures and colors for its own guns in a `WRSETS` lump (`zscript/wheel/wr_q_disc.zs`, wr_DiscBook). RS Engine has a wheel of its own: do not load this one there.
+**With a weapon set.** Load the set, then RS_Wheel.pk3. Any pack can bring pictures and colors for its own guns in a `WRSETS` lump (`zscript/wheel/wr_q_disc.zs`, wr_DiscBook). RS Engine has a wheel of its own: do not load this one there.
 
 <a name="keys"></a><img src="../design/readme_art/heads/wheel/keys.gif" alt="Keys" height="44">
 
 <!-- GEN:keys -->
-Options > Customize Controls > RSQ Wheel
+Options > Customize Controls > RS Wheel
 
 | Key | Default bind | Command |
 |---|---|---|
@@ -94,14 +94,14 @@ Options > Customize Controls > RSQ Wheel
 Tab is the Wheel's own default bind, the owner's (`KEYCONF`; LThumb, the left stick click, before 2026-12-14b). On the
 Quest, Tab is right grip + right stick click, where RSQoopaControls (RSQ Controls) puts Open Wheel too. A default bind
 never takes a key that is already bound, and QuestZDoom's own defaults bind Tab to the automap (`togglemap`), so on a
-stock config the Wheel's Tab comes from the RSQoopaControls layout; otherwise bind it in Customize Controls > RSQ Wheel.
+stock config the Wheel's Tab comes from the RSQoopaControls layout; otherwise bind it in Customize Controls > RS Wheel.
 
 <p align="center"><img src="../design/readme_art/mods/wheel_divider.png" alt=""></p>
 
 <a name="options"></a><img src="../design/readme_art/heads/wheel/options.gif" alt="Options" height="44">
 
 <!-- GEN:options -->
-Options > Radiant Silvergun Options > RSQ Wheel
+Options > Radiant Silvergun Options > RS Wheel
 
 | Option | Default | What it does |
 |---|---|---|
@@ -121,9 +121,9 @@ Options > Radiant Silvergun Options > RSQ Wheel
 | **Feel** | | |
 | Rumble | 1 (0 to 2) | How strong the wheel's rumble is. |
 | Test and Debug | (page) | Rarer switches, raw numbers and the debug log. |
-| Reset All | (button) | Puts every RSQ Wheel setting back to its default. Asks first. |
+| Reset All | (button) | Puts every RS Wheel setting back to its default. Asks first. |
 
-<details><summary>RSQ Wheel: Test And Debug (80 rows)</summary>
+<details><summary>RS Wheel: Test And Debug (80 rows)</summary>
 
 | Option | Default | What it does |
 |---|---|---|

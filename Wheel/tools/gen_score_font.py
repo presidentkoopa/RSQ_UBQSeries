@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: RSQ Score's fonts as Wheel font sets (owner 2026-11-09 11:26: "my weapon wheel is unreadable, why? we have
+"""RS Wheel: RSQ Score's fonts as Wheel font sets (owner 2026-11-09 11:26: "my weapon wheel is unreadable, why? we have
 all these fonts to pick from").
 
 WHY: JFO's small glyphs (tools/gen_jfo.py) are 32 px stone letters whose ink fills most of the cell, with counters

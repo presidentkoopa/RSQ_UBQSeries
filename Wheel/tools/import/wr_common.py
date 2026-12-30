@@ -1,4 +1,4 @@
-"""RSQ Wheel import tools: the shared parts (reading palettes, colour maths, writing into a Wheel folder).
+"""RS Wheel import tools: the shared parts (reading palettes, colour maths, writing into a Wheel folder).
 
 python3 + Pillow only. Nothing here touches a Wheel folder except through upsert_block() and add_menu_choice(),
 which write marked blocks that a second run replaces instead of duplicating:
@@ -258,7 +258,7 @@ def names_in(path, keyword):
 
 
 def add_menu_choice(wheel, option_list, value, label):
-    """Add a line to MENUDEF's OptionString <option_list> so the name shows in Options -> RSQ Wheel.
+    """Add a line to MENUDEF's OptionString <option_list> so the name shows in Options -> RS Wheel.
     The text field beside it takes any name anyway; this only saves typing."""
     path = os.path.join(wheel, 'MENUDEF.txt')
     if not os.path.exists(path): return False

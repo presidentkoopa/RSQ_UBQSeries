@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the holster web's art (owner's mock-ups 2026-11-07; design/PARKED.md "Wheel holster web").
+"""RS Wheel: the holster web's art (owner's mock-ups 2026-11-07; design/PARKED.md "Wheel holster web").
 
 Writes, into graphics/:
   WREWPAN.png   the web's panel: rgba(16,40,46) filled, opaque, rounded, with a #2fb8c8 border (the mock-ups' colours)

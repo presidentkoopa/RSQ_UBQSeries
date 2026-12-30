@@ -164,7 +164,7 @@ Options > Radiant Silvergun Options > RSQ Gun Cards
 | The weapon sets | Without the two above, GRENADES counts their quick frag (`RSQB_GN_Ammo`). A service with "GunModeService" in its name answers a gun's "firemode" for the MODE line |
 | RSQ Miniboss | While its fight card is up on the off-hand watch (`RSQMB_Service` "fightcard.up") the off hand's watch card stands down. Its kiosk asks this mod's "cnd.on", "cnd.worn", "cnd.worn.guns" and "cnd.fix", and it asks `RSQGC_GCopyService` for the watch check ("inspect") for its fight call and for the pulse check ("pulse") for its Start Fight card (Miniboss's own code) |
 | RSQ VisualRewards | BACKFIRE, MISFIRE, OVERLOAD and BROKE are shown as its toast (`RSQVR_Service` "toast"). It asks this mod's "levelcard" so the small card fades out while its weapon level card shows at that hand (Level Card Swap, default On), and "cnd.on" and "cnd.repair" for its steel bits |
-| RSQ Wheel | Small Card Colours: Wheel and the cards drawn in the world follow its palette and font set (`wr_palette`, `wr_fontset`, `wr_ring_art`, the WRPALS and WRFONTS lumps). The Wheel reads this mod's `rsqgc_watch` and `rsqgc_color` settings and asks "cnd.get" (the Wheel's own code) |
+| RS Wheel | Small Card Colours: Wheel and the cards drawn in the world follow its palette and font set (`wr_palette`, `wr_fontset`, `wr_ring_art`, the WRPALS and WRFONTS lumps). The Wheel reads this mod's `rsqgc_watch` and `rsqgc_color` settings and asks "cnd.get" (the Wheel's own code) |
 | RSQ Flashlight & Flare | The item card asks `RSQFF_Service` ("flare.count", "flare.phase") for `RSQFF_Held` and `RSQFF_TorchService` ("battery", "torch.phase") for `RSQFF_Torch` |
 | RSQ Saber | `UBQS_Saber` and `UBQS_SaberOff` are named SABER on the item card |
 | RSQ Tactical Rig | `RSQTR_CigWeapon` is named CIGARETTES and counts `RSQTR_CigPack`. The Rig asks this mod's `RSQGC_GCopyService` for the watch check (the Rig's own code) |
@@ -210,7 +210,7 @@ The full list is in **CREDITS.txt**.
   Freedoom's status-bar keys (BSD licence) without the voxel pack.
 - **The world cards** use the loaded IWAD's small font and status bar, by lump name.
 - **Gun Bonsai** is **ToxicFrog**'s; the card only reads it, through RSQ Gun Bonsai VR.
-- **presidentkoopa:** the Radiant Silvergun Quest series. Gun Cards moved out of RSQ Wheel, his RS_WeaponSelectionSystem
+- **presidentkoopa:** the Radiant Silvergun Quest series. Gun Cards moved out of RS Wheel, his RS_WeaponSelectionSystem
   port, on 2026-10-31.
 - **QuestZDoom** (Emawind and Team Beef): the engine and its VR hand API.
 

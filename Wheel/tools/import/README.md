@@ -1,4 +1,4 @@
-# RSQ Wheel import tools
+# RS Wheel import tools
 
 Palettes, fonts and voxel pictures you collect go into the Wheel as selectable styles without any hand work.
 Python 3 with Pillow, nothing else.
@@ -17,15 +17,15 @@ my_styles/
 then, from `Wheel/tools/import/`:
 
 ```
-python3 import_all.py my_styles --pk3 my_styles/RSQ_Wheel.pk3
+python3 import_all.py my_styles --pk3 my_styles/RS_Wheel.pk3
 ```
 
 This copies the Wheel folder to `my_styles/../Wheel_imported`, writes everything into the copy, makes a picture
 of each import in `Wheel_imported/import_previews/`, and (with `--pk3`) zips the copy into a pk3 to load in place
-of RSQ_Wheel.pk3. Your Wheel folder is not touched unless you say `--into <Wheel folder>`. Running it again
+of RS_Wheel.pk3. Your Wheel folder is not touched unless you say `--into <Wheel folder>`. Running it again
 replaces what it wrote before; it never adds a second copy.
 
-In the game: Options -> Radiant Silvergun Options -> RSQ Wheel -> Palette / Font (the new names are in the
+In the game: Options -> Radiant Silvergun Options -> RS Wheel -> Palette / Font (the new names are in the
 lists), or the console: `wr_palette PICO-8`, `wr_fontset DejaVuBold`.
 
 Options: `--wheel <Wheel>` (which Wheel to copy, default the one these tools sit in), `--out <folder>`,

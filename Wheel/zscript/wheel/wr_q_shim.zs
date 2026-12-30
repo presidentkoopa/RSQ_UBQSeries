@@ -1,4 +1,4 @@
-// wr_q_shim.zs -- RSQ Wheel: what REMA's engine gave the ring, done in ZScript on stock
+// wr_q_shim.zs -- RS Wheel: what REMA's engine gave the ring, done in ZScript on stock
 // QuestZDoom 17.3. The ring's own code calls these exactly where it called the engine
 // (level.AddBillboardPersistent became wr_BB.AddBillboardPersistent, and so on), so the ring
 // file stays a near line-for-line copy of REMA's and a fix on one side can be carried across.
@@ -158,7 +158,7 @@ class wr_BB : EventHandler
 		// RSQ GL: a glow -- drawn AddShaded in the billboard's colour (the texture's grey is its strength, so a
 		// soft edge stays soft and a colour change costs no translation)
 		BBFL_SHADED = 8192,
-		// RSQ Wheel web (2026-11-07): BRIGHT, lit at full strength whatever the room's light; SOLID, drawn in the
+		// RS Wheel web (2026-11-07): BRIGHT, lit at full strength whatever the room's light; SOLID, drawn in the
 		// opaque pass (STYLE_Normal, alpha-tested), so it hides what is behind it whatever the translucent sort does
 		BBFL_BRIGHT = 16384,
 		BBFL_SOLID = 32768
@@ -619,7 +619,7 @@ class wr_BB : EventHandler
 			{
 				int same = 0;
 				for (int i = 0; i < 256; i++) if (mLum[i] == wr_PalLum.LUM[i]) same++;
-				Console.Printf("RSQ Wheel palette: %s (lump %d, %d bytes); %d of 256 entries as bright as Doom 2's",
+				Console.Printf("RS Wheel palette: %s (lump %d, %d bytes); %d of 256 entries as bright as Doom 2's",
 					ok ? "brightness read from the loaded PLAYPAL" : "PLAYPAL unreadable, Doom 2's table", lump, pal.Length(), same);
 			}
 		}
@@ -791,7 +791,7 @@ class wr_BB : EventHandler
 		mFontFit.Insert(key, fits ? 1 : 2);
 		let dbg = RSQWR_CvKeep.Find('wr_debug');
 		if (dbg && dbg.GetBool())
-			Console.Printf("RSQ Wheel font %s%s: %s%s", pfx, halves ? " (halves)" : "", fits ? "the lumps fit its cells" : "drawn fitted", why);
+			Console.Printf("RS Wheel font %s%s: %s%s", pfx, halves ? " (halves)" : "", fits ? "the lumps fit its cells" : "drawn fitted", why);
 		return fits;
 	}
 

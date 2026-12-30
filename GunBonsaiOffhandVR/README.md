@@ -201,7 +201,7 @@ Options > Radiant Silvergun Options > RSQ Gun Bonsai VR
 | RSQ Grapple | This mod asks `RSQGR_Service` for `hook.dealing` to send the hook's damage to the player pool. The Grapple does not answer that request, so its kick is paid by the ordinary rules above |
 | RSQ Score | Asks `RSQ_HudService` to put its line between or under the gauges. This mod reads its score, progress, lives and rewards every frame and draws none of them. A `rs_score_hide` saved by an older build of this mod is put back once |
 | RSQ VisualRewards | Hears Gun Bonsai's `bonsai-level-up` (this mod's copies send it) for its LEVEL UP words; asks `RSQGB_Service` for a hand's level and the weapon's name; asks `RSQTHP_MarkerGBVR`. Its Kill Rewards ask `plevel` and `level` and get 0. The LegenDoom card's title uses its QVW letters; without them, Doom's small font |
-| RSQ Wheel | Reads a weapon's level, XP and upgrade list from `RSQGB_Service`; its watch card reads `weapon.level` and `weapon.xp`. The STATUS screen uses its whip and fist icons when a weapon has no picture |
+| RS Wheel | Reads a weapon's level, XP and upgrade list from `RSQGB_Service`; its watch card reads `weapon.level` and `weapon.xp`. The STATUS screen uses its whip and fist icons when a weapon has no picture |
 | RSQ Gun Cards | Reads a weapon's level, XP and upgrade list from `RSQGB_Service` |
 | RSQ Miniboss | Reads a hand's `level`, `xp` and `xp.next` from `RSQGB_Service`. A monster carrying its `RSQMB_Ward` counts as a boss for `freeze` and `knockdown` |
 | RSQ Glow In The Dark | Reads `level`, `xp.permille` and `name` from `RSQGB_Service` for its level-up wave |

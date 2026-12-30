@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the ring's own art, in Ermac's Force Unleashed style (owner 2026-10-31: the ring looked ugly
+"""RS Wheel: the ring's own art, in Ermac's Force Unleashed style (owner 2026-10-31: the ring looked ugly
 built from the status bar). Writes graphics/WREPLATE.png (a card: rounded panel, bright rim, mid fill),
 graphics/WRESTONE.png (a bar), graphics/WREDIG0..9.png (Ermac's digits, from tools/card_art) and, between
 markers, the WRE numeral cells in TEXTURES.txt and the "Ermac" font set in WRFONTS.txt.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: the fist and lightsaber card icons, from the sources in this folder (owner 2026-11-03).
+"""RS Wheel: the fist and lightsaber card icons, from the sources in this folder (owner 2026-11-03).
 
   ldl_SFISZ0.png -> graphics/WRIFIST.png   LegenDoom 3.0's standard fist icon (the brass knuckles, Inventory.Icon
                                            "SFISZ0" of its LDFists, decorate/Fist/Fist.dec), as is: 28x17

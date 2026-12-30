@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: turn a font into glyph cells, TEXTURES entries and a WRFONTS font set, with a preview.
+"""RS Wheel: turn a font into glyph cells, TEXTURES entries and a WRFONTS font set, with a preview.
 
     python3 wr_import_font.py <font> [--name Name] [--size 16] [--aa]
                               [--cell 8x8] [--first 32] [--colour white|keep]

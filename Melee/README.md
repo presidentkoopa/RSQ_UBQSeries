@@ -177,7 +177,7 @@ Options > Radiant Silvergun Options > RSQ Melee
 | RSQ Tactical Rig | An off grip press with the off hand in a rig holster region is never the Headlock's, and a hand in a holster region never starts a door hold or flips a switch. The Rig asks RSQML_DoorService whether a hand holds a door, and its keyring lifts a locked door through the door's own events (rsqml_doorgrab, rsqml_doorlift, rsqml_doorrel) |
 | RSQ ShieldSaw | With the ShieldSaw in the off hand, an off grip press is the saw's (its hold-and-release throw), never the Headlock's |
 | RSQ Grapple | No gun butt shove, and no two-hand move from Melee's own reader, while you climb, swing or reel on the rope, and for 9 tics after |
-| RSQ Wheel | No gun butt shove, and no two-hand move from Melee's own reader, while the Wheel is open, and for 9 tics after |
+| RS Wheel | No gun butt shove, and no two-hand move from Melee's own reader, while the Wheel is open, and for 9 tics after |
 | RSQ Miniboss | A miniboss with its "Can't Be Headlocked" on is refused by the Headlock as a boss is |
 | BD22 VR Reloaded 2.0.4u or later (found by its class RSVR_MeleeYield, with Brutal Doom) | Melee does that pack's butt strike, pistol whip and VR punch (it asks `owns` and stands its own down), measured on its gun models, and Melee's own gun butt shove leaves those guns alone. On the first map with both loaded that pack's swing settings are copied into Melee's once. Melee's bare-hand look uses its FBX hand and its Hand Skin Tone |
 | BD22 VR Reloaded 3.0.5.4 or later (it asks `fists`) | Melee Hands replace Brutal Doom's fists, and its LegenDoom mode carries the fists' legendary on Melee's gloves and reads their punches |

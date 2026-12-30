@@ -1,4 +1,4 @@
-// wr_q_watch.zs -- RSQ Wheel: the wrist card. Check your watch and the gun in that hand tells you
+// wr_q_watch.zs -- RS Wheel: the wrist card. Check your watch and the gun in that hand tells you
 // about itself.
 //
 // THE GESTURE IS THE ONE EVERYBODY ALREADY MAKES: the forearm brought up across the chest, the

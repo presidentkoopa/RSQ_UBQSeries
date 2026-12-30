@@ -110,7 +110,7 @@ Its three rows sit first in Options > Radiant Silvergun Options, put there by th
 | RSQ VisualRewards | The new-game line is its toast (`RSQVR_Service` "toast"); without it, a plain print |
 | The whole series, in the Tutorial | Each room asks its mod by name: Visual Rewards (the teachers' words), Glow In The Dark (the room's glow, flares, waves), RSQ Monsters (the teachers' colors), RSQ Melee (punches; it is inside RSQ Avatar), RSQ SlowMo, RSQ Distance Grab, RSQ Grenade, RSQ Grapple. Without one, that part is left out |
 | Brutal Doom | The Tutorial's teachers are Brutal Doom's monsters (found by class name) |
-| RSQ SlowMo, RSQ Grapple, RSQ Wheel, RSQ ShieldSaw, RSQ Avatar, RSQ Glow In The Dark | RSQoopaControls binds their keys (`rsqsm_toggle`, `rsqsm_dodge`, `+rsqgr_hook`, `+wr_wheel`, `ssq_draw`, `rsqtr_recenter`, `netevent rsqgd_randomize`) |
+| RSQ SlowMo, RSQ Grapple, RS Wheel, RSQ ShieldSaw, RSQ Avatar, RSQ Glow In The Dark | RSQoopaControls binds their keys (`rsqsm_toggle`, `rsqsm_dodge`, `+rsqgr_hook`, `+wr_wheel`, `ssq_draw`, `rsqtr_recenter`, `netevent rsqgd_randomize`) |
 | Brutal Doom, BD22 VR Reloaded, Gun Bonsai | RSQoopaControls binds their keys too (`+user1`, `+zoom`, `+reload`, `+user3`, `brutaltaunt`; `netevent bonsai-show-info`) |
 | A series pk3 built before 2026-11-27 | It still carries its own older How To Play. When that one opens, it hands over to this one, the newest |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: graphics/WRILOCK.png, the padlock on a card whose gun is locked to its RSQ Tactical Rig holster
+"""RS Wheel: graphics/WRILOCK.png, the padlock on a card whose gun is locked to its RSQ Tactical Rig holster
 (owner 2026-11-06, BUGS_1.0 item 18). Drawn for the Wheel: a 16 x 16 brass padlock with a dark outline."""
 import os
 from PIL import Image

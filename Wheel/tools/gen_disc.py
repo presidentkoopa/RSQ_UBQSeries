@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel -- the Wheel look (wr_disc, zscript/wheel/wr_q_disc.zs): its wedges, its type, its pictures.
+"""RS Wheel -- the Wheel look (wr_disc, zscript/wheel/wr_q_disc.zs): its wedges, its type, its pictures.
 
     python3 tools/gen_disc.py            from Wheel/
 

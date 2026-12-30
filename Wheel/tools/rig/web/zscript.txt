@@ -1,5 +1,5 @@
 version "4.10"
-// TEST ONLY (never ships). RSQ Wheel's holster web on the QZD 17.3 rig (owner 2026-11-07).
+// TEST ONLY (never ships). RS Wheel's holster web on the QZD 17.3 rig (owner 2026-11-07).
 //   wt_roles (netevent): picks six guns from the slots in next / prev order: X W H N (four in a row) and A B (two more)
 //   wt_use k (netevent): the main hand switches to role k (0 X, 1 W, 2 H, 3 N, 4 A, 5 B)
 //   wt_tgt_r / wt_tgt_l: what each hand points at: "" (the console's own qz_ pose), "away", a role letter (its card;

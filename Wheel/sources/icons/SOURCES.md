@@ -1,4 +1,4 @@
-# RSQ Wheel: sources of the card icons
+# RS Wheel: sources of the card icons
 
 The owner's order of 2026-11-03: the fist, the lightsaber and the whip get their own icons on the Wheel's cards
 (and of 2026-11-05: the ShieldSaw too; and, "Build them now", the gloves, the flare, the flashlight and the Force hand).

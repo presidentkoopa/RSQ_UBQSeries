@@ -1,4 +1,4 @@
-// RSQ Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
+// RS Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
 // 11,534-line file split by job, moved and not rewritten).
 // THE RING, REACHED INTO: the tic, the hands on the ring, taking a card.
 extend class wr_Rig
@@ -462,7 +462,7 @@ extend class wr_Rig
 			{
 				clearSheet();
 				feedback(Sound("wristrig/tick"), 0.25, 30);
-				if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: comparing %s with %s (tic %d)", a.GetClassName(), b.GetClassName(), level.maptime);
+				if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: comparing %s with %s (tic %d)", a.GetClassName(), b.GetClassName(), level.maptime);
 			}
 			mTwoCmp = true; mTwoA = a.GetClass(); mTwoB = b.GetClass(); mTwoBuilt = level.maptime;
 			if (mCmpPlate == 0) buildCompare();
@@ -513,7 +513,7 @@ extend class wr_Rig
 			// the view jumping, and it must not read as a pull or a throw
 			if (v.Length() > 12.0) continue;
 			if (cvBool("wr_debug", false) && (abs(toward) > 0.5 || level.maptime % 10 == 0))
-				Console.Printf("RSQ Wheel hand %d: in card %d (touch %d, %.1f), toward ring %.2f u/tic, ring %.0f away, reach %.0f",
+				Console.Printf("RS Wheel hand %d: in card %d (touch %d, %.1f), toward ring %.2f u/tic, ring %.0f away, reach %.0f",
 					h, mInCard[h], id, td, toward, dist, mTouchReach);
 
 			double pull = cv("wr_pull_speed", 1.5);
@@ -1155,7 +1155,7 @@ extend class wr_Rig
 					fit = min(panelWNow() * 0.70 / vs.x, panelHNow() * 0.55 / vs.y);
 			}
 			if (cvBool("wr_debug", false))
-				Console.Printf("RSQ Wheel card %s: frame %s voxel %s fit %.3f", a.GetClassName(), t.IsValid() ? TexMan.GetName(t) : "-",
+				Console.Printf("RS Wheel card %s: frame %s voxel %s fit %.3f", a.GetClassName(), t.IsValid() ? TexMan.GetName(t) : "-",
 					fit > 0 ? "measured" : "none", fit);
 			if (fit <= 0) { a.Destroy(); pushCardModel(null, 1.0, 0, 0, 0); continue; }
 
@@ -1234,7 +1234,7 @@ extend class wr_Rig
 		double fit = min(panelWNow() * 0.70 / wr_CardProp.Across(row), panelHNow() * 0.55 / propH);
 		double cz = wr_CardProp.MeshZ(row) / ps + wr_CardProp.OffZ(row);
 		if (cvBool("wr_debug", false))
-			Console.Printf("RSQ Wheel card %s: prop %s %s %d, fit %.3f, center %.2f %.2f %.2f", c.GetClassName(), a.GetClassName(),
+			Console.Printf("RS Wheel card %s: prop %s %s %d, fit %.3f, center %.2f %.2f %.2f", c.GetClassName(), a.GetClassName(),
 				wr_CardProp.SpriteOf(row), a.frame, fit, wr_CardProp.CX(row), wr_CardProp.CY(row), cz);
 		pushCardModel(a, fit, cz, wr_CardProp.CX(row), wr_CardProp.CY(row));
 		return true;
@@ -1774,8 +1774,8 @@ extend class wr_Rig
 				if (r == ROLE_SLOT) nm = String.Format("[slot %d: %d weapons, wears %s]", mCardSlots[i], mSlotCount[i], nm);
 				cs = cs .. nm .. " ";
 			}
-			if (mSlotOpen > 0) Console.Printf("RSQ Wheel t%d: into slot %d: %d cards: %s", level.maptime, mSlotOpen - 1, mTypes.Size(), cs);
-			else Console.Printf("RSQ Wheel t%d: back to the slots: %d cards: %s", level.maptime, mTypes.Size(), cs);
+			if (mSlotOpen > 0) Console.Printf("RS Wheel t%d: into slot %d: %d cards: %s", level.maptime, mSlotOpen - 1, mTypes.Size(), cs);
+			else Console.Printf("RS Wheel t%d: back to the slots: %d cards: %s", level.maptime, mTypes.Size(), cs);
 		}
 	}
 
@@ -1823,16 +1823,16 @@ extend class wr_Rig
 		if (!mOpen) gatherWeaponCards(pmo);
 		String s = "";
 		for (int i = 0; i < mTypes.Size(); ++i) s = s .. (mTypes[i] ? String.Format("%s", mTypes[i].GetClassName()) : "null") .. " ";
-		Console.Printf("RSQ Wheel TEST t%d cards: %s", level.maptime, s);
+		Console.Printf("RS Wheel TEST t%d cards: %s", level.maptime, s);
 		// RSQ (2026-11-15, the rig's probe for Group by Slot): what each hand holds, the slot on the ring, where each card
 		// stands, and where each hand is and points (map units, angles in degrees) -- so a test can aim a hand at a card
 		let p = pmo.player;
-		Console.Printf("RSQ Wheel TEST t%d hands: main %s, off %s; open %d, on slot %d, size %.2f",
+		Console.Printf("RS Wheel TEST t%d hands: main %s, off %s; open %d, on slot %d, size %.2f",
 			level.maptime, p.ReadyWeapon ? String.Format("%s", p.ReadyWeapon.GetClassName()) : "none",
 			p.OffhandWeapon ? String.Format("%s", p.OffhandWeapon.GetClassName()) : "none", mOpen, mSlotOpen - 1, wallK());
 		if (!mOpen) return;
 		for (int i = 0; i < mTypes.Size() && i < mCardX.Size(); ++i)
-			Console.Printf("RSQ Wheel TEST card %d (%s, role %d) at %.1f %.1f %.1f", i, roleOf(i) == ROLE_BACK ? "BACK" : String.Format("%s", mTypes[i].GetClassName()), roleOf(i), mCardX[i], mCardY[i], mCardZ[i]);
+			Console.Printf("RS Wheel TEST card %d (%s, role %d) at %.1f %.1f %.1f", i, roleOf(i) == ROLE_BACK ? "BACK" : String.Format("%s", mTypes[i].GetClassName()), roleOf(i), mCardX[i], mCardY[i], mCardZ[i]);
 		for (int h = 0; h < 2; ++h)
 		{
 			Vector3 hp = handPos(pmo, h), hd = handDir(pmo, h);
@@ -1846,7 +1846,7 @@ extend class wr_Rig
 			int bid, lid; Vector2 buv, luv;
 			[bid, buv] = wr_BB.AimBillboard(bo, bd, POINTER_RANGE);
 			[lid, luv] = wr_BB.AimBillboard(lo, ld, POINTER_RANGE);
-			Console.Printf("RSQ Wheel TEST hand %d at %.1f %.1f %.1f aims yaw %.1f pitch %.1f (player angle %.1f) -> card %d; beam yaw %.1f pitch %.1f -> card %d%s; laser line yaw %.1f pitch %.1f -> card %d",
+			Console.Printf("RS Wheel TEST hand %d at %.1f %.1f %.1f aims yaw %.1f pitch %.1f (player angle %.1f) -> card %d; beam yaw %.1f pitch %.1f -> card %d%s; laser line yaw %.1f pitch %.1f -> card %d",
 				h, hp.x, hp.y, hp.z, atan2(hd.y, hd.x), asin(clamp(hd.z, -1.0, 1.0)), pmo.angle, cardIndexOf(aid),
 				atan2(bd.y, bd.x), asin(clamp(bd.z, -1.0, 1.0)), cardIndexOf(bid), (bid != 0 && bid == mSheetHit) ? " (the data sheet)" : "",
 				atan2(ld.y, ld.x), asin(clamp(ld.z, -1.0, 1.0)), cardIndexOf(lid));
@@ -1857,13 +1857,13 @@ extend class wr_Rig
 	{
 		let pmo = players[consoleplayer].mo;
 		Class<Weapon> c = cn;
-		if (!pmo || !c) { Console.Printf("RSQ Wheel TEST: no card %s", cn); return; }
+		if (!pmo || !c) { Console.Printf("RS Wheel TEST: no card %s", cn); return; }
 		int page = mPage, rig = mRigHand, poke = mPokeHand;
 		mPage = PAGE_WEAPONS;
 		mRigHand = hand == 1 ? 1 : 0;
 		mPokeHand = mRigHand;
 		mTestCard = c;
-		Console.Printf("RSQ Wheel TEST t%d: hand %d picks the %s card", level.maptime, mRigHand, cn);
+		Console.Printf("RS Wheel TEST t%d: hand %d picks the %s card", level.maptime, mRigHand, cn);
 		commit(pmo);
 		mTestCard = null;
 		if (!mOpen) { mPage = page; mRigHand = rig; mPokeHand = poke; }
@@ -2004,7 +2004,7 @@ extend class wr_Rig
 		if (notOnWheel(want) || notOnWheel(cardCls))
 		{
 			feedback(Sound("wristrig/nope"), 0.35, 60);
-			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: %s is not picked from the Wheel (its own button or holster)", want.GetClassName());
+			if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: %s is not picked from the Wheel (its own button or holster)", want.GetClassName());
 			if (!mKeepOpen) closeRig(true);
 			return;
 		}
@@ -2095,7 +2095,7 @@ extend class wr_Rig
 					equipInstantly(pmo, give, otherHand);
 				}
 				if (cvBool("wr_debug", false))
-					Console.Printf("RSQ Wheel t%d: trade: hand %d takes %s, hand %d gets %s", level.maptime, mRigHand,
+					Console.Printf("RS Wheel t%d: trade: hand %d takes %s, hand %d gets %s", level.maptime, mRigHand,
 						weap.GetClassName(), otherHand, give ? give.GetClassName() : 'nothing');
 				swapped = true;
 			}
@@ -2182,7 +2182,7 @@ extend class wr_Rig
 		// The swap already did its own equipping, above, because it needed to
 		// read the outgoing weapon before anything moved.
 		if (!swapped) equipInstantly(pmo, weap, mRigHand);
-		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: pick %s (card %s) -> hand %d%s", weap.GetClassName(), cardCls ? cardCls.GetClassName() : 'none', mRigHand, mKeepOpen ? " (the wheel stays open)" : "");
+		if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: pick %s (card %s) -> hand %d%s", weap.GetClassName(), cardCls ? cardCls.GetClassName() : 'none', mRigHand, mKeepOpen ? " (the wheel stays open)" : "");
 		if (mKeepOpen) { mFlipCard = -1; mSubFlipCard = -1; mFlipTics = 0; return; }   // no fold-away flip: the ring stays
 		closeRig(true);
 	}

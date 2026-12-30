@@ -1,4 +1,4 @@
-// RSQ Wheel -- WHAT IS LEFT OF THE SUPPORT FOR MODS THE OWNER HAS NO SETS FOR (2026-12-23).
+// RS Wheel -- WHAT IS LEFT OF THE SUPPORT FOR MODS THE OWNER HAS NO SETS FOR (2026-12-23).
 //
 // His card: of the Wheel's thirteen support files he ticked LegenDoom (it is in his load order); of the others: "i will
 // make sets one day but i have none now", then "drop support for now". So the readers for DoomRL Arsenal, Doomablo,

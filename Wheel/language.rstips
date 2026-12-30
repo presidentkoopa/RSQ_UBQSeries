@@ -38,7 +38,7 @@ RSTIP_wr_Options_Rumble = "How strong the wheel's rumble is.";
 RSTIP_wr_Options_Rumble_D = "1.0";
 RSTIP_wr_Options_Rumble_V = "1";
 RSTIP_wr_Options_TestandDebug = "Rarer switches, raw numbers and the debug log.";
-RSTIP_wr_Options_ResetAll = "Puts every RSQ Wheel setting back to its default. Asks first.";
+RSTIP_wr_Options_ResetAll = "Puts every RS Wheel setting back to its default. Asks first.";
 
 RSTIP_wr_Test__ACCENT = "FF6A3A";
 RSTIP_wr_Test_WeaponWheel = "Turns the weapon wheel on or off; off also stops the floor weapon sheet and the wrist card. On QuestZDoom 17.3 the wheel is for one player only.";

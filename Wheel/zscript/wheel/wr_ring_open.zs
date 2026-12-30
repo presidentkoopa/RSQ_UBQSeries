@@ -1,4 +1,4 @@
-// RSQ Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
+// RS Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
 // 11,534-line file split by job, moved and not rewritten).
 // THE RING, OPENED AND CHOSEN FROM: open and close, the pages, the buttons and keys.
 extend class wr_Rig
@@ -103,7 +103,7 @@ extend class wr_Rig
 				if (sub >= 0 && sub < mSubTypes.Size())
 				{
 					mDragging = true; mDragType = mSubTypes[sub]; mDragMoved = false;
-					if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: holding %s (place %d in its slot)", mDragType.GetClassName(), sub + 2);   // place 1 is the slot's card
+					if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: holding %s (place %d in its slot)", mDragType.GetClassName(), sub + 2);   // place 1 is the slot's card
 				}
 				return;
 			}
@@ -114,7 +114,7 @@ extend class wr_Rig
 			if (mDragMoved)
 			{
 				feedback(Sound("wristrig/lock"), 0.45, 60);
-				if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: dropped %s, wr_slot_order \"%s\"", mDragType.GetClassName(), slotOrderStr());
+				if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: dropped %s, wr_slot_order \"%s\"", mDragType.GetClassName(), slotOrderStr());
 				return;
 			}
 			// not moved: a pick, the gun it was pressed on
@@ -140,7 +140,7 @@ extend class wr_Rig
 		if (e.Name ~== "wr_grab")
 		{
 			let pmo = players[consoleplayer].mo;
-			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: take: card %d under hand %d", level.maptime, cardIndexOf(mHovered), mPokeHand);
+			if (cvBool("wr_debug", false)) Console.Printf("RS Wheel t%d: take: card %d under hand %d", level.maptime, cardIndexOf(mHovered), mPokeHand);
 			if (pmo != null && mOpen && mHovered != 0) commit(pmo);
 			return;
 		}
@@ -409,7 +409,7 @@ extend class wr_Rig
 		if (notOnWheel(w.GetClass())) return;   // (notOnWheel: never a second pick either)
 		equipInstantly(pmo, w, hand);
 		feedback(Sound("wristrig/lock"), 0.6, 70);
-		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: two-hand pick: hand %d takes %s", hand, w.GetClassName());
+		if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: two-hand pick: hand %d takes %s", hand, w.GetClassName());
 	}
 
 	// RSQ WH5: nothing to fire at all -- nothing loaded, nothing in reserve, nothing for its own alt fire. A gun with
@@ -430,7 +430,7 @@ extend class wr_Rig
 		bool bd = Wads.CheckNumForName("DRYFIRE", Wads.ns_sounds) >= 0;
 		feedback(bd ? Sound("Weapon/Empty") : Sound("switches/normbutn"), 0.35, 60);
 		if (cvBool("wr_debug", false))
-			Console.Printf("RSQ Wheel: %s has no ammo: dry click (%s), the hand keeps its gun", w ? w.GetClassName() : 'none', bd ? "Weapon/Empty" : "switches/normbutn");
+			Console.Printf("RS Wheel: %s has no ammo: dry click (%s), the hand keeps its gun", w ? w.GetClassName() : 'none', bd ? "Weapon/Empty" : "switches/normbutn");
 	}
 
 	private void swapToPrevious(PlayerPawn pmo)
@@ -686,12 +686,12 @@ extend class wr_Rig
 			if (!cvBool("wr_hold_still", true)) return;
 			if (!(p.cheats & CF_FROZEN)) { p.cheats |= CF_FROZEN; mHeldStill = true; }
 			pmo.vel.xy = (0, 0);
-			if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: hold still on (frozen %d)", level.maptime, (p.cheats & CF_FROZEN) != 0);
+			if (cvBool("wr_debug", false)) Console.Printf("RS Wheel t%d: hold still on (frozen %d)", level.maptime, (p.cheats & CF_FROZEN) != 0);
 			return;
 		}
 		if (mHeldStill) { p.cheats &= ~CF_FROZEN; mHeldStill = false; }
 		mTurnHeld = false;
-		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: hold still off (frozen %d)", level.maptime, (p.cheats & CF_FROZEN) != 0);
+		if (cvBool("wr_debug", false)) Console.Printf("RS Wheel t%d: hold still off (frozen %d)", level.maptime, (p.cheats & CF_FROZEN) != 0);
 	}
 
 	// RSQ HOLD THE TURN (rig 2026-11-27, Wheel.md row 6: the right stick's snap turn still turned the player with the ring
@@ -720,7 +720,7 @@ extend class wr_Rig
 	{
 		pmo.angle -= by;
 		pmo.player.resetDoomYaw = true;
-		if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel t%d: stick turn %.1f handed back (ring up)", level.maptime, by);
+		if (cvBool("wr_debug", false)) Console.Printf("RS Wheel t%d: stick turn %.1f handed back (ring up)", level.maptime, by);
 	}
 	void holdTurn(PlayerPawn pmo)
 	{
@@ -736,7 +736,7 @@ extend class wr_Rig
 		double d0 = Actor.DeltaAngle(mTurnH0, h0), d1 = Actor.DeltaAngle(mTurnH1, h1);
 		double snap = vr_snapTurn;
 		if (cvBool("wr_debug", false) && (abs(dA) > 0.05 || abs(d0) > 0.05 || abs(d1) > 0.05))
-			Console.Printf("RSQ Wheel t%d: turn view %.1f, hands %.1f %.1f, last tic's view turn %.1f", level.maptime, dA, d0, d1, mTurnPend);
+			Console.Printf("RS Wheel t%d: turn view %.1f, hands %.1f %.1f, last tic's view turn %.1f", level.maptime, dA, d0, d1, mTurnPend);
 		if (snap > 10.0)
 		{
 			if (abs(abs(dA) - snap) < 1.0) { turnBack(pmo, dA); dA = 0; mTurnQuiet = 4; }
@@ -770,7 +770,7 @@ extend class wr_Rig
 
 	// 2026-12-12 code read (combined rig check: with the ring up, 22/40 snaps at 90 and 72 Hz threw a free-fist punch,
 	// "RSQML punch L swing 9.78 m/s"). The hand-back ran in this handler's WorldTick, in load order: after the readers loaded
-	// before RSQ Wheel (they saw the snap, then the hand-back as a second step a tic later) and BEFORE those loaded after it
+	// before RS Wheel (they saw the snap, then the hand-back as a second step a tic later) and BEFORE those loaded after it
 	// (they never saw the pawn turn at all, while the frames drawn in between still turned the hands: a swing out of
 	// nothing). It now runs from wr_TurnBack, ordered after every other handler, so every reader of the series sees the
 	// same two yaw steps -- the snap, and the hand-back the tic after -- and each step is the snap rule's to take out

@@ -1,6 +1,6 @@
 // RSQ_Companion -- PICK, POINT, TRIGGER (the owner, 2026-12-29: "FIX GO WHERE I POINT").
 //
-// Three orders need a place or a monster: Go Where I Point, Sic 'em! and Frag Out!. Taken from RSQ Wheel they used to go at once to where the main hand
+// Three orders need a place or a monster: Go Where I Point, Sic 'em! and Frag Out!. Taken from RS Wheel they used to go at once to where the main hand
 // pointed, and a main hand that had just picked the card was pointing at the card. Now the wheel says which hand picked (RSQCO_Service "aim"), it closes,
 // a mark shows where that hand points, and that hand's trigger gives the order. That one press is taken: no shot. The other hand is free all the while.
 //   CALLED OFF by opening the wheel, by taking another order, after ten seconds, or when you or he goes down.

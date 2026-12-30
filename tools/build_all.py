@@ -51,7 +51,7 @@ MODS = {
                      'LANGUAGE.ldlite', 'GLDEFS.ldlite', 'CREDITS.ldlite', 'zscript', 'graphics', 'models', 'sprites', 'voxels', 'decorate', 'filter', 'sounds']),   # TRNSLATE / SNDINFO / KEYCONF: mk_champions; DECORATE, *.ldlite, decorate, filter, sounds: LegenDoom Lite (2026-11-23)
     'Whip':         ('RSQ_Whip.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt',
                      'SNDINFO.txt', 'MODELDEF.txt', 'GLDEFS.txt', 'RSQAVHND.txt', 'CREDITS.txt', 'README.md', 'zscript', 'sounds', 'models', 'sprites']),   # GLDEFS: the chain whip's handle glow map (2026-12-23)
-    'Wheel':        ('RSQ_Wheel.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'KEYCONF', 'MENUDEF.txt',
+    'Wheel':        ('RS_Wheel.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'KEYCONF', 'MENUDEF.txt',
                      'SNDINFO.txt', 'MODELDEF.txt', 'TEXTURES.txt', 'WRPALS.txt', 'WRFONTS.txt', 'WRSETS.txt', 'CREDITS.txt', 'README.md',
                      'zscript', 'sounds', 'models', 'sprites', 'graphics']),
     'Gadgets':      ('RSQ_Gadgets.pk3', 'list', ['zscript.txt', 'MAPINFO.txt', 'CVARINFO.txt', 'MENUDEF.txt', 'KEYCONF.txt', 'SNDINFO.txt', 'MODELDEF.txt', 'MODELDEF.forged', 'GLDEFS.txt', 'GLDEFS.forged', 'GLDEFS.looks', 'GLDEFS.holo', 'MODELDEF.holo', 'RSQAVHND.txt', 'TEXTURES.txt', 'TEXTURES.looks', 'CREDITS.txt', 'README.md', 'language.rstips', 'zscript', 'shaders', 'models', 'sprites', 'sounds', 'graphics']),   # the tools you hold, throw and put down

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RSQ Wheel: turn a downloaded palette into a WRPALS palette block, with a preview picture.
+"""RS Wheel: turn a downloaded palette into a WRPALS palette block, with a preview picture.
 
     python3 wr_import_palette.py <palette file> [--name Name] [--roles rolemap.txt]
                                  [--into <Wheel folder>] [--preview out.png] [--print]

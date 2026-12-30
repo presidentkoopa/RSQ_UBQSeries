@@ -1,4 +1,4 @@
-// RSQ Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
+// RS Wheel -- wr_Rig, continued (zscript.zs holds the class's head; work order item 11, 2026-12-23: the one
 // 11,534-line file split by job, moved and not rewritten).
 // THE RING, PLACED: following the wrist, its size, keeping out of walls, the layout.
 extend class wr_Rig
@@ -130,7 +130,7 @@ extend class wr_Rig
 		Vector3 hp = handPos(pmo, mRigHand);
 		mTouchReach = max(0.0, (mAnchor - hp).Length() - cv("wr_touch", 7.0) * sc * mWallK * 1.2);
 		if (dbg && (shrink || what != ""))
-			Console.Printf("RSQ Wheel walls: %d cards, ring %.1f across x %.1f up at size %.2f; room left %.1f right %.1f down %.1f up %.1f; %s(moved %.1f)",
+			Console.Printf("RS Wheel walls: %d cards, ring %.1f across x %.1f up at size %.2f; room left %.1f right %.1f down %.1f up %.1f; %s(moved %.1f)",
 				mTypes.Size(), halfW * 2.0 * mWallK, halfH * 2.0 * mWallK, mWallK, fl, fr, fd, fu,
 				what == "" ? "clear; " : what, (mAnchor - mBaseAnchor).Length());
 	}
@@ -291,7 +291,7 @@ extend class wr_Rig
 				double hb = bearingForIndex(hc, mTypes.Size()) + handRollOf(pmo, mRigHand) * cv("wr_roll", 0.0);
 				Vector3 vr = (cos(pmo.angle - 90), sin(pmo.angle - 90), 0);
 				mAnchor -= vr * (cos(hb) * r0) + (0, 0, sin(hb) * r0 + cv("wr_rise", 2.0) * sc0);
-				if (cvBool("wr_debug", false)) Console.Printf("RSQ Wheel: opened centered on card %d (bearing %.0f, radius %.1f)", hc, hb, r0);
+				if (cvBool("wr_debug", false)) Console.Printf("RS Wheel: opened centered on card %d (bearing %.0f, radius %.1f)", hc, hb, r0);
 			}
 		}
 

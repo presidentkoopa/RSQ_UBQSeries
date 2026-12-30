@@ -1,4 +1,4 @@
-// wr_q_gunlook.zs -- RSQ Wheel: the Colour by Gun look (owner's pick 2026-11-02, mock-ups A + B + C together).
+// wr_q_gunlook.zs -- RS Wheel: the Colour by Gun look (owner's pick 2026-11-02, mock-ups A + B + C together).
 //
 //   A  each card washed in its gun's colour -- the colour RSQ Gun Cards gives that gun, so the two mods agree --
 //      with a bright rim, slot stripe and boxed slot number in it; ammo counts in the ammo type's colour.

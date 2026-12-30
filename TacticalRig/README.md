@@ -284,7 +284,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 
 | Mod | What changes |
 |---|---|
-| RSQ Wheel | Its holster web assigns a gun to a holster and clears it. Assigned from the web, a gun in a hand stays in that hand and goes there the next time you holster it; a gun in neither hand goes into the holster at once. The rig tells the Wheel which holster each gun has, whose each holster is, and draws its mirror small on the web's panel |
+| RS Wheel | Its holster web assigns a gun to a holster and clears it. Assigned from the web, a gun in a hand stays in that hand and goes there the next time you holster it; a gun in neither hand goes into the holster at once. The rig tells the Wheel which holster each gun has, whose each holster is, and draws its mirror small on the web's panel |
 | RSQ ShieldSaw | The saw takes no holster (its own key draws it and puts it away); a mount saved by an older build is dropped on load. A gun drawn into the off hand from a holster sends the saw away. The rig tells it, by name, when the off hand is in a holster, so letting go of the off grip there never throws the saw. The rig answers the torso's heading by name |
 | RSQ Saber | The two saber spots exist. The second saber's spot works only while the Saber's own settings allow a second saber. Stored sabers show unless the Saber's own Show setting is off |
 | RSQ Whip | The whip holster exists. The whip never goes into a gun holster, and is drawn into the hand the Whip's own setting names. It shows coiled on the hip unless the Whip's own Show setting is off |
