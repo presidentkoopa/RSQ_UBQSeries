@@ -50,3 +50,13 @@ The owner: Claude wasted his time and money on this session. What it did wrong:
 
 Lesson for the next session: ask before building, say what a change costs before spending it, and do not add what was
 not asked for.
+
+## Tutorial, Avatar and Rip (owner, end of 2026-12-31)
+
+The owner: **the Tutorial, the Avatar and Rip are completely fucked.**
+
+Claude changed how the installed RSQ_Avatar.pk3 and RSQ_Companion.pk3 read the hands on 2026-12-31 (Pad A, key 448,
+counted as the main grip in `rig.zs`, `near.zs`, `door.zs` and Companion `hands.zs`; Companion's point, pull-in and
+fist-bump reaches shortened in `hands.zs` and `bump.zs`). Those changes may be part of what is broken and must be
+suspected first. The pk3s as they were before that day were kept by the session that made the changes (its
+`originals` folder); they were not put back, by the owner's choice.
