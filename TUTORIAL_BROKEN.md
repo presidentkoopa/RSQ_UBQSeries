@@ -32,3 +32,21 @@ Not finished: YOUR COMPANION's pointing and fist-bump steps were being removed a
 That build failed its check (`classes.zs` SkipTick) and was **not installed**; the change sits uncommitted in the lane.
 
 The owner's verdict above stands: the Tutorial does not teach.
+
+## Time and money wasted on 2026-12-31 (Claude)
+
+The owner: Claude wasted his time and money on this session. What it did wrong:
+
+- Put a message on the HUD he never asked for, instead of rewriting the wall boards he was reading. Then took it out.
+- Left the boards alone the first time and said so only at the end.
+- Redrew about 2,000 board pictures through the old picture system instead of saying first that the boards could be
+  drawn by code (Visual Rewards already puts live words in the world; `show.zs` builds letters at runtime), and
+  without saying what that would cost.
+- Told him the board pictures were not in the repo without checking git (they are: `Controls/textures/class`).
+- Tested only on a desktop with no headset, which cannot show whether a grip registers, and did not say so.
+- Shipped builds that failed on script errors it introduced (`Plain`, `PL_SAY`, register limit, `NEXT`, `SkipTick`);
+  the checks caught them before install, but each cost him time.
+- Asked him which game he plays after searching the disk for it, instead of asking first.
+
+Lesson for the next session: ask before building, say what a change costs before spending it, and do not add what was
+not asked for.
