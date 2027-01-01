@@ -352,3 +352,11 @@ Sprite "PGBLA0", 1, 1 { }
 Sprite "PGBLB0", 1, 1 { }
 Sprite "PGXAA0", 1, 1 { }
 Sprite "PGXBA0", 1, 1 { }
+Sprite "PGGMA0", 1, 1 { }
+Sprite "PGGME0", 1, 1 { }
+Sprite "PGGMB0", 1, 1 { }
+Sprite "PGGMF0", 1, 1 { }
+Sprite "PGGMC0", 1, 1 { }
+Sprite "PGGMG0", 1, 1 { }
+Sprite "PGGMD0", 1, 1 { }
+Sprite "PGGMH0", 1, 1 { }

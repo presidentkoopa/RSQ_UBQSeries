@@ -578,3 +578,85 @@ Model RSQPG_Gun
 	ROTATING
 	FrameIndex PGGF A 0 0
 }
+// THE MARINE'S HAND, hand (forge2/herothings.py): what is seen with no avatar loaded
+Model RSQPG_Gun
+{
+	Path "models/rsqpg"
+	Model 0 "gun.md3"
+	SurfaceSkin 0 0 "gun.png"
+	SurfaceSkin 0 1 "gun.png"
+	SurfaceSkin 0 2 "gun_out.png"
+	SurfaceSkin 0 3 "gun_out.png"
+	Model 1 "hand_hero.md3"
+	Path "models/rsqpg"
+	Skin 1 "rsq_marine.png"
+	Path "models/rsqpg"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex PGGM A 0 0
+	FrameIndex PGGM A 1 0
+	FrameIndex PGGM E 0 1
+	FrameIndex PGGM E 1 1
+}
+Model RSQPG_Gun
+{
+	Path "models/rsqpg"
+	Model 0 "gun.md3"
+	SurfaceSkin 0 0 "gun.png"
+	SurfaceSkin 0 1 "gun.png"
+	SurfaceSkin 0 2 "gun.png"
+	SurfaceSkin 0 3 "gun_out.png"
+	Model 1 "hand_hero.md3"
+	Path "models/rsqpg"
+	Skin 1 "rsq_marine.png"
+	Path "models/rsqpg"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex PGGM B 0 0
+	FrameIndex PGGM B 1 0
+	FrameIndex PGGM F 0 1
+	FrameIndex PGGM F 1 1
+}
+Model RSQPG_Gun
+{
+	Path "models/rsqpg"
+	Model 0 "gun.md3"
+	SurfaceSkin 0 0 "gun.png"
+	SurfaceSkin 0 1 "gun.png"
+	SurfaceSkin 0 2 "gun_out.png"
+	SurfaceSkin 0 3 "gun.png"
+	Model 1 "hand_hero.md3"
+	Path "models/rsqpg"
+	Skin 1 "rsq_marine.png"
+	Path "models/rsqpg"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex PGGM C 0 0
+	FrameIndex PGGM C 1 0
+	FrameIndex PGGM G 0 1
+	FrameIndex PGGM G 1 1
+}
+Model RSQPG_Gun
+{
+	Path "models/rsqpg"
+	Model 0 "gun.md3"
+	SurfaceSkin 0 0 "gun.png"
+	SurfaceSkin 0 1 "gun.png"
+	SurfaceSkin 0 2 "gun.png"
+	SurfaceSkin 0 3 "gun.png"
+	Model 1 "hand_hero.md3"
+	Path "models/rsqpg"
+	Skin 1 "rsq_marine.png"
+	Path "models/rsqpg"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex PGGM D 0 0
+	FrameIndex PGGM D 1 0
+	FrameIndex PGGM H 0 1
+	FrameIndex PGGM H 1 1
+}
+// END

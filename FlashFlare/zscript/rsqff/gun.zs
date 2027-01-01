@@ -49,13 +49,13 @@ class RSQFF_Gun : Weapon
 		QFFG A 1 A_Lower(24);
 		Loop;
 	Ready:
-		QFFG A 1 { A_WeaponReady(WRF_NOFIRE); let q = player ? player.FindPSprite(OverlayID()) : null; if (q) q.Sprite = GetSpriteIndex(RSQFF_Torch.Hands(player, 'QFFG', 'QFGS', 'QFGD')); }
+		QFFG A 1 { A_WeaponReady(WRF_NOFIRE); let q = player ? player.FindPSprite(OverlayID()) : null; if (q) q.Sprite = GetSpriteIndex(RSQFF_Torch.Hands(player, 'QFFG', 'QFGS', 'QFGD', 'QFGM')); }
 		Loop;
 	Fire:
 		QFFG A 1;
 		Goto Ready;
 	Frames:
-		QFFG B 0; QFGS A 0; QFGD A 0;
+		QFFG B 0; QFGS A 0; QFGD A 0; QFGM A 0;
 		Stop;
 	}
 }

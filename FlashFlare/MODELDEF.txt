@@ -15,8 +15,8 @@ Model RSQFF_Held
 	SurfaceSkin 0 0 "flare.png"
 	SurfaceSkin 0 1 "flaretip.png"
 	SurfaceSkin 0 2 "clear.png"
-	Model 7 "rsqff_fbxhand.md3"
-	Skin 7 "fbx_hand.png"
+	Model 7 "rsqff_fbxhand_hero.md3"
+	Skin 7 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex QFFH A 0 0
@@ -30,8 +30,8 @@ Model RSQFF_Held
 	SurfaceSkin 0 0 "flare.png"
 	SurfaceSkin 0 1 "clear.png"
 	SurfaceSkin 0 2 "clear.png"
-	Model 7 "rsqff_fbxhand.md3"
-	Skin 7 "fbx_hand.png"
+	Model 7 "rsqff_fbxhand_hero.md3"
+	Skin 7 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex QFFH B 0 0
@@ -202,3 +202,20 @@ Model RSQFF_Stowed
 	USEACTORROLL
 	FrameIndex QFFG B 0 0
 }
+// THE MARINE'S HAND, hand_sl (forge2/herothings.py): what is seen with no avatar loaded
+Model RSQFF_Gun
+{
+	Path "models/rsqff/flaregun"
+	Model 0 "flaregun.md3"
+	SurfaceSkin 0 0 "flaregun.png"
+	SurfaceSkin 0 1 "flaregun.png"
+	SurfaceSkin 0 2 "flaregun.png"
+	Model 1 "hand_sl_hero.md3"
+	Path "models/rsqff/flaregun"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	FrameIndex QFGM A 0 0
+	FrameIndex QFGM A 1 0
+}
+// END

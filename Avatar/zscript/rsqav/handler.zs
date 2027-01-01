@@ -1071,7 +1071,7 @@ class RSQAV_Handler : EventHandler
 				[cy, cp, cr] = RSQAV_Ctl.Turn(pmo, isMain ? 0 : 1, (across.x, across.y, across.z * ps));
 				if (gun < 0 && wantHands && RSQAV_Own.OnlyAHand(handW))
 				{
-					pose = 3;                                // a fist, as that mod draws it, and that mod's own hand not drawn beside it: a clear picture of ours. (Not TNT1: that
+					pose = handW.GetClassName() == /*keep*/'UBQS_ForceHand' ? 1 : 3;      // a fist, as that mod draws it (the Force's is at ease), and that mod's own hand not drawn beside it: a clear picture of ours. (Not TNT1: that
 																// mod's MODELDEF has its green boxing glove on TNT1.)
 					let gs = p.FindPSprite(isMain ? PSP_WEAPON : PSP_OFFHANDWEAPON);
 					if (gs != null && gs.Caller == handW) { gs.Sprite = Actor.GetSpriteIndex('RQAV'); gs.Frame = 0; }

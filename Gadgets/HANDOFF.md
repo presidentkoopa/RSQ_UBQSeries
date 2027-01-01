@@ -1,5 +1,7 @@
 # HANDOFF: RSQ Gadgets, 2026-12-24. ONE PAGE
 
+**THE OWNER, 2027-01-01 16:50: "this isn't for us but all the gadgets need redesign they're not good." For the next lane that takes the gadgets: ALL of them, their shapes, begin with him and not with these meshes.** The same day the small black glove was taken off them (Avatar/tools/no_small_glove.py).
+
 **State: RE-FORGED, COMPILES, EVERY GADGET RUN ONCE ON THE 17.3 RIG** with Grenade, Avatar, FnF, Whip and Saber. NOT WORN. NOT HEARD (no sound on the rig).
 Mended after that run and not run again: the burner's fire thinned (it was a white wall), more monsters come to the car (none did in the scene).
 2026-12-24, 18:32, NOT RUN: **the Beacon and its marine are OUT** (his word: "no beacon"; the partner is RSQ Companion). And the sentry and the held tool keep their sprite numbers (each was a

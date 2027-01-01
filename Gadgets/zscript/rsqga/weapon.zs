@@ -10,7 +10,7 @@
 //                  pulls a second pad off the pair, takes the other side of the car's remote and drives it
 // Nothing fires from the states: the handler (hand.zs) reads the triggers and the hands, as RSQ Grenade does.
 // THE PICTURES are written by tools/forge_in.py (MODELDEF.forged): every piece is forged (RS_Forge2 examples/gadgets), with the hand that holds it drawn round
-// it: QGHS the Slayer's, QGHD Doomguy's, QGAH none (no body worn). One letter a thing held:
+// it: QGHS the Slayer's, QGHD Doomguy's, QGHM the Marine's (no avatar), QGAH none (RS Engine's own body). One letter a thing held:
 //   A cannon  P heavy  Q light  H-K the four heads  B decoy  C shield  D wall charge (Z its ring is out)  R arms  S trip  T ball  O pads  U burner
 //   E the detonator, F with its lamp lit  G alarm, M its cage open  L stinger  Y the car, V its remote  W scanner  N an empty hand
 //   QGAI, on the floor: a letter a class (each class's Spawn)
@@ -171,7 +171,7 @@ class RSQGA_Tool : Weapon
 		if (psp)
 		{
 			Name pic = RSQGA_Tool.Hands(player);
-			if (invoker.along || invoker.Worked()) pic = pic == 'QGHS' ? 'QGJS' : pic == 'QGHD' ? 'QGJD' : 'QGJH';
+			if (invoker.along || invoker.Worked()) pic = pic == 'QGHS' ? 'QGJS' : pic == 'QGHD' ? 'QGJD' : pic == 'QGHM' ? 'QGJM' : 'QGJH';
 			psp.Sprite = invoker.HeldSprite(pic); psp.Frame = invoker.HeldFrame();
 		}
 		invoker.layUsed = 0;
@@ -196,7 +196,7 @@ class RSQGA_Tool : Weapon
 		bool worn = false;
 		if (EngineBody(p)) return 'QGAH';
 		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p.mo) == 1;
-		if (!worn) return 'QGAH';
+		if (!worn) return 'QGHM';      // no avatar: the Marine's hand and forearm (2027-01-01)
 		let c = RSQGA_CvKeep.Get('rsqav_body', p);
 		return c && c.GetInt() == 1 ? 'QGHD' : 'QGHS';
 	}
@@ -219,10 +219,10 @@ class RSQGA_Tool : Weapon
 		QGAI A -1;
 		Stop;
 	Frames:		// never entered: names the hand's frames for MODELDEF
-		QGAH ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHS ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0;
+		QGAH ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHS ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0; QGHM ABCDEFGHIJKLMNOPQRSTUVWXYZ 0;
 		QGG0 ABCDEFGHIJ 0; QGG1 ABCDEFGHIJ 0; QGY0 ABCDEFGHIJ 0; QGY1 ABCDEFGHIJ 0; QGO0 ABCDEFGHIJ 0; QGO1 ABCDEFGHIJ 0; QGR0 ABCDEFGHIJ 0; QGR1 ABCDEFGHIJ 0;
 		QGDT ABCDEFGHIJKLMNOPQRST 0;
-		QGJH RSUV 0; QGJS RSUV 0; QGJD RSUV 0;
+		QGJH RSUV 0; QGJS RSUV 0; QGJD RSUV 0; QGJM RSUV 0;
 		QGG2 ABCDEFGHIJ 0; QGG3 ABCDEFGHIJ 0; QGY2 ABCDEFGHIJ 0; QGY3 ABCDEFGHIJ 0; QGO2 ABCDEFGHIJ 0; QGO3 ABCDEFGHIJ 0; QGR4 ABCDEFGHIJ 0; QGR5 ABCDEFGHIJ 0;
 		Stop;
 	Laid:		// a layer of what is drawn on it (Lay)

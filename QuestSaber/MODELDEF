@@ -7480,8 +7480,8 @@ Model UBQS_ForceHand
 Model UBQS_ForceHand
 {
 	Path "models/ubqs"
-	Model 7 "ubqs_fbxhand.md3"
-	Skin 7 "fbx_hand.png"
+	Model 7 "ubqs_fbxhand_hero.md3"
+	Skin 7 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex UBFG A 7 0
@@ -7494,8 +7494,8 @@ Model UBQS_ForceHand
 Model UBQS_Saber
 {
 	Path "models/ubqs"
-	Model 7 "ubqs_hilthand.md3"
-	Skin 7 "fbx_hand.png"
+	Model 7 "ubqs_hilthand_hero.md3"
+	Skin 7 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex UBHH A 7 0
@@ -7508,8 +7508,8 @@ Model UBQS_Saber
 Model UBQS_SaberOff
 {
 	Path "models/ubqs"
-	Model 7 "ubqs_hilthand.md3"
-	Skin 7 "fbx_hand.png"
+	Model 7 "ubqs_hilthand_hero.md3"
+	Skin 7 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex UBHH A 7 0

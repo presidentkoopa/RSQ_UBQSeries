@@ -64,7 +64,7 @@ class RSQPG_Gun : Weapon
 		if (fresh || level.maptime % 35 == 0) bodyIs = Body(p);
 		RSQPG_Portal a = hd.gate[n * 2], b = hd.gate[n * 2 + 1], last = hd.last[n]; bool ao = a && a.Live(), bo = b && b.Live();
 		let ps = p.player.FindPSprite(h ? PSP_OFFHANDWEAPON : PSP_WEAPON);
-		if (ps && ps.Caller == self) { ps.Sprite = GetSpriteIndex(bodyIs == 0 ? 'PGGN' : bodyIs == 1 ? 'PGGS' : 'PGGD'); ps.Frame = (ao ? 1 : 0) + (bo ? 2 : 0) + (pulled > 0 ? 4 : 0); }
+		if (ps && ps.Caller == self) { ps.Sprite = GetSpriteIndex(bodyIs == 0 ? 'PGGN' : bodyIs == 1 ? 'PGGS' : bodyIs == 2 ? 'PGGD' : 'PGGM'); ps.Frame = (ao ? 1 : 0) + (bo ? 2 : 0) + (pulled > 0 ? 4 : 0); }
 		ps = p.player.FindPSprite(l); if (ps && ps.Caller == self) ps.Frame = int(turn / 360.0 * RSQPG_Forged.SPIN + 0.5) % RSQPG_Forged.SPIN;
 		bool sees = last && last.Live() && rsqpg_peek; if (sees) TexMan.SetCameraToTexture(last, "RSQPGCC", 100);
 		ps = p.player.FindPSprite(l + 1); if (ps && ps.Caller == self) ps.Sprite = GetSpriteIndex(sees ? 'PGDC' : 'PGDN');
@@ -107,7 +107,7 @@ class RSQPG_Gun : Weapon
 		if (EngineBody(p.player)) return 0;
 		let it = ServiceIterator.Find("RSQ_BodyWorn"); Service s; bool worn = false;
 		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p) == 1;
-		if (!worn) return 0;
+		if (!worn) return 3;      // no avatar: the Marine's hand and forearm (2027-01-01, the owner: "everything gets our forearm and hand now, if not using avatar")
 		let c = CVar.GetCVar("rsqav_body", p.player); return c && c.GetInt() == 1 ? 2 : 1;
 	}
 }

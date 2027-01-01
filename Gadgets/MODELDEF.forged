@@ -7492,3 +7492,665 @@ Model RSQGA_Car
 	DONTCULLBACKFACES
 	FrameIndex QGR5 J 0 0
 }
+// THE MARINE'S HAND, fg_hand_sl (forge2/herothings.py): what is seen with no avatar loaded
+Model RSQGA_SentryGun
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_sentry_cannon.md3"
+	SurfaceSkin 0 0 "fg_sentry_cannon.png"
+	SurfaceSkin 0 1 "fg_sentry_cannon.png"
+	SurfaceSkin 0 2 "fg_sentry_cannon.png"
+	SurfaceSkin 0 3 "fg_sentry_cannon.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM A 0 0
+	FrameIndex QGHM A 1 0
+}
+Model RSQGA_SentryHeavy
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_sentry_gatling.md3"
+	SurfaceSkin 0 0 "fg_sentry_gatling.png"
+	SurfaceSkin 0 1 "fg_sentry_gatling.png"
+	SurfaceSkin 0 2 "fg_sentry_gatling.png"
+	SurfaceSkin 0 3 "fg_sentry_gatling.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM P 0 0
+	FrameIndex QGHM P 1 15
+}
+Model RSQGA_SentryLight
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_sentry_light.md3"
+	SurfaceSkin 0 0 "fg_sentry_light.png"
+	SurfaceSkin 0 1 "fg_sentry_light.png"
+	SurfaceSkin 0 2 "fg_sentry_light.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM Q 0 0
+	FrameIndex QGHM Q 1 16
+}
+Model RSQGA_Decoy
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_decoy.md3"
+	SurfaceSkin 0 0 "fg_decoy.png"
+	SurfaceSkin 0 1 "fg_decoy.png"
+	SurfaceSkin 0 2 "fg_decoy.png"
+	SurfaceSkin 0 3 "fg_decoy.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM B 0 0
+	FrameIndex QGHM B 1 1
+}
+Model RSQGA_Decoy
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "li_off.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "li_off.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM E 0 0
+	FrameIndex QGHM E 1 4
+}
+Model RSQGA_Decoy
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "fg_stick.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "fg_stick.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM F 0 0
+	FrameIndex QGHM F 1 5
+}
+Model RSQGA_Shield
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_shield.md3"
+	SurfaceSkin 0 0 "fg_shield.png"
+	SurfaceSkin 0 1 "fg_shield.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM C 0 0
+	FrameIndex QGHM C 1 2
+}
+Model RSQGA_Mine
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_charge.md3"
+	SurfaceSkin 0 0 "fg_mine_charge.png"
+	SurfaceSkin 0 1 "fg_mine_charge.png"
+	SurfaceSkin 0 2 "fg_mine_charge.png"
+	SurfaceSkin 0 3 "fg_mine_charge.png"
+	SurfaceSkin 0 4 "fg_mine_charge.png"
+	SurfaceSkin 0 5 "fg_mine_charge.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM D 0 0
+	FrameIndex QGHM D 1 3
+}
+Model RSQGA_Mine
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_charge_bare.md3"
+	SurfaceSkin 0 0 "fg_mine_charge.png"
+	SurfaceSkin 0 1 "fg_mine_charge.png"
+	SurfaceSkin 0 2 "fg_mine_charge.png"
+	SurfaceSkin 0 3 "fg_mine_charge.png"
+	SurfaceSkin 0 4 "fg_mine_charge.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM Z 0 0
+	FrameIndex QGHM Z 1 25
+}
+Model RSQGA_Mine
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "li_off.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "li_off.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM E 0 0
+	FrameIndex QGHM E 1 4
+}
+Model RSQGA_Mine
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "fg_stick.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "fg_stick.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM F 0 0
+	FrameIndex QGHM F 1 5
+}
+Model RSQGA_MineArms
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "fg_mine_arms.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM R 0 0
+	FrameIndex QGHM R 1 17
+}
+Model RSQGA_MineArms
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "li_off.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "li_off.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM E 0 0
+	FrameIndex QGHM E 1 4
+}
+Model RSQGA_MineArms
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "fg_stick.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "fg_stick.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM F 0 0
+	FrameIndex QGHM F 1 5
+}
+Model RSQGA_MineTrip
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_trip.md3"
+	SurfaceSkin 0 0 "fg_mine_trip.png"
+	SurfaceSkin 0 1 "fg_mine_trip.png"
+	SurfaceSkin 0 2 "fg_mine_trip.png"
+	SurfaceSkin 0 3 "fg_mine_trip.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM S 0 0
+	FrameIndex QGHM S 1 18
+}
+Model RSQGA_MineTrip
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "li_off.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "li_off.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM E 0 0
+	FrameIndex QGHM E 1 4
+}
+Model RSQGA_MineTrip
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "fg_stick.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "fg_stick.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM F 0 0
+	FrameIndex QGHM F 1 5
+}
+Model RSQGA_MineBall
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_ball.md3"
+	SurfaceSkin 0 0 "fg_mine_ball.png"
+	SurfaceSkin 0 1 "fg_mine_ball.png"
+	SurfaceSkin 0 2 "fg_mine_ball.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM T 0 0
+	FrameIndex QGHM T 1 19
+}
+Model RSQGA_MineBall
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "li_off.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "li_off.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM E 0 0
+	FrameIndex QGHM E 1 4
+}
+Model RSQGA_MineBall
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "fg_stick.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "fg_stick.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM F 0 0
+	FrameIndex QGHM F 1 5
+}
+Model RSQGA_Teleporter
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_pad.md3"
+	SurfaceSkin 0 0 "fg_pad.png"
+	SurfaceSkin 0 1 "fg_pad.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM O 0 0
+	FrameIndex QGHM O 1 14
+}
+Model RSQGA_Teleporter
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "li_off.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "li_off.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM E 0 0
+	FrameIndex QGHM E 1 4
+}
+Model RSQGA_Teleporter
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stick.md3"
+	SurfaceSkin 0 0 "fg_stick.png"
+	SurfaceSkin 0 1 "fg_stick.png"
+	SurfaceSkin 0 2 "fg_stick.png"
+	SurfaceSkin 0 3 "fg_stick.png"
+	SurfaceSkin 0 4 "fg_stick.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM F 0 0
+	FrameIndex QGHM F 1 5
+}
+Model RSQGA_Emergency
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_alarm.md3"
+	SurfaceSkin 0 0 "fg_alarm.png"
+	SurfaceSkin 0 1 "fg_alarm.png"
+	SurfaceSkin 0 2 "fg_alarm.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM G 0 0
+	FrameIndex QGHM G 1 6
+}
+Model RSQGA_Emergency
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_alarm_open.md3"
+	SurfaceSkin 0 0 "fg_alarm.png"
+	SurfaceSkin 0 1 "fg_alarm.png"
+	SurfaceSkin 0 2 "fg_alarm.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM M 0 0
+	FrameIndex QGHM M 1 12
+}
+Model RSQGA_HeadGun
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_head_gun.md3"
+	SurfaceSkin 0 0 "sentry.png"
+	SurfaceSkin 0 1 "li_green.png"
+	SurfaceSkin 0 2 "sentry.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM H 0 0
+	FrameIndex QGHM H 1 7
+}
+Model RSQGA_HeadMissile
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_head_missile.md3"
+	SurfaceSkin 0 0 "sentry_missile.png"
+	SurfaceSkin 0 1 "li_green.png"
+	SurfaceSkin 0 2 "sentry_missile.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM I 0 0
+	FrameIndex QGHM I 1 8
+}
+Model RSQGA_HeadFlame
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_head_flame.md3"
+	SurfaceSkin 0 0 "sentry_flame.png"
+	SurfaceSkin 0 1 "li_green.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM J 0 0
+	FrameIndex QGHM J 1 9
+}
+Model RSQGA_HeadShock
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_head_shock.md3"
+	SurfaceSkin 0 0 "sentry_shock.png"
+	SurfaceSkin 0 1 "li_green.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM K 0 0
+	FrameIndex QGHM K 1 10
+}
+Model RSQGA_Swarmers
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_stinger.md3"
+	SurfaceSkin 0 0 "fg_stinger.png"
+	SurfaceSkin 0 1 "fg_stinger.png"
+	SurfaceSkin 0 2 "fg_stinger.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM L 0 0
+	FrameIndex QGHM L 1 11
+}
+Model RSQGA_Swarmers
+{
+	Path "models/rsqga"
+	Model 0 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 0 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM N 0 13
+}
+Model RSQGA_Burner
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_burner.md3"
+	SurfaceSkin 0 0 "fg_burner.png"
+	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM U 0 0
+	FrameIndex QGHM U 1 20
+}
+Model RSQGA_Car
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_car.md3"
+	SurfaceSkin 0 0 "fg_car.png"
+	SurfaceSkin 0 1 "fg_car.png"
+	SurfaceSkin 0 2 "fg_car.png"
+	SurfaceSkin 0 3 "fg_car.png"
+	SurfaceSkin 0 4 "fg_car.png"
+	SurfaceSkin 0 5 "fg_car.png"
+	SurfaceSkin 0 6 "fg_car.png"
+	SurfaceSkin 0 7 "fg_car.png"
+	SurfaceSkin 0 8 "fg_car.png"
+	SurfaceSkin 0 9 "fg_car.png"
+	SurfaceSkin 0 10 "fg_car.png"
+	SurfaceSkin 0 11 "fg_car.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM Y 0 0
+	FrameIndex QGHM Y 1 24
+}
+Model RSQGA_Car
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_handset.md3"
+	SurfaceSkin 0 0 "fg_handset.png"
+	SurfaceSkin 0 1 "fg_handset.png"
+	SurfaceSkin 0 2 "fg_handset.png"
+	SurfaceSkin 0 3 "fg_handset.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM V 0 0
+	FrameIndex QGHM V 1 21
+}
+Model RSQGA_Scanner
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_scanner.md3"
+	SurfaceSkin 0 0 "fg_scanner.png"
+	SurfaceSkin 0 1 "fg_scanner.png"
+	SurfaceSkin 0 2 "fg_scanner.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGHM W 0 0
+	FrameIndex QGHM W 1 22
+}
+Model RSQGA_MineArms
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_arms.md3"
+	SurfaceSkin 0 0 "fg_mine_arms.png"
+	SurfaceSkin 0 1 "fg_mine_arms.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJM R 0 1
+	FrameIndex QGJM R 1 17
+}
+Model RSQGA_MineTrip
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_mine_trip.md3"
+	SurfaceSkin 0 0 "fg_mine_trip.png"
+	SurfaceSkin 0 1 "fg_mine_trip.png"
+	SurfaceSkin 0 2 "fg_mine_trip.png"
+	SurfaceSkin 0 3 "fg_mine_trip.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJM S 0 1
+	FrameIndex QGJM S 1 18
+}
+Model RSQGA_Burner
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_burner.md3"
+	SurfaceSkin 0 0 "fg_burner.png"
+	SurfaceSkin 0 1 "fg_burner.png"
+	SurfaceSkin 0 2 "fg_burner.png"
+	Model 1 "fg_hand_sl_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJM U 0 1
+	FrameIndex QGJM U 1 20
+}
+// END
+// THE MARINE'S HAND, fg_hand_sl_two (forge2/herothings.py): what is seen with no avatar loaded
+Model RSQGA_Car
+{
+	Path "models/rsqga"
+	Model 0 "held_fg_handset_two.md3"
+	SurfaceSkin 0 0 "fg_handset.png"
+	SurfaceSkin 0 1 "fg_handset.png"
+	SurfaceSkin 0 2 "fg_handset.png"
+	SurfaceSkin 0 3 "fg_handset.png"
+	Model 1 "fg_hand_sl_two_hero.md3"
+	Path "models/rsqga"
+	Skin 1 "rsq_marine.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 -30.0 -5.0
+	NoInterpolation
+	FrameIndex QGJM V 0 0
+	FrameIndex QGJM V 1 0
+}
+// END

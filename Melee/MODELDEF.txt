@@ -34,8 +34,8 @@ Model RSQ_Glove
 Model RSQ_Glove
 {
 	Path "models/rsqml/fbx"
-	Model 0 "fbx_hand.md3"
-	Skin 0 "fbx_hand.png"
+	Model 0 "fbx_hand_hero.md3"
+	Skin 0 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex RMHF A 0 1
@@ -65,8 +65,8 @@ Model RSQ_GloveOff
 Model RSQ_GloveOff
 {
 	Path "models/rsqml/fbx"
-	Model 0 "fbx_hand.md3"
-	Skin 0 "fbx_hand.png"
+	Model 0 "fbx_hand_hero.md3"
+	Skin 0 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex RMHF A 0 1

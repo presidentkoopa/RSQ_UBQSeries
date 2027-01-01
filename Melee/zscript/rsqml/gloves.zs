@@ -97,8 +97,7 @@ class RSQ_Glove : Weapon
 //   RMHG A  SuperPunchOut's boxing glove (Boxing Gloves on, or Slappers Only): always a fist
 // (2026-11-27, owner: "i do not have a hand pose for slapping": the open hand looks, RMHE B and RMHF B, are no longer
 // drawn by any state; MODELDEF still names the frames.)
-// Melee Hands (rsqml_hands_model): Auto = the FBX hand when RSQ's BD22 VR weapons mod is loaded (found by the name of
-// its RSQ_HandTone class), else Ermac's; or either one. One right-hand mesh draws both hands: QuestZDoom mirrors the
+// Melee Hands (rsqml_hands_model): 0 and 2 the Marine's hand and forearm (the FBX hand's place, forge2/herothings.py), 1 Ermac's. One right-hand mesh draws both hands: QuestZDoom mirrors the
 // off controller's model itself, as BD22 VR's own free hand relies on (MODELDEF.rsq RSQ_Hands).
 // The FBX hand's skin tone: BD22 VR's Hand Skin Tone (its user cvar rsq_hand_tone, 0-17), worn the way BD22 VR wears
 // it (zscript/rsq/handtone.zs: A_ChangeModel's skin override on the hand's model slot, which RenderHUDModel reads off
@@ -133,7 +132,7 @@ class RSQML_HandLook play
 		int m = c ? c.GetInt() : 0;
 		if (m == 1) return false;
 		if (m == 2) return true;
-		return BD22VR();
+		return true;      // Auto is the Marine's hand and forearm (2027-01-01, the owner: "everything gets our forearm and hand now, if not using avatar")
 	}
 
 	// the frame for this hand now
@@ -150,7 +149,7 @@ class RSQML_HandLook play
 		if (!pmo || !pmo.player || !w) return null;
 		int h = w.bOffhandWeapon ? 1 : 0;
 		int lk = Look(pmo, h);
-		Tone(pmo, RSQ_Glove(w), lk == LK_FBX_FIST);
+		Tone(pmo, RSQ_Glove(w), false);      // (his glove wears no skin tone of BD22's: another mesh, another picture)
 		if (lk == cur) return null;
 		if (lk == LK_FBX_FIST) return w.FindState("ReadyFbxFist");
 		if (lk == LK_GLOVE) return w.FindState("ReadyGlove");

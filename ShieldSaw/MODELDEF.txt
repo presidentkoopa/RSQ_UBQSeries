@@ -18,8 +18,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSQH A 0 0	FrameIndex SSQH A 1 0	FrameIndex SSQH A 2 1
@@ -40,8 +40,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale 1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSQJ A 0 0	FrameIndex SSQJ A 1 0	FrameIndex SSQJ A 2 1
@@ -142,8 +142,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSH1 A 0 0	FrameIndex SSH1 A 1 0	FrameIndex SSH1 A 2 1
@@ -164,8 +164,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale 1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSJ1 A 0 0	FrameIndex SSJ1 A 1 0	FrameIndex SSJ1 A 2 1
@@ -186,8 +186,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s2.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSH2 A 0 0	FrameIndex SSH2 A 1 0	FrameIndex SSH2 A 2 1
@@ -208,8 +208,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s2.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale 1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSJ2 A 0 0	FrameIndex SSJ2 A 1 0	FrameIndex SSJ2 A 2 1
@@ -230,8 +230,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s3.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSH3 A 0 0	FrameIndex SSH3 A 1 0	FrameIndex SSH3 A 2 1
@@ -252,8 +252,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s3.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale 1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSJ3 A 0 0	FrameIndex SSJ3 A 1 0	FrameIndex SSJ3 A 2 1
@@ -274,8 +274,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s4.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSH4 A 0 0	FrameIndex SSH4 A 1 0	FrameIndex SSH4 A 2 1
@@ -296,8 +296,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s4.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale 1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSJ4 A 0 0	FrameIndex SSJ4 A 1 0	FrameIndex SSJ4 A 2 1
@@ -318,8 +318,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s5.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSH5 A 0 0	FrameIndex SSH5 A 1 0	FrameIndex SSH5 A 2 1
@@ -340,8 +340,8 @@ Model SSQ_ShieldSaw
 	Model 1 "shieldsaw_s5.md3"
 	Skin 1 "shieldsaw_HD.png"
 	Path "models/hand"
-	Model 2 "hand_ssq.md3"
-	Skin 2 "hand.png"
+	Model 2 "hand_hero.md3"
+	Skin 2 "rsq_marine.png"
 	Scale 1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex SSJ5 A 0 0	FrameIndex SSJ5 A 1 0	FrameIndex SSJ5 A 2 1

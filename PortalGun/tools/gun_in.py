@@ -80,6 +80,7 @@ def block(models, frames, lines=HELD):
 for spr, hand in (('PGGN', None), ('PGGS', ('hand', 'models/rsqav', 'rsqav.png')), ('PGGD', ('hand', 'models/rsqav', 'rsqav_dgh.png'))):
     for c in range(4):                                          # which of the portals are open: none, the lab's, Hell's, both; and four on, the same with the trigger pulled
         block([('gun', None, ['gun.png', 'gun.png', 'gun.png' if c & 1 else 'gun_out.png', 'gun.png' if c & 2 else 'gun_out.png'])] + ([hand] if hand else []), [(spr, 'ABCDEFGH'[c + 4 * q], (q, q) if hand else (q,)) for q in (0, 1)])
+SPR += ['PGGM' + c for c in 'ABCDEFGH']                      # the Marine's hand: its blocks are written by RS_Forge2 forge2/herothings.py, run after this
 block([('ring', None, ['gun.png'])], [('PGRG', chr(65 + i), (i,)) for i in range(SPIN)])
 for spr, sk in (('PGDN', 'night.png'), ('PGDC', 'RSQPGCC')): block([('door', None, [sk])], [(spr, 'A', (0,))], HELD + '\tDONTCULLBACKFACES\n')
 block([('keys', None, ['gun.png'])], [('PGK' + chr(65 + i // 26), chr(65 + i % 26), (i,)) for i in range(SW * SW)])
@@ -99,7 +100,7 @@ class RSQPG_Forged
 }
 extend class RSQPG_Gun
 {
-	States { Names: PGGN ABCDEFGH 0; PGGS ABCDEFGH 0; PGGD ABCDEFGH 0; PGRG ABCDEFGHIJKLMNOPQRSTUVWX 0; PGDN A 0; PGDC A 0; %s Stop; }
+	States { Names: PGGN ABCDEFGH 0; PGGS ABCDEFGH 0; PGGD ABCDEFGH 0; PGGM ABCDEFGH 0; PGRG ABCDEFGHIJKLMNOPQRSTUVWX 0; PGDN A 0; PGDC A 0; %s Stop; }
 }
 ''' % (SPIN, SW, STEP, q(put(tie)), q(put([CX, 0, 0])), 5.2 * K, names))
 print('the bore at', put([CX, 0, 0]).round(1), 'the tie at', put(tie).round(1))

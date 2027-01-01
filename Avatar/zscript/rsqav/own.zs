@@ -87,7 +87,7 @@ class RSQAV_Own play
 	{
 		if (w == null) return false;
 		String n = w.GetClassName();
-		return n.Left(9) ~== "RSQ_Glove";
+		return n.Left(9) ~== "RSQ_Glove" || n ~== "UBQS_ForceHand";      // (and the sabers' Force hand, 2027-01-01: with the avatar every mod's own hand stands down)
 	}
 
 	// ---- what the holsters ask of the weapon set

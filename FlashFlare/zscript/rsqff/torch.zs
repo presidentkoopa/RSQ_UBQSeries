@@ -84,14 +84,15 @@ class RSQFF_Torch : Weapon
 
 	// WHOSE HAND IS DRAWN ON IT (2026-12-24): RSQ Avatar's, when its body is worn (it answers by a name every pack's copy keeps): sl the Slayer's gauntlet, dg
 	// Doomguy's glove, each closed on this piece (Gadgets/tools/forge/others.py). No body worn: the hand it always had
-	static Name Hands(PlayerInfo p, Name none, Name sl, Name dg)
+	// (`own`: the picture with the Marine's hand and forearm on a thing that never had a hand of its own, 2027-01-01, the owner: "yes everything gets our forearm and hand now, if not using avatar")
+	static Name Hands(PlayerInfo p, Name none, Name sl, Name dg, Name own = 'None')
 	{
 		let it = RSQFF_Lookup.Find("RSQ_BodyWorn");
 		Service s;
 		bool worn = false;
 		if (EngineBody(p)) return none;
 		while (!worn && (s = it.Next())) worn = s.GetInt("worn", "", 0, 0, p.mo) == 1;
-		if (!worn) return none;
+		if (!worn) return own != 'None' ? own : none;
 		let c = RSQFF_CvKeep.Get("rsqav_body", p);
 		return c && c.GetInt() == 1 ? dg : sl;
 	}
