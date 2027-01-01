@@ -1015,7 +1015,7 @@ class RSQCT_Classes : EventHandler
 		}
 		// the gun you walked in with is back in your hand when this room's kit has it too (the reset took it; a kit's last
 		// gun would come up instead). THE WHEEL starts on fists and HOLSTERS raises its pistol: not there
-		if (fresh && heldWas != "" && k != R_WHEEL && k != R_FIT)
+		if (fresh && heldWas != "" && k != R_WHEEL && k != R_FIT && !RpHands(k))
 		{
 			class<Weapon> hc = heldWas;
 			let back = hc ? Weapon(mo.FindInventory(hc)) : null;
@@ -2010,7 +2010,7 @@ class RSQCT_Classes : EventHandler
 	// that"): RSQ Companion's marine walks onto his stage and shows some of his filmed moves, then you give him his orders by hand. He is asked and read through RSQCO_Service (its stage.zs).
 	int ripAt, ripShow, ripMoves, ripGone;      // the tic this part began; the move he is at (-1 on his way to the stage, 99 the show is over); 1 he has walked where you sent him
 	bool ripStaid, ripSent, ripFell;
-	int ripBumps;
+	int ripBumps, ripAsked;                     // ripAsked: the tic he asked for the thing he wants now
 	void RipStart()
 	{
 		ripAt = level.maptime; ripShow = -1; ripMoves = 0; ripGone = 0; ripStaid = false; ripSent = false; ripFell = false;
@@ -2028,6 +2028,7 @@ class RSQCT_Classes : EventHandler
 	void RipAsk()
 	{
 		static const String NEXT[] = { "WATCH THIS", "TELL ME TO STAY", "POINT ME TO THE RING", "PULL ME IN", "FIST BUMP" };
+		ripAsked = level.maptime;
 		for (int b = 0; b < 5; b++) if (!(stepsDone[R_RIP] & (1 << b))) { Say(R_RIP, NEXT[b]); return; }
 		ripAt = level.maptime;                                      // all but the last: he goes down (RipTick)
 		Say(R_RIP, "");
@@ -2076,6 +2077,9 @@ class RSQCT_Classes : EventHandler
 			else if (stays) { if (!ripStaid) { ripStaid = true; RipDone(1, "HOLDING"); } }
 			else if (ripStaid) { ripStaid = false; RipDone(3, "WITH YOU"); }
 			if (sv.GetInt("bumps") > ripBumps) RipDone(4, "BROTHER");
+			// NOBODY IS KEPT: what he asks for and does not get in a minute is passed (this room is round and has no skip button)
+			if ((stepsDone[R_RIP] & 31) != 31 && level.maptime - ripAsked > RP_LATE)
+				for (int b = 0; b < 5; b++) if (!(stepsDone[R_RIP] & (1 << b))) { Log(String.Format("his step %d: not done in a minute, passed", b + 1)); Step(R_RIP, b); RipAsk(); break; }
 			if ((stepsDone[R_RIP] & 31) != 31 || level.maptime - ripAt < 70) return;
 			ripFell = sv.GetInt("fall") == 1;
 			if (ripFell) Say(R_RIP, "GIVE ME A HAND: PRESS A", 0xFF3030);

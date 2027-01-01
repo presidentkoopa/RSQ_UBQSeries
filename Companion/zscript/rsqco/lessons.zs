@@ -45,6 +45,8 @@ extend class RSQCO_Marine
 		if (w == "nades") return NadesOn() && NadeAmmo() != null ? 1 : 0;
 		if (w == "that") return thatFoe != null ? 1 : 0;
 		if (w == "holdfire") return holdFire ? 1 : 0;
+		if (w == "match") return loMatch ? 1 : 0;               // (Boom Brothers is on)
+		if (w == "aiming") { let am = RSQCO_Aim.Get(); return am != null && am.on ? 1 : 0; }      // (an order is picked and waits for you to point: aim.zs)
 		if (w == "duel") return duelOn ? 1 : 0;
 		if (w == "duel.live") return DuelLive() ? 1 : 0;
 		if (w == "saberduel") return svOn ? 1 : 0;
@@ -79,6 +81,7 @@ extend class RSQCO_Marine
 			return 1;
 		}
 		if (w == "calm") { foe = null; hadFoe = false; thatFoe = null; lastFoeTic = -SIT_AFTER * 2; hurtTic = -SIT_AFTER; bnDanger = 0; bnPeak = 0; health = HEALTH_FULL; staying = false; sent = false; holdFire = false; return 1; }
+		if (w == "match.off") { LoadoutRead(); if (loMatch) TakeGun(); return 1; }      // (Boom Brothers off, so that the room can ask for it)
 		if (w == "five") { fvNext = 0; fvQuiet = 100; fvPeak = max(fvPeak, 90); idSees = true; return 1; }
 		if (w == "sit") { rsStill = SIT_AFTER + 5; lastFoeTic = -SIT_AFTER * 2; return 1; }
 		if (w == "down") { let by = Actor(o); if (isDown || by == null) return 0; stOn = null; staying = false; GoDown(by); return isDown ? 1 : 0; }

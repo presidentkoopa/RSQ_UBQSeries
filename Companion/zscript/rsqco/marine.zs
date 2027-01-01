@@ -1895,7 +1895,8 @@ class RSQCO_Marine : Actor
 		else if (gap < HOLD_IN && sees && abs(dz) <= MaxStepHeight && !HallOnward()) holding = true;
 		if (holding && directOk) at = newest + 1;       // beside him with open floor between: his trail so far is behind it
 
-		bool crowd = !heDown && !HallOnward() && (gap < SPACE || DuelApart(gap)) && abs(dz) < Height;
+		// (with nothing to fight he lets you walk up to him: at SPACE, a good metre off, he stepped back before your hand could reach his shoulder. shoulder.zs)
+		bool crowd = !heDown && !HallOnward() && (gap < (ShoEase() ? SHO_IN : SPACE) || DuelApart(gap)) && abs(dz) < Height;
 		if (crowd)
 		{
 			// in his face: step straight back from him

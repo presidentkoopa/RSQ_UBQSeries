@@ -1,7 +1,8 @@
 // RSQ_Companion -- ORDERS BY HAND. In the headset, with a hand that holds no gun, grip shut:
 //
 //   A FIST UP        over your eyes and in front of them, held a third of a second: he stays where he is.
-//   BOTH FISTS UP    the same with both hands at once: he strikes a pose for a photo, and the next one each time (pose.zs).
+//   BOTH HANDS UP    the same with both hands at once: he strikes a pose for a photo, and the next one each time (pose.zs). One grip shut is enough when both
+//                    hands are empty: the main hand's grip sends no key on QuestZDoom 17.3 with RSQoopaControls, so both shut could never be seen.
 //   A HAND DRAWN IN  from arm's length to your chest, in one pull: he comes along.
 //   AN ARM OUT       held still on a place: he goes there, if he can see a way (marine.zs Order).
 //
@@ -74,7 +75,8 @@ class RSQCO_Hands : EventHandler
 		let w = h ? p.OffhandWeapon : p.ReadyWeapon;
 		if (!w || w is "Fist") return true;
 		String n = w.GetClassName(); n = n.MakeLower();
-		if (n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0) return true;
+		// (glove: RSQ Melee's; melee_attacks: Brutal Doom's fists. The training hall knows both as fists, he did not)
+		if (n.IndexOf("fist") >= 0 || n.IndexOf("hands") >= 0 || n.IndexOf("unarmed") >= 0 || n.IndexOf("glove") >= 0 || n.IndexOf("melee_attacks") >= 0) return true;
 		// ANY PACK'S OWN EMPTY HAND: a weapon that uses no ammo and whose class or label ends in "hand" (Vanilla Doom VR's
 		// VDVR_FreeHand, "Free Hand"; RSQ Saber's UBQS_ForceHand). Until 2026-12-24 neither was known, and the left hand's
 		// signs did nothing with either in it (seen in a launch).
@@ -100,7 +102,8 @@ class RSQCO_Hands : EventHandler
 		// BOTH FISTS UP: a pose. Looked for first, so that it is not taken for one fist up ("stay") twice over.
 		// (a hand with something to do gives no order: enginehands.zs)
 		bool busy0 = Busy(pmo, 0), busy1 = Busy(pmo, 1);
-		if (!busy0 && !busy1 && shut[0] && shut[1] && Up(pmo, 0, ps) && Up(pmo, 1, ps))
+		bool grips = (shut[0] && shut[1]) || ((shut[0] || shut[1]) && Bare(pmo.player, 0) && Bare(pmo.player, 1));
+		if (!busy0 && !busy1 && grips && Up(pmo, 0, ps) && Up(pmo, 1, ps))
 		{
 			raised[0] = 0; raised[1] = 0;
 			if (!bothSpent && ++bothUp >= HOLDFOR) { bothSpent = true; spent[0] = true; spent[1] = true; EventHandler.SendNetworkEvent("rsqco_pose"); }

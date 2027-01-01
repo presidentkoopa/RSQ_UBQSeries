@@ -3,15 +3,21 @@
 // does by himself, which no lesson can ask of him.
 // A room does its steps in order, one at a time: RipBegin sets one up, RipSee looks whether it is done, both by number (room * 10 + step). He is asked through RSQCO_Service: his counters
 // ("n"), his state ("state"), one move of his at one monster ("cue"), a thing made ready ("set"). All of it is Companion/zscript/rsqco/lessons.zs.
-// NOBODY IS KEPT: a step whose mod is not loaded is passed (RipCan), one of his own that does not come off is shown again and passed after RP_TRIES, and the skip button passes a room.
+// NOBODY IS KEPT: a step whose mod is not loaded is passed (RipCan), one of his own that does not come off is shown again and passed after RP_TRIES, one of yours after a minute (RpYours),
+// and the skip button passes a room.
+// THE OWNER, 2026-12-31: "None of his rooms have the monsters or weapons or the things he needs on order to get past them". A step's monsters come when it begins, and one that could not be
+// done kept every one after it away: the hand on his shoulder, the photo with both grips, and three orders by names that are not on the Wheel any more. Now each can be done, a pistol and a
+// shotgun are yours in all eight rooms, and the monster of ORDERS and the gun of HIS GUNS are there as you come in.
 extend class RSQCT_Classes
 {
 	const R_ORDERS = 24; const R_HISGUNS = 25; const R_TEAM = 26; const R_TOYS = 27; const R_BACKUP = 28; const R_VERSUS = 29; const R_WHO = 30; const R_SQUAD = 31;
 	const RP_TRIES = 4;
+	const RP_LATE = 2100;           // tics: a minute
 	static bool RipRoom(int k) { return k == R_RIP || k >= R_ORDERS; }
 	int rpStep, rpAt, rpTry, rpPart, rpN, rpN2, rpNext;      // the step (room * 10 + n, -1 none), the tic it began, how often he has tried, how far it is, his counters as it began
 	Array<Actor> rpMob;
-	Actor rpGun;
+	Actor rpGun, rpIdle;                                        // the gun on the floor; the monster that stands in ORDERS before its step
+	bool rpLaid, rpAims; int rpFrom, rpCardFor;                 // the room is laid out; an order waits for you to point; the tic this step began; how long its order has been missing
 	int rpButton[5];                                            // how long each of WHO HE IS's buttons has been pressed
 	bool rpDark; int rpDarkAt; Array<int> rpLight;
 	// STRAIGHT TO A ROOM (owner 2026-12-24 19:27: "maybe a Go to Rip's Room option in his option"): the setting rsqct_goto names it, once
@@ -49,16 +55,16 @@ extend class RSQCT_Classes
 		case 240: return "PRESS A ON ME, TWO TIMES, SLOWLY";
 		case 241: return "HAND ON MY SHOULDER";
 		case 242: return "PICK: GO WHERE I POINT";
-		case 243: return "PICK: THAT ONE";
+		case 243: return "PICK: SIC EM";
 		case 244: return "PICK: HOLD FIRE. THEN AGAIN";
-		case 245: return "PHOTO: BOTH FISTS UP";
-		case 250: return "PICK: USE THIS";
+		case 245: return "PHOTO: BOTH HANDS UP, SQUEEZE";
+		case 250: return "PICK: BOOM BROTHERS";
 		case 251: return "HOLD THAT GUN OUT TO ME";
 		case 252: return "WATCH THE NUMBERS ON MY GUN";
 		case 253: return "I TAKE THIS ONE. YOU TAKE THAT ONE";
 		case 254: return "PRESS A ON ME TWICE, FAST";
 		case 260: return "TWO BUZZES: BEHIND YOU";
-		case 261: return "AIM AT THEM. PICK: FRAG OUT";
+		case 261: return "PICK: FRAG OUT";
 		case 262: return "SHOOT THE ONE I HOLD";
 		case 263: return "SHOOT IT IN THE AIR";
 		case 264: return "SHOOT IT ONCE, THEN WATCH ME";
@@ -67,8 +73,8 @@ extend class RSQCT_Classes
 		case 281: return "YOU ARE EMPTY. CATCH";
 		case 282: return "KILL WHAT GOT ME";
 		case 283: return "HOLD ON. I GOT YOU";
-		case 290: return "PICK: 1 V 1";
-		case 291: return "SABER OUT. PICK: 1 V 1";
+		case 290: return "PICK: DUEL";
+		case 291: return "SABER OUT. PICK: DUEL";
 		case 292: return "PICK: HUNT ME. THEN HIDE";
 		case 300: return "NEW OUTFIT: THE FIRST BUTTON";
 		case 301: return "NEW CHARACTER: THE NEXT ONE";
@@ -86,10 +92,22 @@ extend class RSQCT_Classes
 		}
 		return "";
 	}
+	// the order a step asks for, as the Wheel has it
+	static String RpCard(int s)
+	{
+		switch (s)
+		{
+		case 242: return "RSQCO_CmdGo"; case 243: return "RSQCO_CmdThat"; case 244: return "RSQCO_CmdFire"; case 250: return "RSQCO_CmdGun";
+		case 261: return "RSQCO_CmdFrag"; case 290: case 291: return "RSQCO_CmdDuel"; case 292: return "RSQCO_CmdHunt";
+		}
+		return "";
+	}
+	static bool RpHas(PlayerPawn mo, String cn) { class<Inventory> c = cn; return c && mo.FindInventory(c); }
 	// what a step needs that may not be there
 	bool RipCan(int s, PlayerPawn mo)
 	{
 		bool vr = mo.player.PlayInVR && mo.OverrideAttackPosDir;
+		if (RpCard(s) != "" && !RpHas(mo, RpCard(s))) return false;      // (Command Items is off in his menu: there is nothing to pick)
 		switch (s)
 		{
 		case 241: case 245: case 304: return vr;
@@ -167,11 +185,28 @@ extend class RSQCT_Classes
 
 	void RipEnter(int k, PlayerPawn mo)
 	{
-		rpStep = -1; RpClear(); rpGun = null;
+		rpStep = -1; RpClear(); rpGun = null; rpLaid = false; rpCardFor = 0;
 		if (k == R_SQUAD) PaStop();
 		FistsOnly(mo, true);
-		if (k == R_HISGUNS || k == R_TEAM || k == R_SQUAD || k == R_BACKUP || k == R_VERSUS) { GunKit(mo); GunsHand(mo); }
+		GunKit(mo);                                                    // (ORDERS, HIS TOYS and WHO HE IS gave you no gun at all until 2026-12-31)
+		if (RpHands(k)) FistsUp(mo); else GunsHand(mo);
 		RpSet("calm");
+	}
+	// these three ask for your hands: the guns are on the Wheel
+	static bool RpHands(int k) { return k == R_ORDERS || k == R_TOYS || k == R_WHO; }
+	// what a room holds stands in it as you come in
+	void RpLay(int k, PlayerPawn mo)
+	{
+		let sp = Spot(100 * k + 3);
+		if (k == R_ORDERS && !(stepsDone[k] & 8) && sp) { rpIdle = RpMake("DoomImp", sp.pos.xy, null, 40); if (rpIdle) rpMob.Pop(); }      // (asleep: he leaves it alone till you say so)
+		if (k == R_HISGUNS && !(stepsDone[k] & 2) && RipCan(251, mo)) RpGunLay(k, mo);
+	}
+	void RpGunLay(int k, PlayerPawn mo)
+	{
+		if (rpGun && !rpGun.bDestroyed && !Inventory(rpGun).owner) return;
+		let sp = Spot(100 * k + 4);
+		class<Actor> gc = RpOther();
+		if (sp && gc && mo.Distance2D(sp) > 60) { rpGun = Actor.Spawn(gc, sp.pos, NO_REPLACE); if (rpGun) rpGun.ClearCounters(); }
 	}
 	void RipLeave(int k, PlayerPawn mo)
 	{
@@ -181,6 +216,8 @@ extend class RSQCT_Classes
 		RpSet("mate.up"); RpSet("squad", 0);
 		if (k == R_SQUAD) { PaStop(); ArTo(0); }
 		RpClear();
+		if (rpIdle && !rpIdle.bDestroyed) rpIdle.Destroy();
+		rpIdle = null;
 		if (rpGun && !rpGun.bDestroyed && !Inventory(rpGun).owner) rpGun.Destroy();
 		rpGun = null;
 		RpLights(false);
@@ -215,7 +252,9 @@ extend class RSQCT_Classes
 			else if (level.maptime - rpAt > 245) OpenRoom(k);
 			return;
 		}
+		if (!rpLaid) { rpLaid = true; RpLay(k, mo); }
 		for (int i = 0; i < rpMob.Size(); i++) if (rpMob[i] && rpMob[i].health > 0) RpTie(rpMob[i], him, mo);
+		if (rpIdle && rpIdle.health > 0) RpTie(rpIdle, him, mo);
 		if (k == R_SQUAD) ShTick(mo);                                  // (the holograms, and the squad's plan made plain: arena_show.zs)
 		if (k == R_WHO) { RpButtons(mo); if (rpDark && level.maptime - rpDarkAt > 420) RpLights(false); }
 		int n = 0;
@@ -231,7 +270,8 @@ extend class RSQCT_Classes
 		{
 			if (level.maptime < rpNext) return;
 			if (k == R_SQUAD && !RpFloor(s)) return;
-			rpStep = s; rpAt = level.maptime; rpTry = 0; rpPart = 0;
+			if (RpCard(s) != "" && !RpHas(mo, RpCard(s)) && ++rpCardFor < 105) return;      // (his mod hands the orders out once a second)
+			rpStep = s; rpAt = level.maptime; rpFrom = rpAt; rpTry = 0; rpPart = 0; rpAims = false; rpCardFor = 0;
 			RpClear();
 			if (!RipCan(s, mo)) { Log(String.Format("rip %d: not asked here", s)); Step(k, n); rpNext = 0; return; }
 			RipBegin(s, mo, him, sv);
@@ -240,12 +280,34 @@ extend class RSQCT_Classes
 			Log(String.Format("rip %d begins", s));
 			return;
 		}
-		if (!RipSee(s, mo, him, sv)) return;
+		if (!RipSee(s, mo, him, sv))
+		{
+			if (level.maptime - rpFrom < RP_LATE || !RpYours(s)) return;
+			Log(String.Format("rip %d: not done in a minute, passed", s));
+		}
 		Step(k, n);
 		Pop(him, C_GOOD, 1.0);
 		React(him, "GOOD", C_GOOD);
 		Say(k, "");
 		rpAt = level.maptime; rpNext = level.maptime + 45;
+	}
+	// a step that waits for you, with no end of its own
+	bool RpYours(int s)
+	{
+		switch (s)
+		{
+		case 240: case 241: case 242: case 243: case 244: case 245: case 250: case 251: case 253: case 254: case 264: case 304: return true;
+		case 290: case 291: case 292: return rpPart == 0;              // (once it has begun it ends by itself)
+		}
+		return false;
+	}
+	// THREE ORDERS ARE PICKED, THEN POINTED, THEN GIVEN WITH THE TRIGGER (Companion aim.zs, 2026-12-29): he says so while one waits
+	void RpAim(int k, int s, String w)
+	{
+		bool on = RpState("aiming") == 1;
+		if (on == rpAims) return;
+		rpAims = on;
+		Say(k, on ? w : RipSays(s));
 	}
 	// a monster of these rooms does not walk and does not fight; what throws it about still can
 	void RpTie(Actor a, Actor him, PlayerPawn mo)
@@ -289,9 +351,9 @@ extend class RSQCT_Classes
 		switch (s)
 		{
 		case 241: rpN = RpCount("shoulder"); break;
-		case 243: RpMake("DoomImp", far, null, 40); break;
+		case 243: if (rpIdle && rpIdle.health > 0) rpMob.Push(rpIdle); else RpMake("DoomImp", far, null, 40); rpIdle = null; break;
 		case 245: rpN = RpCount("pose"); break;
-		case 250: rpN = RpCount("given"); break;
+		case 250: RpSet("match.off"); rpN = RpCount("given"); break;      // (on already: the first pick would only have switched it off)
 		case 251: rpN = RpCount("taken"); break;
 		case 252: rpN = RpCount("reload"); RpSet("calm"); RpMake("HellKnight", far, him, 4000); RpSet("rounds", 4); break;
 		case 253: RpSet("calm"); rpN = RpCount("kills"); RpMake("DoomImp", far + (-90, 0), mo, 200); RpMake("DoomImp", far + (90, 0), mo, 200); break;
@@ -458,10 +520,12 @@ extend class RSQCT_Classes
 		case 241: return RpCount("shoulder") > rpN;
 		case 242:
 			if (sv.GetInt("sent") == 1) { rpPart = 1; return false; }
+			if (rpPart == 0) RpAim(k, s, "POINT AT THE FLOOR. TRIGGER");
 			return rpPart == 1;
 		case 243:
 			if (RpState("that") == 1) rpPart = 1;
 			if (rpPart == 1) return !RpAlive() || since > 700;
+			RpAim(k, s, "POINT AT THE MONSTER. TRIGGER");
 			if (!RpAlive() && since > 40) RipBegin(s, mo, him, sv);         // (you shot it, or he did)
 			return false;
 		case 244:
@@ -472,18 +536,18 @@ extend class RSQCT_Classes
 		case 250: return RpCount("given") > rpN;
 		case 251:
 			if (RpCount("taken") > rpN) { if (rpGun && !rpGun.bDestroyed && !Inventory(rpGun).owner) rpGun.Destroy(); return true; }
-			if ((now % 35) == 0 && (!rpGun || rpGun.bDestroyed || Inventory(rpGun).owner))
-			{
-				let sp = Spot(100 * k + 4);
-				class<Actor> gc = RpOther();
-				if (sp && gc && mo.Distance2D(sp) > 60) { rpGun = Actor.Spawn(gc, sp.pos, NO_REPLACE); if (rpGun) rpGun.ClearCounters(); }
-			}
+			if ((now % 35) == 0) RpGunLay(k, mo);
 			return false;
 		case 252: if (!RpAlive()) RipBegin(s, mo, him, sv); return (RpCount("reload") > rpN && since > 175) || since > 1400;
 		case 253:
-			for (int i = 0; i < rpMob.Size(); i++) if ((!rpMob[i] || rpMob[i].health <= 0) && RpCount("kills") <= rpN) return true;
+		{
+			// one YOU killed: a dead one's target is whoever did it. (It used to count only when he had killed none before you, and he is the faster shot.) One that is gone: more of them than he shot
+			int gone = 0;
+			for (int i = 0; i < rpMob.Size(); i++) { if (!rpMob[i]) gone++; else if (rpMob[i].health <= 0 && rpMob[i].target == mo) return true; }
+			if (gone > RpCount("kills") - rpN) return true;
 			if (!RpAlive()) RipBegin(s, mo, him, sv);
 			return false;
+		}
 		case 254: return RpCount("screen") > rpN;
 		// ---- TEAMWORK
 		case 260:
@@ -506,6 +570,7 @@ extend class RSQCT_Classes
 			}
 			return false;
 		case 261:
+			if (RpCount("nade") <= rpN) RpAim(k, s, "POINT AT THEM. TRIGGER");
 			if (!RpAlive() && RpCount("nade") <= rpN) RipBegin(s, mo, him, sv);
 			return RpCount("nade") > rpN && (!RpAlive() || since > 1050) || since > 4200;
 		case 262:
