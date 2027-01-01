@@ -43,11 +43,11 @@ def files(set_flicks):
             if '/' not in n:
                 assert n in ROOT, 'a root file of ShieldSaw this does not know: ' + n
                 if not ROOT[n]: continue
-            if n in ('models/hand/hand_ssq.md3', 'models/hand/hand.png'): continue      # (the marine's)
+            if n in ('models/hand/hand_ssq.md3', 'models/hand/hand.png', 'models/hand/hand_hero.md3', 'models/hand/rsq_marine.png'): continue      # (the marine's)
             out[ROOT.get(n, n)] = open(os.path.join(d, f), 'rb').read()
-    m = out['MODELDEF.ssq'].decode(); a = '	Path "models/hand"\n	Model 2 "hand_ssq.md3"\n	Skin 2 "hand.png"\n'; k = m.count(a); assert k >= 12, k
+    m = out['MODELDEF.ssq'].decode(); a = '	Path "models/hand"\n	Model 2 "hand_hero.md3"\n	Skin 2 "rsq_marine.png"\n'; k = m.count(a); assert k >= 12, k
     out['MODELDEF.ssq'] = m.replace(a, '	Path "models/rsqav"\n	Model 2 "held_shield.md3"\n	Skin 2 "rsqav.png"\n').encode()
-    assert b'hand_ssq' not in re.sub(rb'//[^\n]*', b'', out['MODELDEF.ssq'])
+    assert b'hand_hero' not in re.sub(rb'//[^\n]*', b'', out['MODELDEF.ssq'])
     held, wrist = hand(open(os.path.join(HERE, '..', 'models/rsqav/held_hand.md3'), 'rb').read(), json.load(open(os.path.join(HERE, 'hand.json')))['wrist_cm'])
     out['models/rsqav/held_shield.md3'] = held
     out['RSQAVHND.ssq'] = ('// the marine\'s wrist while he holds the ShieldSaw (tools/shield_in.py)\nSSQ_ShieldSaw off %.2f %.2f %.2f\n' % tuple(wrist)).encode()

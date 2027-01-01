@@ -41,6 +41,7 @@ class RSQML_FlyingBarrel : Actor
 	const LIFE = 105;          // 3 s
 	const SPIN = 24.0;         // the tumble, degrees a tic
 	const SLOW_MS = 3000;
+	const THROW_MORE = 2.5; const THROW_LEAST = 12.0; const THROW_MOST = 30.0;      // a hand's throw, map units a tic (Launch)
 
 	class<Actor> cls;
 	bool thrown;			// a hand throw's (Launch speed): no lean, its own arc
@@ -78,7 +79,7 @@ class RSQML_FlyingBarrel : Actor
 	States { Spawn: TNT1 A -1; Stop; }
 
 	// A LITTLE HELP (2027-01-01): the monster a hand throw was nearly at, by its way across the floor alone (an arm throws high or low and means the same one). Half again the cone a blow's target has, since an arm is no
-	// gun barrel; the same row, Barrel Aim Cone, sets both, and at its least there is next to none. Of two the one nearer the line; the speed is still the arm's (ArcOnto), so a weak throw falls short of a far one
+	// gun barrel; the same row, Barrel Aim Cone, sets both, and at its least there is next to none. Of two the one nearer the line; the speed is the arm's, made enough to get there (Launch)
 	static Actor NearlyInLine(PlayerPawn pmo, Vector3 from, Vector3 dir)
 	{
 		if (dir.xy.Length() < 0.05) return null;               // straight up or down: nobody is meant
@@ -131,6 +132,10 @@ class RSQML_FlyingBarrel : Actor
 			f.thrown = true;
 			f.fallRate = RSQML_Throw.FALL_GRAVITY;
 			if (!t) { t = NearlyInLine(pmo, from, dir); f.aim = t; }
+			// A BARREL IS THROWN LIKE A BARREL OUGHT TO BE (2027-01-01): an arm gives one of its weight 5 units a tic, and it dropped at his feet ("it was always kinda jank"). The arm still says how hard, between a
+			// toss and nearly a punch's launch; and a monster it is meant for is reached, if it can be at all
+			speed = clamp(speed * THROW_MORE, THROW_LEAST, THROW_MOST);
+			if (t) speed = clamp(sqrt(f.fallRate * ((t.pos.xy - from.xy).Length() + 64)) * 1.1, speed, THROW_MOST);
 			if (t) f.vel = RSQML_Throw.ArcOnto(pmo, from, t.pos + (0, 0, t.height * 0.5), speed, f.fallRate);
 			else f.vel = (dir.Length() > 0.0001 ? dir.Unit() : (cos(pmo.angle), sin(pmo.angle), 0)) * speed;
 		}
