@@ -3,6 +3,13 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2027-01-01 The tutorial work that lay only on his PC is in, with Rip's rooms and the walls (branch `fix/rip-course`; scripts compile on QuestZDoom 17.3; NOT PLAYED)
+
+- **Every wall board in plain words**, as written on his PC on 2026-12-31, drawn again. ORDERS, TEAMWORK's grenade and the photo keep the later wording: pick, then point, then trigger.
+- **YOUR BODY** no longer asks for grip and trigger. **YOUR COMPANION** no longer asks you to point or bump fists: watch, press A to stay, press A to follow, help him up.
+- **YOUR COMPANION has its way out:** stand on the pad on your right and hold A. SKIP stands over it.
+- **Pad A is the main-hand grip for Rip's hand signs**, with the shorter reaches from his PC. New: the press that tells him to stay or come is not read as a hand sign as well.
+
 ## 2026-12-31 The training map's walls: words only, and boards you can read (branch `fix/rip-course`; drawn from the map file, NOT PLAYED)
 
 - **The pictures are gone from every wall but YOUR COMPANION's**, the room where you meet Rip. The lobby, GADGETS, ORDERS, HIS GUNS, TEAMWORK, YOUR BACKUP and WHO HE IS had them.

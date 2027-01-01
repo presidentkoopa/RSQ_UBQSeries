@@ -19,6 +19,12 @@ Read this before any work on the Tutorial (RSQ Controls, the map RSQCLASS, `Cont
   the square rooms.
 - Lesson steps ask for gestures the player cannot make, and the words on the boards were shorthand.
 
+## Where it is now (2027-01-01)
+
+Everything below that lay only on his PC (`lanes/companion_map`, committed or not) is merged into branch `fix/rip-course` on GitHub, with fixes to
+Rip's rooms and the walls: see CHANGELOG.md, 2026-12-31 and 2027-01-01. YOUR COMPANION's skip pad is finished there. The change to the installed
+RSQ_Avatar.pk3 (Pad A) is NOT in it: that was made in the pk3 only. Nobody has played it yet.
+
 ## Where it was left
 
 On `lanes/companion_map` (branch `companion-engine-hands`) and in the installed pk3s:
