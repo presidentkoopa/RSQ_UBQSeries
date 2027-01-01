@@ -59,6 +59,20 @@ class RSQAV_Own play
 	// can this weapon carry the arm as layers of its own (armlayer.zs)? hand: 0 the gun hand, 1 the other
 	static bool ArmLayer(PlayerInfo p, Weapon w, int hand) { return false; }
 
+	// this series' own things, the ones that know how to carry an arm (their carryarms.zs, 2027-01-01)
+	static bool Knows(Weapon w)
+	{
+		static const String MARK[] = { "RSQGA_ArmsCarried", "RSQFF_ArmsCarried", "RSQFF_ArmsCarried", "RSQFF_ArmsCarried", "UBQS_ArmsCarried", "UBQS_ArmsCarried", "RSQWP_ArmsCarried", "RSQPG_ArmsCarried" };
+		static const String THING[] = { "RSQGA_Tool", "RSQFF_Torch", "RSQFF_Held", "RSQFF_Gun", "UBQS_SaberBase", "UBQS_ForceHand", "RSQWP_WhipWeapon", "RSQPG_Gun" };
+		for (int i = 0; w && i < 8; i++)
+		{
+			class<Object> g = MARK[i];
+			class<Weapon> h = THING[i];
+			if (g && h && w is h) return true;
+		}
+		return false;
+	}
+
 	// do the body's own pieces carry both arms (armlayer.zs ByPieces)? The engine asks the weapon in the OTHER hand where their layers go, so it takes
 	// a set whose off hand hands that question on, and somebody there to take it. Names, looked up while it runs: none of them need be loaded.
 	//   BD22 VR Reloaded: its RSQ_Hands asks RSQ_Avatar_BD22 (bd22/pk3/zscript/rsqav_bd22/arms.zs). A gun of Brutal Doom's own in the off hand
@@ -68,7 +82,8 @@ class RSQAV_Own play
 	static bool ArmPieces(PlayerInfo p)
 	{
 		let o = p.OffhandWeapon;
-		if (o == null || p.FindPSprite(PSP_OFFHANDWEAPON) == null) return false;
+		if (o == null) return Knows(p.ReadyWeapon);      // nothing in the other hand to ask: the holder stands in (armlayer.zs RSQAV_ArmHolder)
+		if (p.FindPSprite(PSP_OFFHANDWEAPON) == null) return false;
 		static const String GUEST[] = { "RSQAV_BD22Arms", "VDVR_AvatarArms", "VDVR_AvatarArms", "VDVR_AvatarArms" };
 		static const String HANDS[] = { "RSQ_Hands", "VDVR_FreeHand", "VDVR_Gun", "SSQ_ShieldSaw" };      // (the shield hands the question on to the free hand it pushed out: its shield.zs SetHands)
 		for (int i = 0; i < 4; i++)
@@ -77,15 +92,7 @@ class RSQAV_Own play
 			class<Weapon> h = HANDS[i];
 			if (g && h && o is h) return true;
 		}
-		// this series' own things in the other hand: the ones that know how (their carryarms.zs, 2027-01-01)
-		static const String KNOWS[] = { "RSQGA_ArmsCarried", "RSQFF_ArmsCarried", "RSQFF_ArmsCarried", "RSQFF_ArmsCarried", "UBQS_ArmsCarried", "UBQS_ArmsCarried", "RSQWP_ArmsCarried", "RSQPG_ArmsCarried" };
-		static const String THING[] = { "RSQGA_Tool", "RSQFF_Torch", "RSQFF_Held", "RSQFF_Gun", "UBQS_SaberBase", "UBQS_ForceHand", "RSQWP_WhipWeapon", "RSQPG_Gun" };
-		for (int i = 0; i < 8; i++)
-		{
-			class<Object> g = KNOWS[i];
-			class<Weapon> h = THING[i];
-			if (g && h && o is h) return true;
-		}
+		if (Knows(o)) return true;
 		return RSQAV_Sets.Arms(p);      // any other set answers for itself (sets.zs)
 	}
 

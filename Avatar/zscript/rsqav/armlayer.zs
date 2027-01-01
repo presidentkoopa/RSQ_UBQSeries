@@ -46,6 +46,32 @@ class RSQAV_ArmSkins : Weapon        // a Weapon only because its states have to
 	}
 }
 
+// WITH THE OTHER HAND EMPTY THERE IS NOBODY TO ASK (2027-01-01): a saber, the whip or a gadget in the gun hand and no weapon at all in the other, and the arm fell back to a piece of the world behind an open cuff. The engine asks whoever the
+// other hand's layer belongs to (hw_weapon.cpp GetWeaponPosition3D), not the weapon the player has there, so this stands in: a layer with a clear picture, whose owner answers for the arms. The player throws such a layer out at
+// the start of his tic (TickPSprites) and thinkers run after him, so it is laid again here every tic. Never in anybody's hands or pockets
+class RSQAV_ArmHolder : Weapon
+{
+	PlayerPawn who; int askedAt;
+	Default { +NOINTERACTION +NOBLOCKMAP +NOSECTOR +INVISIBLE -SPECIAL +WEAPON.CHEATNOTWEAPON +WEAPON.NOAUTOSWITCHTO +WEAPON.WIMPY_WEAPON Weapon.SlotNumber -1; }
+	States { Spawn: TNT1 A -1; Stop; Ready: Select: Deselect: Fire: RQAV A -1; Stop; }
+	override void Tick()
+	{
+		if (!who || !who.player) { Destroy(); return; }
+		if (level.maptime - askedAt > 1 || who.player.OffhandWeapon) return;
+		let p = who.player;
+		p.OffhandWeapon = self;                                    // (the engine makes that layer for a weapon in that hand and for nobody else: for as long as it takes to make it)
+		RSQAV_ArmNow.Layer(p, PSP_OFFHANDWEAPON, self, 'RQAV', 0);
+		p.OffhandWeapon = null;
+	}
+	override Vector3, Vector3 ModifyBobLayer3D(Vector3 translation, Vector3 rotation, int layer, double ticfrac)
+	{
+		if (layer < RSQAV_ArmNow.FIRST || layer > RSQAV_ArmNow.LAST) return translation, rotation;
+		Vector3 t, r;
+		[t, r] = RSQAV_ArmNow.Place3D(self, layer, ticfrac, who);
+		return t, r;
+	}
+}
+
 // the shoulders go on by your step too (rsqtr/carry.zs)
 class RSQAV_ArmEar : RSQTR_CarryEar
 {
@@ -231,10 +257,10 @@ class RSQAV_ArmNow play
 	}
 
 	// for a weapon's ModifyBobLayer3D
-	static ui Vector3, Vector3 Place3D(Weapon w, int layer, double f)
+	static ui Vector3, Vector3 Place3D(Weapon w, int layer, double f, PlayerPawn who = null)
 	{
 		let av = RSQAV_Handler(EventHandler.Find("RSQAV_Handler"));
-		let pmo = w ? PlayerPawn(w.owner) : null;
+		let pmo = who ? who : w ? PlayerPawn(w.owner) : null;
 		let n = av && pmo ? av.armNow[layer >= GEAR_LAYER ? layer - GEAR_LAYER : layer < FIRST + 2 ? 0 : 1] : null;
 		if (!n) return (0, 0, 0), (0, 0, 0);
 		n.pivot = w.ModifyBobPivotLayer3D(0, f);          // (17.3 asks every layer for layer 0's)

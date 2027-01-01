@@ -7,7 +7,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 
 - **No avatar loaded: the Marine's hand and forearm on everything.** Sabers, the Force hand, whip, flashlight, flares, flare gun, portal gun, every gadget, fists and shield. Load RSQ Avatar and they stand down for its hands and arms.
 - **The tiny gloved hand is gone** from every mod, and the build refuses it if it comes back.
-- **With something of ours in the other hand, both arms stay joined to your hands.** They used to trail behind and leave two open cuffs.
+- **With a saber, the whip, a gadget, the flashlight or the portal gun in either hand, both arms stay joined to your hands.** They used to trail behind and leave open cuffs.
 - **Sabers, whip, flare gun and flashlight hang on the armor** (RSQ Avatar, Sabers And Tools On The Body).
 - **Barrels are thrown by your arm.** Swing and let go: it flies the way you threw it, far enough, and bends onto a monster nearly in line. The old look-to-aim way is still there (RSQ Melee, Barrels Thrown By). A thrown barrel keeps its own colors.
 - **Beam Look: Classic.** A plain white flashlight as in Dark Doom, beside our beam.

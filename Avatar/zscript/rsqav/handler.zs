@@ -98,6 +98,7 @@ class RSQAV_Handler : EventHandler
 	transient String handIs[2];
 	transient double cuffNow[2];              // how far each sleeve reaches over its wrist (math.zs RSQAV_Cuff)
 	transient RSQAV_ArmEar ear;
+	RSQAV_ArmHolder armHolder;                // who answers for them with the other hand empty
 	transient RSQAV_ArmNow armNow[2];         // the arms as the weapons' own layers (armlayer.zs): 0 the main hand's, 1 the other's
 	transient RSQAV_Limb leg[2];
 	transient bool swept;
@@ -974,6 +975,16 @@ class RSQAV_Handler : EventHandler
 		ctlTic = level.maptime + 1;
 
 		bool pieces = B(cvArmLayer, true) && RSQAV_Own.ArmPieces(p);      // the arms ride on the body's own pieces (armlayer.zs)
+		if (pieces && p.OffhandWeapon == null)
+		{
+			if (!armHolder || armHolder.who != pmo)
+			{
+				if (armHolder) armHolder.Destroy();
+				armHolder = RSQAV_ArmHolder(Actor.Spawn("RSQAV_ArmHolder", pmo.pos, NO_REPLACE));
+				if (armHolder) armHolder.who = PlayerPawn(pmo);
+			}
+			if (armHolder) armHolder.askedAt = level.maptime;
+		}
 		for (int turnN = 0; turnN < 2; turnN++)
 		{
 			int sd = rightMain ? turnN : 1 - turnN;          // the main hand first: the other one may have come to its gun, and needs where that is NOW
