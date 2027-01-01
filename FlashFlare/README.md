@@ -57,6 +57,7 @@ Plays on QuestZDoom 17.3. Part of [DOOM ARCADE VR](../README.md).
 | Bring the off hand within 8 cm of the flashlight clip (on the chest toward the off hand's side: 10 cm ahead of, 17 cm to the side of and 22 cm under your eyes) and press the grip | The flashlight is in the off hand and switched on: a pickup sound, a click and a short buzz | Flashlight: On (default) |
 | Pull the trigger with the flashlight in the hand | It switches off, or on again: a click and a short buzz | |
 | Point the lit flashlight | One pool of light where the beam lands on a wall, floor or monster, out to 1152 map units. The pool grows with the distance as a beam of 10 degrees each side would (6 bright, 14 to its edge), up to a lit sphere of 320 units, and dims with the distance until it is gone at the reach; pointed at nothing that near, there is no light. On a fast turn of the hand the pool trails a few tics behind and settles onto the beam with no bounce. At the click it comes up over 5 tics with one small dip. Pink. No cone is drawn | Beam Size: Narrow, Beam Colour: Pink, Beam Quality: High, Beam Weight: Medium, Show Cone: Off (all defaults) |
+| Set Beam Look to Classic | A plain white flashlight, as in Dark Doom: no beam in the air, and everything in front of you is lit by a wide light with a hot middle. Beam Quality Quest is one light, PCVR two, High two with shadows | Beam Look: Beam (default), Classic, DarkDoomZ Types; Beam Size sets how wide |
 | Press the grip at the clip with the flashlight in the hand | It goes back on the clip, switched off: a pickup sound. The off hand gets back what it held before | |
 | Take a flare from the pocket while holding the flashlight | The flashlight is put away. When the flare is put back, thrown or burnt out, the flashlight comes back as it was, on or off | |
 | Press the grip at the clip while holding a flare | Nothing: the off hand holds one of the two at a time | |
@@ -227,7 +228,7 @@ Options > RSQ FnF > Flare Pocket: Flare Gun (default) or Hand Flares. With Flare
 Rig, its flare holster) holds a flare gun: grip there with the off hand to take it, grip there again to put it back, the
 off hand's trigger fires one of your flares, lit, out of the barrel. The flight is the Quick Grenade's (45 units a tic,
 gravity 0.7). The fired flare is the road flare itself: it burns what it hits, lies and burns for Burn Time. The mesh is
-a forged break-open signal pistol (2026-12-24). With RSQ Avatar's body worn, its own hand holds the flare gun and the flashlight. `zscript/rsqff/gun.zs`.
+a forged break-open signal pistol (2026-12-24). With RSQ Avatar's body worn, its own hand holds the flare gun and the flashlight; without it the Marine's hand and forearm do. `zscript/rsqff/gun.zs`.
 
 <p align="center"><img src="../design/readme_art/mods/flashflare_divider.png" alt=""></p>
 

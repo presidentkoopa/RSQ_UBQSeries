@@ -219,6 +219,7 @@ The whole of [RSQ Tactical Rig](../TacticalRig/README.md), hung on this body.
 
 - **Six holsters:** both hips, both sides of the chest, over each shoulder. **Off hand:** grip to put a gun away, grip to draw it. **Main hand:** the same with Use (A), or with its grip if you [set that up](#what-you-need).
 - **Real holsters on your legs, chest and back,** with your guns hanging in them, instead of rings in the air.
+- **Sabers and tools on the armor.** The sabers hang on your front hips, and the whip, the flare gun and the flashlight on your body, in place of rings in the air. Menu: Sabers And Tools On The Body.
 - **Holstered guns in high or low detail.** High is the very gun you hold. Low is the pick for a Quest.
 - **A gun stays where you put it.** Put it in any empty holster and that one is its own from then on.
 - **Swap at once.** Bring a gun to another gun's holster and that one comes to your hand.

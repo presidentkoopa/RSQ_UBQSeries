@@ -91,7 +91,7 @@ Options > Radiant Silvergun Options > RSQ Portal Gun
 
 <a name="works-with"></a><img src="../design/readme_art/heads/portalgun/works-with.gif" alt="Works with" height="44">
 
-- **RSQ Avatar:** its hand holds the gun.
+- **RSQ Avatar:** its hand holds the gun. Without it, the Marine's hand and forearm do.
 - **Everything else:** it needs no other mod. It runs beside the whole series.
 
 <p align="center"><img src="../design/readme_art/mods/portalgun_divider.png" alt=""></p>

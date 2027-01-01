@@ -3,6 +3,15 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2027-01-01 One pair of hands, and things that stop, hang and fly as they should (run on QuestZDoom 17.3's test rig; not worn in a headset yet)
+
+- **No avatar loaded: the Marine's hand and forearm on everything.** Sabers, the Force hand, whip, flashlight, flares, flare gun, portal gun, every gadget, fists and shield. Load RSQ Avatar and they stand down for its hands and arms.
+- **The tiny gloved hand is gone** from every mod, and the build refuses it if it comes back.
+- **With something of ours in the other hand, both arms stay joined to your hands.** They used to trail behind and leave two open cuffs.
+- **Sabers, whip, flare gun and flashlight hang on the armor** (RSQ Avatar, Sabers And Tools On The Body).
+- **Barrels are thrown by your arm.** Swing and let go: it flies the way you threw it, far enough, and bends onto a monster nearly in line. The old look-to-aim way is still there (RSQ Melee, Barrels Thrown By). A thrown barrel keeps its own colors.
+- **Beam Look: Classic.** A plain white flashlight as in Dark Doom, beside our beam.
+
 ## 2026-12-30 RSQ Optimization: a deeper pass for Aliens Eradication (compiles on QuestZDoom 17.3 and RS_Engine, and with Brutal Doom 22; not timed)
 
 - **Skip Unheard Signals.** Every alien sets off a hidden blast each few steps to call marines and turrets. Where nothing could hear it, it is left out; everywhere else it is the game's own.

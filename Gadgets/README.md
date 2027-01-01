@@ -116,7 +116,7 @@ Options > Radiant Silvergun Options > RSQ Gadgets
 | RSQ Tactical Rig | Its ammo pouch is where a gadget goes back on the wheel (asked by name: "pouch.at"). Without it, the same place on your belt |
 | RSQ Distance Grab | Its grip keys are the grips this mod listens to. A pull from across the room does not take a gadget: reach for it |
 | RSQ Grenade | Every explosion here is its explosion: the frag's, and the incendiary's for a mine cooked in the hand (its service's "look"). The damage stays this mod's. Without it, a plain blast |
-| RSQ Avatar | Your marine's own hand, gauntlet or glove, is drawn holding every gadget. The hologram is that marine too. Without it no hand is drawn, and the hologram is Doomguy |
+| RSQ Avatar | Your marine's own hand, gauntlet or glove, is drawn holding every gadget. The hologram is that marine too. Without it the Marine's own hand and forearm are drawn on every gadget, and the hologram is Doomguy |
 | RSQ Glow In The Dark | Its Fake Lights stand in for this mod's lights |
 | RSQ Ballistics | The two gatling sentries fire its True Bullets (asked by name: its service's "truebullet") |
 

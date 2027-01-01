@@ -154,7 +154,7 @@ Options > Radiant Silvergun Options > RSQ Saber
 | Force Push on Alt | On | The main saber's alt trigger pushes with the Force. |
 | Force Jump | On | A Force jump, which changes how you move. |
 | Force Only With Saber | On | The Force works only while you hold a saber. |
-| Force Hand | Our Hand | The bare Force hand's look: our hand or the original. |
+| Force Hand | Our Hand | The bare Force hand's look: our hand (the Marine's glove and forearm) or the original. |
 | Lightning Beam | On | Force Lightning is drawn as a beam per hop. |
 | **Blade** | | |
 | Block Width | 1.5 (0.5 to 6) | How far off a blade's line a shot or blade still counts as blocked. |
