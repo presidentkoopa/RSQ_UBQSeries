@@ -76,9 +76,10 @@ class RSQCT_Classes : EventHandler
 		"Revenant", "DoomImp", "Fatso", "Cacodemon", "Cacodemon", "DoomImp", "ZombieMan", "BaronOfHell", "DoomImp", "DoomImp", "DoomImp", "DoomImp", "ZombieMan", "ZombieMan", "DoomImp", "ZombieMan", "", "", "", "", "", "", "", "" };
 	static const String BODY_BD[] = { "RifleZombie", "Imp", "Imp", "ChaingunGuy1", "Imp", "HellKnight2", "Imp", "HellKnight2",
 		"Revenant1", "Imp", "Mancubus", "Cacodemon_", "Cacodemon_", "Imp", "RifleZombie", "BaronofHell2", "Imp", "Imp", "Imp", "Imp", "RifleZombie", "RifleZombie", "Imp", "RifleZombie", "", "", "", "", "", "", "", "" };
-	static const String ASK[] = { "PRESS THE BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE LOCK", "DUAL: GRIP + A", "PUNCH ME",
-		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "PIN, THEN THROW", "HOOK ME, THEN KICK",
-		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "PUSH ME", "OFF GRIP TWICE: LIGHT", "LOOK DOWN", "WATCH THIS", "CRACK IT AT ME", "TRY THESE", "", "", "", "WATCH THIS", "", "", "", "" };
+	// (owner 2026-12-31: the words were shorthand nobody could follow. These are plainer)
+	static const String ASK[] = { "PRESS THE RED BUTTON", "OPEN THE WHEEL", "HOLSTER YOUR GUN", "SHOOT THE RED LOCK", "HOLD RIGHT GRIP, PRESS A", "PUNCH ME",
+		"PUNCH IT BACK", "BLOCK MY SHOT", "CUT ME", "PULL THE KEY", "GRENADE: BELT, PIN, THROW", "GRAPPLE ME: RIGHT STICK CLICK",
+		"CROSS YOUR WRISTS", "TAKE THE HIT", "KILL A FEW", "KILLS FILL THE METER", "GRAB ME: OFF GRIP", "HAVE A SMOKE", "FORCE PUSH ME", "OFF GRIP TWICE, FAST", "LOOK DOWN AT YOURSELF", "WATCH THIS", "CRACK IT AT ME", "TRY THESE", "", "", "", "WATCH THIS", "", "", "", "" };
 	// the class a room needs ("" none)
 	static const String NEEDS[] = { "", "wr_RigService", "RSQTR_RigService", "", "", "RSQML_Service", "RSQML_Service", "SSQ_ShieldSaw",
 		"UBQS_Saber", "RSQDG_ThrowService", "RSQGN_Grenade", "RSQGR_Service", "RSQSM_Service", "RSQSM_Service", "", "RSQMB_Service", "RSQML_Service", "RSQTR_RigService", "UBQS_SaberService", "RSQFF_Handler", "RSQAV_Handler", "RSQCO_Service", "RSQWP_Service", "RSQGA_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service", "RSQCO_Service" };
@@ -86,7 +87,7 @@ class RSQCT_Classes : EventHandler
 	// THE BOARD IS A CHECKLIST (owner 2026-12-14 10:21): each room's one board (the map's line 900 + k) lists its steps; a
 	// step the script sees done turns green: the board's texture is swapped for RQBkkmm (room kk, mm the done steps as hex
 	// bits; tools/classroom/gen_classroom.py draws one for every combination). NSTEP: how many steps each room's board has.
-	static const int NSTEP[] = { 2, 4, 3, 4, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 4, 6, 4, 4, 6, 6, 5, 6, 6, 5, 6, 6, 4, 3, 6, 7 };
+	static const int NSTEP[] = { 2, 4, 3, 4, 3, 5, 2, 6, 3, 4, 4, 5, 3, 2, 3, 2, 4, 6, 4, 4, 5, 4, 5, 6, 6, 5, 6, 6, 4, 3, 6, 7 };
 	// THE REST OF EACH MOD (owner 2026-12-14 12:19, the 12:12 table): steps a room asks beside the one that opens its lock.
 	// XTRA: their bits. The room's own move calls Finish; the door opens when that and every extra step are done.
 	// (owner 2026-12-15 05:38: "the hook 'double jump slowmo hook another', and the shield perfect block, should be
@@ -129,6 +130,11 @@ class RSQCT_Classes : EventHandler
 		if (!Lefty()) return txt;
 		txt.Replace("GRIP + A", "GRIP + X");
 		txt.Replace("PRESS A", "PRESS X");
+		// (the words name the grip and the sticks: the left-handed scheme swaps them, as the boards' LEFTY_WORDS do)
+		txt.Replace("RIGHT GRIP", "LEFT GRIP");
+		txt.Replace("RIGHT STICK", "#STICK#");
+		txt.Replace("LEFT STICK", "RIGHT STICK");
+		txt.Replace("#STICK#", "LEFT STICK");
 		return txt;
 	}
 	transient int skin;   // 0 not looked at yet (a load asks again), 1 right-handed walls, 2 left-handed
@@ -1200,7 +1206,7 @@ class RSQCT_Classes : EventHandler
 		int need = There("RSQTR_RigService") ? 15 : 7;
 		if (!There("RSQTR_RigService")) stepsDone[R_WHEEL] |= 8;
 		if ((stepsDone[R_WHEEL] & need) == need) OpenRoom(R_WHEEL);
-		else if ((stepsDone[R_WHEEL] & 3) == 3) Say(R_WHEEL, (stepsDone[R_WHEEL] & 4) ? "GRIP + MAIN TRIGGER" : "GRIP + OFF TRIGGER");
+		else if ((stepsDone[R_WHEEL] & 3) == 3) Say(R_WHEEL, (stepsDone[R_WHEEL] & 4) ? "RIGHT GRIP + MAIN TRIGGER" : "RIGHT GRIP + OFF TRIGGER");
 	}
 
 	// ---- 2 HOLSTERS: the avatar's mirror, held while the room is yours; the main hand holsters, the off hand draws -------
@@ -1966,8 +1972,9 @@ class RSQCT_Classes : EventHandler
 		if (stepsDone[R_BODY] & (1 << step)) return;
 		Step(R_BODY, step);
 		React(teacher[R_BODY], word, C_GOOD);
-		static const String NEXT[] = { "LOOK DOWN", "HANDS ON YOUR CHEST", "GRIP, TRIGGER, BOTH", "TOUCH THE MIRROR", "GIVE ME THE FINGER", "KICK" };
-		for (int b = 0; b < 6; b++) if (!(stepsDone[R_BODY] & (1 << b))) { Say(R_BODY, NEXT[b]); return; }
+		// (owner 2026-12-31: the grip-and-trigger step is gone: "WHY DO YOU EVEN WANT ME TO TEST GRIP AND TRIGGER". Five steps: look, chest, mirror, finger, kick)
+		static const String NEXT[] = { "LOOK DOWN AT YOURSELF", "BOTH HANDS ON YOUR CHEST", "TOUCH THE MIRROR", "GIVE ME THE FINGER", "KICK" };
+		for (int b = 0; b < 5; b++) if (!(stepsDone[R_BODY] & (1 << b))) { Say(R_BODY, NEXT[b]); return; }
 		OpenRoom(R_BODY);
 	}
 	void BodyTick(PlayerPawn mo)
@@ -1976,12 +1983,12 @@ class RSQCT_Classes : EventHandler
 		if (!sv)
 		{
 			// an avatar from before 2026-12-24, inside a weapon set: it has the body and cannot say what its hands do. What this room can see by itself is still asked
-			for (int b = 2; b < 5; b++) if (!(stepsDone[R_BODY] & (1 << b))) Step(R_BODY, b);
+			for (int b = 2; b < 4; b++) if (!(stepsDone[R_BODY] & (1 << b))) Step(R_BODY, b);
 			lookFor = mo.pitch > 40 ? lookFor + 1 : 0;
 			if (lookFor >= 12) BodyDone(0, "THAT IS YOU");
 			if (OnChest(mo)) { if (++chestFor == 18 && !(stepsDone[R_BODY] & 2)) { EventHandler.SendNetworkEvent("rsqtr_recenter"); BodyDone(1, "IT FITS"); } }
 			else chestFor = 0;
-			if (mo.player.cmd.buttons & BT_ZOOM) BodyDone(5, "OW!");
+			if (mo.player.cmd.buttons & BT_ZOOM) BodyDone(4, "OW!");
 			return;
 		}
 		lookFor = sv.GetInt("look") > 40 ? lookFor + 1 : 0;
@@ -1993,17 +2000,15 @@ class RSQCT_Classes : EventHandler
 		for (int h = 0; h < 2; h++)
 		{
 			int b = sv.GetInt("hand", "", h);
-			if (b & 1) { if ((b & 6) == 2) bodyPose |= 1; else if ((b & 6) == 4) bodyPose |= 2; else if ((b & 6) == 6) bodyPose |= 4; }
-			if (sv.GetInt("sign", "", h) == 8) BodyDone(4, "RUDE!");
+			if (sv.GetInt("sign", "", h) == 8) BodyDone(3, "RUDE!");
 			// on the wall, not on his own chest: the hand is an arm's length out
 			Vector3 at = h ? mo.OffhandPos : mo.AttackPos;
 			if (sv.GetInt("touch", "", h) && (at.xy - mo.pos.xy).Length() > 12) lies = true;
 		}
-		if (bodyPose == 7) BodyDone(2, "GOOD HANDS");
 		layFor = lies ? layFor + 1 : 0;
-		if (layFor >= 6) BodyDone(3, "COLD GLASS");
+		if (layFor >= 6) BodyDone(2, "COLD GLASS");
 		// (with Brutal Doom loaded the kick is its own, on the same button)
-		if (sv.GetInt("kick") || (There("KickAttack") && (mo.player.cmd.buttons & BT_ZOOM))) BodyDone(5, "OW!");
+		if (sv.GetInt("kick") || (There("KickAttack") && (mo.player.cmd.buttons & BT_ZOOM))) BodyDone(4, "OW!");
 	}
 
 	// ---- YOUR COMPANION, the second room (owner 2026-12-24 17:23: "his room should be after yours"; 17:21: "we have movement mechancis from RSQ Companion, motion capped code, look into
@@ -2027,8 +2032,9 @@ class RSQCT_Classes : EventHandler
 	}
 	void RipAsk()
 	{
-		static const String NEXT[] = { "WATCH THIS", "TELL ME TO STAY", "POINT ME TO THE RING", "PULL ME IN", "FIST BUMP" };
-		for (int b = 0; b < 5; b++) if (!(stepsDone[R_RIP] & (1 << b))) { Say(R_RIP, NEXT[b]); return; }
+		// (owner 2026-12-31: "WHY DO YOU WANT ME TO POINT RIP TO A CIRCLE IF I CANNOT POINT": the pointing and the fist bump are gone; what is left is done with A)
+		static const String NEXT[] = { "WATCH THIS", "PRESS A ON ME: I STAY", "PRESS A AGAIN: I FOLLOW" };
+		for (int b = 0; b < 3; b++) if (!(stepsDone[R_RIP] & (1 << b))) { Say(R_RIP, NEXT[b]); return; }
 		ripAt = level.maptime;                                      // all but the last: he goes down (RipTick)
 		Say(R_RIP, "");
 	}
@@ -2071,17 +2077,14 @@ class RSQCT_Classes : EventHandler
 		if (!ripFell)
 		{
 			bool stays = sv.GetInt("staying") == 1, sent = sv.GetInt("sent") == 1;
-			if (sent) ripSent = true;
-			else if (ripSent) { ripSent = false; RipDone(2, "THERE"); }
-			else if (stays) { if (!ripStaid) { ripStaid = true; RipDone(1, "HOLDING"); } }
-			else if (ripStaid) { ripStaid = false; RipDone(3, "WITH YOU"); }
-			if (sv.GetInt("bumps") > ripBumps) RipDone(4, "BROTHER");
-			if ((stepsDone[R_RIP] & 31) != 31 || level.maptime - ripAt < 70) return;
+			if (stays) { if (!ripStaid) { ripStaid = true; RipDone(1, "HOLDING"); } }
+			else if (ripStaid) { ripStaid = false; RipDone(2, "WITH YOU"); }
+			if ((stepsDone[R_RIP] & 7) != 7 || level.maptime - ripAt < 70) return;
 			ripFell = sv.GetInt("fall") == 1;
 			if (ripFell) Say(R_RIP, "GIVE ME A HAND: PRESS A", 0xFF3030);
 			return;
 		}
-		if (sv.GetInt("down") == 0) { Step(R_RIP, 5); OpenRoom(R_RIP); }
+		if (sv.GetInt("down") == 0) { Step(R_RIP, 3); OpenRoom(R_RIP); }
 	}
 
 	// ---- THE WHIP (RSQ Whip; owner 2026-12-24 17:38: "rewrite the whip to be the same as the RSQ Castlevania whip in its behavior"). Its service counts what it has done (RSQWP_Service
@@ -2645,7 +2648,7 @@ class RSQCT_Classes : EventHandler
 		{
 			bossFillAt = level.maptime + 25;
 			bossFill = min(1000, bossFill + 200);
-			if (bossFill >= 1000) { bossReal = 2; Say(R_BOSS, "WRIST UP, PRESS USE"); Pop(teacher[R_BOSS], TCOL[R_BOSS], 2.0); }
+			if (bossFill >= 1000) { bossReal = 2; Say(R_BOSS, "WRIST UP, PRESS A"); Pop(teacher[R_BOSS], TCOL[R_BOSS], 2.0); }
 		}
 		if (tag == TAG_CALL) BossCalled("the plate");
 		if (bossReal == 2 && !(stepsDone[R_BOSS] & 1) && level.maptime % 5 == 0)
@@ -2826,7 +2829,7 @@ class RSQCT_Classes : EventHandler
 			{
 				lockGun[slot] = g;
 				Step(R_TWO, slot + 1);
-				if (lockGun[0] != "" && lockGun[1] != "") { if (stepsDone[R_TWO] & 1) ok = true; else Say(room, "NOW DUAL: GRIP + A"); }
+				if (lockGun[0] != "" && lockGun[1] != "") { if (stepsDone[R_TWO] & 1) ok = true; else Say(room, "NOW HOLD RIGHT GRIP, PRESS A"); }
 				else { React(t, "ONE", C_GOOD); Say(room, "OTHER GUN, OTHER LOCK"); }
 			}
 		}

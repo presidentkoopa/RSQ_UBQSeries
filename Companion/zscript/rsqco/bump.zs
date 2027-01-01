@@ -19,12 +19,15 @@
 
 extend class RSQCO_Marine
 {
+	// (owner 2026-12-31: the tutorial's second room asks for a bump and it never came. These were never tried in a
+	// headset; the touch asked for your fist within 10 units of where his hand part is, and a grip still shut on it.
+	// Eased: a wider aim at him, a bigger touch, and any hand of yours that reaches his fist meets it)
 	const BUMP_NEAR = 96.0;         // units: you are this near him
-	const BUMP_OUT = 14.0;          // units your fist is out from you toward him (hands.zs counts an arm as out at 15)
-	const BUMP_ASIDE = 14.0;        // ...and no further than this to either side of the line from you to him
+	const BUMP_OUT = 12.0;          // units your fist is out from you toward him (was 14; hands.zs counts an arm as out at 15)
+	const BUMP_ASIDE = 20.0;        // ...and no further than this to either side of the line from you to him (was 14)
 	const BUMP_HOLD = 8;            // tics your fist is held out before he answers
-	const BUMP_TOUCH = 10.0;        // units between your fist and his, along the floor: a bump
-	const BUMP_TALL = 20.0;         // ...and this near his chest's height
+	const BUMP_TOUCH = 18.0;        // units between your hand and his fist, along the floor: a bump (was 10)
+	const BUMP_TALL = 30.0;         // ...and this near his chest's height (was 20)
 	const BUMP_EVERY = 175;         // tics from one bump (or one left hanging) to the next
 	const BUMP_RATE = 1.5;          // the filmed move is played this many times as fast
 	const BUMP_HELD = 12.0;         // the clip's tic by which his arm is out
@@ -81,7 +84,7 @@ extend class RSQCO_Marine
 			{
 				for (int h = 0; h < 2; h++)
 				{
-					if (!bmHands.HisGrip(leader, h) || bmHands.Busy(leader, h)) continue;
+					if (bmHands.Busy(leader, h)) continue;      // (open or shut: a hand that reaches his fist meets it)
 					Vector3 fist = h == 0 ? leader.AttackPos : leader.OffhandPos;
 					if ((fist.xy - mine.pos.xy).Length() > BUMP_TOUCH || abs(fist.z - (pos.z + height * 0.65)) > BUMP_TALL) continue;
 					bmDone = true; bmWith = h; bmRest = now + 8;
