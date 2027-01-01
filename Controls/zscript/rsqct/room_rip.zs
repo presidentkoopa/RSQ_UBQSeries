@@ -55,9 +55,9 @@ extend class RSQCT_Classes
 		case 240: return "PRESS A ON ME, TWO TIMES, SLOWLY";
 		case 241: return "HAND ON MY SHOULDER";
 		case 242: return "PICK: GO WHERE I POINT";
-		case 243: return "PICK: SIC EM";
+		case 243: return "PICK: SIC 'EM";
 		case 244: return "PICK: HOLD FIRE. THEN AGAIN";
-		case 245: return "PHOTO: BOTH HANDS UP, SQUEEZE";
+		case 245: return "PHOTO: HANDS UP, OFF GRIP";
 		case 250: return "PICK: BOOM BROTHERS";
 		case 251: return "HOLD THAT GUN OUT TO ME";
 		case 252: return "WATCH THE NUMBERS ON MY GUN";
