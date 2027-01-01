@@ -147,6 +147,7 @@ extend class RSQAV_Handler
 			[nm, fr] = wristSrc[k].HeldHand(p);
 			if (nm != 'None') return 0, s * RSQAV_B.EyeHeight(body) / RSQAV_C.EYEHEIGHT;
 		}
+		if (body != 0) return 0, s * RSQAV_B.EyeHeight(body) / RSQAV_C.EYEHEIGHT;      // (handler.zs, THE TINY HAND: his own is never drawn)
 		return body, s;
 	}
 

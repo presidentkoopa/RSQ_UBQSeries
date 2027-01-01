@@ -37,9 +37,9 @@ Model RSQGA_SentryGun
 	SurfaceSkin 0 1 "fg_sentry_cannon.png"
 	SurfaceSkin 0 2 "fg_sentry_cannon.png"
 	SurfaceSkin 0 3 "fg_sentry_cannon.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -84,9 +84,9 @@ Model RSQGA_SentryHeavy
 	SurfaceSkin 0 1 "fg_sentry_gatling.png"
 	SurfaceSkin 0 2 "fg_sentry_gatling.png"
 	SurfaceSkin 0 3 "fg_sentry_gatling.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -128,9 +128,9 @@ Model RSQGA_SentryLight
 	SurfaceSkin 0 0 "fg_sentry_light.png"
 	SurfaceSkin 0 1 "fg_sentry_light.png"
 	SurfaceSkin 0 2 "fg_sentry_light.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -175,9 +175,9 @@ Model RSQGA_Decoy
 	SurfaceSkin 0 1 "fg_decoy.png"
 	SurfaceSkin 0 2 "fg_decoy.png"
 	SurfaceSkin 0 3 "fg_decoy.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -225,9 +225,9 @@ Model RSQGA_Decoy
 	SurfaceSkin 0 2 "li_off.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "li_off.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -275,9 +275,9 @@ Model RSQGA_Decoy
 	SurfaceSkin 0 2 "fg_stick.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "fg_stick.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -316,9 +316,9 @@ Model RSQGA_Shield
 	Model 0 "held_fg_shield.md3"
 	SurfaceSkin 0 0 "fg_shield.png"
 	SurfaceSkin 0 1 "fg_shield.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -369,9 +369,9 @@ Model RSQGA_Mine
 	SurfaceSkin 0 3 "fg_mine_charge.png"
 	SurfaceSkin 0 4 "fg_mine_charge.png"
 	SurfaceSkin 0 5 "fg_mine_charge.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -419,9 +419,9 @@ Model RSQGA_Mine
 	SurfaceSkin 0 2 "fg_mine_charge.png"
 	SurfaceSkin 0 3 "fg_mine_charge.png"
 	SurfaceSkin 0 4 "fg_mine_charge.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -469,9 +469,9 @@ Model RSQGA_Mine
 	SurfaceSkin 0 2 "li_off.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "li_off.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -519,9 +519,9 @@ Model RSQGA_Mine
 	SurfaceSkin 0 2 "fg_stick.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "fg_stick.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -560,9 +560,9 @@ Model RSQGA_MineArms
 	Model 0 "held_fg_mine_arms.md3"
 	SurfaceSkin 0 0 "fg_mine_arms.png"
 	SurfaceSkin 0 1 "fg_mine_arms.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -610,9 +610,9 @@ Model RSQGA_MineArms
 	SurfaceSkin 0 2 "li_off.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "li_off.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -660,9 +660,9 @@ Model RSQGA_MineArms
 	SurfaceSkin 0 2 "fg_stick.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "fg_stick.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -707,9 +707,9 @@ Model RSQGA_MineTrip
 	SurfaceSkin 0 1 "fg_mine_trip.png"
 	SurfaceSkin 0 2 "fg_mine_trip.png"
 	SurfaceSkin 0 3 "fg_mine_trip.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -757,9 +757,9 @@ Model RSQGA_MineTrip
 	SurfaceSkin 0 2 "li_off.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "li_off.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -807,9 +807,9 @@ Model RSQGA_MineTrip
 	SurfaceSkin 0 2 "fg_stick.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "fg_stick.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -851,9 +851,9 @@ Model RSQGA_MineBall
 	SurfaceSkin 0 0 "fg_mine_ball.png"
 	SurfaceSkin 0 1 "fg_mine_ball.png"
 	SurfaceSkin 0 2 "fg_mine_ball.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -901,9 +901,9 @@ Model RSQGA_MineBall
 	SurfaceSkin 0 2 "li_off.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "li_off.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -951,9 +951,9 @@ Model RSQGA_MineBall
 	SurfaceSkin 0 2 "fg_stick.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "fg_stick.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -992,9 +992,9 @@ Model RSQGA_Teleporter
 	Model 0 "held_fg_pad.md3"
 	SurfaceSkin 0 0 "fg_pad.png"
 	SurfaceSkin 0 1 "fg_pad.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1042,9 +1042,9 @@ Model RSQGA_Teleporter
 	SurfaceSkin 0 2 "li_off.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "li_off.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1092,9 +1092,9 @@ Model RSQGA_Teleporter
 	SurfaceSkin 0 2 "fg_stick.png"
 	SurfaceSkin 0 3 "fg_stick.png"
 	SurfaceSkin 0 4 "fg_stick.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1136,9 +1136,9 @@ Model RSQGA_Emergency
 	SurfaceSkin 0 0 "fg_alarm.png"
 	SurfaceSkin 0 1 "fg_alarm.png"
 	SurfaceSkin 0 2 "fg_alarm.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1180,9 +1180,9 @@ Model RSQGA_Emergency
 	SurfaceSkin 0 0 "fg_alarm.png"
 	SurfaceSkin 0 1 "fg_alarm.png"
 	SurfaceSkin 0 2 "fg_alarm.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1224,9 +1224,9 @@ Model RSQGA_HeadGun
 	SurfaceSkin 0 0 "sentry.png"
 	SurfaceSkin 0 1 "li_green.png"
 	SurfaceSkin 0 2 "sentry.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1268,9 +1268,9 @@ Model RSQGA_HeadMissile
 	SurfaceSkin 0 0 "sentry_missile.png"
 	SurfaceSkin 0 1 "li_green.png"
 	SurfaceSkin 0 2 "sentry_missile.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1309,9 +1309,9 @@ Model RSQGA_HeadFlame
 	Model 0 "held_fg_head_flame.md3"
 	SurfaceSkin 0 0 "sentry_flame.png"
 	SurfaceSkin 0 1 "li_green.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1350,9 +1350,9 @@ Model RSQGA_HeadShock
 	Model 0 "held_fg_head_shock.md3"
 	SurfaceSkin 0 0 "sentry_shock.png"
 	SurfaceSkin 0 1 "li_green.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1394,9 +1394,9 @@ Model RSQGA_Swarmers
 	SurfaceSkin 0 0 "fg_stinger.png"
 	SurfaceSkin 0 1 "fg_stinger.png"
 	SurfaceSkin 0 2 "fg_stinger.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1417,9 +1417,9 @@ Model RSQGA_Swarmers
 Model RSQGA_Swarmers
 {
 	Path "models/rsqga"
-	Model 0 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 0 "doomguy.png"
+	Model 0 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 0 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1460,9 +1460,9 @@ Model RSQGA_Burner
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "fg_burner.png"
 	SurfaceSkin 0 2 "fg_burner.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1531,9 +1531,9 @@ Model RSQGA_Car
 	SurfaceSkin 0 9 "fg_car.png"
 	SurfaceSkin 0 10 "fg_car.png"
 	SurfaceSkin 0 11 "fg_car.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1578,9 +1578,9 @@ Model RSQGA_Car
 	SurfaceSkin 0 1 "fg_handset.png"
 	SurfaceSkin 0 2 "fg_handset.png"
 	SurfaceSkin 0 3 "fg_handset.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1622,9 +1622,9 @@ Model RSQGA_Scanner
 	SurfaceSkin 0 0 "fg_scanner.png"
 	SurfaceSkin 0 1 "fg_scanner.png"
 	SurfaceSkin 0 2 "fg_scanner.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1663,9 +1663,9 @@ Model RSQGA_MineArms
 	Model 0 "held_fg_mine_arms.md3"
 	SurfaceSkin 0 0 "fg_mine_arms.png"
 	SurfaceSkin 0 1 "fg_mine_arms.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1710,9 +1710,9 @@ Model RSQGA_MineTrip
 	SurfaceSkin 0 1 "fg_mine_trip.png"
 	SurfaceSkin 0 2 "fg_mine_trip.png"
 	SurfaceSkin 0 3 "fg_mine_trip.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -1754,9 +1754,9 @@ Model RSQGA_Burner
 	SurfaceSkin 0 0 "fg_burner.png"
 	SurfaceSkin 0 1 "fg_burner.png"
 	SurfaceSkin 0 2 "fg_burner.png"
-	Model 1 "fg_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
@@ -6603,9 +6603,9 @@ Model RSQGA_Car
 	SurfaceSkin 0 1 "fg_handset.png"
 	SurfaceSkin 0 2 "fg_handset.png"
 	SurfaceSkin 0 3 "fg_handset.png"
-	Model 1 "fg_hand_dg_two.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "fg_hand_sl_two.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation

@@ -180,9 +180,9 @@ Model RSQFF_Gun
 	SurfaceSkin 0 0 "flaregun.png"
 	SurfaceSkin 0 1 "flaregun.png"
 	SurfaceSkin 0 2 "flaregun.png"
-	Model 1 "hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	FrameIndex QFGD A 0 0

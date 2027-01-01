@@ -231,6 +231,8 @@ if __name__ == '__main__':
     import subprocess
     if subprocess.run([sys.executable, os.path.join(HUB, 'tools', 'core', 'stamp.py'), '--check']).returncode != 0:
         sys.exit('not built: the shared core has drifted (see above)')
+    if subprocess.run([sys.executable, os.path.join(HUB, 'Avatar', 'tools', 'no_small_glove.py'), 'check']).returncode != 0:      # (2027-01-01, the owner: the small glove "should not be there at all")
+        sys.exit('not built: the small glove is back (see above)')
     want = sys.argv[1:] or list(MODS) + EXTRA
     for m in want:
         if m in EXTRA:

@@ -71,10 +71,10 @@ Model RSQAV_FArmR
 }
 Model RSQAV_HandR
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "doomguy.png"
-	Scale 2.43855 2.43855 2.43855
+	Skin 0 "rsqav_dgh.png"
+	Scale 2.51531 2.51531 2.51531
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
 	FrameIndex RQEH A 0 0
@@ -228,10 +228,10 @@ Model RSQAV_FArmL
 }
 Model RSQAV_HandL
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "doomguy.png"
-	Scale 2.43855 2.43855 2.43855
+	Skin 0 "rsqav_dgh.png"
+	Scale 2.51531 2.51531 2.51531
 	Offset 0.0 -30.0 -5.0
 	NoInterpolation
 	FrameIndex RQEH A 0 0

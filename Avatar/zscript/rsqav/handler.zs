@@ -1182,6 +1182,10 @@ class RSQAV_Handler : EventHandler
 			Vector3 az = RSQAV_M.AxZ(ha, hpi, hr);
 			Vector3 wr = RSQAV_B.Wrist(body, sd);
 			double handS = s;
+			// THE TINY HAND (2027-01-01, the owner: "there is some kind of tiny tiny hand that shows up on things and it makes me crazy"): Doomguy's own piece of a hand is 10 cm high where the other body's is 20, and has no
+			// fingers. It was hidden only where a set of guns said what to show in its place: with the gun of any other mod in the hand, a hand that came to a thing, or no set at all, it came out. It is never drawn now: he
+			// wears the first body's hand in his own colours everywhere (MODELDEF.rsqavsets, RQZH)
+			if (body != 0 && heldPic == 'None') { heldPic = 'RQZH'; heldFrame = armored ? 8 : 0; }
 			if (heldPic != 'None')
 			{
 				// the first body's hand, as big as that body would stand at this height, and the arm to ITS wrist
@@ -1307,7 +1311,7 @@ class RSQAV_Handler : EventHandler
 					an.pX = (ax dot gunX, ax dot gunY, ax dot gunZ);
 					an.pY = (ay dot gunX, ay dot gunY, ay dot gunZ);
 					an.pZ = (az dot gunX, az dot gunY, az dot gunZ);
-					an.pK = RSQAV_ArmNow.EYE_CM / RSQAV_B.EyeHeight(body);
+					an.pK = RSQAV_ArmNow.EYE_CM / (heldPic != 'None' ? RSQAV_C.EYEHEIGHT : RSQAV_B.EyeHeight(body));
 				}
 				an.Keep(sh, hint, at, tw * 0.5, s * lk, cuffNow[sd]);
 				if (parts[pUArm] != null) parts[pUArm].bOnlyVisibleInMirrors = true;
@@ -1374,6 +1378,7 @@ class RSQAV_Handler : EventHandler
 						{
 							int at = -1;
 							for (int k = 0; k < wristSrc.Size() && at < 0; k++) if (wristSrc[k] != null) at = wristSrc[k].SignHand(p);
+							if (at < 0 && body != 0) at = armored ? 18 : 16;      // (its two signs, tools/signs.py)
 							parts[pHand].frame = at >= 0 ? at + pose - 8 : heldFrame + 3;
 						}
 						if (fitHand != "") RSQAV_Skins.HandPiece(parts[pHand], fitPath, fitHand, lkGold ? LK_GOLD : fitLook, fit, fitOwn.IndexOf("_dg") >= 0);

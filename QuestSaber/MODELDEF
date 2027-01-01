@@ -7537,9 +7537,9 @@ Model UBQS_Saber
 Model UBQS_Saber
 {
 	Path "models/ubqs"
-	Model 0 "ubqs_hilthand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 0 "doomguy.png"
+	Model 0 "ubqs_hilthand_sl.md3"
+	Path "models/rsqav"
+	Skin 0 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	FrameIndex UBHD A 0 0
@@ -7565,9 +7565,9 @@ Model UBQS_SaberOff
 Model UBQS_SaberOff
 {
 	Path "models/ubqs"
-	Model 0 "ubqs_hilthand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 0 "doomguy.png"
+	Model 0 "ubqs_hilthand_sl.md3"
+	Path "models/rsqav"
+	Skin 0 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -30.0 -5.0
 	FrameIndex UBHD A 0 0

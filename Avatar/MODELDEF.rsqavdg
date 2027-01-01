@@ -364,9 +364,9 @@ Model RSQAV_FArmL
 
 Model RSQAV_HandR
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "doomguy.png"
+	Skin 0 "rsqav_dgh.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -384,9 +384,9 @@ Model RSQAV_HandR
 
 Model RSQAV_HandR
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "doomguy.png"
+	Skin 0 "rsqav_dgh.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -403,9 +403,9 @@ Model RSQAV_HandR
 
 Model RSQAV_HandR
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "doomguy_blue.png"
+	Skin 0 "rsqav_dgh_blue.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -423,9 +423,9 @@ Model RSQAV_HandR
 
 Model RSQAV_HandR
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_r.md3"
-	Skin 0 "doomguy_blue.png"
+	Skin 0 "rsqav_dgh_blue.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -442,9 +442,9 @@ Model RSQAV_HandR
 
 Model RSQAV_HandL
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "doomguy.png"
+	Skin 0 "rsqav_dgh.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -462,9 +462,9 @@ Model RSQAV_HandL
 
 Model RSQAV_HandL
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "doomguy.png"
+	Skin 0 "rsqav_dgh.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -481,9 +481,9 @@ Model RSQAV_HandL
 
 Model RSQAV_HandL
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "doomguy_blue.png"
+	Skin 0 "rsqav_dgh_blue.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL
@@ -501,9 +501,9 @@ Model RSQAV_HandL
 
 Model RSQAV_HandL
 {
-	Path "models/rsqavdg"
+	Path "models/rsqav"
 	Model 0 "hand_l.md3"
-	Skin 0 "doomguy_blue.png"
+	Skin 0 "rsqav_dgh_blue.png"
 	Scale 1.0 1.0 1.0
 	USEACTORPITCH
 	USEACTORROLL

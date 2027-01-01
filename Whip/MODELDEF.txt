@@ -150,9 +150,9 @@ Model RSQWP_WhipWeapon
 	SurfaceSkin 0 1 "rsqwp_chandle.png"
 	SurfaceSkin 0 2 "rsqwp_chandle.png"
 	SurfaceSkin 0 3 "rsqwp_chandle.png"
-	Model 1 "rsqwp_hand_dg.md3"
-	Path "models/rsqavdg"
-	Skin 1 "doomguy.png"
+	Model 1 "rsqwp_hand_sl.md3"
+	Path "models/rsqav"
+	Skin 1 "rsqav_dgh.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
 	FrameIndex WHPD A 0 0
