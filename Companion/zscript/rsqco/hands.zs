@@ -18,8 +18,16 @@
 class RSQCO_Hands : EventHandler
 {
 	const HOLDFOR = 13;                 // tics a sign is held before he takes it
-	const PULL = 11.0;                  // how far a hand comes in, map units, to be "come along"
+	// THE REACHES, EASED (owner 2026-12-31: in the headset he could not get "go there" or "come along" taken at all, and
+	// the tutorial's second room kept him). They were guesses never tried in a headset, and asked for an arm all but
+	// locked straight: out 18 units (about 53 cm from the head) to point, out 20 before a pull counted. Now a natural reach.
+	const PULL = 8.0;                   // how far a hand comes in, map units, to be "come along" (was 11)
+	const USEDFOR = 18;                 // tics after Use on him in which a shut main hand gives no sign, till it opens
 	const PULLTICS = 14;                // and in how long
+	const PULLFROM = 14.0;              // how far out the hand was first, along the floor from your head (was 20)
+	const POINTOUT = 15.0;              // an arm out: this far from your head along the floor, about 44 cm (was 18)...
+	const POINTAHEAD = 12.0;            // ...this far of it in front of you (was 15). (Nearer than this is where hands rest)
+	const POINTSTEADY = 4.0;            // ...turning less than this many degrees a tic (was 2.5)
 
 	bool shut[2];                       // the grips, this machine's player: 0 the main hand, 1 the other
 	bool gripOf[2 * MAXPLAYERS];        // ...and every player's, the same on every machine: what he answers to (HisGrip)
@@ -63,7 +71,7 @@ class RSQCO_Hands : EventHandler
 		bool d = e.Type == InputEvent.Type_KeyDown;
 		for (int h = 0; h < 2; h++)
 		{
-			if (!Key(h ? 'rsqdg_keys_off' : 'rsqdg_keys_main', h ? "443 436" : "446", e.KeyScan)) continue;
+			if (!Key(h ? 'rsqdg_keys_off' : 'rsqdg_keys_main', h ? "443 436" : "446", e.KeyScan) && !(h == 0 && e.KeyScan == 448)) continue;      // (Pad A, 448, is the main grip too: owner 2026-12-31, as RSQ Avatar's rig.zs)
 			if (d != sentDown[h]) { sentDown[h] = d; EventHandler.SendNetworkEvent("rsqco_grip", h, d); }
 		}
 		return false;                   // the key still does whatever else it does
@@ -115,13 +123,16 @@ class RSQCO_Hands : EventHandler
 		{
 			if (!shut[h]) { raised[h] = 0; pointed[h] = 0; spent[h] = false; farAt[h] = 0; continue; }
 			if (h == 0 ? busy0 : busy1) { raised[h] = 0; pointed[h] = 0; farAt[h] = 0; spent[h] = true; continue; }      // (nor when it has just let go: open it first)
+			// (Pad A is Use as well: the press that told him to stay or to come along is not also a sign, or drawing the hand back said "come" on top of it. marine.zs Used)
+			RSQCO_Marine told = h == 0 ? Him() : null;
+			if (told != null && told.usedTic > 0 && level.maptime - told.usedTic < USEDFOR) { spent[h] = true; continue; }
 			if (spent[h] || !Bare(pmo.player, h)) continue;
 			Vector3 at = h == 0 ? pmo.AttackPos : pmo.OffhandPos;
 			Vector3 r = at - (pmo.pos.xy, pmo.player.viewz);
 			double ahead = r.x * cos(pmo.angle) + r.y * sin(pmo.angle), flat = r.xy.Length(), tall = r.z * ps;
 			Vector3 ap = h == 0 ? pmo.AttackDir(pmo, pmo.angle, pmo.pitch) : pmo.OffhandDir(pmo, pmo.angle, pmo.pitch);
 			double yaw = ap.x, pit = ap.y;
-			bool steady = abs(Actor.DeltaAngle(yaw, wasYaw[h])) < 2.5 && abs(pit - wasPit[h]) < 2.5;
+			bool steady = abs(Actor.DeltaAngle(yaw, wasYaw[h])) < POINTSTEADY && abs(pit - wasPit[h]) < POINTSTEADY;
 			wasYaw[h] = yaw; wasPit[h] = pit;
 
 			// A FIST UP: over the eyes and before them, so it is no reach over the shoulder
@@ -130,14 +141,15 @@ class RSQCO_Hands : EventHandler
 
 			// A HAND DRAWN IN: how far out it has been since the grip shut, and how fast it came back
 			if (flat > farAt[h] || level.maptime - farTic[h] > PULLTICS) { farAt[h] = flat; farTic[h] = level.maptime; }
-			if (farAt[h] > 20 && flat < farAt[h] - PULL && tall < 3.5) { spent[h] = true; EventHandler.SendNetworkEvent("rsqco_come"); continue; }
+			if (farAt[h] > PULLFROM && flat < farAt[h] - PULL && tall < 3.5) { spent[h] = true; EventHandler.SendNetworkEvent("rsqco_come"); continue; }
 
 			// (a fist held out at HIM from near by is a fist bump, not "go there": bump.zs)
 			RSQCO_Marine buddy = Him();
 			if (buddy != null && buddy.BumpAsked(pmo, at)) { pointed[h] = 0; continue; }
 
 			// AN ARM OUT, and still
-			pointed[h] = (steady && ahead > 15 && flat > 18 && tall < 5 && tall > -18) ? pointed[h] + 1 : 0;
+			// (below 3.5 up: from there up it is A FIST UP, above, and the two are not to be both at once now the reach is shorter)
+			pointed[h] = (steady && ahead > POINTAHEAD && flat > POINTOUT && tall < 3.5 && tall > -18) ? pointed[h] + 1 : 0;
 			if (pointed[h] < HOLDFOR) continue;
 			FLineTraceData tr;
 			if (!pmo.LineTrace(yaw, RSQCO_Marine.MW_POINT, pit, TRF_ABSPOSITION | TRF_THRUACTORS, at.z, at.x, at.y, tr) || tr.HitType == TRACE_HitNone || tr.Distance < 60) { pointed[h] = 0; continue; }

@@ -52,19 +52,19 @@ extend class RSQCT_Classes
 	{
 		switch (s)
 		{
-		case 240: return "PRESS A ON ME, TWO TIMES, SLOWLY";
+		case 240: return "PRESS A ON ME, THEN AGAIN";
 		case 241: return "HAND ON MY SHOULDER";
-		case 242: return "PICK: GO WHERE I POINT";
-		case 243: return "PICK: SIC 'EM";
-		case 244: return "PICK: HOLD FIRE. THEN AGAIN";
+		case 242: return "WHEEL: GO WHERE I POINT";
+		case 243: return "WHEEL: SIC 'EM";
+		case 244: return "WHEEL: HOLD FIRE";
 		case 245: return "PHOTO: HANDS UP, OFF GRIP";
-		case 250: return "PICK: BOOM BROTHERS";
+		case 250: return "WHEEL: BOOM BROTHERS";
 		case 251: return "HOLD THAT GUN OUT TO ME";
 		case 252: return "WATCH THE NUMBERS ON MY GUN";
 		case 253: return "I TAKE THIS ONE. YOU TAKE THAT ONE";
 		case 254: return "PRESS A ON ME TWICE, FAST";
 		case 260: return "TWO BUZZES: BEHIND YOU";
-		case 261: return "PICK: FRAG OUT";
+		case 261: return "WHEEL: FRAG OUT";
 		case 262: return "SHOOT THE ONE I HOLD";
 		case 263: return "SHOOT IT IN THE AIR";
 		case 264: return "SHOOT IT ONCE, THEN WATCH ME";
@@ -73,9 +73,9 @@ extend class RSQCT_Classes
 		case 281: return "YOU ARE EMPTY. CATCH";
 		case 282: return "KILL WHAT GOT ME";
 		case 283: return "HOLD ON. I GOT YOU";
-		case 290: return "PICK: DUEL";
-		case 291: return "SABER OUT. PICK: DUEL";
-		case 292: return "PICK: HUNT ME. THEN HIDE";
+		case 290: return "WHEEL: DUEL";
+		case 291: return "SABER OUT. WHEEL: DUEL";
+		case 292: return "WHEEL: HUNT ME. THEN HIDE";
 		case 300: return "NEW OUTFIT: THE FIRST BUTTON";
 		case 301: return "NEW CHARACTER: THE NEXT ONE";
 		case 302: return "MORE OF US: THE NEXT ONE";
@@ -515,7 +515,7 @@ extend class RSQCT_Classes
 		{
 		// ---- ORDERS
 		case 240:
-			if (sv.GetInt("staying") == 1) { if (rpPart == 0) { rpPart = 1; Say(k, "AND AGAIN"); } return false; }
+			if (sv.GetInt("staying") == 1) { if (rpPart == 0) { rpPart = 1; Say(k, "NOW PRESS A ON ME AGAIN"); } return false; }
 			return rpPart == 1;
 		case 241: return RpCount("shoulder") > rpN;
 		case 242:
@@ -529,7 +529,7 @@ extend class RSQCT_Classes
 			if (!RpAlive() && since > 40) RipBegin(s, mo, him, sv);         // (you shot it, or he did)
 			return false;
 		case 244:
-			if (RpState("holdfire") == 1) { if (rpPart == 0) { rpPart = 1; Say(k, "NOW: FIRE AT WILL"); } return false; }
+			if (RpState("holdfire") == 1) { if (rpPart == 0) { rpPart = 1; Say(k, "NOW PICK FIRE AT WILL"); } return false; }
 			return rpPart == 1;
 		case 245: return RpCount("pose") > rpN;
 		// ---- HIS GUNS

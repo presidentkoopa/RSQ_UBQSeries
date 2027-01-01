@@ -204,9 +204,11 @@ class RSQCO_Marine : Actor
 		nOrder++;
 	}
 
+	int usedTic;                    // the tic you last pressed Use on him (hands.zs: that press is no hand sign as well)
 	override bool Used(Actor user)
 	{
 		if (user == null || user != leader) return false;
+		usedTic = level.maptime;
 		if (SdUsed()) return true;                              // (a fight of sides: only your own men take your hand. sides.zs)
 		if (isDown)
 		{
