@@ -40,3 +40,12 @@ of unique parts. The Forge has been doing this already; that is how there are so
 - A part becomes a small record (shape, finish, numbers, sound, the WAD it came from) in place of a class of its own, and the game loads only
   the parts you own or can see. Today two parts of a kind cannot differ. This is engine work.
 - Parts made from other people's art or sounds: the scan reads each WAD's text file for what its author allows, before anything goes online.
+
+## Decided by the owner, 2026-12-31
+
+- **The bench is the only place parts come from, in every weapon set**: no set gives any at the start, and no monster drops one. "only the bench gives parts, pulled from somewhere we havent set up yet. But all sets will get parts from the bench."
+- Later: "Parts will be unlocked from the as of yet [undesigned] item world. But the bench for now."
+- Silencers are on the bench again ("Sure let the bench do that").
+- Each gun wears its own parts, each of a pair too.
+
+In RS_Forge2, branch `set-standard`, not run in a game yet: the sets' side of it (`forge2/kit/items.zs`, `parts.zs`). Until a set is built from it, Saturn and Wolf still give ten of each, and the bench finds nothing left for them.

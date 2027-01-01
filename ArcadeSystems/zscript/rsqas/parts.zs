@@ -70,7 +70,7 @@ class RSQAS_PartsToy : RSQAS_Toy
 			Name n = c.GetClassName();
 			String a = About(n);
 			if (a == "" || !GetDefaultByType(c).SpawnState) continue;
-			if (Get(a, "quiet").ToDouble() > 0) continue;		// (owner 2026-12-29: "and no silenverx")
+			// (silencers too: owner 2026-12-31, "let the bench do that". They were left out from 2026-12-29 on. A silenced shot is heard at some 24 m since, in the sets' own kit)
 			kinds.Push(n); abouts.Push(a);
 		}
 		Console.Printf("RSQAS parts: %d parts are loaded", kinds.Size());
@@ -125,6 +125,7 @@ class RSQAS_PartsToy : RSQAS_Toy
 		if (Get(about, "fires") != "") into.Push("UNDERBARREL LAUNCHER");
 		if (Get(about, "scope") != "") into.Push("SCOPE");
 		else if (Get(about, "sight") != "") into.Push("SIGHT");
+		if (Get(about, "quiet").ToDouble() > 0) into.Push("SILENCED");
 		if (Get(about, "light").ToDouble() > 0) into.Push("MOUNTED LIGHT");
 		if (Get(about, "laser").ToDouble() > 0) into.Push("LASERSIGHT");
 		while (into.Size() > most) into.Pop();
