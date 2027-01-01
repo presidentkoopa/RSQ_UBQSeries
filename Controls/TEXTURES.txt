@@ -291,15 +291,3 @@ Texture "RQYX00", 768, 209 { XScale 3.31034 YScale 3.31034 WorldPanning Patch "g
 Texture "RQYX01", 768, 698 { XScale 3.31034 YScale 3.31034 WorldPanning Patch "graphics/rsqct/hall/RQZX01.jpg", 0, 0 }
 Texture "RQYX02", 768, 137 { XScale 3.31034 YScale 3.31034 WorldPanning Patch "graphics/rsqct/hall/RQZX02.jpg", 0, 0 }
 Texture "RQYX03", 768, 698 { XScale 3.31034 YScale 3.31034 WorldPanning Patch "graphics/rsqct/hall/RQZX03.jpg", 0, 0 }
-Texture "RQYX04", 768, 346 { XScale 2.66667 YScale 2.66667 WorldPanning Patch "graphics/rsqct/hall/RQZX04.jpg", 0, 0 }
-Texture "RQYX05", 640, 480 { XScale 2.85714 YScale 2.85714 WorldPanning Patch "graphics/rsqct/hall/RQZX05.jpg", 0, 0 }
-Texture "RQYX06", 768, 209 { XScale 2.66667 YScale 2.66667 WorldPanning Patch "graphics/rsqct/hall/RQZX06.jpg", 0, 0 }
-Texture "RQYX07", 768, 175 { XScale 2.66667 YScale 2.66667 WorldPanning Patch "graphics/rsqct/hall/RQZX07.jpg", 0, 0 }
-Texture "RQYX08", 640, 480 { XScale 3.63636 YScale 3.63636 WorldPanning Patch "graphics/rsqct/hall/RQZX08.jpg", 0, 0 }
-Texture "RQYX09", 640, 480 { XScale 5.71429 YScale 5.71429 WorldPanning Patch "graphics/rsqct/hall/RQZX09.jpg", 0, 0 }
-Texture "RQYX10", 640, 480 { XScale 5.71429 YScale 5.71429 WorldPanning Patch "graphics/rsqct/hall/RQZX10.jpg", 0, 0 }
-Texture "RQYX11", 576, 576 { XScale 3.20000 YScale 3.20000 WorldPanning Patch "graphics/rsqct/hall/RQZX11.jpg", 0, 0 }
-Texture "RQYX12", 768, 311 { XScale 3.33913 YScale 3.33913 WorldPanning Patch "graphics/rsqct/hall/RQZX12.jpg", 0, 0 }
-Texture "RQYX13", 768, 256 { XScale 2.95385 YScale 2.95385 WorldPanning Patch "graphics/rsqct/hall/RQZX13.jpg", 0, 0 }
-Texture "RQYX14", 440, 500 { XScale 2.44444 YScale 2.44444 WorldPanning Patch "graphics/rsqct/hall/RQZX14.jpg", 0, 0 }
-Texture "RQYX15", 768, 462 { XScale 3.84000 YScale 3.84000 WorldPanning Patch "graphics/rsqct/hall/RQZX15.jpg", 0, 0 }

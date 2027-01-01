@@ -128,12 +128,6 @@ def hang(text, colour, x, y, z, h, w=0, angle=270):
     if key not in SIGN: SIGN.append(key)
     SIGNAT.append((SIGN.index(key), x + OX[0], y, z, angle))
 def signame(i): return "RQ%s%s%s0" % ("STUVWX"[i // 26], "G", "") if False else "RQG%s%s0" % ("ABCDEFG"[i // 26], chr(65 + i % 26))
-def onwall(side, x, y, w, zlo, src, crop=None, size=768):
-    """a picture out of the repo let into a wall: side "w" "e" "n"; its middle along the wall at y (at x for "n")"""
-    n = "RQZX%02d" % len(PICS); im = Image.open(os.path.join(HUB, src)); iw, ih = ((crop[2] - crop[0], crop[3] - crop[1]) if crop else im.size); h = int(w * ih / iw); PICS.append((n, src, w, crop, size)); tex = n.replace("RQZ", "RQY")
-    zb = ZB[0]
-    if side == "n": R(x - w // 2, y, x - w // 2 + w, y + 2, floor=zb + zlo, ceil=zb + zlo + h, light=255, wall=tex, side=WALL)
-    else: R(x if side == "e" else x - 2, y - w // 2, x + 2 if side == "e" else x, y - w // 2 + w, floor=zb + zlo, ceil=zb + zlo + h, light=255, wall=tex, side=WALL)
 ZB = [0]
 
 def sign(x, y, n, zb, room_wall, facing="s"):
@@ -153,8 +147,9 @@ def plate(x, y, zb, room_wall, lo=16):   # (owner 14:16 "too high to touch": was
 
 ROOMY = {}
 def room(k, y0, length, colour, nxt, wall, floor=None, zb=0, ceil=CEIL, door_in=DX, door_out=DX, zout=None,
-         x0=-W, x1=W, light=LIGHT, nb=(-250, -10), door_use=None, nblo=36, mid=None, chart=True):
-    """room k's shell: its walls, the board, the way out. Returns the y the next room starts at. mid: the drawing's middle, from the south-west corner"""
+         x0=-W, x1=W, light=LIGHT, nb=(-250, -10), door_use=None, nblo=36, mid=None, chart=True, chy=None, chlo=30):
+    """room k's shell: its walls, the board, the way out. Returns the y the next room starts at. mid: the drawing's middle, from the south-west corner.
+    chy, chlo: the controls board's middle along the west wall (from the south wall) and its foot, where something stands before the middle of it"""
     y1 = y0 + length
     ROOMY[k] = (y0, length, zb, OX[0]); ZB[0] = zb
     CUR[0] = colour
@@ -164,10 +159,12 @@ def room(k, y0, length, colour, nxt, wall, floor=None, zb=0, ceil=CEIL, door_in=
     dress(k, y0, length, colour, floor, zb, ceil, x0, x1, door_out, zout + nblo - 36)
     # THE CONTROLLER CHART ON A WALL IN EVERY ROOM (owner 2026-12-14 16:35: "we need this on a wall in every room"): both
     # controllers' buttons (chart_image, from the layout; texture RQCTRL01) let into the west wall, the middle of the room
+    # NOTHING STANDS IN FRONT OF IT (owner 2026-12-31: "in some rooms our controls board it gets cut off by geometry"): a crate, a low wall, a couch or a model on show. A room that has one
+    # says where the board hangs instead (chy, chlo)
     cw = min(224, length - 176)
     ch = cw * CHART_H // CHART_W
-    ym = y0 + length // 2
-    if chart: R(x0 - 2, ym - cw // 2, x0, ym + cw // 2, floor=zb + 30, ceil=zb + 30 + ch, light=255, wall="RQCTRL01", side=wall, wscale=CHART_W / cw)
+    ym = y0 + (chy or length // 2)
+    if chart: R(x0 - 2, ym - cw // 2, x0, ym + cw // 2, floor=zb + chlo, ceil=zb + chlo + ch, light=255, wall="RQCTRL01", side=wall, wscale=CHART_W / cw)
     # the big board on the wall you face, west of the door (2 units of height a unit of width, as its texture)
     if nb: R(nb[0], y1, nb[1], y1 + 2, floor=zout + nblo, ceil=zout + nblo + (nb[1] - nb[0]) // 2, light=255, wall="RQB%02d00" % k, side=wall,
              wscale=1024.0 / (nb[1] - nb[0]), lid=900 + k)
@@ -212,6 +209,7 @@ def facet(p, q, sec, off, recess=None, tex=None, z=None, wscale=None, lid=0):
     A = neo("A"); used.add(A); L = math.hypot(q[0] - p[0], q[1] - p[1]); at = lambda t, d=0: (p[0] + (q[0] - p[0]) * t - (q[1] - p[1]) / L * d, p[1] + (q[1] - p[1]) * t + (q[0] - p[0]) / L * d)
     wall = lambda a, b, o: PLINE.append((a, b, sec, None, 'texturemiddle = "%s"; offsetx_mid = %.2f;' % (A, o), "", " dontpegbottom = true;"))
     if not recess: wall(p, q, off); return off + L
+    assert recess <= L, "%s is %d wide, its piece of the round wall %d: its ends would be cut off" % (tex, recess, L)
     used.add(tex); t0 = (1 - recess / L) / 2; a, b = at(t0), at(1 - t0); a2, b2 = at(t0, 2), at(1 - t0, 2)
     n = psec(z[0], z[1], "RQYBLK", 0)
     wall(p, a, off); wall(b, q, off + L * (1 - t0))
@@ -277,14 +275,14 @@ def lobby(y0, R0=600, half=232):
     # the round: 9 pieces a side, down to the flat south wall
     h = math.degrees(math.atan2(half, d)); st = (90 - h) / 9; pt = lambda a: (round(cx + R0 * math.sin(math.radians(a)), 2), round(cy + R0 * math.cos(math.radians(a)), 2))
     def P(a): return (cx + R0, cy) if abs(a - 90) < .01 else (cx + half, y0 + 8) if abs(a - 180 + h) < .01 else (cx - half, y0 + 8) if abs(a - 180 - h) < .01 else (cx - R0, cy) if abs(a - 270) < .01 else pt(a)
-    shots = {(0, 3): ("Gadgets/renders/game_drive.jpg", 224), (0, 0): ("Avatar/docs/two_marines.jpg", 288), (0, 6): ("RQCTRL01", 288), (1, 0): ("RQCTRL01", 288), (1, 3): ("Avatar/docs/avatar_outfits_hero.jpg", 288), (1, 6): ("Avatar/docs/avatar_arm_looks.jpg", 288)}
+    # THE CONTROLS ON BOTH SIDES OF THE WAY IN, AND NO PICTURES (owner 2026-12-31: the pictures stay in YOUR COMPANION, "i dont need them in the rest of the training map. Just the wall text").
+    # Each takes four of the nine pieces: on three, 233 wide, the 288 of it was cut off at both ends by the walls beside it
     for side in (0, 1):
         base = 90 if not side else 180 + h; off = 0.
-        for i in (0, 3, 6):
-            src, w = shots[(side, i)]
-            if src == "RQCTRL01": tex, hh, ws = src, w * CHART_H // CHART_W, CHART_W / float(w)
-            else: tex = pic(src, w); hh, ws = pich(), None
-            off = facet(P(base + st * i), P(base + st * (i + 3)), main_, off, w, tex, (30, 30 + hh), ws)
+        i = 0; w = 288; at = 5 if not side else 0
+        while i < 9:
+            if i == at: off = facet(P(base + st * i), P(base + st * (i + 4)), main_, off, w, "RQCTRL01", (30, 30 + w * CHART_H // CHART_W), CHART_W / float(w)); i += 4
+            else: off = facet(P(base + st * i), P(base + st * (i + 1)), main_, off); i += 1
     # the south wall, east to west: where a wing lets you out again, the hall you came by, the way out
     edge = [(cx + half, None), (cx + 224, None), (cx + 80, "back"), (cx + 72, None), (cx - 72, "in"), (cx - 80, None), (cx - 224, "out"), (cx - half, None)]
     for (xa, _), (xb, what) in zip(edge, edge[1:]):
@@ -476,14 +474,14 @@ def build():
     T(-120, y0 + 300, tid=1)
     # ---- 5 HANDS (Gray): punch the teacher three times
     k = 5; y0 = y
-    y = room(k, y0, 512, "GRAY", "GRAY", WALL, mid=(256, 300))
+    y = room(k, y0, 512, "GRAY", "GRAY", WALL, mid=(256, 300), nblo=68)        # (the board over the ring's posts, 56 high: one stood before its last line)
     drawn(k, -158, y0 + 300 - 158, 158, y0 + 300 + 158, floor=8, side=neo("S"))                                  # the ring: a step up, a post at each corner
     for px in (-146, 146):
         for py in (-146, 146): R(px - 5, y0 + 300 + py - 5, px + 5, y0 + 300 + py + 5, floor=56, ftex="RQYBLK", side=neo("P", "RED" if px * py > 0 else "BLUE"), tag=100 + k, post=True)
     pad(0, y0 + 300, "0TECHB07", zb=8, tag=100 + k); T(0, y0 + 300, tid=100 * k + 1)
     # ---- 16 HEADLOCK (Gray), standing here after HANDS: the off grip takes the teacher; the combo; the throw
     k = 16; y0 = y
-    y = room(k, y0, 512, "GRAY", "BLACK", WALL, mid=(256, 280))
+    y = room(k, y0, 512, "GRAY", "BLACK", WALL, mid=(256, 280), nblo=68)
     drawn(k, -158, y0 + 280 - 158, 158, y0 + 280 + 158, floor=8, side=neo("S"))                                  # the ring: a step up, a post at each corner
     for px in (-146, 146):
         for py in (-146, 146): R(px - 5, y0 + 280 + py - 5, px + 5, y0 + 280 + py + 5, floor=56, ftex="RQYBLK", side=neo("P", "RED" if px * py > 0 else "BLUE"), tag=100 + k, post=True)
@@ -550,8 +548,7 @@ def build():
     # THE BOARD HANGS HIGHER HERE, AND THE ROOM IS NAMED FOR WHAT IT TEACHES (owner 2026-12-15 07:54: "wall is too high cannot
     # read bottom instruction, also for a room called fire and light it seems to be about the grenade"): the 44-high wall
     # across the room hid the board's bottom rows (board 36 to 156); now 68 to 188, under the 192 ceiling. FIRE AND LIGHT until then.
-    y = room(k, y0, 576, "YELLOW", "WHITE", WALL, nblo=68)
-    
+    y = room(k, y0, 576, "YELLOW", "WHITE", WALL, nblo=68, chy=316, chlo=68)      # (the controls as high as the board, and clear of the crate)
     R(-W, y0 + 300, W, y0 + 332, ftex="0LAVAD03", tag=100 + k, wall=WALL, light=255)
     # (the wall 32 high, was 44: at a 1.2 m eye it stood level with the eyes and cut the board's last row even raised; rig 12-15)
     R(-W, y0 + 268, W, y0 + 300, floor=32, ftex="0WRNGA01", tag=100 + k, wall=WALL, side=WALL)
@@ -595,7 +592,7 @@ def build():
     # we exit"): the room's door is Door_LockedRaise for the red card (special 13, lock 1), yours to lift. The pedestal is
     # a 32 x 32 block flush with the floor (tag 400 + k) that the script raises 40 with the key on it (spot 100k + 3) when
     # the cigarette is lit (classes.zs SmokeKey)
-    y = room(k, y0, 448, "FIREBLU", "BLUE", WALL, zb=zb, door_use=dict(special=13, args=(0, 16, 150, 1)))
+    y = room(k, y0, 448, "FIREBLU", "BLUE", WALL, zb=zb, door_use=dict(special=13, args=(0, 16, 150, 1)), chy=314)      # (past the couch)
     pad(-150, y0 + 260, "0TECHB06", zb=zb, half=40, tag=100 + k); T(-150, y0 + 260, tid=100 * k + 1, z=0)
     R(44, y0 + 244, 76, y0 + 276, floor=zb, ceil=zb + CEIL, ftex="0TECHB02", light=255, tag=400 + k, wall=WALL, side="0WRNGA01", nobars=True)
     T(60, y0 + 260, tid=100 * k + 3, z=0)
@@ -625,26 +622,31 @@ def dress_rooms():
     for i, g in enumerate(G): a = 45. * i; at(1, "Avatar", "RSQTR_VH_" + g, 130 * math.cos(math.radians(a)), 224 + 130 * math.sin(math.radians(a)), 62, z=165, spin=1.2, angle=a, bob=5)
     at(3, "Avatar", "RSQTR_VH_SuperShotgun", 176, 330, 150, z=150, spin=1)
     for x, sp in ((-85, 1), (85, -1)): at(4, "Avatar", "RSQTR_VH_Pistol", x, 256, 90, z=150, spin=sp)
-    for x, c in ((-200, "RSQAV_HandL"), (200, "RSQAV_HandR")): at(5, "Avatar", c, x, 190, 80, z=150, spin=1); at(16, "Avatar", c, x, 170, 80, z=150, spin=-1)
+    # (UP: 245 and not 150 where it would turn before a board. Owner 2026-12-31)
+    UP = 245
+    for x, c in ((-200, "RSQAV_HandL"), (200, "RSQAV_HandR")): at(5, "Avatar", c, x, 190, 80, z=UP, spin=1); at(16, "Avatar", c, x, 170, 80, z=UP, spin=-1)
     at(7, "ShieldSaw", "SSQ_Disc", 176, 330, 130, z=150, spin=7)
     at(8, "QuestSaber", "UBQS_WorldSaber", 176, 300, 110, z=150, spin=2, pitch=30)
     at(18, "QuestSaber", "UBQS_Remote", 176, 260, 60, z=150, spin=3, bob=14)
-    at(9, "Avatar", "RSQAV_HandL", -190, 330, 90, z=150, spin=1)
+    at(9, "Avatar", "RSQAV_HandL", -190, 330, 90, z=UP, spin=1)
     at(10, "Grenade", "RSQGN_Thrown", 0, 170, 90, z=150, spin=2)
     for i, n in enumerate(("impact", "incendiary", "freeze", "stun", "flash", "smoke", "charm", "infight")):
         at(10, "Grenade", "RSQGN_Thrown", 236, 116 + 19 * i, 13, z=62, spin=2, skin="nade_%s.png" % n)
-    at(19, "FlashFlare", "RSQFF_Gun", -190, 330, 90, z=150, spin=1.5); at(19, "FlashFlare", "RSQFF_TorchStowed", 190, 330, 90, z=150, spin=-1.5)
+    at(19, "FlashFlare", "RSQFF_Gun", -190, 330, 90, z=UP, spin=1.5); at(19, "FlashFlare", "RSQFF_TorchStowed", 190, 330, 90, z=UP, spin=-1.5)
     import random; rnd = random.Random(4)                       # SLOW: a burst of rounds, hanging where they are
-    for i in range(46): at(12, "SlowMo", "RSQSM_Round", rnd.uniform(-225, 225), rnd.uniform(60, 470), 9, z=rnd.uniform(70, 230), angle=90 + rnd.uniform(-9, 9), pitch=rnd.uniform(-8, 8) or .1, only=(0,))
+    for i in range(46):
+        x, y, z = rnd.uniform(-225, 225), rnd.uniform(60, 470), rnd.uniform(70, 230)
+        if x < 0 and 110 < y < 402 and z < 200: x = -x          # (not before the controls board: across the room)
+        at(12, "SlowMo", "RSQSM_Round", x, y, 9, z=z, angle=90 + rnd.uniform(-9, 9), pitch=rnd.uniform(-8, 8) or .1, only=(0,))
     at(13, "Score", "RSQ_ScoreLifeBeam", 0, 400, 260, add=True)
-    at(22, "Whip", "RSQWP_WhipStar", 176, 260, 60, z=150, spin=2); at(22, "Whip", "RSQWP_WhipHandle", -190, 540, 90, z=150, spin=1)
+    at(22, "Whip", "RSQWP_WhipStar", 176, 260, 60, z=150, spin=2); at(22, "Whip", "RSQWP_WhipHandle", -190, 540, 90, z=UP, spin=1)
     at(17, "Avatar", "RSQTR_CigProp", 150, 230, 90, z=150, spin=1, pitch=20)
     at(17, "ArcadeSystems", "RSQAS_PropJukebox", 214, 90, 74, angle=90); at(17, "ArcadeSystems", "RSQAS_PropCouch2", -214, 110, 84, angle=270); at(17, "ArcadeSystems", "RSQAS_PropLava", -220, 190, 34); at(17, "ArcadeSystems", "RSQAS_PropMonstera", 214, 400, 60)
     room_gadgets.dress(sys.modules[__name__], at); room_rip.dress(sys.modules[__name__], at)
     cx, cy, yn, _ = LOB[0]
     for i, (f, c, h, kw) in enumerate((("Avatar", "RSQTR_VH_SuperShotgun", 80, {}), ("Avatar", "RSQAV_HandR", 50, {}), ("QuestSaber", "UBQS_WorldSaber", 90, dict(pitch=30)), ("Grenade", "RSQGN_Thrown", 46, {}), ("ShieldSaw", "SSQ_Disc", 70, {}))):
         show(None, f, c, cx + (i - 2) * GSTEP, yn - 60, h, z=70, spin=1.5, bob=4, **kw)
-    for a, c, h in ((100, "RSQAS_PropArcade", 78), (260, "RSQAS_PropArcade", 78), (135, "RSQAS_PropCrane", 92), (225, "RSQAS_PropJukebox", 76), (117, "RSQAS_PropMonstera", 60), (243, "RSQAS_PropCactus", 60)):
+    for a, c, h in ((96, "RSQAS_PropArcade", 78), (264, "RSQAS_PropArcade", 78), (116, "RSQAS_PropCrane", 92), (244, "RSQAS_PropJukebox", 76), (106, "RSQAS_PropMonstera", 60), (254, "RSQAS_PropCactus", 60)):      # (clear of the controls, 127 to 157 and 203 to 233)
         show(None, "ArcadeSystems", c, cx + 530 * math.sin(math.radians(a)), cy + 530 * math.cos(math.radians(a)), h, angle=(180 - a) % 360)   # (these face a quarter turn left of their angle: lounge.zs TURN)
 
 # ---- the signs and the colour textures ---------------------------------------------------------------------------------

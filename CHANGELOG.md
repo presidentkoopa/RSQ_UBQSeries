@@ -3,6 +3,12 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-31 The training map's walls: words only, and boards you can read (branch `fix/rip-course`; drawn from the map file, NOT PLAYED)
+
+- **The pictures are gone from every wall but YOUR COMPANION's**, the room where you meet Rip. The lobby, GADGETS, ORDERS, HIS GUNS, TEAMWORK, YOUR BACKUP and WHO HE IS had them.
+- **Nothing cuts off a controls board any more.** In the lobby both lost their left and right ends in the walls beside them. In GRENADES a crate and the low wall stood in it, in SMOKE BREAK the couch; in HANDS, HEADLOCK, REACH, FLASHLIGHT AND FLARE and SLOW a model or some bullets hung before it.
+- **Instruction boards too:** a ring post hid the last line in HANDS and HEADLOCK, pillars stood before VERSUS', and models hung over THE WHIP's and HIS TOYS'.
+
 ## 2026-12-31 Rip's rooms in the training hall can be finished (branch `fix/rip-course`; scripts compile on QuestZDoom 17.3; NOT PLAYED)
 
 - **You can put a hand on Rip's shoulder.** With nothing to fight he stays put when you walk up to him, on every map. He used to step back a good metre off, before an arm could reach. An open hand is enough; in a fight the grip must be shut.

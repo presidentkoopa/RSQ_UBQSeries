@@ -22,10 +22,6 @@ def build(g, y):
     g.R(X1, ym - 40, X1 + 2, ym + 40, floor=20, ceil=100, light=255, wall="0WRNGA01", side=g.WALL)
     g.R(X1, ym - 32, X1 + 2, ym + 32, floor=28, ceil=92, light=255, wall="OTUDRB20", side=g.WALL, wscale=2.0)
     g.hang("WALL CHARGE", "YELLOW", X1 - 3, ym, 112, 10, 90, angle=180)
-    # RSQ Gadgets' own pictures: both hands on the remote, the ring to pull, the shield with its claws open
-    g.onwall("e", X1, y0 + 440, 176, 36, "Gadgets/renders/game_drive.jpg")
-    g.onwall("w", X0, y0 + 90, 112, 36, "Gadgets/renders/mine_charge.jpg")
-    g.onwall("w", X0, y0 + 486, 112, 36, "Gadgets/renders/shield.jpg")
     return y
 
 def dress(g, at):
@@ -36,7 +32,7 @@ def dress(g, at):
         for x, cls, name, h in ((-264, "SentryGun", "SENTRY", 84), (-164, "Mine", "WALL CHARGE", 70), (-64, "Teleporter", "JUMP PADS", 76), (36, "Shield", "SHIELD", 76), (136, "Car", "CAR BOMB", 84)):
             at(K, "Gadgets", "RSQGA_" + cls, x, 262, h, z=200, spin=1, bob=3)
             g.hang(name, "YELLOW", x, y0 + 262, zb + 148, 11, 90)
-        # the rest of them along the side walls, over the pictures
+        # the rest of them along the side walls, over the controls
         west = (("SentryHeavy", "HEAVY SENTRY"), ("SentryLight", "LIGHT SENTRY"), ("HeadShock", "SHOCK HEAD"), ("MineArms", "CLAMP MINE"), ("MineTrip", "LASER MINE"), ("MineBall", "HAZARD BALL"))
         east = (("Burner", "BURNER"), ("Decoy", "HOLO DECOY"), ("Scanner", "MOTION SCANNER"), ("Emergency", "EMERGENCY BUTTON"), ("Swarmers", "SWARMERS"))
         for cls, _ in west + east:                                  # (small on the wall: their pictures at half size, or the pack grows by twice as much)

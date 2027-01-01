@@ -56,9 +56,6 @@ def build(g, n):
         far = y0 + (l - 130 if k != 31 else 672); X = min(w - 110, 200)
         for i, (px, py) in enumerate(((0, far), (-X, y0 + 120), (X - 10, y0 + 190), (-X, far)) if k != 31 else ((0, far), (-200, y0 + 800), (200, y0 + 864), (0, y0 + 992))): g.T(px, py, tid=100 * k + 3 + i)
         if k == 25: g.pad(-X, y0 + 120, "", half=32, tag=tag)
-        if k in (24, 26, 28):
-            src, pw = {24: ("Companion/renders/aiming.png", 180), 26: ("Companion/renders/2026-12-24/room41_fight.jpg", 260), 28: ("Companion/renders/down.png", 180)}[k]; g.onwall("w", -w, y0 + 250, pw, 34, src)
-        if k == 25: g.onwall("w", -w, y0 + 330, 230, 40, "Companion/renders/gunrack.png")
         if k == 31:                                                                  # THE FLOOR IS 19 BY 15 PLATFORMS, each a sector 64 square on the map's 64 grid: room_rip.zs ArShape raises them into what a step needs
             for c in range(19):
                 for r in range(15): g.R(-608 + 64 * c, y0 + 192 + 64 * r, -544 + 64 * c, y0 + 256 + 64 * r, ftex=g.neo("F"), tag=tag, wall=g.WALL, side=g.neo("K"))
@@ -66,9 +63,8 @@ def build(g, n):
             for px, py in ((-400, 420), (400, 420), (-400, 900), (400, 900), (0, 660)): g.light(px, y0 + py, 150, 0xFF8020, 330)
             g.R(-w - 2, y0 + 120, -w, y0 + 560, floor=30, ceil=250, light=255, wall="RQB%02d00" % k, side=g.WALL, wscale=1024 / 440., lid=900 + k)
         if k == 29:
-            for px, py in ((-230, 200), (230, 200), (76, 520), (-300, 470), (300, 470), (-150, 680), (150, 680)): g.R(px - 28, y0 + py - 28, px + 28, y0 + py + 28, floor=168, ceil=g.CEIL, ftex="RQYBLK", tag=tag, side=g.WALL, post=True)
+            for px, py in ((-230, 200), (230, 200), (130, 520), (-300, 470), (300, 470), (-340, 700), (150, 680)): g.R(px - 28, y0 + py - 28, px + 28, y0 + py + 28, floor=168, ceil=g.CEIL, ftex="RQYBLK", tag=tag, side=g.WALL, post=True)      # (none before the two boards: one stood at -150, 680, and one at 76 hid half of it from the door)
         if k == 30:
-            g.onwall("w", -w, y0 + 420, 200, 34, "Companion/renders/outfits_doomguy.png")
             for i, b in enumerate(BUT):
                 yb = y0 + 100 + 60 * i
                 g.R(-w - 2, yb - 11, -w, yb + 11, floor=34, ceil=56, light=255, wall="0WRNGA01", side=g.WALL); g.R(-w - 2, yb - 9, -w, yb + 9, floor=36, ceil=54, light=255, wall="OSWTCHB1", side=g.WALL, wscale=1.78, lid=1100 + i)
@@ -76,7 +72,7 @@ def build(g, n):
     g.wing_end(n, y, 0)
 def dress(g, at):
     at(25, "Avatar", "RSQTR_VH_SuperShotgun", 176, 290, 110, z=150, spin=1); at(26, "Avatar", "RSQAV_HandR", 270, 420, 80, z=150, spin=1); at(26, "Avatar", "RSQAV_HandL", -270, 420, 80, z=150, spin=-1)
-    at(27, "ShieldSaw", "SSQ_Disc", -270, 560, 80, z=150, spin=7); at(27, "Grenade", "RSQGN_Thrown", -90, 640, 44, z=150, spin=2); at(27, "Whip", "RSQWP_WhipHandle", 90, 640, 60, z=150, spin=1); at(27, "QuestSaber", "UBQS_WorldSaber", 270, 560, 90, z=150, spin=2, pitch=30)
+    at(27, "ShieldSaw", "SSQ_Disc", -270, 560, 80, z=225, spin=7); at(27, "Grenade", "RSQGN_Thrown", -90, 640, 44, z=225, spin=2); at(27, "Whip", "RSQWP_WhipHandle", 90, 640, 60, z=150, spin=1); at(27, "QuestSaber", "UBQS_WorldSaber", 270, 560, 90, z=225, spin=2, pitch=30)
     at(28, "Score", "RSQ_ScoreLifeBeam", 170, 300, 180, add=True)
     at(29, "QuestSaber", "UBQS_WorldSaber", -90, 380, 100, z=150, spin=2, pitch=30); at(29, "Avatar", "RSQTR_VH_Pistol", 90, 380, 70, z=150, spin=-1)
 def facts(g, d):
