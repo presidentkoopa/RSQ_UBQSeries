@@ -102,8 +102,11 @@ class RSQAV_Own play
 	static bool OffHand(String cls) { return true; }
 
 	// is ammunition taken from a pouch on the belt? (Brutal Doom 22 VR's hand reloads, and sets made like it)
+	// Any set can say so itself: a Service with RSQTR_PouchService in its name (RS_Forge2's sets, 2026-12-31). The grenade spot has
+	// had such a door since 11-13 (rig.zs NadeService).
 	static bool Pouch()
 	{
+		if (RSQTR_Lookup.Find(/*keep*/"RSQTR_PouchService").Next() != null) return true;
 		String hn = "RSQ_Hands";
 		class<Weapon> h = hn;
 		return h != null;

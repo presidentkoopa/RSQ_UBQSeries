@@ -759,7 +759,8 @@ class RSQTR_Rig : EventHandler
 	// Live with Ammo Pouch on (rsqtr_pouch) and Brutal Doom 22 VR loaded (its RSQ_Hands, by name: the pouch is for its hand
 	// reloads). Published as RSQTR_RigService "pouch.at": 1 the hand is in the pouch, 0 it is not, -1 no pouch (off, no BD22
 	// VR, the rig off or out of VR) -- then BD22 VR keeps its own rule. Pressing in it does nothing of the rig's own.
-	static bool PouchOn(PlayerInfo p) { return Flag("rsqtr_pouch", p, true) && OffEmptyName(p ? p.mo : null) != ""; }
+	// (or any set that says so itself: a Service with RSQTR_PouchService in its name, 2026-12-31; RSQ Avatar's rsqav/own.zs asks the same)
+	static bool PouchOn(PlayerInfo p) { return Flag("rsqtr_pouch", p, true) && (OffEmptyName(p ? p.mo : null) != "" || RSQTR_Lookup.Find(/*keep*/"RSQTR_PouchService").Next() != null); }
 	transient bool rigLive;          // the rig ran this tic (on, alive, in VR): hover is meaningful
 	int PouchAt(PlayerPawn pmo, int h)
 	{
