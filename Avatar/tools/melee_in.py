@@ -43,9 +43,10 @@ def lean(out):
     out['MAPINFO.rsqml'] = m.encode(); u = out['MENUDEF.rsqml'].decode()
     for v in ('slappers', 'bd_punch', 'butt', 'butt_speed', 'butt_fwd', 'pistol_whip', 'whip_speed', 'whip_down', 'club_swing'):
         u, n = re.subn(r'(?m)^\t// tip: [^\n]*\n\t\w+ "[^"]*", "rsqml_%s"[^\n]*\n' % v, '', u); assert n == 1, (v, n)
-    out['MENUDEF.rsqml'] = u.encode(); d = re.sub(r'Model RSQ_Glove(Off)?\s*\{[^}]*\}\s*', '', out['MODELDEF.rsqml'].decode()); assert 'RSQ_Glove' not in re.sub(r'//[^\n]*', '', d); out['MODELDEF.rsqml'] = d.encode()
+    out['MENUDEF.rsqml'] = u.encode(); d = re.sub(r'Model RSQ_Glove(Off)?\s*\{[^}]*\}\s*', lambda m: m[0] if 'RMHF A' in m[0] else '', out['MODELDEF.rsqml'].decode()); assert d.count('fbx_hand_hero.md3') == 2 and '"fbx_hand.md3"' not in d;      # (with the body off: the Marine's fist, 2027-01-01)
+    out['MODELDEF.rsqml'] = d.encode()
     for n in list(out):
-        if re.match(r'models/rsqml/(hand/|fbx/|glove\.)', n): del out[n]
+        if re.match(r'models/rsqml/(hand/|fbx/|glove\.)', n) and not n.endswith(('fbx_hand_hero.md3', 'rsq_marine.png')): del out[n]
     return out
 def files():
     out = {}

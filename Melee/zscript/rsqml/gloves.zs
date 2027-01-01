@@ -119,6 +119,15 @@ class RSQML_HandLook play
 		while (s = it.Next()) if (s.GetClassName() == 'RSA_RSQ_BodyWorn') return s.GetInt("worn", "", 0, 0, p.mo) == 1;
 		return false;
 	}
+	// any body's answer: RS Engine's, or RSQ Avatar's with its Body row on
+	static bool Worn(PlayerInfo p)
+	{
+		if (!p || !p.mo) return false;
+		let it = RSQML_Lookup.Find("RSQ_BodyWorn");
+		Service s;
+		while (s = it.Next()) if (s.GetInt("worn", "", 0, 0, p.mo) == 1) return true;
+		return false;
+	}
 	static bool BD22VR() { return RSQML.Has("RSQ_HandTone"); }
 	// NO BOXING GLOVES (owner 2026-12-15 16:14 and 16:40: "GET THE GLOVES OUT OF THE GAME ... I SEE THEM EVERYWHERE", "I SAID
 	// GET THEM OUT"): the glove look is never drawn (Look), the Boxing Gloves row is gone from the menu and its setting
@@ -138,7 +147,7 @@ class RSQML_HandLook play
 	// the frame for this hand now
 	static int Look(PlayerPawn pmo, int h)
 	{
-		if (EngineBody(pmo.player)) return LK_NONE;
+		if (Worn(pmo.player)) return LK_NONE;      // a body that is worn has hands of its own
 		return UseFbx(pmo.player) ? LK_FBX_FIST : LK_ERMAC_FIST;   // never LK_GLOVE (above)
 	}
 

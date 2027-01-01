@@ -109,7 +109,7 @@ OptionMenu "RSQTR_Options"
 {
 	Class "RSQAV_BodyMenu"      // on RS Engine's own body: its page in the place of the rows that body has there (zscript/rsqav/carryover.zs)
 	Title "RSQ AVATAR"
-	// tip: Wear the body. Off: nothing of it is drawn.
+	// tip: Wear the body. Off: you have the Marine's hands and forearms instead. Punching, grabbing, the shield and the holsters go on.
 	Option "Body", "rsqav_enable", "OnOff"
 	// tip: Which marine you are: the Doom Slayer in Praetor armor, or classic Doomguy in black gloves.
 	Option "Marine", "rsqav_body", "RSQAV_Marine"

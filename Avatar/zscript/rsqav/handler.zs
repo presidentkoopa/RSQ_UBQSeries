@@ -680,6 +680,7 @@ class RSQAV_Handler : EventHandler
 		{
 			DropAll();
 			PawnInMirrors(pmo, false);
+			ShieldBare(pmo);
 			if (pmo != null && pmo.player != null && EngineBody(pmo)) { if (!multiplayer) NoGlove(pmo); EngineHolsters(p, pmo); }
 			return;
 		}
@@ -736,6 +737,17 @@ class RSQAV_Handler : EventHandler
 		if (holdMark[role] != marker || holdTic[role] < level.maptime) holdFar[role] = marker != null && (marker.pos.xy - players[consoleplayer].mo.pos.xy).Length() > 48.0;
 		holdTic[role] = level.maptime + 1; holdPose[role] = k; holdMark[role] = marker;
 		return holdFar[role] ? 0 : 1;
+	}
+
+	// THE BODY IS OFF: the Marine's hand and forearm on the shield (2027-01-01), as on everything else then. Put back where the body's own is chosen (SolveBody)
+	private void ShieldBare(PlayerPawn pmo)
+	{
+		if (pmo == null || pmo.player == null || pmo.health <= 0 || pmo != players[consoleplayer].mo || EngineBody(pmo)) return;
+		Weapon w = pmo.player.OffhandWeapon;
+		if (w == null || w.GetClassName() != /*keep*/'SSQ_ShieldSaw' || (shOn == w && shIs == "bare")) return;
+		if (Wads.CheckNumForFullName("models/hand/hand_hero.md3") < 0) return;
+		shOn = w; shIs = "bare";
+		w.A_ChangeModel('None', 2, "models/hand/", 'hand_hero.md3', 2, "models/hand/", 'rsq_marine.png');
 	}
 
 	private bool Live(PlayerPawn pmo)
@@ -1349,7 +1361,7 @@ class RSQAV_Handler : EventHandler
 					if (sk == "") sk = RSQAV_Own.Skin(armored);
 					String pa, pc; [pa, pc] = RSQAV_Skins.HandNow(sk, lkGold ? LK_GOLD : fitLook, fit);
 					if (pc == "") { pa = "models/rsqav/"; pc = sk .. ".png"; }
-					if (shOn != hw || !(shIs == pc)) { shOn = hw; shIs = pc; hw.A_ChangeModel('None', 0, "", 'None', 2, pa, Name(pc)); }
+					if (shOn != hw || !(shIs == pc)) { shOn = hw; shIs = pc; hw.A_ChangeModel('None', 2, "models/rsqav/", 'held_shield.md3', 2, pa, Name(pc)); }
 				}
 			}
 

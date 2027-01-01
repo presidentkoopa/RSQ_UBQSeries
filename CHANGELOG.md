@@ -6,6 +6,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 ## 2027-01-01 One pair of hands, and things that stop, hang and fly as they should (run on QuestZDoom 17.3's test rig; not worn in a headset yet)
 
 - **No avatar loaded: the Marine's hand and forearm on everything.** Sabers, the Force hand, whip, flashlight, flares, flare gun, portal gun, every gadget, fists and shield. Load RSQ Avatar and they stand down for its hands and arms.
+- **One file to load, always: RSQ Avatar.** Its Body row off gives you the Marine's hands and forearms in place of the body. Punching, grabbing, the ShieldSaw and the holsters go on.
 - **The tiny gloved hand is gone** from every mod, and the build refuses it if it comes back.
 - **With a saber, the whip, a gadget, the flashlight or the portal gun in either hand, both arms stay joined to your hands.** They used to trail behind and leave open cuffs.
 - **Sabers, whip, flare gun and flashlight hang on the armor** (RSQ Avatar, Sabers And Tools On The Body).

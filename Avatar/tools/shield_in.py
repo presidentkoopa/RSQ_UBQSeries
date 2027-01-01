@@ -43,7 +43,7 @@ def files(set_flicks):
             if '/' not in n:
                 assert n in ROOT, 'a root file of ShieldSaw this does not know: ' + n
                 if not ROOT[n]: continue
-            if n in ('models/hand/hand_ssq.md3', 'models/hand/hand.png', 'models/hand/hand_hero.md3', 'models/hand/rsq_marine.png'): continue      # (the marine's)
+            if n in ('models/hand/hand_ssq.md3', 'models/hand/hand.png'): continue      # (the marine's; hand_hero.md3 is what is seen with the body off, handler.zs ShieldBare)
             out[ROOT.get(n, n)] = open(os.path.join(d, f), 'rb').read()
     m = out['MODELDEF.ssq'].decode(); a = '	Path "models/hand"\n	Model 2 "hand_hero.md3"\n	Skin 2 "rsq_marine.png"\n'; k = m.count(a); assert k >= 12, k
     out['MODELDEF.ssq'] = m.replace(a, '	Path "models/rsqav"\n	Model 2 "held_shield.md3"\n	Skin 2 "rsqav.png"\n').encode()
