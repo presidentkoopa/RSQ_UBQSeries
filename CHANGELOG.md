@@ -3,6 +3,16 @@
 Newest first. BD22 VR Reloaded keeps its own: [CHANGELOG.md](https://github.com/presidentkoopa/RSQ_BD_VR_Reloaded/blob/main/CHANGELOG.md).
 Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from git, 2026-08-15 on); one mod at a time: [changelogs/](changelogs/).
 
+## 2026-12-31 Rip's rooms in the training hall can be finished (branch `fix/rip-course`; scripts compile on QuestZDoom 17.3; NOT PLAYED)
+
+- **You can put a hand on Rip's shoulder.** With nothing to fight he stays put when you walk up to him, on every map. He used to step back a good metre off, before an arm could reach. An open hand is enough; in a fight the grip must be shut.
+- **His rooms have what they ask for.** A step brings its monsters when it begins, and steps that could not be done kept the rest away. The room asked for orders by names that are not on the Wheel any more (now SIC EM, BOOM BROTHERS, DUEL), and for both grips at once, where the main one cannot be read. For the photo one grip is enough now.
+- **A pistol and a shotgun in all eight rooms.** ORDERS, HIS TOYS and WHO HE IS gave you none: there they are on the Wheel. ORDERS' monster and the gun on HIS GUNS' floor are there as you walk in.
+- **After you pick an order that needs a target, Rip says to point and pull the trigger.**
+- **Nobody is stuck:** a step that waits for you is passed after a minute, in YOUR COMPANION too, which has no skip button.
+- HIS GUNS' two monsters: the step counts the one you kill, also when Rip was faster with his.
+- Not changed: the boards on the walls. They still have the old order names.
+
 ## 2026-12-30 RSQ Optimization: a deeper pass for Aliens Eradication (compiles on QuestZDoom 17.3 and RS_Engine, and with Brutal Doom 22; not timed)
 
 - **Skip Unheard Signals.** Every alien sets off a hidden blast each few steps to call marines and turrets. Where nothing could hear it, it is left out; everywhere else it is the game's own.
