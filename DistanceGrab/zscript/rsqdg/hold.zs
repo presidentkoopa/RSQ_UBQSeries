@@ -426,6 +426,7 @@ class RSQDG_Hold : EventHandler
 		{
 			double heftM = RSQDG_Mass.Heft(a);
 			String nameM = a.GetClassName();
+			RSQDG_Tell.Unlit(a);
 			if (MeleeThrow(hand, a, p, v - body, meleePaint))
 			{
 				double mpsM = RSQDG_Reach.Metres(v - body) * TICRATE;

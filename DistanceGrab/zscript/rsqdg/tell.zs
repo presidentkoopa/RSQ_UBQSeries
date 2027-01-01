@@ -120,6 +120,13 @@ class RSQDG_Tell : EventHandler
 			&& RSQDG_Reach.Flag("rsqdg_voxel_flash", p, true) && RSQDG_Voxels.Drawn(a, p);
 	}
 
+	// what is let go has its own colours again, before somebody makes a thing of its looks (RSQ Melee's thrown barrel flew green, 2027-01-01)
+	static void Unlit(Actor a)
+	{
+		let t = RSQDG_Tell(EventHandler.Find("RSQDG_Tell"));
+		for (int h = 0; t && a && h < 2; h++) if (t.litActor[h] == a) t.ClearMark(h);
+	}
+
 	private void ClearMark(int h)
 	{
 		// An Actor pointer nulls itself when the actor dies, so a target that

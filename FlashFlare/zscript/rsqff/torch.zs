@@ -793,7 +793,7 @@ class RSQFF_Torches : EventHandler
 		// SHOW CONE (owner 11-06: "our tapered cone as an optional visual"): off, no cone and no dust; the light stays.
 		// Off by default since 2026-12-15 (owner: "if that means we lose the cool cone then so be it"); it stays on the
 		// flashlight's own line, so on a fast flick the pool trails it (THE WEIGHT).
-		if ((rsqff_fl_cone ? 1 : 0) <= 0)
+		if (!rsqff_fl_cone || ClassicLook())                // (the classic flashlight is its light and nothing else: no cone hangs in the air)
 		{
 			if (cone[n]) { cone[n].Destroy(); cone[n] = null; }
 		}
