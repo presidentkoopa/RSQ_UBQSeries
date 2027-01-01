@@ -684,7 +684,7 @@ class RSQFF_Torches : EventHandler
 			if (!ddzKept || ddzKeptKind != kind) { ddzKept = RSQFF_DdzLight.Get(); ddzKeptKind = kind; }
 			RSQFF_DdzLight.Main(ddzKept, col, inner, outer, range);
 		}
-		else if (Classic())
+		else if (ClassicLook())
 		{
 			outer = 20 + 7 * clamp(rsqff_fl_size, 0, 2);        // Beam Size: how wide the hot middle is; the spill is wider by half again (PlaceClassic)
 			inner = 3;
@@ -901,7 +901,7 @@ class RSQFF_Torches : EventHandler
 	// real cone from the lens, on walls, floors, ceilings and monsters, with the beam's angles, reach, color, the
 	// battery's dim and the warm-up. No pool light is made then (the one there goes). Told every tic; the field says no
 	// the tic it stops showing it (switched off in its menu, another wall shader loaded over it), and the pool is back.
-	static bool Classic() { return rsqff_fl_style == 2; }
+	static bool ClassicLook() { return rsqff_fl_style == 2; }
 	private void NoClassic(int n)
 	{
 		for (int k = 0; k < 2; k++) { if (classic[n * 2 + k]) classic[n * 2 + k].Destroy(); classic[n * 2 + k] = null; }
@@ -955,7 +955,7 @@ class RSQFF_Torches : EventHandler
 			fieldOn[n] = false;
 			if (Debug(players[n])) Console.Printf("RSQFF torch t%d: the field no longer shows the beam: our own pool light again", level.maptime);
 		}
-		if (Classic())
+		if (ClassicLook())
 		{
 			if (pool[n]) { pool[n].Destroy(); pool[n] = null; poolI[n] = 0; }
 			PlaceClassic(n, lens, ad, outer, col, dimI * wup);
