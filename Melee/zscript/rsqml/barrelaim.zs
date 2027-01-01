@@ -82,7 +82,10 @@ class RSQML_BarrelAim : StaticEventHandler
 	static RSQML_BarrelAim Get() { return RSQML_BarrelAim(StaticEventHandler.Find("RSQML_BarrelAim")); }
 
 	static bool LaunchOn() { return RSQML.MV((rsqml_barrel_launch ? 1 : 0)) != 0; }
-	static bool PointOn() { return LaunchOn() && RSQML.MV((rsqml_barrel_point ? 1 : 0)) != 0; }
+	// 2027-01-01 (owner: "we had a head-based 'target'ing for throwing barrels but it was always kinda jank"): THE ARM THROWS IT, unless he asks for the look and the trigger again. Off here, RSQ Distance Grab throws a carried
+	// barrel by its own swing and hands it to barrelfly.zs Launch, as it did before the ring was made
+	static bool ArmOn() { return RSQML.MV((rsqml_barrel_arm ? 1 : 0)) != 0; }
+	static bool PointOn() { return LaunchOn() && !ArmOn() && RSQML.MV((rsqml_barrel_point ? 1 : 0)) != 0; }
 	static bool AnyBlowOn() { return LaunchOn() && RSQML.MV((rsqml_barrel_anyblow ? 1 : 0)) != 0; }
 	// the old trigger paint (gloves.zs PaintTick) still has a use while either new row is off: it aims the old uppercut,
 	// shove and whip launch (Any Blow off) or Distance Grab's swing throw (Point And Throw off)

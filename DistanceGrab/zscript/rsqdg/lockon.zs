@@ -58,7 +58,7 @@ class RSQDG_LockOn : EventHandler
 	// it steered) stands down. Asked by name (RSQML_Service "barrel.point"); without Melee, or with its row off, as before.
 	static bool On(PlayerInfo p)
 	{
-		return p && RSQDG_Reach.Flag("rsqdg_on", p, true) && RSQDG_Reach.Flag("rsqdg_lockon", p, true) && !RSQDG_Hold.MeleePoints(p);
+		return p && RSQDG_Reach.Flag("rsqdg_on", p, true) && RSQDG_Reach.Flag("rsqdg_lockon", p, true) && RSQDG_Hold.MeleeWay(p) == 0;
 	}
 
 	// the lock while it shows (the glow): null in the grace and without one

@@ -42,7 +42,7 @@ class RSQML play
 	static clearscope bool IsMove(Name n)
 	{
 		static const Name MOVES[] = {
-			"rsqml_barrel_launch", "rsqml_barrel_point",
+			"rsqml_barrel_launch", "rsqml_barrel_point", "rsqml_barrel_arm",
 			"rsqml_barrel_anyblow", "rsqml_barrel_slowmo", "rsqml_door", "rsqml_shove", "rsqml_headlock",
 			"rsqml_wallsplat", "rsqml_heavyhands", "rsqml_dempsey",
 			"rsqml_groundpound", "rsqml_clearout", "rsqml_slappers", "rsqml_punch_use",

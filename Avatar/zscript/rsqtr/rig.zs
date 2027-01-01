@@ -673,6 +673,9 @@ class RSQTR_Rig : EventHandler
 		let p = pmo.player;
 		Settings(p);
 		int fr = RSQTR_Region.FLARE;
+		bool belted; Vector3 on;
+		[belted, on] = BeltAt(pmo, fr, 3);                     // on the armour, over the flare
+		if (belted) return on;
 		bool seatedProf = OptC("rsqtr_profile_active", p, 1) >= 3;
 		double df = seatedProf ? RSQTR_Region.STORCH_F : RSQTR_Region.TORCH_F;
 		double dl = seatedProf ? RSQTR_Region.STORCH_L : RSQTR_Region.TORCH_L;
@@ -4339,11 +4342,34 @@ class RSQTR_Rig : EventHandler
 			return ok ? min(d, RSQTR_Body.RoomMetres(hp, g)) : d;
 		}
 		if (r == 4 || r == 5) return d;
+		bool belted; Vector3 on;
+		[belted, on] = BeltAt(pmo, r);
+		if (belted) return RSQTR_Body.RoomMetres(hp, on);         // he takes it where he sees it, and nothing is left in the air beside him
 		return min(d, RSQTR_Body.RoomMetres(hp, ShownAt(pmo, r)));
 	}
 	// where a place that is not a gun's is drawn: on the belt he sees, which stands back from under his eyes as he looks down
+	// ON THE ARMOUR ITSELF (2027-01-01; rsqav/handler.zs BeltAt): the sabers, the whip and the flare or its gun, while each is where it was given (a place he has moved himself is his, and stays where he put it)
+	private bool AtDefault(int r)
+	{
+		return abs(cF[r] - RSQTR_Region.DF[r]) < 0.006 && abs(abs(cL[r]) - abs(RSQTR_Region.DL[r])) < 0.006 && abs(cU[r] - RSQTR_Region.DU[r]) < 0.006;
+	}
+	bool, Vector3 BeltAt(PlayerPawn pmo, int r, int thing = -1)
+	{
+		if (thing < 0) thing = r == RSQTR_Region.SABER_L || r == RSQTR_Region.SABER_R ? 0 : r == RSQTR_Region.FLARE ? 1 : r == RSQTR_Region.WHIP ? 2 : -1;
+		if (thing < 0 || (editHand >= 0 && editRegion == r)) return false, (0, 0, 0);
+		let b = WornBody();
+		if (!b) return false, (0, 0, 0);
+		Settings(pmo.player);
+		if (!AtDefault(r)) return false, (0, 0, 0);
+		bool ok; Vector3 at;
+		[ok, at] = b.BeltAt(pmo, thing, cL[r] > 0 ? 1 : -1);
+		return ok, at;
+	}
 	Vector3 ShownAt(PlayerPawn pmo, int r)
 	{
+		bool belted; Vector3 on;
+		[belted, on] = BeltAt(pmo, r);
+		if (belted) return on;
 		Vector3 at = RegionAt(pmo, r);
 		let b = WornBody();
 		return b && !(editHand >= 0 && editRegion == r) ? at + b.LookShift(pmo) : at;

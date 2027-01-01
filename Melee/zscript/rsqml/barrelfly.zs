@@ -77,6 +77,29 @@ class RSQML_FlyingBarrel : Actor
 	}
 	States { Spawn: TNT1 A -1; Stop; }
 
+	// A LITTLE HELP (2027-01-01): the monster a hand throw was nearly at, by its way across the floor alone (an arm throws high or low and means the same one). Half again the cone a blow's target has, since an arm is no
+	// gun barrel; the same row, Barrel Aim Cone, sets both, and at its least there is next to none. Of two the one nearer the line; the speed is still the arm's (ArcOnto), so a weak throw falls short of a far one
+	static Actor NearlyInLine(PlayerPawn pmo, Vector3 from, Vector3 dir)
+	{
+		if (dir.xy.Length() < 0.05) return null;               // straight up or down: nobody is meant
+		Vector2 way = dir.xy.Unit();
+		double bestA = RSQML_BarrelAim.ConeDeg() * 1.5;
+		Actor best = null;
+		let it = BlockThingsIterator.CreateFromPos(from.x, from.y, from.z - REACH, 2 * REACH, REACH, false);
+		while (it.Next())
+		{
+			let a = it.thing;
+			if (!RSQML.IsFoe(pmo, a) || a.bDORMANT) continue;
+			Vector2 to = a.pos.xy - from.xy;
+			double d = to.Length();
+			if (d < 1 || d > REACH) continue;
+			double off = max(0.0, acos(clamp((to / d) dot way, -1.0, 1.0)) - atan(a.radius / d));
+			if (off >= bestA || !pmo.CheckSight(a, SF_IGNOREVISIBILITY)) continue;
+			best = a; bestA = off;
+		}
+		return best;
+	}
+
 	// the flier in the barrel's place: its look, its size and the map's hold on it (2026-12-12: shared by Launch and LaunchTo)
 	static RSQML_FlyingBarrel Make(PlayerPawn pmo, Actor b, Actor t)
 	{
@@ -107,6 +130,7 @@ class RSQML_FlyingBarrel : Actor
 		{
 			f.thrown = true;
 			f.fallRate = RSQML_Throw.FALL_GRAVITY;
+			if (!t) { t = NearlyInLine(pmo, from, dir); f.aim = t; }
 			if (t) f.vel = RSQML_Throw.ArcOnto(pmo, from, t.pos + (0, 0, t.height * 0.5), speed, f.fallRate);
 			else f.vel = (dir.Length() > 0.0001 ? dir.Unit() : (cos(pmo.angle), sin(pmo.angle), 0)) * speed;
 		}

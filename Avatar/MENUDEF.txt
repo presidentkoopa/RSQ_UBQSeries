@@ -131,6 +131,8 @@ OptionMenu "RSQTR_Options"
 	Option "Holsters", "rsqtr_on", "OnOff"
 	// tip: Real holsters on the marine's legs, chest and back, with your guns in them. Off: rings in the air.
 	Option "Holsters On The Body", "rsqav_holsters", "OnOff", "rsqtr_on"
+	// tip: Your sabers, whip, flare gun and flashlight hang on your armor, where you can see them. One you moved yourself stays where you put it.
+	Option "Sabers And Tools On The Body", "rsqav_belt", "OnOff", "rsqav_holsters"
 	// tip: The guns in your holsters. High: the very guns you hold. Low: light copies, the pick for a Quest.
 	Option "Holstered Guns", "rsqtr_guns_full", "RSQTR_GunDetail", "rsqtr_on"
 	// tip: A pocket of cigarettes on your left chest; smoking one can slow time.

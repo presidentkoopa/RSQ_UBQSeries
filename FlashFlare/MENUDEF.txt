@@ -35,6 +35,8 @@ OptionMenu "RSQFF_Options"
 	StaticText "Flashlight", "Gold"
 	// tip: Where the flashlight lives. Hand: on your chest clip, taken by the off hand. Helmet: up and left of your head. Chest: it stays on the clip and shines from there, which is the one that lets you see the shadows it throws. Worn, it points where you look; press the off hand's grip twice to switch it.
 	Option "Flashlight Mount", "rsqff_fl_mount", "RSQFF_Mount"
+	// tip: Beam: one pool of light where you point. Classic: a wide, hot-middled light out of the lens that lights everything in front of it, as in Dark Doom. It costs more on a Quest.
+	Option "Beam Look", "rsqff_fl_style", "RSQFF_LightStyle"
 	// tip: How wide the flashlight beam is.
 	Option "Beam Size", "rsqff_fl_size", "RSQFF_BeamSize", "rsqff_fl_style", 0, 1
 	// tip: The beam's color, or a random one each time you switch it on.
@@ -110,8 +112,6 @@ OptionMenu "RSQFF_Test"
 	Option "Show Cone", "rsqff_fl_cone", "OnOff"
 	// tip: Minutes of light from a full battery (0 never drains).
 	Slider "Battery Minutes", "rsqff_fl_batt", 0, 60, 1, 0
-	// tip: The beam's look: Flash and Flare's own, or DarkDoomZ's flashlight types.
-	Option "Beam Look", "rsqff_fl_style", "RSQFF_LightStyle"
 	// tip: Under the DarkDoomZ look, its type sets the light's color, pool size and reach; Beam Quality still sets the cone.
 	Option "DarkDoomZ Beam Type", "rsqff_fl_ddz_type", "RSQFF_DdzType", "rsqff_fl_style", 0, 0
 	StaticText " "
@@ -221,8 +221,9 @@ OptionValue "RSQFF_LightBy"
 
 OptionValue "RSQFF_LightStyle"
 {
-	0, "Flash and Flare"
-	1, "DarkDoomZ"
+	0, "Beam"
+	2, "Classic"
+	1, "DarkDoomZ Types"
 }
 
 OptionValue "RSQFF_DdzType"

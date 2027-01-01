@@ -95,7 +95,8 @@ Options > Radiant Silvergun Options > RSQ Melee
 |---|---|---|
 | **Basics** | | |
 | Barrel Launch | On | A head-targeting icon appears near a barrel, showing you where it will land once you hit it. |
-| Barrel Throw | On | A head-targeting icon appears with a barrel-in-hand, showing you where it will land once you hit it. |
+| Barrel Throw | On | A barrel you picked up can be thrown. |
+| Barrels Thrown By | Your Arm | Your Arm: swing and let go; it flies the way and as fast as you threw it, and bends onto a monster nearly in line. Your Look: a ring shows where you look and the trigger sends it there. |
 | Any Blow Launches Barrels | On | Any punch, shove, butt strike or whip near a barrel sends it at what you look at. |
 | Lift Doors | On | Grab a door and lift it open by hand. |
 | Gun Butt Shove | On | Two-handed weapon? Jam the stock into a monster to knock it away. |

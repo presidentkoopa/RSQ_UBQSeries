@@ -73,8 +73,10 @@ OptionMenu "RSQML_Test"
 	// tip: A head-targeting icon appears near a barrel, showing you where it will land once you hit it.
 	Option "Barrel Launch", "rsqml_barrel_launch", "OnOff"
 	// 2026-12-12 (owner: "Barrel throwing was never satisfying ... I'd love a new solution to this"): his two picks.
-	// tip: A head-targeting icon appears with a barrel-in-hand, showing you where it will land once you hit it.
+	// tip: A barrel you picked up can be thrown.
 	Option "Barrel Throw", "rsqml_barrel_point", "OnOff", "rsqml_barrel_launch"
+	// tip: Your Arm: swing and let go. Your Look: pull the trigger and it flies to the ring.
+	Option "Barrels Thrown By", "rsqml_barrel_arm", "RSQML_BarrelBy", "rsqml_barrel_point"
 	// tip: Any punch, shove, butt strike or whip near a barrel sends it at what you look at.
 	Option "Any Blow Launches Barrels", "rsqml_barrel_anyblow", "OnOff", "rsqml_barrel_launch"
 	// 2026-12-12 (owner: door lift moves to RSQ Melee, one copy): was RSQ Distance Grab's front-page row.
@@ -197,6 +199,11 @@ OptionMenu "RSQML_Test"
 	RSQMLResetAll "Reset All", "Reset all RSQ Melee settings?"
 }
 
+OptionValue "RSQML_BarrelBy"
+{
+	1, "Your Arm"
+	0, "Your Look"
+}
 OptionValue "RSQML_Debug"
 {
 	0, "Off"

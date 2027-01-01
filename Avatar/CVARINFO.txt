@@ -144,6 +144,7 @@ user float rsqav_torso_down = 0;
 user float rsqav_torso_lookback = 12;
 // THE HOLSTERS ON THE BODY: real ones on the marine's thighs, chest and back, and the guns in them (2026-12-24, the owner). Off: rings in the air, as before.
 user bool  rsqav_holsters = true;
+user bool  rsqav_belt = true;            // the sabers, the whip, the flare or its gun and the flashlight hang on the armour itself (tools/belt.py), not in the air beside it
 // ...and the rings at them as well. A hand at a holster lights its lamp either way.
 user bool  rsqav_holster_rings = false;
 // How far the torso fades as you look down: its opacity at 35 degrees down and below (solid above 10). 1 never fades.

@@ -531,9 +531,14 @@ class RSQDG_Hold : EventHandler
 	// "barrel.point"; an older Melee answers 0 to what it does not know: our throw as before).
 	static bool MeleePoints(PlayerInfo p)
 	{
-		if (!p || !p.mo) return false;
+		return MeleeWay(p) == 1;
+	}
+	// 1: by the trigger, to where he looks. 2: by his arm (2027-01-01). Either way the aiming is Melee's and our lock stands down
+	static int MeleeWay(PlayerInfo p)
+	{
+		if (!p || !p.mo) return 0;
 		let s = RSQDG_Lookup.Find("RSQML_Service").Next();
-		return s && s.GetInt("barrel.point", "", p.mo.PlayerNumber()) == 1;
+		return s ? s.GetInt("barrel.point", "", p.mo.PlayerNumber()) : 0;
 	}
 
 	// HandOff: Melee's trigger takes the barrel this hand carries (RSQDG_ThrowService "hold.handoff", throw.zs). Everything

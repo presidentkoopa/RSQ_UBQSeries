@@ -165,6 +165,18 @@ class RSQFF_TorchPool : PointLight
 	}
 }
 
+// THE CLASSIC FLASHLIGHT (Beam Look: Classic; the owner, 2027-01-01: "there should be an option for a more traditional, dark-doom esque flashlight in addition to our "beam""). Real spot lights out of the lens: what is near
+// is lit as well as what is far, a wide round light with a hot middle that slides over the corners of a room, as Dark Doom's does. It costs what THE POOL (below) was made to save, so it is a choice and not the rule:
+// Beam Quality Quest is one light, PCVR two (the middle, and the spill round it), High the same two with shadows (the engine's own row for shadows from lights must be on)
+class RSQFF_ClassicLight : SpotLight
+{
+	Default { +DYNAMICLIGHT.NOSHADOWMAP +DYNAMICLIGHT.ATTENUATE }
+}
+class RSQFF_ClassicShadow : SpotLight
+{
+	Default { +DYNAMICLIGHT.ATTENUATE }
+}
+
 // the old beam light (a spot light from the lens, until 2026-12-15), kept by name only so a savegame made with the
 // flashlight on still loads: such a light goes out on its first tic
 class RSQFF_TorchSpot : SpotLight
@@ -252,6 +264,7 @@ class RSQFF_Torches : EventHandler
 	int pick[MAXPLAYERS];             // the colour picked at the last switch-on (Random)
 	bool gripDown[MAXPLAYERS];
 	RSQFF_TorchPool pool[MAXPLAYERS];   // the beam's one light (2026-12-15)
+	DynamicLight classic[MAXPLAYERS * 2];   // Beam Look Classic: the hot middle, the spill round it
 	int poolI[MAXPLAYERS];              // its intensity as last set (0: none yet)
 	int onTic[MAXPLAYERS];              // when it was last switched on (the warm-up)
 	Vector3 aim[MAXPLAYERS], aimVel[MAXPLAYERS];   // THE WEIGHT: the light's direction, a spring behind the hand's
@@ -554,6 +567,7 @@ class RSQFF_Torches : EventHandler
 	{
 		if (fieldOn[n]) { fieldOn[n] = false; RSQFF_Field.BeamOff(n); }
 		if (pool[n]) pool[n].Destroy();
+		NoClassic(n);
 		if (cone[n]) cone[n].Destroy();
 		if (hot[n]) hot[n].Destroy();
 		pool[n] = null; cone[n] = null; hot[n] = null;
@@ -669,6 +683,11 @@ class RSQFF_Torches : EventHandler
 			int kind = RSQFF_DdzLight.Kind();
 			if (!ddzKept || ddzKeptKind != kind) { ddzKept = RSQFF_DdzLight.Get(); ddzKeptKind = kind; }
 			RSQFF_DdzLight.Main(ddzKept, col, inner, outer, range);
+		}
+		else if (Classic())
+		{
+			outer = 20 + 7 * clamp(rsqff_fl_size, 0, 2);        // Beam Size: how wide the hot middle is; the spill is wider by half again (PlaceClassic)
+			inner = 3;
 		}
 		// LOW BATTERY (battery.zs, Ermac's dim and flicker): the light's reach and the beam's angles, the cone fainter with it
 		double dimI = 1.0, dimIn = 1.0, dimOut = 1.0;
@@ -882,6 +901,42 @@ class RSQFF_Torches : EventHandler
 	// real cone from the lens, on walls, floors, ceilings and monsters, with the beam's angles, reach, color, the
 	// battery's dim and the warm-up. No pool light is made then (the one there goes). Told every tic; the field says no
 	// the tic it stops showing it (switched off in its menu, another wall shader loaded over it), and the pool is back.
+	static bool Classic() { return rsqff_fl_style == 2; }
+	private void NoClassic(int n)
+	{
+		for (int k = 0; k < 2; k++) { if (classic[n * 2 + k]) classic[n * 2 + k].Destroy(); classic[n * 2 + k] = null; }
+	}
+	// the lights stand at the lens, moved on by what the hand does in this tic (the engine draws a light where the tic left it, and the hand where it is now), and turn with THE WEIGHT as the pool does
+	private void PlaceClassic(int n, Vector3 lens, Vector3 ad, double outer, Color col, double bright)
+	{
+		static const int REACH[] = { 300, 420, 560 };             // a light's intensity; the engine lights out to twice that
+		int q = Quality();
+		class<Actor> want = q == 2 ? "RSQFF_ClassicShadow" : "RSQFF_ClassicLight";
+		for (int k = 0; k < 2; k++)
+		{
+			int i = n * 2 + k;
+			let l = classic[i];
+			if (l && (l.GetClass() != want || (k == 1 && q == 0))) { l.Destroy(); l = null; classic[i] = null; }
+			if (k == 1 && q == 0) return;                          // Quest: the one light, wide and soft by itself
+			Vector3 at = lens + fieldMv[n];
+			if (!l)
+			{
+				l = DynamicLight(Actor.Spawn(want, at, NO_REPLACE));
+				classic[i] = l;
+				if (!l) return;
+			}
+			else l.SetOrigin(at, true);
+			l.angle = atan2(ad.y, ad.x);
+			l.pitch = -asin(clamp(ad.z, -1, 1));
+			l.SpotInnerAngle = k == 0 ? 2 : outer * 0.5;
+			l.SpotOuterAngle = k == 1 ? outer * 1.9 : q == 0 ? outer * 1.5 : outer;
+			double b = bright * (k == 0 ? 1.0 : 0.38);
+			l.args[DynamicLight.LIGHT_RED] = int(col.r * b);
+			l.args[DynamicLight.LIGHT_GREEN] = int(col.g * b);
+			l.args[DynamicLight.LIGHT_BLUE] = int(col.b * b);
+			l.args[DynamicLight.LIGHT_INTENSITY] = k == 0 ? REACH[q] : REACH[q] / 2;
+		}
+	}
 	private void PlacePool(int n, Vector3 lens, Vector3 ad, int range, double inner, double outer, Color col, double dimI)
 	{
 		static const int WARM[] = { 30, 65, 50, 85, 95 };   // percent, tic by tic after the click
@@ -890,6 +945,7 @@ class RSQFF_Torches : EventHandler
 		if (RSQFF_Field.Beam(n, lens, ad, inner, outer, range, col, dimI * wup, fieldMv[n], fieldDv[n], hitDist[n] > 0, hitPos[n]))
 		{
 			if (pool[n]) { pool[n].Destroy(); pool[n] = null; poolI[n] = 0; }
+			NoClassic(n);
 			if (!fieldOn[n] && Debug(players[n])) Console.Printf("RSQFF torch t%d: the beam is RSQ Texture Lights' (the field): no light of our own", level.maptime);
 			fieldOn[n] = true;
 			return;
@@ -899,6 +955,13 @@ class RSQFF_Torches : EventHandler
 			fieldOn[n] = false;
 			if (Debug(players[n])) Console.Printf("RSQFF torch t%d: the field no longer shows the beam: our own pool light again", level.maptime);
 		}
+		if (Classic())
+		{
+			if (pool[n]) { pool[n].Destroy(); pool[n] = null; poolI[n] = 0; }
+			PlaceClassic(n, lens, ad, outer, col, dimI * wup);
+			return;
+		}
+		NoClassic(n);
 		double d = hitDist[n];
 		double t = clamp(d / max(range, 1), 0.0, 1.0);
 		double bright = d > 0 ? (1.0 - t * t) * (1.0 - 0.3 * t) * dimI : 0.0;

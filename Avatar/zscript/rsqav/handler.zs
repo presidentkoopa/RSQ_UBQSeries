@@ -1526,6 +1526,20 @@ class RSQAV_Handler : EventHandler
 		return (-cos(bodyYaw) * frLookBack, -sin(bodyYaw) * frLookBack, 0);
 	}
 
+	// WHAT HANGS ON THE BELT (2027-01-01, the owner: "I'd like the holsters to be more on-body for some items liek the sabers and flaregun"): thing i of RSQAV_Belt on side sd (1 the left, -1 the right), in the map, on the armour
+	// as it stands now. It goes with the torso as the holsters do: its turn of this tic, its lean of the last one (the rig asks before the body is placed). False: no holsters on the body, and the thing hangs where it always did
+	transient Vector3 beltO; transient double beltP, beltR, beltS; transient int beltTic; transient CVar cvBelt;
+	bool, Vector3 BeltAt(PlayerPawn pmo, int i, double sd)
+	{
+		if (level.maptime + 1 - beltTic > 2 || EngineBody(pmo) || !HolstersOn(pmo) || beltS <= 0) return false, (0, 0, 0);
+		if (!cvBelt) cvBelt = CVar.FindCVar('rsqav_belt');
+		if (!B(cvBelt, true)) return false, (0, 0, 0);
+		if (frTic != level.maptime + 1) SolveFrame(pmo.player, pmo);
+		Vector3 q = RSQAV_Belt.At(body, i);
+		Vector3 v = frNeck + beltO + (RSQAV_M.AxX(bodyYaw, beltP) * q.x + RSQAV_M.AxY(bodyYaw, beltP, beltR) * (q.y * sd) + RSQAV_M.AxZ(bodyYaw, beltP, beltR) * q.z) * beltS;
+		return true, (v.x, v.y, v.z / frPs);
+	}
+
 	const LEG_STRETCH = 1.2;
 	const STEP_UP = 24.0;                    // a stair, map units: higher or deeper than that is a wall or a drop, and no place for a foot
 	transient double footFl[2]; transient int footTic[2];
@@ -1551,6 +1565,7 @@ class RSQAV_Handler : EventHandler
 	{
 		let rig = RSQTR_Rig.Get();
 		bool on = wantTorso && wantLegs && rig && HolstersOn(pmo) && rig.WornReady(p);
+		if (on) { beltO = neck - frNeck; beltP = geLp; beltR = geLr; beltS = s; beltTic = level.maptime + 1; }
 		for (int m = 0; m < 5; m++)
 		{
 			int pi = P_HOL_R + m;

@@ -41,6 +41,7 @@ nosave bool  rsqml_barrel_slowmo = true;   // Barrel Launch Slow-Mo: RSQ SlowMo 
 // 2026-12-12 (owner: "Barrel throwing was never satisfying ... I'd love a new solution to this"; barrelaim.zs). Both need
 // Barrel Launch on. Off, each goes back to the old way (the trigger's paint, the uppercut, Distance Grab's swing throw).
 nosave bool  rsqml_barrel_point = true;    // Point And Throw Barrels: a barrel carried (RSQ Distance Grab) goes where that hand points, on that hand's trigger; letting go sets it down
+nosave bool  rsqml_barrel_arm = true;      // Barrels Are Thrown: on, by your arm, with a little help onto a monster nearly in line; off, by the trigger to where you look (owner 2027-01-01: "we had a head-based 'target'ing for throwing barrels but it was always kinda jank")
 nosave bool  rsqml_barrel_anyblow = true;  // Any Blow Launches Barrels: any punch, shove, butt strike, pistol whip (and the Whip's lash) near a barrel sends it at what you look at
 nosave float rsqml_barrel_reach = 44.0;    // Blow Reach: map units from a blow's path to a barrel's middle that still launch it
 nosave float rsqml_barrel_cone = 9.0;      // Aim Cone: degrees off the aim (off a monster's edge) that still take that monster as the target

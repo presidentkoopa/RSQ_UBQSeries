@@ -64,6 +64,8 @@
 //                             trigger (Barrel Launch and Point And Throw Barrels on): RSQ Distance Grab then sets a let-go
 //                             barrel down instead of throwing it and its Barrel Lock-On stands down (its hold.zs
 //                             MeleePoints). 0 otherwise (and from an older Melee: Distance Grab throws as before).
+//                             2 (2027-01-01, Barrels Thrown By: Your Arm): Distance Grab throws it by the swing and hands
+//                             it over ("barrel.throw"), and its Barrel Lock-On stands down: no second way of aiming.
 //   GetInt "barrel.struck"    ANOTHER MOD'S BLOW MET A BARREL (the Whip's lash, BD22 VR's axe): objectArg = the barrel its
 //                             own hit met (or null: the nearest one within Blow Reach of the point, below), intArg =
 //                             player number x 2 + hand (0 main, 1 off), stringArg = what struck it ("whip lash", "axe")
@@ -228,7 +230,7 @@ class RSQML_Service : Service
 		if (request == "barrel.point")
 		{
 			if (intArg < 0 || intArg >= MAXPLAYERS || !playeringame[intArg]) return 0;
-			return RSQML_BarrelAim.PointOn() ? 1 : 0;
+			return RSQML_BarrelAim.PointOn() ? 1 : RSQML_BarrelAim.LaunchOn() && RSQML_BarrelAim.ArmOn() ? 2 : 0;
 		}
 		if (request == "barrel.struck")
 		{
