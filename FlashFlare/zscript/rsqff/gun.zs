@@ -24,6 +24,7 @@
 // synced hand fields, as the flashlight's beam is. Not run in a headset, in netplay or over a save.
 class RSQFF_Gun : Weapon
 {
+	mixin RSQFF_CarryArms;
 	String prevOff;          // the weapon the off hand held before (rides the item over a level change, as RSQFF_Held's)
 
 	Default

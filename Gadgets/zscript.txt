@@ -2,6 +2,7 @@ version "4.14"
 
 // RSQ_Gadgets -- tools you hold, throw and put down, for stock QuestZDoom 17.3 (ZScript and lumps only, no engine changes). Out of the eleven ZDoom
 // inventory gadgets the owner sent (2026-12-23), forged in 3D and rebuilt for two hands. Loads and plays alone; every other mod is asked by name.
+#include "zscript/rsqga/carryarms.zs"     // in the other hand these carry RSQ Avatar's arms
 #include "zscript/rsqga/lookup.zs"      // RSQGA_Lookup: ServiceIterator.Find, remembered (tools/lookup)
 #include "zscript/rsqga/cvkeep.zs"      // RSQGA_CvKeep: settings by name, each looked up once (tools/cvkeep)
 #include "zscript/rsqga/fakelight.zs"   // RSQGA_FakeLights: RSQ Glow In The Dark's Fake Lights (tools/core/fakelight_template.zs)

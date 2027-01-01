@@ -1,5 +1,6 @@
 version "4.14"
 // RSQ Portal Gun. Its own pack: no player class, no status bar, nothing of the game replaced.
+#include "zscript/rsqpg/carryarms.zs"     // in the other hand these carry RSQ Avatar's arms
 #include "zscript/rsqpg/geo.zs"
 #include "zscript/rsqpg/portal.zs"
 #include "zscript/rsqpg/gun.zs"

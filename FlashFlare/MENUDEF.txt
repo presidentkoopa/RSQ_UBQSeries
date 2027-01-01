@@ -35,7 +35,7 @@ OptionMenu "RSQFF_Options"
 	StaticText "Flashlight", "Gold"
 	// tip: Where the flashlight lives. Hand: on your chest clip, taken by the off hand. Helmet: up and left of your head. Chest: it stays on the clip and shines from there, which is the one that lets you see the shadows it throws. Worn, it points where you look; press the off hand's grip twice to switch it.
 	Option "Flashlight Mount", "rsqff_fl_mount", "RSQFF_Mount"
-	// tip: Beam: one pool of light where you point. Classic: a wide, hot-middled light out of the lens that lights everything in front of it, as in Dark Doom. It costs more on a Quest.
+	// tip: Beam: one pool of light where you point. Classic: a wide, hot-middled light out of the lens that lights everything in front of it, as in Dark Doom. Always white. It costs more on a Quest.
 	Option "Beam Look", "rsqff_fl_style", "RSQFF_LightStyle"
 	// tip: How wide the flashlight beam is.
 	Option "Beam Size", "rsqff_fl_size", "RSQFF_BeamSize", "rsqff_fl_style", 0, 1

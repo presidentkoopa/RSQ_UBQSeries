@@ -1349,6 +1349,7 @@ class UBQS_GripGlow : Actor
 // Its trigger and its alt are both the Force's gestures (UBQS_Force reads them).
 class UBQS_ForceHand : Weapon
 {
+	mixin UBQS_CarryArms;
 	Default
 	{
 		+WEAPON.OFFHANDWEAPON

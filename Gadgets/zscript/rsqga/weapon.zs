@@ -30,6 +30,7 @@ class RSQGA_HeadShockCount : Ammo { Default { Inventory.Amount 1; Inventory.MaxA
 
 class RSQGA_Tool : Weapon
 {
+	mixin RSQGA_CarryArms;
 	Actor outThing;			// the newest of it that stands in the world and still answers to it
 	bool isOut;
 	Array<int> kept;		// what is left in those taken back (RSQGA_Out.Kept), the last one first out again; none: a whole one

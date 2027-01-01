@@ -46,6 +46,7 @@
 
 class RSQFF_Torch : Weapon
 {
+	mixin RSQFF_CarryArms;
 	const GLOW = 7312;       // the overlay layer of the glowing lens
 	const METER = 7313;      // the overlay layer of the battery meter on the body (QFFM A-K: 0-10 steps lit; battery.zs)
 	// 2026-11-27 (owner, F6: "remember it across maps"): the weapon the off hand held before the flashlight, kept here as
@@ -689,6 +690,7 @@ class RSQFF_Torches : EventHandler
 		{
 			outer = 20 + 7 * clamp(rsqff_fl_size, 0, 2);        // Beam Size: how wide the hot middle is; the spill is wider by half again (PlaceClassic)
 			inner = 3;
+			col = Color(255, 255, 244, 224);                   // a plain flashlight is white (Beam Color is the beam's)
 		}
 		// LOW BATTERY (battery.zs, Ermac's dim and flicker): the light's reach and the beam's angles, the cone fainter with it
 		double dimI = 1.0, dimIn = 1.0, dimOut = 1.0;

@@ -8,6 +8,7 @@
 // ==========================================================================================================
 class UBQS_SaberBase : Weapon abstract
 {
+	mixin UBQS_CarryArms;
 	int  frameNow;            // the frame on screen (UBQS_Data), which decides the pose and whether it is lit
 	bool back;                // the second blade, out of the pommel
 	int  slashNo;             // alternates the two slashes

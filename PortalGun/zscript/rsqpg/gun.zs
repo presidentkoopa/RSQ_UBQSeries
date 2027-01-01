@@ -6,6 +6,7 @@
 //   the keys   hang from the gun by their own weight, lag, swing on, and jingle
 class RSQPG_Gun : Weapon
 {
+	mixin RSQPG_CarryArms;
 	const LAYER = 7400;                                        // ring, door, keys; the other hand's thirty on
 	double turn, turnTo; int pulled, looks, bodyIs;             // the ring, degrees; tics the trigger is seen back; whose hands
 	Vector3 wt, wtWas; int swung, rang;                        // the keys' weight, on the map with true heights, now and a tic ago

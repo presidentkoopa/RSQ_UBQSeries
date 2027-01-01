@@ -15,6 +15,7 @@
 
 class RSQWP_WhipWeapon : Weapon
 {
+	mixin RSQWP_CarryArms;
 	Default
 	{
 		Weapon.SlotNumber 1;

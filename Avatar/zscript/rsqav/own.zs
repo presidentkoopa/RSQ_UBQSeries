@@ -77,6 +77,15 @@ class RSQAV_Own play
 			class<Weapon> h = HANDS[i];
 			if (g && h && o is h) return true;
 		}
+		// this series' own things in the other hand: the ones that know how (their carryarms.zs, 2027-01-01)
+		static const String KNOWS[] = { "RSQGA_ArmsCarried", "RSQFF_ArmsCarried", "RSQFF_ArmsCarried", "RSQFF_ArmsCarried", "UBQS_ArmsCarried", "UBQS_ArmsCarried", "RSQWP_ArmsCarried", "RSQPG_ArmsCarried" };
+		static const String THING[] = { "RSQGA_Tool", "RSQFF_Torch", "RSQFF_Held", "RSQFF_Gun", "UBQS_SaberBase", "UBQS_ForceHand", "RSQWP_WhipWeapon", "RSQPG_Gun" };
+		for (int i = 0; i < 8; i++)
+		{
+			class<Object> g = KNOWS[i];
+			class<Weapon> h = THING[i];
+			if (g && h && o is h) return true;
+		}
 		return RSQAV_Sets.Arms(p);      // any other set answers for itself (sets.zs)
 	}
 
