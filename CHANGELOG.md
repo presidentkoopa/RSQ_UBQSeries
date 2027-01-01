@@ -17,7 +17,7 @@ Before 2026-12-07: [CHANGELOG_HISTORY.md](CHANGELOG_HISTORY.md) (rebuilt from gi
 - **After you pick an order that needs a target, Rip says to point and pull the trigger.**
 - **Nobody is stuck:** a step that waits for you is passed after a minute, in YOUR COMPANION too, which has no skip button.
 - HIS GUNS' two monsters: the step counts the one you kill, also when Rip was faster with his.
-- Not changed: the boards on the walls. They still have the old order names.
+- **His wall boards say the same.** The orders by their names on the Wheel, with point and trigger where it is needed, and how to open the Wheel. Hand signs ask for the off hand: the main grip cannot be read on QuestZDoom 17.3 with RSQoopaControls.
 
 ## 2026-12-30 RSQ Optimization: a deeper pass for Aliens Eradication (compiles on QuestZDoom 17.3 and RS_Engine, and with Brutal Doom 22; not timed)
 

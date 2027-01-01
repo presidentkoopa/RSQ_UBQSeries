@@ -753,6 +753,8 @@ def write_boards():
         for th in (32, 28, 24, 20):
             TH_OF[k] = th; fits(k, name, info, steps)
             if LAST[0] <= 508: break
+        else:
+            if LAST[0] > 516: raise SystemExit("board %d (%s) has more words than it holds: %d high, 516 is all" % (k, name, LAST[0]))      # (18 of it is the gap under the last line)
         for mask in range(1 << len(steps)):
             im = Image.new("RGB", (1024, 512), (10, 10, 12))
             for i in range(10):
