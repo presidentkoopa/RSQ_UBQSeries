@@ -2267,7 +2267,7 @@ class RSQTR_Rig : EventHandler
 
 	// ---- MOVE A GUN TO THE OTHER HAND AT THE WATCH CHECK (owner 2026-11-01, rsqtr_watch_move, off by default) ----
 	// "use during watch check, as a toggle on off option". While a hand's watch check is held (RSQ Gestures' "inspect"
-	// answer 2, the one that brings up RSQ_GunCards' watch card), a Use press (the BT_USE edge) moves the gun in THAT
+	// answer 2, the one that brings up RSQ_GunCards' watch card), a tap of Use (WATCH_TAP) moves the gun in THAT
 	// hand to the other hand; a movable gun in the other hand comes back (a swap). A hand left empty gets its empty-hand
 	// weapon (EmptyHand / OffEmptyName).
 	// WHO READS THE WATCH CHECK (owner 2026-11-04 19:45: every mod's standout works alone): RSQ Gun Cards' reader when it
@@ -2340,11 +2340,32 @@ class RSQTR_Rig : EventHandler
 	}
 
 	// this machine: is a watch check up, and was Use pressed?
-	private void WatchMove(PlayerPawn pmo, PlayerInfo p, bool useEdge)
+	// A TAP OF USE, NOT A HOLD (2027-01-01): the same look at the wrist with Use held opens a weapon set's attachment menu (RS_Forge2, kit/attach.zs; the owner, 2026-12-31: "a watch check and hold use"). So the gun moves
+	// when Use is let go of again within WATCH_TAP tics, and a longer press is the menu's
+	const WATCH_TAP = 12;
+	// is a weapon set's attachment menu open, or was it a moment ago? (by name: any set made by RS_Forge2)
+	static bool AttachMenuOpen(PlayerPawn pmo)
 	{
-		if (!FlagC("rsqtr_watch_move", p, false)) { watchTic[0] = 0; watchTic[1] = 0; return; }
+		let it = RSQTR_Lookup.Find("AttachMenuService");
+		Service s;
+		while (s = it.Next()) if (s.GetInt("open", "", 0, 0, pmo) == 1) return true;
+		return false;
+	}
+	private transient int watchPress, watchHand;      // level.maptime + 1 when Use went down in the watch check, and whose wrist it was
+	private void WatchMove(PlayerPawn pmo, PlayerInfo p, bool useEdge, bool useDown)
+	{
+		if (!FlagC("rsqtr_watch_move", p, false)) { watchTic[0] = 0; watchTic[1] = 0; watchPress = 0; return; }
 		for (int h = 0; h < 2; h++) if (GestureInspect(pmo, h) >= 2) watchTic[h] = level.maptime + 1;
-		if (!useEdge || FlagC("rsqtr_edit", p, false)) return;
+		if (FlagC("rsqtr_edit", p, false)) { watchPress = 0; return; }
+		if (!useEdge)
+		{
+			if (watchPress <= 0 || useDown) return;                 // nothing pressed here, or still down
+			int held = level.maptime + 1 - watchPress;
+			watchPress = 0;
+			if (held >= 0 && held <= WATCH_TAP) WatchMoveNow(pmo, p, watchHand);
+			return;
+		}
+		watchPress = 0;
 		if (hoverR[0] >= 0 || hoverR[1] >= 0) return;          // a hand in a holster: Use is the holster's
 		int h = -1;
 		for (int k = 0; k < 2 && h < 0; k++)
@@ -2363,6 +2384,12 @@ class RSQTR_Rig : EventHandler
 			watchTic[0] = 0; watchTic[1] = 0;
 			return;
 		}
+		if (AttachMenuOpen(pmo)) return;                     // that tap closes a weapon set's attachment menu
+		watchPress = level.maptime + 1;
+		watchHand = h;
+	}
+	private void WatchMoveNow(PlayerPawn pmo, PlayerInfo p, int h)
+	{
 		if (!CanWatchMove(pmo, h))
 		{
 			RSQTR_Buzzer.Start(pmo, h, 0.12, 2);
@@ -2934,7 +2961,7 @@ class RSQTR_Rig : EventHandler
 		RecentreTip(pmo, p);
 		SeatedTip(pmo, p);
 		// after the holsters: a Use press with a hand in a holster was the holster's (WatchMove stands down)
-		WatchMove(pmo, p, useEdge);
+		WatchMove(pmo, p, useEdge, useDown);
 		useWas = useDown;
 		RecenterTick(pmo, p, n);
 		DrawMarkers(pmo, p);

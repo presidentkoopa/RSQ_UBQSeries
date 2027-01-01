@@ -74,7 +74,7 @@ Your guns hang on your body. Six holsters (both hips, both sides of the chest, o
 | Hold the off grip at the keyring, bring the keys within 25 cm of a locked door and press the off hand's fire | The door is used the same way. The off hand's weapon does not fire while it holds the keys | Keys Open Doors: On (default Off) |
 | Holding the keys in the off hand at a locked door, hold the off hand's alt fire and raise the hand 12 cm | The door is used. With RSQ Melee the door lifts with your hand instead | Keys Open Doors: On (default Off) |
 | Put any gun into another gun's full holster | That holster's gun comes to your hand and your gun goes in: the holster is now your gun's, and the other gun has none | Swap At Holster: Take Holster (default To Wheel) |
-| Hold the watch check pose with a hand and press Use | That hand's gun moves to the other hand. A gun in the other hand comes back the other way | Move Gun at Watch: On (default Off); no hand in a place |
+| Hold the watch check pose with a hand and tap Use | That hand's gun moves to the other hand. A gun in the other hand comes back the other way | Move Gun at Watch: On (default Off); no hand in a place |
 | Play sitting down | The rig hangs from your seated eyes, not your standing eyes | Seated: On (default Off) |
 | Load or save a seated profile (Seated A or B) | The hips and the belt spots that were never moved sit higher and further forward. Once ever: "Seated: your hip and belt spots sit higher and forward." | A seated holster profile |
 | Squeeze a grip, or press Use, in a place, carry it and let go | The place moves with your hand and stays where you let go. A message gives its new position. Nothing is holstered or drawn while this is on, and every ring shows | Move Holsters by Hand: On (default Off); main grip: Secondary Button Mappings Off (engine) |
@@ -133,7 +133,7 @@ Options > Radiant Silvergun Options > RSQ Tactical Rig
 | Quick Swap | On | A gun in your hand at a full holster swaps at once, with no press delay. |
 | Swap At Holster | To Wheel | Your gun at another gun's holster: that gun comes to your hand and yours goes into the wheel or takes that holster. |
 | Keep Between Levels | On | What each holster holds is kept from level to level. |
-| Move Gun at Watch | Off | Use during the watch check moves that hand's gun to the other hand. |
+| Move Gun at Watch | Off | A tap of Use during the watch check moves that hand's gun to the other hand. |
 | Hang From Neck | On | The holsters hang from your neck, so a nod does not slide them. |
 | Haptics | On | The controllers buzz on holster actions. |
 | Messages | Off | The rig's short messages on screen, and its debug lines in the console. |
