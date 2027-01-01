@@ -106,12 +106,21 @@ class RSQAS_PartsToy : RSQAS_Toy
 		return best.Size() ? best[Random[rsqastoy](0, best.Size() - 1)] : -1;
 	}
 
+	static bool Counted()
+	{
+		let it = ServiceIterator.Find("PartStatsService"); Service s;
+		while (s = it.Next()) if (s.GetInt("on") == 1) return true;
+		return false;
+	}
 	// ---- WHAT IT DOES, in a player's words; at most `most` of them
 	static void Does(String about, Array<String> into, int most)
 	{
 		static const String KEY[] = { "hurt", "spread", "kick" };
 		static const String SAYS[] = { "DAMAGE", "SPREAD", "RECOIL" };
-		for (int i = 0; i < 3; i++)
+		// WHAT A PART DOES TO A GUN'S NUMBERS IS SWITCHED OFF in the sets until ArcadeEngine is there (owner, 2027-01-01: "keep all parts but just switch off the stat thing until arcade engine is brought up to speed"): the bench does not
+		// promise it. The sets count them, and the bench says them, when a service named ...PartStatsService answers "on" with 1 (RS_Forge2, kit/parts.zs, PartsCount). The bench is not that service
+		bool counted = Counted();
+		for (int i = 0; counted && i < 3; i++)
 		{
 			String v = Get(about, KEY[i]);
 			if (v == "") continue;
@@ -119,13 +128,13 @@ class RSQAS_PartsToy : RSQAS_Toy
 			if (by) into.Push(String.Format("%+d%% %s", by, SAYS[i]));
 		}
 		int more = Get(about, "more").ToInt(), tics = Get(about, "tics").ToInt(), stab = Get(about, "blade").ToInt();
-		if (more) into.Push(String.Format("%+d ROUNDS", more));
-		if (tics) into.Push(tics < 0 ? "FIRE RATE UP" : "FIRE RATE DOWN");
+		if (counted && more) into.Push(String.Format("%+d ROUNDS", more));
+		if (counted && tics) into.Push(tics < 0 ? "FIRE RATE UP" : "FIRE RATE DOWN");
 		if (stab) into.Push(String.Format("%d MELEE DMG", stab));
 		if (Get(about, "fires") != "") into.Push("UNDERBARREL LAUNCHER");
 		if (Get(about, "scope") != "") into.Push("SCOPE");
 		else if (Get(about, "sight") != "") into.Push("SIGHT");
-		if (Get(about, "quiet").ToDouble() > 0) into.Push("SILENCED");
+		if (counted && Get(about, "quiet").ToDouble() > 0) into.Push("SILENCED");
 		if (Get(about, "light").ToDouble() > 0) into.Push("MOUNTED LIGHT");
 		if (Get(about, "laser").ToDouble() > 0) into.Push("LASERSIGHT");
 		while (into.Size() > most) into.Pop();

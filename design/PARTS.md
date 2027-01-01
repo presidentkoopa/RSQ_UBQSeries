@@ -49,3 +49,9 @@ of unique parts. The Forge has been doing this already; that is how there are so
 - Each gun wears its own parts, each of a pair too.
 
 In RS_Forge2, branch `set-standard`, not run in a game yet: the sets' side of it (`forge2/kit/items.zs`, `parts.zs`). Until a set is built from it, Saturn and Wolf still give ten of each, and the bench finds nothing left for them.
+
+## Decided by the owner, 2027-01-01
+
+- **What a part does to a gun's numbers is switched off in every weapon set until ArcadeEngine is there.** "we should keep all parts but just switch off the stat thing until arcade engine is brought up to speed". Why: "it wouldn't really be vanilla, for example, and it wouldm't be brutal doom. it's one thing if poeple want to opt in to the arcade thing."
+- Off: damage, spread, kick, fire rate, rounds, quiet. The gun keeps the numbers of the parts it came with. Still there: sights, scopes, lasers, lights, blades, launchers, the length of a barrel.
+- **How ArcadeEngine turns it on:** a Service whose class name contains `PartStatsService`, answering `GetInt("on")` with 1. The sets ask when a part changes, and the bench before it says what a part does. The numbers are still written in every part.
